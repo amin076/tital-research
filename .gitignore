@@ -1,0 +1,7 @@
+node_modules/
+vendor/
+output/
+.env
+.env.*
+!.env.example
+*.tmp

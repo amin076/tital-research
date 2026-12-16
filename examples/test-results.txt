@@ -1,0 +1,98 @@
+
+> tital-research@0.1.0 test
+> node --test test/*.test.mjs
+
+TAP version 13
+# Subtest: complete synthetic workflow supports one claim and rejects one
+ok 1 - complete synthetic workflow supports one claim and rejects one
+  ---
+  duration_ms: 4.80551
+  type: 'test'
+  ...
+# Subtest: cannot bypass review gate
+ok 2 - cannot bypass review gate
+  ---
+  duration_ms: 1.573051
+  type: 'test'
+  ...
+# Subtest: no self approval without actor and reason
+ok 3 - no self approval without actor and reason
+  ---
+  duration_ms: 0.353269
+  type: 'test'
+  ...
+# Subtest: future source excluded
+ok 4 - future source excluded
+  ---
+  duration_ms: 0.488437
+  type: 'test'
+  ...
+# Subtest: fetched URL must match exact approved source
+ok 5 - fetched URL must match exact approved source
+  ---
+  duration_ms: 0.790581
+  type: 'test'
+  ...
+# Subtest: unknown publication date rejected
+ok 6 - unknown publication date rejected
+  ---
+  duration_ms: 0.377795
+  type: 'test'
+  ...
+# Subtest: source date conflict rejected
+ok 7 - source date conflict rejected
+  ---
+  duration_ms: 0.689362
+  type: 'test'
+  ...
+# Subtest: hallucinated quotation rejected
+ok 8 - hallucinated quotation rejected
+  ---
+  duration_ms: 0.294262
+  type: 'test'
+  ...
+# Subtest: claim cannot cite unknown evidence
+ok 9 - claim cannot cite unknown evidence
+  ---
+  duration_ms: 0.713819
+  type: 'test'
+  ...
+# Subtest: verifier cannot invent evidence
+ok 10 - verifier cannot invent evidence
+  ---
+  duration_ms: 0.634482
+  type: 'test'
+  ...
+# Subtest: contradicted claim cannot be approved
+ok 11 - contradicted claim cannot be approved
+  ---
+  duration_ms: 0.750622
+  type: 'test'
+  ...
+# Subtest: hash alteration fails audit
+ok 12 - hash alteration fails audit
+  ---
+  duration_ms: 0.649124
+  type: 'test'
+  ...
+# Subtest: invalid calendar dates rejected
+ok 13 - invalid calendar dates rejected
+  ---
+  duration_ms: 0.112916
+  type: 'test'
+  ...
+# Subtest: all rejected findings allowed and reported
+ok 14 - all rejected findings allowed and reported
+  ---
+  duration_ms: 1.454056
+  type: 'test'
+  ...
+1..14
+# tests 14
+# suites 0
+# pass 14
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 100.79001
