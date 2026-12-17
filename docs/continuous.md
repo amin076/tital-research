@@ -23,3 +23,9 @@ Baseline 36590ea had 38 passing offline tests. The continuous tests reopen stora
 Human rejection now removes that observation from the active knowledge assessment. Previous hypothesis assessments, strategy rewards and pre-upgrade JSON reviews are not retroactively recomputed. New observations can reopen an issue. Claim keys preserve financial punctuation but do not infer semantic equivalence.
 
 The BHP test uses two manually transcribed disclosures from one issuer. It checks scope, date, range and units. It is not independent corroboration, autonomous extraction or a historical backtest. Before live use, test model and extraction responses, record actual charges, enforce provider limits and validate source lineage. Evaluate discovery against blinded missing facts and contradictions, scoring correct new gaps, unsupported suggestions, resolved gaps per dollar and repeated errors against a fixed baseline.
+
+## Review-driven follow-up
+
+Rejection now reopens directly dependent questions and marks hypotheses for a fresh test. The old assessments remain visible. Only new assessments determine the new verdict. This does not propagate through arbitrary indirect dependencies. Review triggers respect pauses and failure cooldowns. Each run records its selection score, prior state, due date and review trigger.
+
+Coverage is evaluated separately for each claim. Supporting citations from the same host, nested hosts, identical documents or repeated excerpts cannot alone earn provisional coverage. Distinct publications are still unverified. Ownership, translations and paraphrased syndication require additional lineage checks.

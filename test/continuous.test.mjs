@@ -90,3 +90,42 @@ test('read API snapshot can access history while the writer holds the slot',asyn
     assert.equal(readSnapshot(path,'/v1/runs/'+id).runs[0].id,id);
   });
 });
+
+test('origin rejection triggers an auditable retest with a fresh assessment window',async()=>{
+  const s=createDirector({now:start,limits:{tasksPerTick:1}});
+  const c=addCompany(s,{name:'Test',market:'FAKE',ticker:'T'},start);
+  const cycle=(time,adapter=directorFixture)=>tick(s,adapter,async()=>{},{clock:()=>time});
+  await cycle(start);
+  await cycle(start+DAY);
+  const h=c.hypotheses[0], original=s.runs[0];
+  assert.equal(h.status,'CHALLENGED');
+  const now=start+DAY+100;
+  humanReview(s,original.id,h.basedOnClaimIds[0],'REJECT','Reviewer','Weak inference',now);
+  assert.equal(h.status,'NEEDS_RETEST');
+  const gap=c.gaps.find(g=>g.id===h.gapId);
+  assert.equal(Date.parse(gap.dueAt),now);
+  assert.equal(h.assessments.length,1);
+  await cycle(now,{...directorFixture,verify:async(claim,ev)=>claim.falsifier?
+    {verdict:'INSUFFICIENT',supportIds:[],oppositionIds:[],reason:'No corroboration'}:
+    directorFixture.verify(claim,ev)});
+  assert.equal(s.runs.at(-1).gapId,h.gapId);
+  assert.equal(s.runs.at(-1).selection.reviewTrigger.runId,original.id);
+  assert.equal(h.status,'INSUFFICIENT');
+  assert.equal(h.assessments.length,2);
+  assert.equal(h.assessments[0].verdict,'CONTRADICTED');
+  assert.equal(gap.reviewTrigger,undefined);
+});
+
+test('rejection preserves provider cooldown, approval does not invalidate a hypothesis',async()=>{
+  const s=createDirector({now:start,limits:{tasksPerTick:1}});
+  const c=addCompany(s,{name:'Test',market:'FAKE',ticker:'T'},start);
+  await tick(s,directorFixture,async()=>{},{clock:()=>start});
+  const h=c.hypotheses[0],r=s.runs[0],gap=c.gaps.find(g=>g.id===h.gapId);
+  humanReview(s,r.id,r.findings.find(f=>f.verdict==='SUPPORTED').claimId,'APPROVE','Reviewer','Verified',start);
+  assert.equal(h.status,'UNTESTED');
+  gap.failures=1;
+  const due=gap.dueAt;
+  humanReview(s,r.id,h.basedOnClaimIds[0],'REJECT','Reviewer','Bad attribution',start);
+  assert.equal(gap.dueAt,due);
+  assert.equal(h.status,'NEEDS_RETEST');
+});

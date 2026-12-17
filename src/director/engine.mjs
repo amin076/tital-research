@@ -1,6 +1,7 @@
+import {coverage} from './coverage.mjs';
 import * as core from '../core.mjs';
 import {isIP} from 'node:net';
-import {DAY,id,iso,norm,textField,event,validateState,selectTask,chooseStrategy,addGap} from './model.mjs';
+import {DAY,id,iso,norm,textField,event,validateState,selectTask,priority,chooseStrategy,addGap} from './model.mjs';
 
 const POLICY_ACTOR='director-policy-v1 (automated; not human)';
 const supported='SUPPORTED';
@@ -91,7 +92,7 @@ function learn(company,run) {
   return {novelDocuments,novelClaims};
 }
 function aggregateHypothesis(h){
-  const seen=new Set(h.assessments.map(a=>a.verdict));
+  const seen=new Set(h.assessments.slice(h.reassessFrom??0).map(a=>a.verdict));
   return seen.has('MIXED')||(seen.has('SUPPORTED')&&seen.has('CONTRADICTED'))?'MIXED':seen.has('CONTRADICTED')?'CHALLENGED':seen.has('SUPPORTED')?'PROVISIONALLY_SUPPORTED':'INSUFFICIENT';
 }
 function reflect(state,company,gap,run,payload,now) {
@@ -182,11 +183,10 @@ async function execute(s,company,gap,run,adapter,save,clock) {
     try{run.reflection=reflect(s,company,gap,run,reflectionPayload,now);}
     catch{run.reflectionError='REFLECTION_VALIDATION_FAILED';}
   }
-  const findings=run.findings;
-  const support=findings.filter(f=>f.verdict==='SUPPORTED');
-  const conflict=findings.some(f=>['MIXED','CONTRADICTED'].includes(f.verdict));
-  const supportHosts=new Set(support.flatMap(f=>f.citations.filter(c=>c.role==='SUPPORT').map(c=>sourceHost(c.url))));
-  gap.status=conflict?'CONTESTED':support.length&&supportHosts.size>=2?'PROVISIONAL':'PARTIAL';
+  run.coverage=coverage(run.findings);
+  gap.status=run.coverage.status;
+  gap.lastCoverage={runId:run.id,...run.coverage};
+  delete gap.reviewTrigger;
   gap.failures=0;gap.dueAt=iso(now+(gap.status==='PROVISIONAL'?s.policy.refreshDays:s.policy.unresolvedDays)*DAY);
   run.status='AWAITING_HUMAN_REVIEW';run.finishedAt=iso(now);event(s,'TASK_RESEARCHED',{runId:run.id,gapId:gap.id,status:gap.status},now);
   await save(s);
@@ -213,6 +213,9 @@ export async function tick(s,adapter,checkpoint,{clock=Date.now}={}) {
     const {company,gap}=selection;excluded.add(gap.id);
     const strategy=chooseStrategy(company,gap);
     const run={id:id('RUN'),companyId:company.id,gapId:gap.id,strategy,status:'RUNNING',startedAt:iso(now),calls:0};
+    run.selection={question:gap.question,origin:gap.origin,status:gap.status,
+      score:priority(gap,now),dueAt:gap.dueAt,previousCompanyAttempt:company.lastAttemptAt,
+      reviewTrigger:gap.reviewTrigger??null};
     s.runs.push(run);gap.runIds.push(run.id);gap.attempts++;gap.lastAttemptAt=iso(now);company.lastAttemptAt=iso(now);company.strategies[strategy].attempts++;
     await save(s);
     try {await execute(s,company,gap,run,adapter,save,clock);}
@@ -240,6 +243,27 @@ export function humanReview(s,runId,claimId,decision,actor,reason,now=Date.now()
   for(const entry of company.knowledge){
     const obs=entry.observations.find(o=>o.runId===runId&&o.claimId===claimId);
     if(obs){obs.humanStatus=finding.humanStatus;refresh(entry);}
+  }
+  if(decision==='REJECT'){
+    // A rejected interpretation is not evidence for its opposite. Preserve
+    // raw citations and prior assessments, then require a separate retest.
+    const affected=[];
+    for(const gap of company.gaps){
+      const derived=gap.parentRunId===runId&&gap.basedOnClaimIds.includes(claimId);
+      const current=gap.id===run.gapId&&gap.runIds.at(-1)===runId;
+      if(!derived&&!current)continue;
+      const h=company.hypotheses.find(x=>x.id===gap.hypothesisId);
+      if(h){
+        h.reassessFrom=h.assessments.length;
+        h.status='NEEDS_RETEST';
+      }
+      gap.reviewTrigger={runId,claimId,at:iso(now)};
+      gap.status='CONTESTED';
+      // Preserve provider backoff and operator pause.
+      if(!gap.failures)gap.dueAt=iso(Math.min(Date.parse(gap.dueAt),now));
+      affected.push(gap.id);
+    }
+    event(s,'REVIEW_FOLLOWUP',{runId,claimId,gapIds:affected},now);
   }
   event(s,'HUMAN_REVIEW',{runId,claimId,decision},now);return run;
 }
