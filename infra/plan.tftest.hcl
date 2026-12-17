@@ -6,6 +6,7 @@ mock_provider "google" {
     }
   }
 }
+mock_provider "google" { alias = "budgets" }
 mock_provider "google-beta" {}
 variables {
   email    = "test@example.org"

@@ -5,6 +5,8 @@ cd "$(dirname "$0")/.."
 P=tital-research-234612f6c9
 R=australia-southeast1
 B=$P-tfstate-v2
+mode=${1:-install}
+[[ $mode == install || $mode == --resume ]] || exit 2
 gc(){ gcloud --quiet --project="$P" "$@"; }
 for c in gcloud curl jq openssl node; do command -v "$c" >/dev/null || { echo "Missing $c"; exit 1; }; done
 tf_bin=$(bash scripts/terraform-bin.sh)
@@ -13,6 +15,13 @@ number=$(gc projects describe "$P" --format='value(projectNumber)')
 [[ "$number" == 891170111945 ]] || { echo "STOP: verify numeric project identifier before WIF setup: $number"; exit 1; }
 [[ $(gc billing projects describe "$P" --format='value(billingEnabled)') =~ ^(True|true)$ ]] || { echo 'Billing unavailable'; exit 1; }
 gc auth application-default print-access-token >/dev/null || { echo 'Configure application-default credentials in Cloud Shell first'; exit 1; }
+if [[ $mode == --resume ]]; then
+  TF_VAR_image=$(gc run jobs describe research-v2 --region="$R" --format=json |
+    jq -er '.spec.template.spec.template.spec.containers[0].image // .template.template.containers[0].image')
+  [[ $TF_VAR_image == "australia-southeast1-docker.pkg.dev/$P/research/director@"* && ${TF_VAR_image##*@} =~ ^sha256:[a-f0-9]{64}$ ]] ||
+    { echo 'Could not verify existing image digest. No changes made.'; exit 1; }
+  echo "Reusing existing research-v2 image: $TF_VAR_image"
+fi
 echo "Existing project $P in Sydney. Synthetic traffic only. Hosting publishes a demo. Cloud services incur charges."
 echo "This installs main-branch GitHub deployment access, an email alert and a five-minute timer."
 read -rp 'Operations email: ' TF_VAR_email
@@ -44,6 +53,9 @@ apply(){
     { echo 'Deletion or replacement blocked' >&2; exit 1; }
  tf apply -input=false -lock-timeout=120s "$tmp/plan"
 }
+# Check real budget access before any new build.
+apply -target=google_billing_budget.monthly
+if [[ $mode == install ]]; then
 apply -target=google_artifact_registry_repository.images -target=google_secret_manager_secret.integrity
 versions=$(gc secrets versions list research-integrity --format='value(name)')
 if [[ -z $versions ]]; then
@@ -51,11 +63,14 @@ if [[ -z $versions ]]; then
 fi
 [[ $(gc secrets versions describe 1 --secret=research-integrity --format='value(state)') == ENABLED ]]
 TF_VAR_image=$(bash scripts/release.sh cloud-build)
+fi
 export TF_VAR_image
 export TF_VAR_paused=true
 apply
 # Re-running bootstrap also updates the digest because Terraform ignores CD image changes.
-gc run jobs update research-v2 --region="$R" --image="$TF_VAR_image"
+if [[ $mode == install ]]; then
+  gc run jobs update research-v2 --region="$R" --image="$TF_VAR_image"
+fi
 bash scripts/release.sh init
 export TF_VAR_paused=false
 apply

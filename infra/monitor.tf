@@ -19,7 +19,15 @@ resource "google_monitoring_notification_channel" "email" {
   labels       = { email_address = var.email }
   depends_on   = [google_project_service.api]
 }
+# Account-scoped budgets need an explicit consumer project with user ADC.
+provider "google" {
+  alias                 = "budgets"
+  project               = local.project
+  billing_project       = local.project
+  user_project_override = true
+}
 resource "google_billing_budget" "monthly" {
+  provider        = google.budgets
   billing_account = data.google_project.current.billing_account
   display_name    = "Tital Research monthly usage"
   budget_filter {
