@@ -1,8 +1,47 @@
-# Tital Research — financial research MVP (0.1.0)
+# Tital Research — evidence-governed autonomous research (0.2.0)
 
 An evidence-governed research prototype extracted from the design and selected code of [Tital](https://github.com/amin076/tital). First application: fundamental financial research. The original film-production repository is not modified.
 
-**Status:** offline workflow and guardrails tested; live adapter implemented but NOT executed against Gemini/Parallel in the build environment. No actual investment conclusions or performance claims. The fixture has entirely fictional data. Not a production platform or trading system.
+**Status:** offline manual and autonomous workflows and guardrails tested; live adapter implemented but NOT executed against Gemini/Parallel in the build environment. No actual investment conclusions or performance claims. The fixture has entirely fictional data. Not a production platform or trading system.
+
+## Autonomous Research Director (new in v0.2)
+
+The director turns an operator-managed watchlist into a persistent research program. It schedules the most important due knowledge gaps across companies, uses the existing evidence pipeline, challenges claims, preserves provisional knowledge and asks a reflection agent for additional unknowns and falsifiable hypotheses. Hypotheses receive their own adversarial research task. It measures new document/claim discovery to adjust source strategy over time; it does **not** retrain itself, publish autonomous final conclusions or trade.
+
+Quick demonstration (no credentials or dependencies, entirely fictional data):
+
+```sh
+npm test
+npm run demo:director -- output/example-director.json
+npm run director -- status output/example-director.json
+```
+
+The demo runs three simulated dates for three invented companies. It persists results, generates a new knowledge gap and hypothesis from contradictory evidence, schedules a hypothesis test on the next simulated day, and retains the counterevidence. Choose a new output filename for each demonstration.
+
+Start a persistent local research job (fixture mode):
+
+```sh
+npm run director -- init output/research.json FIXTURE
+npm run director -- add output/research.json 'Fictional Company' FCO SYNTHETIC
+npm run director -- tick output/research.json
+npm run director -- watch output/research.json 300
+```
+
+`watch` runs due tasks every 300 seconds until stopped. Reopening the same file resumes the portfolio, not a brand new conversation. `status` reports pending claims, due questions, usage and hypotheses; `dossier STATE CO-ID` returns a company's full research memory; `run STATE RUN-ID` returns one attempt and its full provenance. `gap STATE CO-ID 'Question' 'Reason' 5` adds a question. `pause`, `resume`, `company-pause STATE CO-ID`, `company-resume STATE CO-ID` control work between ticks. `configure STATE '{"dailyCalls":20}'` explicitly changes validated resource limits. Human review: `review STATE RUN-ID CLAIM-ID APPROVE|REJECT 'Reviewer' 'Reason'`. Only supported claims can be approved; mixed, contradicted and insufficient claims remain visible.
+
+Live mode is implemented but **not tested against providers**. Follow the Vertex/Parallel setup below, then opt in explicitly:
+
+```sh
+npm run director:live -- init output/live-director.json LIVE --enable-paid-calls '{"dailyCalls":20,"callsPerTask":16,"tasksPerTick":1,"maxSources":2}'
+npm run director:live -- add output/live-director.json 'BHP Group' BHP ASX
+npm run director:live -- tick output/live-director.json
+```
+
+Do not start `watch` in live mode until one paid run has been reviewed and costs verified. The caps count **logical adapter invocations**, not provider-level requests, monetary cost, or tokens. Some upstream MCP calls themselves make more than one provider request.
+
+A private read-only local API lets Tital or a later dashboard inspect status, company dossiers, and findings. Set `TITAL_RESEARCH_API_TOKEN` to a randomly generated secret of at least 32 characters, then run `npm run director:api -- output/research.json 8787`. It binds only to `127.0.0.1`; use a bearer token for `/v1/status`, `/v1/companies/{id}`, `/v1/runs` and `/v1/runs/{id}`. No cloud deployment is included.
+
+**Architecture, algorithms, known limitations and staged GCP deployment plan:** [docs/autonomous-architecture.md](docs/autonomous-architecture.md).
 
 ## What it does
 
@@ -83,7 +122,7 @@ One operator/process must control each state file; there is no concurrent-writer
 - Publication dates are validated; sources dated after the research cutoff are excluded. A date alone is not proof the current version existed at that date.
 - Structural audit is separate from semantic verification. No claim of factual truth, profitability or independent source certification is made.
 
-**Not implemented:** iterative follow-up search after a challenge, statistical hypothesis discovery and out-of-sample testing, commercial feeds/OpenBB, automated document versioning, source-family independence scoring, multiuser auth, persistent database, hosted React interface, model evaluation on real labelled financial claims, production deployment, and live API integration testing. The model-based challenger is advisory; it is not a genuinely independent data source.
+**Not implemented:** quantitative/statistical hypothesis discovery and out-of-sample testing, commercial feeds/OpenBB, automated document versioning, source-family independence scoring, multiuser auth, transactional production database (local durable JSON exists), hosted React interface, model evaluation on real labelled financial claims, production deployment, and live API integration testing. The model-based challenger is advisory; it is not a genuinely independent data source.
 
 ## Files
 

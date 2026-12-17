@@ -1,7 +1,26 @@
 {
-  "name":"tital-research", "version":"0.1.0", "private":true,"type":"module",
-  "engines":{"node":">=22"},
-  "scripts":{"test":"node --test test/*.test.mjs","demo":"node src/demo.mjs","bootstrap":"node scripts/bootstrap.mjs","live":"tsx src/live.ts"},
-  "dependencies":{"@google/adk":"1.6.0","zod":"4.4.3"},
-  "devDependencies":{"tsx":"4.23.10"}
+  "name": "tital-research",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "demo": "node src/demo.mjs",
+    "bootstrap": "node scripts/bootstrap.mjs",
+    "live": "tsx src/live.ts",
+    "director": "node src/director/cli.mjs",
+    "director:live": "tsx src/director/cli.mjs",
+    "demo:director": "node src/director/demo.mjs",
+    "director:api": "node src/director/api.mjs"
+  },
+  "dependencies": {
+    "@google/adk": "1.6.0",
+    "zod": "4.4.3"
+  },
+  "devDependencies": {
+    "tsx": "4.23.10"
+  }
 }

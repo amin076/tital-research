@@ -48,9 +48,11 @@ export async function search(s,agent) {
   }
   required(rows.length>0,'No eligible sources');s.sources=rows;return advance(s,'SOURCE_REVIEW');
 }
-export async function extract(s,agent) {
+export async function extract(s,agent,{onSourceError}={}) {
   stage(s,'EXTRACT');const snapshots=[], evidence=[];
   for(const source of approved(s.sources)) {
+    const beforeSnapshots=snapshots.length, beforeEvidence=evidence.length;
+    try {
     const q=byId(s.questions,source.researchQuestionId);required(q?.status==='APPROVED','Invalid source parent');
     const page=await agent.fetch(source,s);required(page.url===source.url&&str(page.content),'Exact approved URL and non-empty document snapshot required');
     // Reject missing/ambiguous publication dates for point-in-time research.
@@ -62,6 +64,11 @@ export async function extract(s,agent) {
     for(const p of proposals){required(str(p.excerpt)&&normalize(p.excerpt).length>=10&&str(p.interpretation),'Invalid evidence proposal');required(normalize(snapshot.content).includes(normalize(p.excerpt)),'Evidence excerpt absent from fetched document');
       required(['HIGH','MEDIUM','LOW'].includes(p.strength),'Invalid evidence strength');required(p.uncertainty===null||str(p.uncertainty),'Invalid uncertainty');
       evidence.push({id:id('EV'),sourceId:source.id,researchQuestionId:q.id,snapshotId:snapshot.id,excerpt:p.excerpt,interpretation:p.interpretation,strength:p.strength,uncertainty:p.uncertainty,status:'REVIEW_REQUIRED'});}
+    } catch(error) {
+      snapshots.length=beforeSnapshots; evidence.length=beforeEvidence;
+      if(!onSourceError || !onSourceError(error,source)) throw error;
+      pushEvent(s,'SOURCE_SKIPPED',{sourceId:source.id,reason:'Source unavailable or failed grounding/date validation'});
+    }
   }
   required(evidence.length>0,'No grounded evidence');s.snapshots=snapshots;s.evidence=evidence;return advance(s,'EVIDENCE_REVIEW');
 }

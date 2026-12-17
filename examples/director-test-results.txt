@@ -1,0 +1,50 @@
+
+> tital-research@0.2.0 test
+> node --test test/*.test.mjs
+
+✔ complete synthetic workflow supports one claim and rejects one (5.275782ms)
+✔ cannot bypass review gate (0.646828ms)
+✔ no self approval without actor and reason (0.212962ms)
+✔ future source excluded (0.335977ms)
+✔ fetched URL must match exact approved source (0.420215ms)
+✔ unknown publication date rejected (0.296297ms)
+✔ source date conflict rejected (0.331281ms)
+✔ hallucinated quotation rejected (0.401246ms)
+✔ claim cannot cite unknown evidence (0.591554ms)
+✔ verifier cannot invent evidence (1.981844ms)
+✔ contradicted claim cannot be approved (0.428758ms)
+✔ hash alteration fails audit (0.793148ms)
+✔ invalid calendar dates rejected (0.152561ms)
+✔ all rejected findings allowed and reported (0.815392ms)
+✔ local API requires token and exposes summaries without document bodies (72.995295ms)
+✔ policy caps and identity validation (4.303773ms)
+✔ director chooses an unknown task without an operator prompt and never auto-approves claims (14.193648ms)
+✔ round-robin picks multiple companies (3.412386ms)
+✔ director creates follow-up and falsifiable hypothesis, then challenges it independently (2.635713ms)
+✔ identical documents, claims and hypotheses are not new information (4.207668ms)
+✔ malformed reflection cannot create gaps or hypotheses (0.720499ms)
+✔ malformed partial reflection is not partially applied (0.730343ms)
+✔ hypothesis and gap growth capped (0.809994ms)
+✔ daily adapter call ceiling persisted before dispatch; next day can resume (1.609142ms)
+✔ per-task cap and retry delay (0.630683ms)
+✔ failed providers count against budget and do not pollute knowledge (0.379844ms)
+✔ source failure skips only the bad source and preserves grounded evidence (0.47023ms)
+✔ local and numeric source URLs never fetched by the director (0.270339ms)
+✔ unsafe persistence failure stops all subsequent dispatches (0.341696ms)
+✔ paused director and paused company dispatch nothing (0.158439ms)
+✔ storage limit is fail closed, no research silently discarded (0.597753ms)
+✔ cannot run fixture adapter against live data (0.164068ms)
+✔ human review preserves core rules and produces final audited state (2.612357ms)
+✔ strategy explores then favors measured novelty (0.18573ms)
+✔ stale provisional gap becomes due after configured refresh (0.411912ms)
+✔ persistent state survives restart and concurrent writer is rejected (41.352816ms)
+✔ interrupted task is archived and charged usage retained (0.778767ms)
+✔ question normalization deduplicates case and punctuation (0.136977ms)
+ℹ tests 38
+ℹ suites 0
+ℹ pass 38
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 240.632113

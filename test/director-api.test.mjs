@@ -1,0 +1,10 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {mkdtemp,writeFile,rm} from 'node:fs/promises';import {tmpdir} from 'node:os';import {join} from 'node:path';import {once} from 'node:events';
+import {createApi} from '../src/director/api.mjs';import {createDirector,addCompany} from '../src/director/model.mjs';import {tick} from '../src/director/engine.mjs';import {directorFixture} from '../src/director/fixture.mjs';
+test('local API requires token and exposes summaries without document bodies',async()=>{
+ const tmp=await mkdtemp(join(tmpdir(),'tital-api-'));const path=join(tmp,'state.json');const token='fixture-test-token-32-characters-not-production';
+ const t=Date.parse('2025-02-01T00:00:00Z');const s=createDirector({now:t,limits:{tasksPerTick:1}});const c=addCompany(s,{name:'Fictional',ticker:'FAKE',market:'FIXTURE'},t);await tick(s,directorFixture,async()=>{},{clock:()=>t});await writeFile(path,JSON.stringify(s));
+ assert.throws(()=>createApi({path,token:'short'}),/random API token/);const server=createApi({path,token,clock:()=>t});server.listen(0,'127.0.0.1');await once(server,'listening');const base=`http://127.0.0.1:${server.address().port}`,headers={Authorization:`Bearer ${token}`};
+ try{assert.equal((await fetch(`${base}/healthz`)).status,200);assert.equal((await fetch(`${base}/v1/status`)).status,401);assert.equal((await fetch(`${base}/v1/status`,{headers})).status,200);const dossier=await(await fetch(`${base}/v1/companies/${c.id}`,{headers})).json();assert.equal(dossier.mode,'FIXTURE');assert.equal(dossier.company.id,c.id);const r=await(await fetch(`${base}/v1/runs/${s.runs[0].id}`,{headers})).json();assert.equal(r.run.findings.length,2);assert.ok(!('snapshots' in r.run.research));assert.equal((await fetch(`${base}/v1/status`,{method:'POST',headers})).status,405);assert.equal((await fetch(`${base}/v1/unknown`,{headers})).status,404);}
+ finally{server.closeAllConnections();await new Promise(resolve=>server.close(resolve));await rm(tmp,{recursive:true,force:true});}
+});
