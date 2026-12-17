@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en" data-revision="__REVISION__">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tital Research · Evidence review</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f5ee;color:#143931;font:16px/1.55 system-ui}main{max-width:1010px;margin:auto;padding:30px 5vw}header,footer{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #c1cbbf;padding:12px 0;gap:12px;flex-wrap:wrap}header b{font-size:21px}small,label,footer{font:12px monospace;letter-spacing:.06em;text-transform:uppercase}h1{font:clamp(38px,6vw,68px)/1.06 Georgia;max-width:750px;letter-spacing:-.03em;margin:42px 0 24px}section{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:28px 0}article{background:white;border:1px solid #dfe2d9;border-radius:12px;padding:24px}strong{display:block;font:44px Georgia;margin:12px 0}button{background:#143931;color:white;border:none;padding:12px 18px;border-radius:6px;cursor:pointer;font:inherit}button[aria-pressed=true]{color:#143931;background:#c6e7ab}button:focus-visible{outline:3px solid #cb7800}#detail{margin:16px 0 38px;border-left:4px solid #6c9658;padding:8px 18px;min-height:90px}footer{border-top:1px solid #c1cbbf;border-bottom:none}nav{display:flex;gap:8px;flex-wrap:wrap}@media(max-width:600px){section{grid-template-columns:1fr}article{padding:16px}}
+</style>
+<main>
+<header><b>◩ Tital Research</b><small>Synthetic case · no live data</small></header>
+<h1>Did higher sales volume drive revenue growth?</h1>
+<p>Review two fictional disclosures and decide what to investigate next.</p>
+<section><article><small>01 / Company filing</small><strong>100 → 120</strong>Revenue rose 20%. Management attributes the change to higher volume.</article>
+<article><small>02 / Shipment survey</small><strong>0% volume</strong>Units shipped were unchanged. The average selling price rose 20%.</article></section>
+<nav><button aria-pressed="true">Claim</button><button aria-pressed="false">Counterevidence</button><button aria-pressed="false">Follow-up</button></nav>
+<div id="detail" aria-live="polite">Both sources support higher revenue. The explanation for that growth is a separate claim.</div>
+<footer><span>Illustrative evidence review</span><span id="version"></span></footer>
+</main>
+<script>
+const detail=document.querySelector('#detail'),buttons=document.querySelectorAll('button');
+const messages=[detail.textContent,'With the same number of units, a 20% higher price explains the full increase. The volume explanation is challenged.','Compare segment prices and shipments over matching periods. Check whether changes in product mix affected the average price.'];
+buttons.forEach((b,i)=>b.onclick=()=>{buttons.forEach(x=>x.setAttribute('aria-pressed',String(x===b)));detail.textContent=messages[i]});
+document.querySelector('#version').textContent='Build '+document.documentElement.dataset.revision.slice(0,8);
+</script>
+</html>

@@ -14,3 +14,10 @@ jobs:
           terraform -chdir=infra fmt -check
           terraform -chdir=infra init -backend=false
           terraform -chdir=infra validate
+          terraform -chdir=infra test
+      - name: Check deployment scripts and actual image
+        run: |
+          for script in scripts/*.sh; do bash -n "$script"; done
+          docker build -f deploy/v2/Dockerfile -t research-ci .
+          docker run --rm --network none --entrypoint node research-ci --input-type=module -e "import './src/director/firestore.mjs'"
+          node --check scripts/hosting.mjs

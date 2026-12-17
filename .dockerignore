@@ -1,0 +1,9 @@
+**
+!src/
+!src/core.mjs
+!src/director/
+!src/director/firestore.mjs
+!src/director/model.mjs
+!src/director/engine.mjs
+!src/director/coverage.mjs
+!src/director/fixture.mjs
