@@ -1,7 +1,12 @@
 // Conservative structural screen. Distinct publications can still share
 // an upstream source, so passing this screen never certifies independence.
 const fingerprint=text=>text.normalize('NFKC').toLowerCase().replace(/\s+/gu,' ').trim();
-const host=url=>new URL(url).hostname.toLowerCase().replace(/^www\./,'');
+// Group known issuer hosts only. Shared public suffixes do not imply ownership.
+const issuerDomains=['bhp.com'];
+function host(url) {
+  const name=new URL(url).hostname.toLowerCase().replace(/\.$/,'').replace(/^www\./,'');
+  return issuerDomains.find(domain=>name===domain||name.endsWith('.'+domain))??name;
+}
 function distinct(a,b) {
   const left=host(a.url),right=host(b.url);
   if(left===right||left.endsWith('.'+right)||right.endsWith('.'+left))return false;
