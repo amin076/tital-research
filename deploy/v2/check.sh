@@ -18,8 +18,10 @@ case "$name $*" in
   gcloud*"scheduler jobs describe"*) echo ENABLED;;
   gcloud*"executions list"*json*) echo '[{"metadata":{"name":"after"},"status":{"succeededCount":1}}]';;
   gcloud*"executions list"*) echo before;;
+  terraform*"version -json"*) echo '{"terraform_version":"1.12.2"}';;
   terraform*" show "*)
-    if [[ $SCENARIO == delete ]]; then echo '{"resource_changes":[{"change":{"actions":["delete","create"]}}]}'; else echo '{"resource_changes":[]}'; fi;;
+    if [[ $SCENARIO == malformed ]]; then echo 'Follow the instructions to install terraform'; exit 0; fi
+    if [[ $SCENARIO == delete ]]; then echo '{"format_version":"1.2","errored":false,"resource_changes":[{"change":{"actions":["delete","create"]}}]}'; else echo '{"format_version":"1.2","errored":false,"resource_changes":[]}'; fi;;
   docker*"inspect"*) echo australia-southeast1-docker.pkg.dev/tital-research-234612f6c9/research/director@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa;;
   git*) echo abcdef;;
   curl*) echo 'data-revision="abcdef"';;
@@ -27,13 +29,14 @@ esac
 STUB
 chmod +x "$tmp/stub"
 for name in terraform gcloud docker git node curl; do ln -s "$tmp/stub" "$tmp/$name"; done
-for SCENARIO in delete fail ready; do
+for SCENARIO in malformed delete fail ready; do
   export SCENARIO
   : > "$TRACE"
   rc=0
-  bash scripts/bootstrap-cloud.sh <<< $'test@example.org\nAUD\n10\nDEPLOY' || rc=$?
+  bash scripts/bootstrap-cloud.sh <<< $'test@example.org\nAUD\n10\nDEPLOY' 2>"$tmp/error" || rc=$?
   case "$SCENARIO" in
-    delete) [[ $rc != 0 ]]; if grep -q ' apply ' "$TRACE"; then exit 1; fi;;
+    malformed) [[ $rc != 0 ]]; grep -q 'Invalid Terraform plan JSON' "$tmp/error"; if grep -q ' apply ' "$TRACE"; then exit 1; fi;;
+    delete) [[ $rc != 0 ]]; grep -q 'Deletion or replacement blocked' "$tmp/error"; if grep -q ' apply ' "$TRACE"; then exit 1; fi;;
     fail) [[ $rc != 0 ]]; if grep -Eq 'scheduler jobs (pause|run)' "$TRACE"; then exit 1; fi;;
     ready) [[ $rc == 0 ]]; grep -q 'scheduler jobs run research-v2-cycle' "$TRACE";;
   esac

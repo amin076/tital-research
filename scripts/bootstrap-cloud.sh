@@ -6,7 +6,9 @@ P=tital-research-234612f6c9
 R=australia-southeast1
 B=$P-tfstate-v2
 gc(){ gcloud --quiet --project="$P" "$@"; }
-for c in gcloud docker terraform jq openssl node; do command -v "$c" >/dev/null || { echo "Missing $c"; exit 1; }; done
+for c in gcloud docker curl jq openssl node; do command -v "$c" >/dev/null || { echo "Missing $c"; exit 1; }; done
+tf_bin=$(bash scripts/terraform-bin.sh)
+echo "Terraform 1.12.2: $tf_bin"
 docker info >/dev/null
 number=$(gc projects describe "$P" --format='value(projectNumber)')
 [[ "$number" == 891170111945 ]] || { echo "STOP: verify numeric project identifier before WIF setup: $number"; exit 1; }
@@ -28,14 +30,19 @@ if ! gc storage buckets describe "gs://$B" >/dev/null 2>&1; then
 fi
 [[ $(gc storage buckets describe "gs://$B" --raw --format='value(projectNumber)') == "$number" ]]
 gc storage buckets update "gs://$B" --versioning --public-access-prevention --uniform-bucket-level-access
-tf(){ terraform -chdir=infra "$@"; }
+tf(){ "$tf_bin" -chdir=infra "$@"; }
 tf init -input=false -reconfigure -backend-config="bucket=$B" -backend-config=prefix=v2
 tf validate
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 apply(){
  tf plan -input=false -lock-timeout=120s -out="$tmp/plan" "$@"
- tf show -json "$tmp/plan" | jq -e '(.resource_changes|type=="array" or type=="null") and all(.resource_changes[]?; (.change.actions|index("delete"))==null)' >/dev/null || { echo 'Deletion or replacement blocked'; exit 1; }
+ tf show -json "$tmp/plan" > "$tmp/review.json"
+ jq -es 'length==1 and (.[0]|(.format_version|startswith("1.")) and .errored==false and
+    ((.resource_changes//[])|type=="array") and all(.resource_changes[]?; (.change.actions|type=="array" and length>0)))' "$tmp/review.json" >/dev/null 2>&1 ||
+    { echo 'Invalid Terraform plan JSON. Apply stopped before checking deletions.' >&2; exit 1; }
+ jq -e 'all(.resource_changes[]?; (.change.actions|index("delete"))==null)' "$tmp/review.json" >/dev/null ||
+    { echo 'Deletion or replacement blocked' >&2; exit 1; }
  tf apply -input=false -lock-timeout=120s "$tmp/plan"
 }
 apply -target=google_artifact_registry_repository.images -target=google_secret_manager_secret.integrity
