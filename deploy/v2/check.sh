@@ -11,6 +11,10 @@ echo "$name $*" >> "$TRACE"
 case "$name $*" in
   gcloud*"projects describe"*billingEnabled*) echo True;;
   gcloud*"projects describe"*|gcloud*"storage buckets describe"*) echo 891170111945;;
+  gcloud*"builds submit"*)
+    [[ -f "$5/Dockerfile" && -f "$5/src/director/firestore.mjs" && $(find "$5" -type f | wc -l) == 7 ]] || exit 17
+    [[ $SCENARIO != network ]] || exit 18;;
+  gcloud*"artifacts docker images describe"*) echo sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa;;
   gcloud*"secrets versions list"*) echo 1;;
   gcloud*"secrets versions describe"*) echo ENABLED;;
   gcloud*"--args=smoke"*) [[ $SCENARIO != fail ]] || exit 25;;
@@ -29,7 +33,7 @@ esac
 STUB
 chmod +x "$tmp/stub"
 for name in terraform gcloud docker git node curl; do ln -s "$tmp/stub" "$tmp/$name"; done
-for SCENARIO in malformed delete fail ready; do
+for SCENARIO in malformed delete network fail ready; do
   export SCENARIO
   : > "$TRACE"
   rc=0
@@ -37,7 +41,8 @@ for SCENARIO in malformed delete fail ready; do
   case "$SCENARIO" in
     malformed) [[ $rc != 0 ]]; grep -q 'Invalid Terraform plan JSON' "$tmp/error"; if grep -q ' apply ' "$TRACE"; then exit 1; fi;;
     delete) [[ $rc != 0 ]]; grep -q 'Deletion or replacement blocked' "$tmp/error"; if grep -q ' apply ' "$TRACE"; then exit 1; fi;;
+    network) [[ $rc != 0 ]]; if grep -Eq 'run jobs update|scheduler jobs run|artifacts docker images describe' "$TRACE"; then exit 1; fi;;
     fail) [[ $rc != 0 ]]; if grep -Eq 'scheduler jobs (pause|run)' "$TRACE"; then exit 1; fi;;
-    ready) [[ $rc == 0 ]]; grep -q 'scheduler jobs run research-v2-cycle' "$TRACE";;
+    ready) [[ $rc == 0 ]]; grep -q "builds submit" "$TRACE"; if grep -q "docker push" "$TRACE"; then exit 1; fi; grep -q 'scheduler jobs run research-v2-cycle' "$TRACE";;
   esac
 done

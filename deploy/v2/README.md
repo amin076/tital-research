@@ -1,6 +1,6 @@
 # Research pilot on Google Cloud
 
-Use an authenticated Cloud Shell checkout of this revision. Inspect the Terraform plan output and use a project administrator with permissions to manage project IAM, Firebase, services and billing budgets. Accept the Firebase terms in the console if this account has never done so. The bootstrap requires Bash, Terraform 1.10–1.x, Docker, Node 22+, jq, OpenSSL and gcloud. It checks project ID, expected number, billing and application default credentials before changes.
+Use an authenticated Cloud Shell checkout of this revision. Inspect the Terraform plan output and use a project administrator with permissions to manage project IAM, Firebase, services and billing budgets. Accept the Firebase terms in the console if this account has never done so. The bootstrap requires Bash, Terraform 1.10–1.x, Node 22+, jq, OpenSSL and gcloud. It checks project ID, expected number, billing and application default credentials before changes.
 
     bash scripts/bootstrap-cloud.sh
 
@@ -21,3 +21,5 @@ After successful bootstrap, merge the reviewed PR into main. Only the named rele
     gcloud scheduler jobs resume research-v2-cycle --project=tital-research-234612f6c9 --location=australia-southeast1
 
 Pausing does not cancel in-flight jobs or eliminate storage charges. The absence alert can fire during an intentional pause. If bootstrap fails, inspect both timers before retrying. Run the same command from the same revision after correcting billing, IAM propagation or API errors. Never rerun the old project creation script.
+
+Bootstrap builds the seven-file runtime context with regional Cloud Build. The default build identity needs permission to write to the research repository and read the staging bucket. A failed submission stops deployment. GitHub releases still build directly on the GitHub runner.

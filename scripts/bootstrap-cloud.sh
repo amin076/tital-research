@@ -6,10 +6,9 @@ P=tital-research-234612f6c9
 R=australia-southeast1
 B=$P-tfstate-v2
 gc(){ gcloud --quiet --project="$P" "$@"; }
-for c in gcloud docker curl jq openssl node; do command -v "$c" >/dev/null || { echo "Missing $c"; exit 1; }; done
+for c in gcloud curl jq openssl node; do command -v "$c" >/dev/null || { echo "Missing $c"; exit 1; }; done
 tf_bin=$(bash scripts/terraform-bin.sh)
 echo "Terraform 1.12.2: $tf_bin"
-docker info >/dev/null
 number=$(gc projects describe "$P" --format='value(projectNumber)')
 [[ "$number" == 891170111945 ]] || { echo "STOP: verify numeric project identifier before WIF setup: $number"; exit 1; }
 [[ $(gc billing projects describe "$P" --format='value(billingEnabled)') =~ ^(True|true)$ ]] || { echo 'Billing unavailable'; exit 1; }
@@ -51,7 +50,7 @@ if [[ -z $versions ]]; then
  openssl rand -hex 32 | gc secrets versions add research-integrity --data-file=-
 fi
 [[ $(gc secrets versions describe 1 --secret=research-integrity --format='value(state)') == ENABLED ]]
-TF_VAR_image=$(bash scripts/release.sh build)
+TF_VAR_image=$(bash scripts/release.sh cloud-build)
 export TF_VAR_image
 export TF_VAR_paused=true
 apply

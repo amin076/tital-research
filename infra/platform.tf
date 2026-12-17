@@ -4,7 +4,7 @@ locals {
   job      = "research-v2"
   registry = "research"
   site     = "${local.project}-ui"
-  api      = toset(["iam", "iamcredentials", "sts", "serviceusage", "cloudresourcemanager", "artifactregistry", "run", "firestore", "firebase", "firebasehosting", "storage", "cloudscheduler", "secretmanager", "monitoring", "logging", "billingbudgets"])
+  api      = toset(["iam", "iamcredentials", "sts", "serviceusage", "cloudresourcemanager", "artifactregistry", "cloudbuild", "run", "firestore", "firebase", "firebasehosting", "storage", "cloudscheduler", "secretmanager", "monitoring", "logging", "billingbudgets"])
 }
 provider "google" {
   project = local.project
