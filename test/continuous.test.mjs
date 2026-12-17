@@ -129,3 +129,25 @@ test('rejection preserves provider cooldown, approval does not invalidate a hypo
   assert.equal(gap.dueAt,due);
   assert.equal(h.status,'NEEDS_RETEST');
 });
+
+test('BHP sibling hosts keep the gap on the unresolved schedule after restart',async t=>{
+  // Synthetic documents only. Exercise host attribution, not financial facts.
+  const path=await database(t);
+  const originals=await directorFixture.search();
+  const docs=await Promise.all(originals.map(async (src,i)=>({
+    ...await directorFixture.fetch(src),
+    url:i?'https://news.bhp.com/survey':'https://reports.bhp.com/filing'
+  })));
+  const adapter={...directorFixture,
+    search:async()=>docs.map(({url,title,publishDate})=>({url,title,publishDate})),
+    fetch:async src=>docs.find(d=>d.url===src.url),
+    claims:async (...args)=>(await directorFixture.claims(...args)).slice(0,1)
+  };
+  await withStore(path,(s,save)=>tick(s,adapter,save,{clock:()=>start}));
+  await withStore(path,async s=>{
+    const gap=s.companies[0].gaps.find(g=>g.lastCoverage);
+    assert.equal(gap.lastCoverage.claims[0].reason,'POSSIBLE_REPUBLICATION');
+    assert.equal(gap.status,'PARTIAL');
+    assert.equal(Date.parse(gap.dueAt),start+s.policy.unresolvedDays*DAY);
+  });
+});
