@@ -20,5 +20,6 @@ jobs:
           for script in scripts/*.sh; do bash -n "$script"; done
           docker build -f deploy/v2/Dockerfile -t research-ci .
           docker run --rm --network none --entrypoint node research-ci --input-type=module -e "import './src/director/firestore.mjs'"
+          bash scripts/release.sh check-image
           node --check scripts/hosting.mjs
           bash deploy/v2/check.sh

@@ -14,15 +14,45 @@ build(){
   docker push "$tag" >&2
   docker inspect --format='{{index .RepoDigests 0}}' "$tag"
 }
-cloud_build() (
-  set -euo pipefail
-  context=$(mktemp -d)
-  trap 'rm -rf "$context"' EXIT
+stage(){
+  local context=$1
   # Stage only the runtime allowlist, never Terraform state or credentials.
   mkdir -p "$context/src/director"
   cp deploy/v2/Dockerfile "$context/Dockerfile"
   cp src/core.mjs "$context/src/"
   cp src/director/{firestore,model,engine,coverage,fixture}.mjs "$context/src/director/"
+  chmod 0755 "$context/src" "$context/src/director"
+  chmod 0644 "$context/Dockerfile" "$context/src/"*.mjs "$context/src/director/"*.mjs
+}
+check_image() (
+  set -euo pipefail
+  umask 077
+  context=$(mktemp -d)
+  trap 'rm -rf "$context"' EXIT
+  stage "$context"
+  [[ $(stat -c %a "$context/src/director/firestore.mjs") == 644 ]]
+  # Reproduce the old restricted archive, including a negative control.
+  chmod 0600 "$context/src/director/"*.mjs "$context/src/core.mjs"
+  chmod 0700 "$context/src" "$context/src/director"
+  sed '/^RUN chmod /d; /^RUN node /d' "$context/Dockerfile" | docker build -f - -t research-before "$context"
+  if docker run --rm --network none research-before init > "$context/pre.log" 2>&1; then
+    echo 'Expected old image to fail'; exit 1
+  fi
+  grep -F "EACCES: permission denied, open '/app/src/director/firestore.mjs'" "$context/pre.log"
+  rm "$context/pre.log"
+  docker build --network none -t research-after "$context"
+  docker run --rm --network none --entrypoint node research-after --input-type=module -e "
+    import {accessSync,constants} from 'node:fs';
+    if(process.getuid()===0) throw Error('unexpected root');
+    await import('./src/director/firestore.mjs');
+    try {accessSync('./src/director/firestore.mjs',constants.W_OK);throw Error('writable source')} catch(e){if(e.code!=='EACCES')throw e}
+    console.log('Runtime import OK, source not writable, uid='+process.getuid())"
+)
+cloud_build() (
+  set -euo pipefail
+  context=$(mktemp -d)
+  trap 'rm -rf "$context"' EXIT
+  stage "$context"
   tag="$IMAGE:$(git rev-parse --short=12 HEAD)-$(date +%s)-$RANDOM"
   echo "Building remotely in $R: $tag" >&2
   gc builds submit "$context" --region="$R" --tag="$tag" --timeout=900s >&2
@@ -45,6 +75,7 @@ publish(){
   curl --fail --silent --show-error --retry 6 --retry-all-errors --max-time 20 "https://$P-ui.web.app/?release=$(git rev-parse HEAD)" | grep -F "data-revision=\"$(git rev-parse HEAD)\"" >/dev/null
 }
 case "${1:-}" in
+ check-image) check_image ;;
  cloud-build) cloud_build ;;
  build) build ;;
  init) runjob init; runjob tick; runjob smoke; publish ;;
