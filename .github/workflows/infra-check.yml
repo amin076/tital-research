@@ -21,3 +21,4 @@ jobs:
           docker build -f deploy/v2/Dockerfile -t research-ci .
           docker run --rm --network none --entrypoint node research-ci --input-type=module -e "import './src/director/firestore.mjs'"
           node --check scripts/hosting.mjs
+          bash deploy/v2/check.sh

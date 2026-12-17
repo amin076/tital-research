@@ -36,7 +36,7 @@ resource "google_artifact_registry_repository_iam_member" "push" {
   member     = "serviceAccount:${google_service_account.identity["research-cd"].email}"
 }
 resource "google_project_iam_member" "release" {
-  for_each = toset(["roles/firebasehosting.admin", "roles/serviceusage.serviceUsageConsumer", "roles/logging.viewer", "roles/run.viewer"])
+  for_each = toset(["roles/firebasehosting.admin", "roles/serviceusage.serviceUsageConsumer", "roles/run.viewer"])
   project  = local.project
   role     = each.key
   member   = "serviceAccount:${google_service_account.identity["research-cd"].email}"

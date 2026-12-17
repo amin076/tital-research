@@ -19,7 +19,7 @@ read -rp 'Billing currency code (e.g. AUD): ' TF_VAR_currency
 read -rp 'Monthly alert amount in that currency (integer, not a spending cap): ' TF_VAR_budget
 [[ $TF_VAR_email == *@*.* && $TF_VAR_currency =~ ^[A-Z]{3}$ && $TF_VAR_budget =~ ^[1-9][0-9]*$ ]] || { echo 'Invalid inputs'; exit 1; }
 export TF_VAR_email TF_VAR_currency TF_VAR_budget
-echo 'Before switching timers the existing tital-cycle schedule, if active, will be paused. Old data is retained.'
+echo 'After verification the existing tital-cycle schedule, if active, will be paused. Old data is retained.'
 read -rp 'Type DEPLOY to apply: ' confirm
 [[ $confirm == DEPLOY ]] || { echo 'Cancelled'; exit 1; }
 gc services enable serviceusage.googleapis.com cloudresourcemanager.googleapis.com storage.googleapis.com
@@ -35,7 +35,7 @@ tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 apply(){
  tf plan -input=false -lock-timeout=120s -out="$tmp/plan" "$@"
- tf show -json "$tmp/plan" | jq -e 'all(.resource_changes[]?; (.change.actions|index("delete"))==null)' >/dev/null || { echo 'Deletion or replacement blocked'; exit 1; }
+ tf show -json "$tmp/plan" | jq -e '(.resource_changes|type=="array" or type=="null") and all(.resource_changes[]?; (.change.actions|index("delete"))==null)' >/dev/null || { echo 'Deletion or replacement blocked'; exit 1; }
  tf apply -input=false -lock-timeout=120s "$tmp/plan"
 }
 apply -target=google_artifact_registry_repository.images -target=google_secret_manager_secret.integrity
@@ -51,10 +51,6 @@ apply
 # Re-running bootstrap also updates the digest because Terraform ignores CD image changes.
 gc run jobs update research-v2 --region="$R" --image="$TF_VAR_image"
 bash scripts/release.sh init
-legacy=$(gc scheduler jobs list --location="$R" --format=json | jq -r '.[]|select(.name|endswith("/jobs/tital-cycle"))|.state')
-if [[ $legacy == ENABLED ]]; then
- gc scheduler jobs pause tital-cycle --location="$R"
-fi
 export TF_VAR_paused=false
 apply
 [[ $(gc scheduler jobs describe research-v2-cycle --location="$R" --format='value(state)') == ENABLED ]]
@@ -63,3 +59,7 @@ export PREVIOUS_EXECUTION
 gc scheduler jobs run research-v2-cycle --location="$R"
 echo "Dispatch requested. Checking results."
 bash scripts/verify.sh
+legacy=$(gc scheduler jobs list --location="$R" --format=json | jq -r '.[]|select(.name|endswith("/jobs/tital-cycle"))|.state')
+if [[ $legacy == ENABLED ]]; then
+ gc scheduler jobs pause tital-cycle --location="$R"
+fi

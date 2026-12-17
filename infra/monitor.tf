@@ -58,3 +58,21 @@ resource "google_monitoring_alert_policy" "failed" {
   }
   notification_channels = [google_monitoring_notification_channel.email.name]
 }
+
+resource "google_monitoring_alert_policy" "silent" {
+  display_name = "No research execution for 20 minutes"
+  combiner     = "OR"
+  conditions {
+    display_name = "Missing completion signal"
+    condition_absent {
+      filter   = "resource.type = \"cloud_run_job\" AND resource.labels.job_name = \"${local.job}\" AND metric.type = \"run.googleapis.com/job/completed_execution_count\""
+      duration = "1200s"
+      aggregations {
+        alignment_period     = "300s"
+        per_series_aligner   = "ALIGN_SUM"
+        cross_series_reducer = "REDUCE_SUM"
+      }
+    }
+  }
+  notification_channels = [google_monitoring_notification_channel.email.name]
+}
