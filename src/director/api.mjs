@@ -19,7 +19,7 @@ export function createApi({path,token,clock=Date.now}){
     if(!timingSafeEqual(digest(req.headers.authorization??''),expected)){json(401,{error:'Unauthorized'});return;}
     if(req.method!=='GET'){json(405,{error:'Read-only API'});return;}
     try{
-      const state=validateState(JSON.parse(await readFile(path,'utf8')));
+      const state=validateState(path.endsWith('.sqlite')?(await import('./sqlite.mjs')).readSnapshot(path,route):JSON.parse(await readFile(path,'utf8')));
       if(route==='/v1/status'){json(200,status(state,clock()));return;}
       if(route==='/v1/runs'){json(200,{mode:state.mode,runs:state.runs.map(r=>({id:r.id,companyId:r.companyId,gapId:r.gapId,strategy:r.strategy,status:r.status,calls:r.calls,startedAt:r.startedAt,finishedAt:r.finishedAt}))});return;}
       const c=route.match(/^\/v1\/companies\/(CO-[0-9a-f-]+)$/);

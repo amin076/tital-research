@@ -62,6 +62,14 @@ function hostStats(company,host){
   if(!Object.hasOwn(company.sources,host))Object.defineProperty(company.sources,host,{value:{snapshots:0,skipped:0},enumerable:true,writable:true,configurable:true});
   return company.sources[host];
 }
+function refresh(entry) {
+    const active=entry.observations.filter(x=>x.humanStatus!=='REJECTED');
+    if(!active.length){entry.status='REJECTED';return;}
+    const seen=new Set(active.map(x=>x.verdict));
+    entry.status=seen.has('MIXED')||(seen.has('SUPPORTED')&&seen.has('CONTRADICTED'))?'CONTESTED':seen.has('CONTRADICTED')?'CHALLENGED':seen.has('SUPPORTED')?'PROVISIONAL':'INSUFFICIENT';
+}
+// Preserve financial punctuation, currencies, units and signs.
+export const claimKey=text=>text.normalize('NFC').trim().replace(/\s+/gu,' ');
 function learn(company,run) {
   let novelDocuments=0,novelClaims=0;
   for(const doc of run.research.snapshots){
@@ -73,12 +81,11 @@ function learn(company,run) {
     const host=sourceHost(src.url);const st=hostStats(company,host);st.skipped++;
   }
   for(const finding of run.findings){
-    const key=norm(finding.text); if(!key)continue;
-    let entry=company.knowledge.find(k=>k.key===key);
+    const key=claimKey(finding.text); if(!key)continue;
+    let entry=company.knowledge.find(k=>claimKey(k.text)===key);
     if(!entry){entry={key,text:finding.text,observations:[],status:'PROVISIONAL'};company.knowledge.push(entry);novelClaims++;}
     entry.observations.push({runId:run.id,claimId:finding.claimId,verdict:finding.verdict,asOf:run.research.asOf});
-    const seen=new Set(entry.observations.map(x=>x.verdict));
-    entry.status=seen.has('MIXED')||(seen.has('SUPPORTED')&&seen.has('CONTRADICTED'))?'CONTESTED':seen.has('CONTRADICTED')?'CHALLENGED':seen.has('SUPPORTED')?'PROVISIONAL':'INSUFFICIENT';
+    refresh(entry);
   }
   const stat=company.strategies[run.strategy];stat.novelDocuments+=novelDocuments;stat.novelClaims+=novelClaims;
   return {novelDocuments,novelClaims};
@@ -112,7 +119,7 @@ function reflect(state,company,gap,run,payload,now) {
   // Hypothesis test gaps are reserved first, so every admitted hypothesis has a task.
   for(const h of proposedHypotheses){
     if(company.hypotheses.length>=state.policy.maxHypothesesPerCompany)break;
-    const key=norm(h.statement);if(company.hypotheses.some(x=>x.key===key))continue;
+    const key=claimKey(h.statement);if(company.hypotheses.some(x=>claimKey(x.statement)===key))continue;
     const hypothesis={id:id('HYP'),key,...h,originRunId:run.id,status:'UNTESTED',assessments:[],createdAt:iso(now)};
     const test=addGap(state,company,{question:h.question,reason:`Test falsifiable hypothesis: ${h.statement}`.slice(0,500),importance:5,origin:'HYPOTHESIS',parentRunId:run.id,basedOnClaimIds:h.basedOnClaimIds,hypothesisId:hypothesis.id,dueAt:now+state.policy.minGapDays*DAY},now);
     if(!test)continue;hypothesis.gapId=test.id;company.hypotheses.push(hypothesis);hypotheses++;gaps++;
@@ -124,7 +131,7 @@ function reflectionInput(company,gap,run,limit) {
   return {company:{name:company.name,ticker:company.ticker,market:company.market},question:gap.question,asOf:run.research.asOf,maxItems:limit,
     findings:run.findings.map(f=>({claimId:f.claimId,text:f.text,verdict:f.verdict,reason:f.reason,uncertainty:f.uncertainty,citations:f.citations.map(c=>({url:c.url,excerpt:c.excerpt.slice(0,1000),role:c.role,publishDate:c.publishDate}))})),
     existingGaps:company.gaps.map(g=>({question:g.question,status:g.status})),existingHypotheses:company.hypotheses.map(h=>({statement:h.statement,status:h.status})),
-    priorKnowledge:company.knowledge.slice(-20).map(k=>({text:k.text,status:k.status}))};
+    priorKnowledge:company.knowledge.filter(k=>k.status!=='REJECTED').slice(-20).map(k=>({text:k.text,status:k.status}))};
 }
 async function execute(s,company,gap,run,adapter,save,clock) {
   const {subject,objective,hypothesis}=contextFor(s,company,gap);
@@ -229,12 +236,17 @@ export function humanReview(s,runId,claimId,decision,actor,reason,now=Date.now()
   if(actor.toLowerCase().includes('director-policy'))throw new Error('Human reviewer required');
   core.review(run.research,claimId,decision,actor,reason);finding.humanStatus=decision==='APPROVE'?'APPROVED':'REJECTED';finding.humanReview={actor,reason,at:iso(now)};
   if(run.findings.every(f=>f.humanStatus!=='PENDING')){core.continueGate(run.research);core.report(run.research);run.status='REVIEWED';}
+  const company=s.companies.find(c=>c.id===run.companyId);
+  for(const entry of company.knowledge){
+    const obs=entry.observations.find(o=>o.runId===runId&&o.claimId===claimId);
+    if(obs){obs.humanStatus=finding.humanStatus;refresh(entry);}
+  }
   event(s,'HUMAN_REVIEW',{runId,claimId,decision},now);return run;
 }
 export function status(s,now=Date.now()){
   validateState(s);
-  return {mode:s.mode,paused:s.paused,usageToday:s.usage[day(now)]?.calls??0,dailyCallLimit:s.policy.dailyCalls,runs:s.runs.length,storageLimit:s.policy.maxRuns,
+  return {mode:s.mode,paused:s.paused,usageToday:s.usage[day(now)]?.calls??0,dailyCallLimit:s.policy.dailyCalls,runs:s.runs.length+(s.archivedRuns??0),archivedRuns:s.archivedRuns??0,storageLimit:s.policy.maxRuns,
     companies:s.companies.map(c=>({id:c.id,company:`${c.market}:${c.ticker}`,name:c.name,active:c.active,knowledge:c.knowledge.length,documents:c.documentHashes.length,
       gaps:c.gaps.reduce((a,g)=>(a[g.status]=(a[g.status]??0)+1,a),{}),due:c.active?c.gaps.filter(g=>Date.parse(g.dueAt)<=now).length:0,hypotheses:c.hypotheses.map(h=>({id:h.id,statement:h.statement,status:h.status})),strategies:c.strategies})),
-    pendingHumanClaims:s.runs.reduce((n,r)=>n+(r.status==='AWAITING_HUMAN_REVIEW'?(r.findings??[]).filter(f=>f.humanStatus==='PENDING').length:0),0)};
+    pendingHumanClaims:(s.archivedPending??0)+s.runs.reduce((n,r)=>n+(r.status==='AWAITING_HUMAN_REVIEW'?(r.findings??[]).filter(f=>f.humanStatus==='PENDING').length:0),0)};
 }

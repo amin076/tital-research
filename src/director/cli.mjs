@@ -17,7 +17,12 @@ async function main(){
   if(command==='watch'){
     const seconds=Number(args[0]??300);if(!Number.isInteger(seconds)||seconds<5||seconds>86400)throw new Error('Watch interval must be 5–86400 seconds');
     let stop=false;const stopWatch=()=>{stop=true;};process.once('SIGINT',stopWatch);process.once('SIGTERM',stopWatch);
-    while(!stop){print(await once());for(let i=0;i<seconds&&!stop;i++)await sleep(1000);}
+    while(!stop){try { print(await once()); }
+      catch(e) {
+        if(e.errcode!==5)throw e;
+        print({reason:'WRITER_BUSY'});
+      }
+      for(let i=0;i<seconds&&!stop;i++)await sleep(1000);}
     return;
   }
   if(command==='tick'){print(await once());return;}
@@ -42,6 +47,6 @@ async function main(){
     else if(command==='review'){const r=humanReview(s,args[0],args[1],args[2],args[3],args[4]);print({id:r.id,status:r.status,findings:r.findings});}
     else throw new Error(usage);
     await save(s);
-  });
+  }, ['review','run'].includes(command)?args[0]:undefined);
 }
 main().catch(e=>{console.error(e instanceof Error?e.message:String(e));process.exitCode=1;});

@@ -1,0 +1,15 @@
+[Unit]
+Description=Tital Research single-host director cycle
+
+[Service]
+Type=oneshot
+DynamicUser=yes
+StateDirectory=tital-director
+WorkingDirectory=/opt/tital-research
+UMask=0077
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+TimeoutStartSec=15min
+ExecStart=/usr/bin/env node src/director/cli.mjs tick /var/lib/tital-director/research.sqlite

@@ -1,0 +1,10 @@
+[Unit]
+Description=Check due research five minutes after each completed cycle
+
+[Timer]
+OnBootSec=1min
+OnUnitInactiveSec=5min
+AccuracySec=10s
+
+[Install]
+WantedBy=timers.target

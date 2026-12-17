@@ -4,7 +4,11 @@ import { randomUUID } from 'node:crypto';
 
 // One durable local writer. The lock is deliberately not stolen automatically:
 // a sleeping worker may still be alive and make paid requests.
-export async function withStore(path, fn) {
+export async function withStore(path, fn, runId) {
+  if(path.endsWith('.sqlite')) {
+    const {withDatabase}=await import('./sqlite.mjs');
+    return withDatabase(path,fn,runId);
+  }
   path = resolve(path);
   await mkdir(dirname(path), { recursive: true, mode: 0o700 });
   const lock = `${path}.lock`;
