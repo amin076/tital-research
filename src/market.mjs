@@ -122,7 +122,7 @@ export async function scheduled(force=false){
  async reserve(day){
    return (await call('marketReservations/'+day+'?currentDocument.exists=false',{day})).ok},
  async save(data){await call(path+'?'+precondition,data)}
- },token,Date.now(),marketInput);
+ },token,Date.now(),(await import("./feeds.mjs")).connected);
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
  const snap=await collect();

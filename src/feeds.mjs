@@ -1,0 +1,71 @@
+import {get,indicators,reason,submission,benchmark} from './sources.mjs';
+import {issuers,extract} from './market.mjs';
+import {discover} from './evidence.mjs';
+import {extraFacts} from './priority.mjs';
+import {readFile} from 'node:fs/promises';
+const mirror='https://raw.githubusercontent.com/amin076/tital-research/market-data/annual.json';
+export async function filings(request=fetch){
+ const rows={};
+ for(const [ticker,cik] of Object.entries(issuers)){
+  const row=rows[ticker]={};
+  if(Object.values(rows).some(x=>['HTTP 403','HTTP 429'].includes(x.error)||['HTTP 403','HTTP 429'].includes(x.noticeError))){row.error='DEFERRED';continue}
+  try{
+   const raw=JSON.parse(await get('https://data.sec.gov/api/xbrl/companyfacts/CIK'+cik+'.json',request,11000));
+   const c=extract(ticker,raw);
+   row.company=c;row.observations=discover(c,raw);row.extra=extraFacts(c,raw);
+   row.checked=new Date().toISOString();
+  }catch(e){row.error=reason(e)}
+  if(['HTTP 403','HTTP 429'].includes(row.error))continue;
+  await new Promise(resolve=>setTimeout(resolve,250));
+  try{
+   row.notices=submission(JSON.parse(await get('https://data.sec.gov/submissions/CIK'+cik+'.json',request,8000)),cik);
+   row.noticesChecked=new Date().toISOString();
+  }catch(e){row.noticeError=reason(e)}
+  await new Promise(resolve=>setTimeout(resolve,250));
+ }
+ return rows;
+}
+function valid(x,ticker){
+ const c=x?.company;
+ return c?.ticker===ticker&&c.cik===issuers[ticker]&&/^\d{10}-\d\d-\d{6}$/.test(c.accn)&&
+ /^\d{4}-\d\d-\d\d$/.test(c.filed)&&c.filed<=new Date().toISOString().slice(0,10)&&
+ Number.isFinite(Date.parse(x.checked))&&Date.parse(x.checked)<=Date.now()+60000&&c.years?.length===2&&
+ c.years.every(y=>y.values?.length===3&&y.values.every(Number.isFinite)&&Date.parse(y.start)<Date.parse(y.end)&&y.end<=c.filed)&&
+ [x.extra,x.observations].every(p=>p?.accn===c.accn&&p.cik===c.cik);
+}
+function cached(data,ticker){
+ const company=data?.companies?.find(c=>c.ticker===ticker);
+ if(!company)return null;
+ const info=data.origins?.[ticker];
+ return {company,checked:info?.checked??data.checked,observations:data.observations?.[ticker],extra:data.extra?.[ticker],notices:info?.notices,noticesChecked:info?.noticesChecked};
+}
+export function combine(old,saved,direct,relay,attempted){
+ const companies=[],origins={},observations={},extra={};
+ for(const ticker of Object.keys(issuers)){
+  const records=[['SEC',direct[ticker]],['GITHUB',relay[ticker]],['CACHE',cached(old,ticker)],['CACHE',cached(saved,ticker)]];
+  const candidates=records.filter(([,x])=>valid(x,ticker)).sort(([,a],[,b])=>b.company.years[1].end.localeCompare(a.company.years[1].end)||b.company.filed.localeCompare(a.company.filed)||Date.parse(b.checked)-Date.parse(a.checked));
+  if(!candidates.length)throw Error('Missing '+ticker);
+  const [route,x]=candidates[0];
+  const recent=records.filter(([,r])=>r?.notices?.length&&Date.parse(r.noticesChecked)<=Date.now()+60000).sort(([,a],[,b])=>Date.parse(b.noticesChecked)-Date.parse(a.noticesChecked))[0];
+  companies.push(x.company);observations[ticker]=x.observations;extra[ticker]=x.extra;
+  origins[ticker]={route,checked:x.checked,direct:direct[ticker]?.error||'OK',notices:recent?.[1].notices,noticesChecked:recent?.[1].noticesChecked,noticeRoute:recent?.[0],noticeError:direct[ticker]?.noticeError};
+ }
+ const values=Object.values(origins);
+ const source=values.every(r=>r.route==='SEC')?'SEC':values.some(r=>r.route==='CACHE')?'CACHE':'RELAY';
+ return {companies,observations,extra,origins,source,attempted,checked:values.map(x=>x.checked).sort()[0],sourceStatus:values.find(x=>x.direct!=='OK')?.direct};
+}
+export async function connected(old){
+ const saved=JSON.parse(await readFile(new URL('../web/market.json',import.meta.url),'utf8'));
+ const attempted=new Date().toISOString();
+ const [direct,context]=await Promise.all([filings(),indicators(old?.context??saved.context)]);
+ let relay={},relayStatus='NOT_NEEDED';
+ if(Object.values(direct).some(x=>x.error||x.noticeError)){
+  try{
+   const bundle=JSON.parse(await get(mirror,fetch,12000));
+   if(bundle.version!==1||!(Date.parse(bundle.created)<=Date.now()+60000)||Date.now()-Date.parse(bundle.created)>48*3600000)throw Error('INVALID');
+   relay=bundle.rows;relayStatus='OK';
+  }catch(e){relayStatus=reason(e)}
+ }
+ const result=combine(old,saved,direct,relay,attempted);
+ return {...result,context,relayStatus,benchmarks:Object.fromEntries(result.companies.map(c=>[c.ticker,benchmark(c,context)]))};
+}

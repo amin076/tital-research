@@ -21,7 +21,7 @@ stage(){
   mkdir -p "$context/web"
   cp web/market.json "$context/web/"
   cp deploy/v2/Dockerfile "$context/Dockerfile"
-  cp src/core.mjs src/market.mjs src/evidence.mjs src/priority.mjs "$context/src/"
+  cp src/core.mjs src/market.mjs src/evidence.mjs src/priority.mjs src/feeds.mjs src/sources.mjs "$context/src/"
   cp src/director/{firestore,model,engine,coverage,fixture}.mjs "$context/src/director/"
   chmod 0755 "$context/src" "$context/src/director"
   chmod 0644 "$context/Dockerfile" "$context/src/"*.mjs "$context/src/director/"*.mjs

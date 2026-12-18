@@ -12,3 +12,5 @@
 !web/market.json
 !src/evidence.mjs
 !src/priority.mjs
+!src/feeds.mjs
+!src/sources.mjs

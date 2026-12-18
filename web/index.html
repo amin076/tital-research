@@ -4,6 +4,7 @@
 *{box-sizing:border-box}body{margin:0;background:#f4f5ef;color:#16382e;font:16px/1.5 system-ui}main{max-width:1120px;margin:auto;padding:24px 4%}header,nav,.line{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between}header{padding-bottom:18px;border-bottom:1px solid #c9d4c9}h1,h2{font:normal clamp(32px,4.4vw,58px)/1.1 Georgia;margin:24px 0 10px}h2{font-size:27px;margin:6px 0 10px}p{margin:8px 0 16px}small,footer{font-size:13px;color:#456458}button{font:inherit;color:inherit;cursor:pointer;padding:9px 16px;border:1px solid #bdccbf;background:white;border-radius:9px}button[aria-pressed=true]{background:#123f32;color:white}nav{justify-content:flex-start;margin:22px 0}section{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}article,aside{padding:20px;border:1px solid #dae0d8;border-radius:15px;background:white}strong{display:block;font:38px Georgia;margin:10px 0}b{font-weight:650}em{font-style:normal;background:#e0f5df;color:#135938;border-radius:5px;padding:2px 7px}.down{color:#943b17;background:#ffeadf}aside{margin:18px 0;background:#103d33;color:white}aside small{color:#bbdfc4}a{color:#116c53}footer{margin:20px 0}#status{font-size:13px}i{display:block;background:#abc4ba;height:8px;margin:8px 0;border-radius:3px}i:last-child{background:#197456}#name{font-weight:bold} @media(max-width:700px){section{grid-template-columns:1fr}strong{font-size:30px}article{padding:14px}}
 #review{margin:18px 0;padding:22px;background:white;border-radius:16px;border:1px solid #dae0d8}#review h3{font-size:16px;margin-bottom:6px}#review p{margin-top:4px}.result{border-top:1px solid #ddd;padding:12px 0;display:grid;grid-template-columns:110px 1fr;gap:8px}.result small{grid-column:2}details{overflow-wrap:anywhere;color:#456458;font-size:14px}summary{cursor:pointer;font-weight:600}#review h2{font-size:24px}.fail{color:#913514}.pass{color:#176746}
 #program{background:#e7eee3;border-radius:15px;padding:18px 21px;margin:18px 0}#program h2{font:25px Georgia}#program p{margin:4px 0 10px}#program details{padding:9px 0;border-top:1px solid #c0d0bd}#program summary{font-size:15px}#program small{display:block}#program button{margin:3px}
+#sources{margin:20px 0;background:white;padding:20px;border-radius:16px;overflow-wrap:anywhere}#sources details{margin:15px 0}#sources summary{font-size:16px}#sources details a{display:block;padding:6px 0}.feedrow{border-top:1px solid #ccd8ca;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:8px 0}.feedrow small{width:100%}input{max-width:100%}
 </style>
 <main><header><b>◩ &nbsp; Tital Research</b><span id="status" role="status">Checking feed…</span><button id="reload">Refresh</button></header>
 <h1>Do earnings and cash flow agree?</h1><p>Australian equities &nbsp; / &nbsp; Annual disclosures &nbsp; / &nbsp; USD millions</p>
@@ -11,11 +12,76 @@
 <p id="summary"></p><section id="cards"></section>
 <aside><small id="method"></small><h2 id="question"></h2><p id="check"></p></aside><div id="review"></div>
 <div class="line"><a id="source" target="_blank" rel="noopener">View original filing ↗</a><a id="facts" target="_blank" rel="noopener">SEC company facts ↗</a></div>
+<div id="sources"><div id="feeds"></div><details><summary>Compare a licensed price export locally</summary><p>Choose one CSV for the selected ticker. Date (YYYY-MM-DD) with Close (Yahoo) or PX_LAST (Bloomberg). No upload, no automatic vendor feed. Prices are unverified and excluded from public research.</p><input id="prices" aria-label="Price CSV" type="file" accept=".csv"></details><b id="local"></b></div>
 <footer id="detail"></footer><footer>Each metric uses the same issuer’s annual 20-F and its comparative year. IFRS Revenue, ProfitLoss and CashFlowsFromUsedInOperatingActivities. Bars scale separately by metric. Hypotheses require independent review. No trading recommendations.</footer></main>
 <script>
 const initial=__SNAPSHOT__, $=id=>document.getElementById(id);
 let data=initial,selected='BHP';
 const questions={BHP:['Did a change in exceptional charges affect profit?','Compare the impairment notes and tax reconciliation for both years. Check whether the profit trend persists excluding one-off items.'],RIO:['Why did profit move differently from revenue?','Test unit costs and depreciation against segment disclosures. Check commodity prices independently before attributing a cause.'],WDS:['Did working capital affect cash generation?','Reconcile receivables, inventory and payables with the cash-flow statement. Compare operating cash before working-capital movements.']};
+const imports={};
+function readQuotes(text){
+ const lines=text.trim().split(/\r?\n/);
+ const cells=l=>l.split(',').map(x=>x.trim().replace(/^"|"$/g,''));
+ const cols=cells(lines.shift()).map(x=>x.toUpperCase());
+ const di=cols.indexOf('DATE'),pi=cols.includes('PX_LAST')?cols.indexOf('PX_LAST'):cols.indexOf('CLOSE');
+ if(di<0||pi<0)throw Error('Expected Date and Close or PX_LAST.');
+ const points=new Map();
+ for(const line of lines){
+  if(!line.trim())continue;
+  const v=cells(line),d=v[di],n=Number(v[pi]);
+  if(v.length!==cols.length||!/^\d{4}-\d\d-\d\d$/.test(d)||!Number.isFinite(Date.parse(d))||new Date(d).toISOString().slice(0,10)!==d||!(n>0&&Number.isFinite(n))||points.has(d))throw Error('Check ISO dates, unique rows and positive closing prices.');
+  points.set(d,n);
+ }
+ const list=[...points].sort(([a],[b])=>a.localeCompare(b));
+ if(list.length<2)throw Error('At least two observations required.');
+ const [d,p]=list[0],[end,last]=list.at(-1);
+ return list.length+' prices · '+d+' to '+end+' · '+p+' → '+last+' · '+(100*(last/p-1)).toFixed(2)+'% unadjusted change';
+}
+$('prices').onchange=async e=>{
+ const f=e.target.files[0],ticker=selected;
+ if(!f)return;
+ try{
+  if(f.size>2000000)throw Error('Maximum file size 2 MB.');
+  imports[ticker]=ticker+' · '+readQuotes(await f.text());
+ }catch(err){imports[ticker]=err.message}
+ e.target.value='';$('local').textContent=imports[selected]||'';
+};
+function showFeeds(c){
+ const box=$('feeds'),info=data.origins?.[selected],ctx=data.context||{};
+ box.replaceChildren();
+ const add=(parent,tag,text)=>{const el=document.createElement(tag);el.textContent=text;parent.append(el);return el};
+ const link=(parent,label,url)=>{
+  if(!/^https:\/\/(www\.asx\.com\.au|www\.rba\.gov\.au|data\.api\.abs\.gov\.au|home\.treasury\.gov|api\.bls\.gov|fred\.stlouisfed\.org|www\.sec\.gov|finance\.yahoo\.com|www\.bloomberg\.com)\//.test(url))return;
+  const a=add(parent,'a',label);a.href=url;a.target='_blank';a.rel='noopener noreferrer';return a;
+ };
+ add(box,'h2','Sources & market context');
+ add(box,'p','ASX · '+(ctx.asx?.names?.[selected]||'Listing unavailable')+' / SEC filer · '+c.name);
+ if(selected==='RIO')add(box,'small','Australian listing and UK filing entity differ. Group results are not standalone results for the Australian entity.');
+ if(info){
+  add(box,'p','Annual data · '+info.route+' · checked '+info.checked+' · direct SEC '+info.direct);
+  const rec=add(box,'details','');add(rec,'summary','Recent filings · '+(info.notices?.length||0)+' · metadata only');
+  add(rec,'small','Checked '+(info.noticesChecked||'unknown')+' · '+(info.noticeRoute||'unavailable'));
+  for(const x of info.notices||[])link(rec,x.date+' · '+x.form+' · '+x.accn+' ↗','https://www.sec.gov/Archives/edgar/data/'+Number(c.cik)+'/'+x.accn.replaceAll('-','')+'/'+x.accn+'-index.html');
+ }
+ const b=data.benchmarks?.[selected];
+ if(b){
+  add(box,'p',(b.key==='brent'?'Brent':'Copper')+' · '+b.means.map(v=>v.toFixed(2)).join(' → ')+' '+ctx[b.key].unit+' · '+b.change.toFixed(2)+'%');
+  add(box,'small','IMF via FRED · 12 monthly prices averaged for each fiscal year. External comparison only. Product mix and realised prices may differ.');
+ }
+ const table=add(box,'details','');add(table,'summary','Australian & US data · '+Object.keys(ctx).length+' feeds');
+ for(const id of ['asx','rba','abs','ust','bls','fred','copper','brent']){
+  const x=ctx[id];if(!x)continue;
+  const row=add(table,'div','');row.className='feedrow';
+  link(row,(x.label||id)+' ↗',x.url);
+  add(row,'span',x.names?(x.names[selected]||'No match'):Number.isFinite(x.value)?Number(x.value.toFixed(4))+' '+x.unit:'Unavailable');
+  add(row,'small',(x.date||'No observation')+' · '+(x.status==='OK'?'Retrieved':(x.checked?'Saved · ':'')+x.status)+' · last success '+(x.checked||'none'));
+ }
+ const quote=add(box,'p','Market pages · ');
+ link(quote,'Yahoo Finance ↗','https://finance.yahoo.com/quote/'+selected+'.AX/');
+ add(quote,'span','   /   ');link(quote,'Bloomberg ↗','https://www.bloomberg.com/quote/'+selected+':AU');
+ $('local').textContent=imports[selected]||'';
+}
+
 function showProgram(program){
  const box=$('program');box.replaceChildren();box.hidden=!program;
  if(!program)return;
@@ -35,7 +101,7 @@ function render(){
  showProgram(data.program);
  const c=data.companies.find(x=>x.ticker===selected),[a,b]=c.years;
  $('tabs').replaceChildren();for(const x of data.companies){const btn=document.createElement('button');btn.textContent=x.ticker;btn.setAttribute('aria-pressed',String(x.ticker===selected));btn.onclick=()=>{selected=x.ticker;render()};$('tabs').append(btn)}
- $('name').textContent=c.name;$('period').textContent='Years ended '+a.end+' → '+b.end;
+ showFeeds(c);$('name').textContent=c.name;$('period').textContent='Years ended '+a.end+' → '+b.end;
  const labels=['Revenue','Profit / loss','Operating cash flow'];$('cards').replaceChildren();
  b.values.forEach((v,i)=>{const old=a.values[i],d=v-old,card=document.createElement('article'),fmt=n=>n.toLocaleString('en-US'),pct=old>0?(d>0?'+':'')+(100*d/old).toFixed(1)+'%':'Δ '+fmt(d);
  card.innerHTML='<small>'+labels[i]+'</small><strong>'+fmt(v)+'</strong><div class="line"><span>Prior '+fmt(old)+'</span><em class="'+(d<0?'down':'')+'">'+pct+'</em></div>';
@@ -86,7 +152,7 @@ async function update(){
  if(!r.ok)throw Error();
  const next=JSON.parse((await r.json()).fields.snapshot.stringValue);
  if(!Number.isFinite(Date.parse(next.checked))||next.companies.map(c=>c.ticker).join()!=='BHP,RIO,WDS'||!next.companies.every(c=>c.years.length===2&&c.years.every(y=>y.values.length===3&&y.values.every(Number.isFinite))))throw Error();
- data=next;render();$('status').textContent=next.source==='CACHE'?'Cloud · saved filings (SEC refresh unavailable)':Date.now()-Date.parse(next.checked)>8*3600000?'Cloud · stale data':'Cloud · connected';
+ data=next;render();$('status').textContent=next.source==='CACHE'?'Cloud · includes saved filings':next.source==='RELAY'?'Cloud · SEC via GitHub':Date.now()-Date.parse(next.checked)>8*3600000?'Cloud · stale data':'Cloud · connected';
  }catch{data=initial;render();$('status').textContent='Saved SEC snapshot · feed unavailable'}
  finally{$('reload').disabled=false}
 }

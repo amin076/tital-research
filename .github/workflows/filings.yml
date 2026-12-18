@@ -1,0 +1,58 @@
+name: Annual SEC observations
+on:
+  schedule:
+    - cron: '23 9 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/filings.yml'
+      - 'src/feeds.mjs'
+      - 'scripts/annual-feed.mjs'
+permissions:
+  contents: read
+concurrency: sec-observations
+jobs:
+  collect:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node scripts/annual-feed.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: annual
+          path: annual.json
+          retention-days: 2
+  publish:
+    needs: collect
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: annual
+      - name: Write public financial observations to data branch only
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          jq -e '.version==1 and (.rows | keys == ["BHP","RIO","WDS"])' annual.json
+          [[ $(wc -c <annual.json) -lt 150000 ]]
+          target="repos/$GITHUB_REPOSITORY"
+          if ! gh api "$target/git/ref/heads/market-data" >/dev/null 2>&1; then
+            gh api --method POST "$target/git/refs" -f ref=refs/heads/market-data -f sha="$GITHUB_SHA" >/dev/null
+          fi
+          args=()
+          if prev=$(gh api "$target/contents/annual.json?ref=market-data" --jq '.sha' 2>/dev/null); then
+            args=(-f sha="$prev")
+          fi
+          gh api --method PUT "$target/contents/annual.json" -f branch=market-data -f message="Update SEC observations" -f content="$(base64 -w0 annual.json)" "${args[@]}" --jq '.commit.sha'
