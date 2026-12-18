@@ -109,3 +109,42 @@ export function crosscheck(c,sources={}){
  out.activity={date:event[0],ratio:days[i][2]/baseline,change:100*(days[i][1]/days[i+1][1]-1),above:days[i][2]>baseline};
  return out;
 }
+
+// Manually reviewed assertions, bound to exact annual-report bytes and periods.
+const assertions={
+ RIO:{sha:'ef6f279dc6c3e7fc1c7c38a6759d48629a3a0d02b5a4b915c2c05ff186babcac',page:31,key:'copper',direction:1,text:'Copper LME price rose 9% (direction only)'},
+ WDS:{sha:'316ca7f3b8d28e5a3b669894bb030ee0d225e8e4e9ff5940e49dd0e94774a0be',page:256,key:'brent',direction:-1,text:'Lower Brent markers in the operating revenue discussion'}
+};
+export function audit(snap,c,r,prior){
+ const t=c.ticker,src=snap.coverage?.[t]??{},a=src.annual,b=snap.benchmarks?.[t],claim=assertions[t];
+ const obs=snap.context?.[claim?.key],origin=snap.origins?.[t];
+ const sources=[];
+ // Ordinal suitability for the stated task, never a probability.
+ function add(name,root,ok,traceable,scope){
+  sources.push({name,root,grade:!ok?0:traceable?2:1,scope});
+ }
+ add('SEC filing','issuer',r.checks.length>0,!!origin?.checked&&origin.route!=='CACHE','financial statements');
+ for(const [k,name,scope] of [['annual','Annual PDF','reported figures'],['operations','Operations PDF','operating context'],['asx','ASX notice','disclosure timing'],['prices','Stock Analysis','trading activity']]){
+  const x=src[k];add(name,k==='prices'?'market':'issuer',x?.status==='OK',!!x?.sha&&!!x.url,scope);
+ }
+ const issues=[];
+ if(r.external.reconciliation==='CONFLICT')issues.push('Revenue differs between publications');
+ const bound=claim&&a?.sha===claim.sha&&a.status==='OK'&&c.years.every((y,i)=>y.start===(2024+i)+'-01-01'&&y.end===(2024+i)+'-12-31')&&c.years.length===2;
+ const available=obs?.status==='OK'&&b?.key===claim?.key&&Number.isFinite(b?.change);
+ if(claim)add('IMF via FRED · '+claim.key,'benchmark',available,!!obs?.sha256&&!!obs?.url,'price context only');
+ let management;
+ if(bound){
+  const status=!available||Math.abs(b.change)<0.01?'UNRESOLVED':Math.sign(b.change)===claim.direction?'CONSISTENT':'DIRECTION_CONFLICT';
+  management={text:claim.text,page:claim.page,status,key:claim.key,change:available?+b.change.toFixed(2):null};
+  if(status==='DIRECTION_CONFLICT')issues.push('External price direction conflicts with issuer statement');
+ }
+ const failed=r.checks.filter(x=>!x.ok).map(x=>x.prediction);
+ const n=r.checks.length;
+ // No independent evidence for the causal mechanism. No bonus for mirrors.
+ const support=n?Math.round(100*(n-failed.length)/n):null;
+ const confidence=!n?'UNKNOWN':r.external.reconciliation==='CONFLICT'?'SUSPENDED':support===100&&sources[0].grade===2?'MODERATE':support>=50?'LIMITED':'WEAK';
+ const previous=prior?.id===r.id&&prior.accn===r.accn?prior.audit:null;
+ const past=previous?.past?.slice(-4)??[];
+ if(previous&&(previous.confidence!==confidence||previous.support!==support))past.push({confidence:previous.confidence,support:previous.support,at:previous.asOf});
+ return {sources,issues,management,failed,support,confidence,past,asOf:previous&&previous.confidence===confidence&&previous.support===support?previous.asOf:snap.attempted};
+}

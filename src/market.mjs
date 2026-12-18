@@ -1,5 +1,5 @@
 import {advance,extraFacts} from './priority.mjs';
-import {discover,evaluate,metrics,crosscheck} from './evidence.mjs';
+import {discover,evaluate,metrics,crosscheck,audit} from './evidence.mjs';
 import {createHash} from 'node:crypto';
 import {pathToFileURL} from 'node:url';
 import {readFile,writeFile} from 'node:fs/promises';
@@ -95,7 +95,9 @@ export async function refresh(db,token,now=Date.now(),gather=collect,predict=ana
   snap.reviews=snap.companies.flatMap(c=>{
    const claim=snap.analysis.find(x=>x.ticker===c.ticker);
    if(!claim?.hypothesis)return [];
-   return [{ticker:c.ticker,external:crosscheck(c,snap.coverage?.[c.ticker]),...evaluate(c,claim,snap.observations?.[c.ticker])}];
+   const report={ticker:c.ticker,external:crosscheck(c,snap.coverage?.[c.ticker]),...evaluate(c,claim,snap.observations?.[c.ticker])};
+   report.audit=audit(snap,c,report,(old?.reviews??old?.history?.at(-1)?.reports)?.find(x=>x.ticker===c.ticker));
+   return [report];
   });
   const entry={at:new Date(now).toISOString(),reports:snap.reviews};
   const history=old?.history??[];

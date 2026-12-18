@@ -107,7 +107,7 @@ function showProgram(program){
  if(runs.length)add(box,'p','Latest · '+runs.at(-1).ticker+' · '+runs.at(-1).finding);
  const rank=add(box,'details','');
  add(rank,'summary','Why these priorities?');
- add(rank,'p','Higher scores run first. Absolute profit change (%) capped at 40 + failed test share × 40 + 5 per turn waited (up to 20) − 10 for a second step. Scores express priority, not confidence.');
+ add(rank,'p','Conflicts start at 100. Other checks use the following ranking. Absolute profit change (%) capped at 40 + failed test share × 40 + 5 per turn waited (up to 20) − 10 for a second step. Scores express priority, not confidence.');
  for(const j of [...runs,...queue])add(rank,'p',(j.rank?'#'+j.rank:'Queued')+' · '+j.ticker+' · '+j.score+' points ('+j.impact+' + '+j.conflict+' + '+Math.min(20,j.wait*5)+' − '+10*(j.depth-1)+') · '+j.question);
  for(const j of blocked)add(rank,'p',j.ticker+' · Missing comparable evidence · '+j.question);
  add(box,'small','Rule-based selection · two steps per branch · USD millions · same issuer filing');
@@ -143,6 +143,21 @@ function render(){
    const a=ext.activity;
    item(panel,'p',a?'Latest ASX notice · '+a.date+' · volume above prior five sessions’ mean? '+(a.above?'Yes':'No')+' · '+a.ratio.toFixed(2)+'× · close change '+a.change.toFixed(2)+'%':'No comparable event window');
    item(panel,'small','Separate trading data. Same-day association only. Release time and other events are uncontrolled.');
+  }
+  const audit=review.audit;
+  if(audit){
+   item(panel,'h3','Evidence review · '+audit.confidence);
+   item(panel,'p',audit.support==null?'Insufficient tests':audit.support+'% of predictions passed · descriptive, not a probability. Causal confidence capped at moderate without independent confirmation.');
+   for(const x of audit.past)item(panel,'small','Previous · '+x.at+' · '+x.confidence+' · '+(x.support??'—')+'%');
+   for(const x of audit.issues)item(panel,'p','Conflict · '+x);
+   for(const x of audit.failed)item(panel,'p','Failed prediction · '+x);
+   const m=audit.management;
+   item(panel,'p',m?'Management · annual PDF p. '+m.page+' · '+m.text+' · '+m.status+' · '+m.key+' '+(m.change??'unavailable')+(m.change==null?'':'%'):'No verified management claim mapped to this report.');
+   item(panel,'small','Benchmark direction checks market context only. Contracts, timing and product mix can differ.');
+   const details=item(panel,'details','');
+   item(details,'summary','Source grades and shared origins');
+   item(details,'p','0 unavailable · 1 usable with limited provenance · 2 traceable. Same origin counts once. A grade describes traceability for this use, not truth.');
+   for(const x of audit.sources)item(details,'p',x.grade+'/2 · '+x.name+' · origin: '+x.root+' · '+x.scope);
   }
   item(panel,'h3','Revised assessment');item(panel,'p',review.revision);
   item(panel,'h3','Next question');item(panel,'p',review.next);

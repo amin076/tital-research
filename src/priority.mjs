@@ -87,14 +87,40 @@ function ranked(queue){
   return {...x,score};
  }).sort((a,b)=>b.score-a.score||a.id.localeCompare(b.id));
 }
+function investigate(job,snap,c,r){
+ const t=c.ticker;
+ const wait={state:'WAITING_FOR_EVIDENCE',evidence:[],finding:'No comparable data for this recheck.',next:'Obtain a comparable period and unit.'};
+ if(job.kind==='reconcile'){
+  const p=snap.extra?.[t],y=c.years[1];
+  if(p?.accn!==c.accn||p.cik!==c.cik||p.years?.[2]?.[0]!==y.start||p.years[2][1]!==y.end||!Number.isFinite(p.series?.sales?.[2]))return wait;
+  const values=[r.external.reported,r.external.filed,p.series.sales[2]];
+  return {state:'OPEN_QUESTION',finding:'Issuer PDF minus filing: '+fmt(values[0]-values[1])+' USD million. Filing re-extraction '+(values[1]===values[2]?'agrees':'differs')+'. Same issuer; conflict unresolved.',next:'Check amendments and revenue definitions.',evidence:[{tag:'Revenue',periods:['PDF','SEC','SEC raw series'],values}]};
+ }
+ const m=r.audit.management;
+ const months=snap.context?.[m.key]?.months??[];
+ const values=[],periods=[];
+ for(let i=1;i<=12;i++){
+  const month=String(i).padStart(2,'0');
+  const pair=[2024,2025].map(y=>months.filter(x=>x[0]===y+'-'+month));
+  if(pair.some(x=>x.length!==1||!Number.isFinite(x[0][1])||x[0][1]<=0))return wait;
+  periods.push(month);values.push(+((pair[1][0][1]/pair[0][0][1]-1)*100).toFixed(3));
+ }
+ const count=values.filter(x=>Math.sign(x)===Math.sign(m.change)).length;
+ return {state:'OPEN_QUESTION',finding:count+' of 12 calendar months agree with the external annual direction. This sensitivity test uses the same series.',next:'Compare realised prices, contract lags and benchmark definitions.',evidence:[{tag:m.key+' YoY %',periods,values}]};
+}
 export function advance(snap,previous,now){
  const roots=snap.reviews??[];
  if(!roots.length)return null;
- const key=digest([snap.companies,roots,snap.extra]);
+ const key=digest([snap.companies,roots.map(({audit,external,...r})=>[r,external?.reconciliation,external?.reported,audit?.management]),snap.extra]);
  const state=previous?.key===key?structuredClone(previous):{key,queue:[],runs:[],blocked:[]};
  if(previous?.key!==key){
   for(const r of roots){
    const c=snap.companies.find(x=>x.ticker===r.ticker),p=snap.extra?.[r.ticker];
+   if(c&&r.accn===c.accn&&r.audit){
+    const enqueue=(kind,question)=>state.queue.push({ticker:r.ticker,id:r.ticker+'-'+kind,kind,question,impact:40,conflict:60,depth:1,wait:0});
+    if(r.external.reconciliation==='CONFLICT')enqueue('reconcile','Can the revenue discrepancy be reproduced from filing facts?');
+    if(r.audit.management?.status==='DIRECTION_CONFLICT')enqueue('monthly','Does the contrary annual price direction persist across months?');
+   }
    if(!c||!p||p.cik!==c.cik||r.accn!==c.accn||p.accn!==c.accn||JSON.stringify(p.years.slice(1))!==JSON.stringify(c.years.map(y=>[y.start,y.end]))||!needs[r.plan]||!r.checks.length){
     state.blocked.push({ticker:r.ticker,question:r.next});continue;
    }
@@ -111,7 +137,7 @@ export function advance(snap,previous,now){
   state.queue=rest.map(x=>({...x,wait:x.wait+1}));
   const c=snap.companies.find(x=>x.ticker===job.ticker);
   const r=roots.find(x=>x.ticker===job.ticker);
-  const {child,...out}=compute(job,c,r,snap.extra[job.ticker]);
+  const {child,...out}=['monthly','reconcile'].includes(job.kind)?investigate(job,snap,c,r):compute(job,c,r,snap.extra[job.ticker]);
   state.last=new Date(now).toISOString();
   state.runs.push({...job,...out,at:state.last,rank:state.runs.length+1});
   if(child&&job.depth<2)state.queue.push({...job,...child,question:out.next,parent:job.id,id:job.ticker+'-2',wait:0,depth:2});
