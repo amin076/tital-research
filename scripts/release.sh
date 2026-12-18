@@ -72,7 +72,18 @@ runjob(){
 }
 publish(){
   node scripts/hosting.mjs
-  curl --fail --silent --show-error --retry 6 --retry-all-errors --max-time 20 "https://$P-ui.web.app/?release=$(git rev-parse HEAD)" | grep -F "data-revision=\"$(git rev-parse HEAD)\"" >/dev/null
+  local rev page delay
+  rev=$(git rev-parse HEAD)
+  for delay in 0 3 6 10 15 20 30 40; do
+    sleep "$delay"
+    if page=$(curl --fail --silent --show-error --max-time 20 -H 'Cache-Control: no-cache' "https://$P-ui.web.app/?release=$rev&probe=$RANDOM") &&
+       grep -F "data-revision=\"$rev\"" <<<"$page" >/dev/null; then
+      echo "Verified Firebase Hosting revision $rev"
+      return 0
+    fi
+  done
+  echo "Hosting revision $rev not visible after publication" >&2
+  return 1
 }
 case "${1:-}" in
  check-image) check_image ;;
