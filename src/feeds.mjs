@@ -48,7 +48,7 @@ export function combine(old,saved,direct,relay,attempted){
   const [route,x]=candidates[0];
   const recent=records.filter(([,r])=>r?.notices?.length&&Date.parse(r.noticesChecked)<=Date.now()+60000).sort(([,a],[,b])=>Date.parse(b.noticesChecked)-Date.parse(a.noticesChecked))[0];
   companies.push(x.company);observations[ticker]=x.observations;extra[ticker]=x.extra;
-  origins[ticker]={route,checked:x.checked,direct:direct[ticker]?.error||'OK',notices:recent?.[1].notices,noticesChecked:recent?.[1].noticesChecked,noticeRoute:recent?.[0],noticeError:direct[ticker]?.noticeError};
+  origins[ticker]={route,archiveDate:x.archiveDate,checked:x.checked,direct:direct[ticker]?.error||'OK',notices:recent?.[1].notices,noticesChecked:recent?.[1].noticesChecked,noticeRoute:recent?.[0],noticeError:direct[ticker]?.noticeError};
  }
  const values=Object.values(origins);
  const source=values.every(r=>r.route==='SEC')?'SEC':values.some(r=>r.route==='CACHE')?'CACHE':'RELAY';

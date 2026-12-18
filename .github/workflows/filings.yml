@@ -9,6 +9,7 @@ on:
       - '.github/workflows/filings.yml'
       - 'src/feeds.mjs'
       - 'scripts/annual-feed.mjs'
+      - 'scripts/sec-bulk.py'
 permissions:
   contents: read
 concurrency: sec-observations
@@ -24,6 +25,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
+      - run: python3 scripts/sec-bulk.py
       - run: node scripts/annual-feed.mjs
       - uses: actions/upload-artifact@v4
         with:
