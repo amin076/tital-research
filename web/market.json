@@ -1,1 +1,412 @@
-{"checked":"2026-12-18T01:07:30.321Z","companies":[{"ticker":"BHP","name":"BHP GROUP LIMITED","cik":"0000811809","filed":"2025-08-22","accn":"0001193125-25-185641","years":[{"start":"2023-07-01","end":"2024-06-30","values":[55658,9601,20665]},{"start":"2024-07-01","end":"2025-06-30","values":[51262,11143,18692]}]},{"ticker":"RIO","name":"RIO TINTO PLC","cik":"0000863064","filed":"2026-02-19","accn":"0001628280-26-009531","years":[{"start":"2024-01-01","end":"2024-12-31","values":[53658,11574,15599]},{"start":"2025-01-01","end":"2025-12-31","values":[57638,10249,16832]}]},{"ticker":"WDS","name":"Woodside Energy Group Ltd","cik":"0000844551","filed":"2026-02-24","accn":"0001628280-26-010858","years":[{"start":"2024-01-01","end":"2024-12-31","values":[13179,3646,5847]},{"start":"2025-01-01","end":"2025-12-31","values":[12984,2737,7192]}]}]}
+{
+  "checked": "2026-12-18T02:09:39.991Z",
+  "companies": [
+    {
+      "ticker": "BHP",
+      "name": "BHP GROUP LIMITED",
+      "cik": "0000811809",
+      "filed": "2025-08-22",
+      "accn": "0001193125-25-185641",
+      "years": [
+        {
+          "start": "2023-07-01",
+          "end": "2024-06-30",
+          "values": [
+            55658,
+            9601,
+            20665
+          ]
+        },
+        {
+          "start": "2024-07-01",
+          "end": "2025-06-30",
+          "values": [
+            51262,
+            11143,
+            18692
+          ]
+        }
+      ]
+    },
+    {
+      "ticker": "RIO",
+      "name": "RIO TINTO PLC",
+      "cik": "0000863064",
+      "filed": "2026-02-19",
+      "accn": "0001628280-26-009531",
+      "years": [
+        {
+          "start": "2024-01-01",
+          "end": "2024-12-31",
+          "values": [
+            53658,
+            11574,
+            15599
+          ]
+        },
+        {
+          "start": "2025-01-01",
+          "end": "2025-12-31",
+          "values": [
+            57638,
+            10249,
+            16832
+          ]
+        }
+      ]
+    },
+    {
+      "ticker": "WDS",
+      "name": "Woodside Energy Group Ltd",
+      "cik": "0000844551",
+      "filed": "2026-02-24",
+      "accn": "0001628280-26-010858",
+      "years": [
+        {
+          "start": "2024-01-01",
+          "end": "2024-12-31",
+          "values": [
+            13179,
+            3646,
+            5847
+          ]
+        },
+        {
+          "start": "2025-01-01",
+          "end": "2025-12-31",
+          "values": [
+            12984,
+            2737,
+            7192
+          ]
+        }
+      ]
+    }
+  ],
+  "observations": {
+    "BHP": {
+      "cik": "0000811809",
+      "accn": "0001193125-25-185641",
+      "years": [
+        [
+          "2023-07-01",
+          "2024-06-30"
+        ],
+        [
+          "2024-07-01",
+          "2025-06-30"
+        ]
+      ],
+      "facts": {
+        "expenses": [
+          36750,
+          32319
+        ],
+        "operating": [
+          17537,
+          19464
+        ],
+        "impairment": [
+          3890,
+          171
+        ],
+        "materials": [
+          6536,
+          5950
+        ],
+        "finance": [
+          2198,
+          1771
+        ],
+        "tax": [
+          6447,
+          7210
+        ],
+        "inventory": [
+          -530,
+          64
+        ],
+        "receivables": [
+          -290,
+          776
+        ],
+        "payables": [
+          -27,
+          -116
+        ]
+      }
+    },
+    "RIO": {
+      "cik": "0000863064",
+      "accn": "0001628280-26-009531",
+      "years": [
+        [
+          "2024-01-01",
+          "2024-12-31"
+        ],
+        [
+          "2025-01-01",
+          "2025-12-31"
+        ]
+      ],
+      "facts": {
+        "expenses": [
+          37745,
+          41784
+        ],
+        "operating": [
+          15653,
+          14936
+        ],
+        "impairment": [
+          538,
+          341
+        ],
+        "materials": [
+          12115,
+          13201
+        ],
+        "finance": [
+          763,
+          1062
+        ],
+        "tax": [
+          4041,
+          4319
+        ],
+        "inventory": [
+          205,
+          -377
+        ],
+        "depreciation": [
+          5918,
+          6577
+        ]
+      }
+    },
+    "WDS": {
+      "cik": "0000844551",
+      "accn": "0001628280-26-010858",
+      "years": [
+        [
+          "2024-01-01",
+          "2024-12-31"
+        ],
+        [
+          "2025-01-01",
+          "2025-12-31"
+        ]
+      ],
+      "facts": {
+        "operating": [
+          4514,
+          3889
+        ],
+        "finance": [
+          365,
+          299
+        ],
+        "tax": [
+          814,
+          763
+        ],
+        "inventory": [
+          -161,
+          -102
+        ],
+        "receivables": [
+          -301,
+          113
+        ],
+        "payables": [
+          175,
+          -141
+        ],
+        "depreciation": [
+          4552,
+          5070
+        ]
+      }
+    }
+  },
+  "analysis": [
+    {
+      "ticker": "BHP",
+      "hypothesis": "The divergence where revenue decreased but profit increased is due to a significant reduction in operating costs rather than increased commodity pricing.",
+      "check": "Verify if the total operating expenses listed in the FY2025 financial statements decreased compared to FY2024."
+    },
+    {
+      "ticker": "RIO",
+      "hypothesis": "The decline in profit despite increased revenue is driven by higher impairment charges or rising input costs during the period.",
+      "check": "Examine the FY2025 income statement notes to see if impairment losses or production costs increased disproportionately to revenue."
+    },
+    {
+      "ticker": "WDS",
+      "hypothesis": "The increase in operating cash flow despite falling net profit is due to positive working capital adjustments and high non-cash depreciation charges.",
+      "check": "Check the FY2025 cash flow statement reconciliation to confirm if depreciation or changes in working capital accounts positively impacted cash flow."
+    }
+  ],
+  "generated": "2026-12-18T01:26:03.247Z",
+  "model": "gemini-3.5-flash",
+  "reviews": [
+    {
+      "ticker": "BHP",
+      "id": "836554d74d78923ac9ac834718095064e9c63b24e0c1a136307e747f95d89644",
+      "plan": "cost",
+      "accn": "0001193125-25-185641",
+      "status": "MIXED",
+      "checks": [
+        {
+          "prediction": "Expenses fell enough to offset lost revenue",
+          "ok": true,
+          "observed": "Savings 4,431 vs revenue loss 4,396"
+        },
+        {
+          "prediction": "Operating profit rose",
+          "ok": true,
+          "observed": "Change 1,927"
+        },
+        {
+          "prediction": "Stress test: savings still cover the loss after removing the change in net impairment",
+          "ok": false,
+          "observed": "Adjusted savings 712"
+        }
+      ],
+      "evidence": [
+        {
+          "tag": "OperatingExpense",
+          "values": [
+            36750,
+            32319
+          ]
+        },
+        {
+          "tag": "ProfitLossFromOperatingActivities",
+          "values": [
+            17537,
+            19464
+          ]
+        },
+        {
+          "tag": "ImpairmentLossReversalOfImpairmentLossRecognisedInProfitOrLoss",
+          "values": [
+            3890,
+            171
+          ]
+        }
+      ],
+      "revision": "Lower reported expenses helped, but recurring cost savings alone are not established. The impairment adjustment is a sensitivity test.",
+      "next": "Which exceptional items and joint-venture results explain the remaining operating profit movement?"
+    },
+    {
+      "ticker": "RIO",
+      "id": "04a13271c7a47ea8dd91527dba650223f93915296fefa9914c263ae112519fd7",
+      "plan": "input",
+      "accn": "0001628280-26-009531",
+      "status": "MIXED",
+      "checks": [
+        {
+          "prediction": "Net impairment increased",
+          "ok": false,
+          "observed": "Change -197"
+        },
+        {
+          "prediction": "Materials absorbed a larger share of sales",
+          "ok": true,
+          "observed": "0.33 percentage points"
+        },
+        {
+          "prediction": "Overall expense intensity rose",
+          "ok": true,
+          "observed": "2.15 percentage points"
+        }
+      ],
+      "evidence": [
+        {
+          "tag": "ImpairmentLossReversalOfImpairmentLossRecognisedInProfitOrLoss",
+          "values": [
+            538,
+            341
+          ]
+        },
+        {
+          "tag": "RawMaterialsAndConsumablesUsed",
+          "values": [
+            12115,
+            13201
+          ]
+        },
+        {
+          "tag": "OperatingExpense",
+          "values": [
+            37745,
+            41784
+          ]
+        }
+      ],
+      "revision": "Drop the higher impairment explanation. Materials intensity increased, but price and quantity remain confounded.",
+      "next": "After comparing input prices with external benchmarks, does the increase persist at constant output and product mix?"
+    },
+    {
+      "ticker": "WDS",
+      "id": "b3db6434982e7ef556ec09bf51bf6585765989c02e8bff9cb88b9f3a67f34c1b",
+      "plan": "cash",
+      "accn": "0001628280-26-010858",
+      "status": "MIXED",
+      "checks": [
+        {
+          "prediction": "Selected working-capital adjustments were positive",
+          "ok": false,
+          "observed": "-287 → -130"
+        },
+        {
+          "prediction": "Working capital improved year over year",
+          "ok": true,
+          "observed": "Change 157"
+        },
+        {
+          "prediction": "Depreciation and amortisation add-back increased",
+          "ok": true,
+          "observed": "Change 518"
+        },
+        {
+          "prediction": "Stress test: those changes cover the full cash–profit divergence",
+          "ok": false,
+          "observed": "Combined 675 of 2,254 · residual 1,579"
+        }
+      ],
+      "evidence": [
+        {
+          "tag": "AdjustmentsForDecreaseIncreaseInInventories",
+          "values": [
+            -161,
+            -102
+          ]
+        },
+        {
+          "tag": "AdjustmentsForDecreaseIncreaseInTradeAndOtherReceivables",
+          "values": [
+            -301,
+            113
+          ]
+        },
+        {
+          "tag": "AdjustmentsForIncreaseDecreaseInTradeAndOtherPayables",
+          "values": [
+            175,
+            -141
+          ]
+        },
+        {
+          "tag": "AdjustmentsForDepreciationAndAmortisationExpense",
+          "values": [
+            4552,
+            5070
+          ]
+        }
+      ],
+      "revision": "Selected working capital was not a positive inflow. Its year-on-year movement helped. Other adjustments to reconcile: 1,579.",
+      "next": "How much of the 1,579 residual comes from cash taxes, impairments and other non-cash items?"
+    }
+  ]
+}

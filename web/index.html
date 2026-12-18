@@ -2,12 +2,13 @@
 <title>Tital Research | Australian equities</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f4f5ef;color:#16382e;font:16px/1.5 system-ui}main{max-width:1120px;margin:auto;padding:24px 4%}header,nav,.line{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between}header{padding-bottom:18px;border-bottom:1px solid #c9d4c9}h1,h2{font:normal clamp(32px,4.4vw,58px)/1.1 Georgia;margin:24px 0 10px}h2{font-size:27px;margin:6px 0 10px}p{margin:8px 0 16px}small,footer{font-size:13px;color:#456458}button{font:inherit;color:inherit;cursor:pointer;padding:9px 16px;border:1px solid #bdccbf;background:white;border-radius:9px}button[aria-pressed=true]{background:#123f32;color:white}nav{justify-content:flex-start;margin:22px 0}section{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}article,aside{padding:20px;border:1px solid #dae0d8;border-radius:15px;background:white}strong{display:block;font:38px Georgia;margin:10px 0}b{font-weight:650}em{font-style:normal;background:#e0f5df;color:#135938;border-radius:5px;padding:2px 7px}.down{color:#943b17;background:#ffeadf}aside{margin:18px 0;background:#103d33;color:white}aside small{color:#bbdfc4}a{color:#116c53}footer{margin:20px 0}#status{font-size:13px}i{display:block;background:#abc4ba;height:8px;margin:8px 0;border-radius:3px}i:last-child{background:#197456}#name{font-weight:bold} @media(max-width:700px){section{grid-template-columns:1fr}strong{font-size:30px}article{padding:14px}}
+#review{margin:18px 0;padding:22px;background:white;border-radius:16px;border:1px solid #dae0d8}#review h3{font-size:16px;margin-bottom:6px}#review p{margin-top:4px}.result{border-top:1px solid #ddd;padding:12px 0;display:grid;grid-template-columns:110px 1fr;gap:8px}.result small{grid-column:2}details{overflow-wrap:anywhere;color:#456458;font-size:14px}summary{cursor:pointer;font-weight:600}#review h2{font-size:24px}.fail{color:#913514}.pass{color:#176746}
 </style>
 <main><header><b>◩ &nbsp; Tital Research</b><span id="status" role="status">Checking feed…</span><button id="reload">Refresh</button></header>
 <h1>Do earnings and cash flow agree?</h1><p>Australian equities &nbsp; / &nbsp; Annual disclosures &nbsp; / &nbsp; USD millions</p>
 <nav id="tabs"></nav><div class="line"><span id="name"></span><small id="period"></small></div>
 <p id="summary"></p><section id="cards"></section>
-<aside><small id="method"></small><h2 id="question"></h2><p id="check"></p></aside>
+<aside><small id="method"></small><h2 id="question"></h2><p id="check"></p></aside><div id="review"></div>
 <div class="line"><a id="source" target="_blank" rel="noopener">View original filing ↗</a><a id="facts" target="_blank" rel="noopener">SEC company facts ↗</a></div>
 <footer id="detail"></footer><footer>Each metric uses the same issuer’s annual 20-F and its comparative year. IFRS Revenue, ProfitLoss and CashFlowsFromUsedInOperatingActivities. Bars scale separately by metric. Hypotheses require independent review. No trading recommendations.</footer></main>
 <script>
@@ -26,7 +27,23 @@ function render(){
  const trend=i=>b.values[i]>a.values[i]?'rose':b.values[i]<a.values[i]?'fell':'was flat';
  $('summary').textContent='Revenue '+trend(0)+', profit '+trend(1)+' and operating cash flow '+trend(2)+'.';
  const ai=data.analysis?.find(x=>x.ticker===selected);
- $('method').textContent=ai?'GEMINI · UNTESTED HYPOTHESIS · '+data.generated:'RESEARCH QUESTION · PRESET · '+(data.modelStatus||'NO MODEL RESULT');
+ const review=data.reviews?.find(x=>x.ticker===selected&&x.accn===c.accn);
+ const panel=$('review');panel.replaceChildren();panel.hidden=!review;
+ if(review){
+  const item=(parent,tag,text,cls='')=>{const e=document.createElement(tag);e.textContent=text;e.className=cls;parent.append(e);return e};
+  item(panel,'small','PREDICTION TESTS   /   USD MILLIONS   /   '+review.status);
+  item(panel,'h2',({MIXED:'Mixed evidence',SUPPORTED:'Predictions supported',REJECTED:'Predictions rejected',INSUFFICIENT:'More evidence needed'})[review.status]);
+  for(const x of review.checks){
+   const row=item(panel,'div','','result');
+   item(row,'b',x.ok?'Pass':'Fail',x.ok?'pass':'fail');item(row,'span',x.prediction);item(row,'small',x.observed);
+  }
+  item(panel,'h3','Revised assessment');item(panel,'p',review.revision);
+  item(panel,'h3','Next question');item(panel,'p',review.next);
+  const d=item(panel,'details','');item(d,'summary','Inspect IFRS facts · '+review.evidence.length+' series');
+  for(const e of review.evidence)item(d,'p',e.tag+' · '+e.values.join(' → '));
+  item(panel,'small','Rule-based checks using additional fields from the same filing. No independent confirmation or proof of causation.');
+ }
+ $('method').textContent=ai?'GEMINI · HYPOTHESIS · '+data.generated:'RESEARCH QUESTION · PRESET · '+(data.modelStatus||'NO MODEL RESULT');
  $('question').textContent=ai?.hypothesis||questions[selected][0];$('check').textContent=ai?.check||questions[selected][1];
  $('source').href='https://www.sec.gov/Archives/edgar/data/'+Number(c.cik)+'/'+c.accn.replaceAll('-','')+'/'+c.accn+'-index.html';
  $('facts').href='https://data.sec.gov/api/xbrl/companyfacts/CIK'+c.cik+'.json';

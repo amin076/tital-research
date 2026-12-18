@@ -1,0 +1,91 @@
+import {createHash} from 'node:crypto';
+const hash=x=>createHash('sha256').update(x).digest('hex');
+const fields={
+ expenses:'OperatingExpense',operating:'ProfitLossFromOperatingActivities',
+ impairment:'ImpairmentLossReversalOfImpairmentLossRecognisedInProfitOrLoss',
+ materials:'RawMaterialsAndConsumablesUsed',finance:'FinanceCosts',
+ tax:'IncomeTaxExpenseContinuingOperations',
+ inventory:'AdjustmentsForDecreaseIncreaseInInventories',
+ receivables:'AdjustmentsForDecreaseIncreaseInTradeAndOtherReceivables',
+ payables:'AdjustmentsForIncreaseDecreaseInTradeAndOtherPayables',
+ depreciation:'AdjustmentsForDepreciationAndAmortisationExpense'
+};
+export const metrics=Object.keys(fields);
+export function discover(c,raw){
+ if(Number(c.cik)!==Number(raw.cik))throw Error('Wrong CIK');
+ const facts={};
+ for(const [key,tag] of Object.entries(fields)){
+  const rows=raw.facts?.['ifrs-full']?.[tag]?.units?.USD??[];
+  const values=c.years.map(y=>{
+   const matches=new Set(rows.filter(x=>x.form==='20-F'&&x.filed===c.filed&&x.accn===c.accn&&x.start===y.start&&x.end===y.end&&Number.isFinite(x.val)).map(x=>x.val));
+   return matches.size===1?[...matches][0]/1e6:null;
+  });
+  if(values.every(Number.isFinite))facts[key]=values;
+ }
+ return {cik:c.cik,accn:c.accn,years:c.years.map(y=>[y.start,y.end]),facts};
+}
+// Reviewed translations of the first three live claims. Never attach them by ticker alone.
+const legacy={
+ '836554d74d78923ac9ac834718095064e9c63b24e0c1a136307e747f95d89644':'cost',
+ '04a13271c7a47ea8dd91527dba650223f93915296fefa9914c263ae112519fd7':'input',
+ 'b3db6434982e7ef556ec09bf51bf6585765989c02e8bff9cb88b9f3a67f34c1b':'cash'
+};
+export function evaluate(c,claim,pack){
+ const id=hash(claim.hypothesis);
+ const plan=legacy[id]??'direction';
+ const report={id,plan,accn:c.accn,status:'INSUFFICIENT',checks:[],evidence:[],
+  revision:'No judgement until comparable observations are available.',
+  next:'Which note provides the missing comparable amounts for both years?'};
+ if(!pack||pack.accn!==c.accn||pack.cik!==c.cik||JSON.stringify(pack.years)!==JSON.stringify(c.years.map(y=>[y.start,y.end])))return report;
+ const f=pack.facts;
+ const [a,b]=c.years.map(y=>y.values);
+ const diff=k=>f[k][1]-f[k][0];
+ const num=x=>Number(x.toFixed(2)).toLocaleString('en-US');
+ const add=(prediction,ok,observed)=>report.checks.push({prediction,ok,observed});
+ const need=(...keys)=>{
+  for(const k of keys)if(f[k]&&!report.evidence.some(e=>e.tag===fields[k]))report.evidence.push({tag:fields[k],values:f[k]});
+  const missing=keys.filter(k=>!f[k]);
+  if(missing.length)report.next='Can the filing notes supply both years for '+missing.map(k=>fields[k]).join(', ')+'?';
+  return !missing.length;
+ };
+ if(plan==='cost'){
+  if(!need('expenses','operating','impairment'))return report;
+  const saving=-diff('expenses'),lost=a[0]-b[0],op=diff('operating'),adjusted=saving+diff('impairment');
+  add('Expenses fell enough to offset lost revenue',saving>0&&saving>=lost,'Savings '+num(saving)+' vs revenue loss '+num(lost));
+  add('Operating profit rose',op>0,'Change '+num(op));
+  add('Stress test: savings still cover the loss after removing the change in net impairment',adjusted>=lost,'Adjusted savings '+num(adjusted));
+  report.revision=saving<=0?'Expense reduction is contradicted.':adjusted<lost?'Lower reported expenses helped, but recurring cost savings alone are not established. The impairment adjustment is a sensitivity test.':'Expense savings survive the impairment sensitivity test. Pricing effects remain unresolved.';
+  report.next=adjusted<lost?'Which exceptional items and joint-venture results explain the remaining operating profit movement?':'Do unit costs still fall after controlling for volume and exchange rates?';
+ }else if(plan==='input'){
+  if(!need('impairment','materials','expenses'))return report;
+  if(a[0]<=0||b[0]<=0)return report;
+  const spread=k=>100*(f[k][1]/b[0]-f[k][0]/a[0]);
+  add('Net impairment increased',diff('impairment')>0,'Change '+num(diff('impairment')));
+  add('Materials absorbed a larger share of sales',spread('materials')>0,num(spread('materials'))+' percentage points');
+  add('Overall expense intensity rose',spread('expenses')>0,num(spread('expenses'))+' percentage points');
+  report.revision=(diff('impairment')>0?'Retain':'Drop')+' the higher impairment explanation. '+(spread('materials')>0?'Materials intensity increased, but price and quantity remain confounded.':'Materials intensity did not rise.');
+  report.next=spread('materials')>0?'After comparing input prices with external benchmarks, does the increase persist at constant output and product mix?':'Which non-material expense categories changed most relative to sales?';
+ }else if(plan==='cash'){
+  const wc=['inventory','receivables','payables'];
+  if(!need(...wc,'depreciation'))return report;
+  const w=[0,1].map(i=>wc.reduce((sum,k)=>sum+f[k][i],0));
+  const delta=w[1]-w[0],da=diff('depreciation'),bridge=b[2]-a[2]-(b[1]-a[1]),residual=bridge-delta-da;
+  add('Selected working-capital adjustments were positive',w[1]>0,num(w[0])+' → '+num(w[1]));
+  add('Working capital improved year over year',delta>0,'Change '+num(delta));
+  add('Depreciation and amortisation add-back increased',da>0,'Change '+num(da));
+  add('Stress test: those changes cover the full cash–profit divergence',bridge>0&&residual<=0,'Combined '+num(delta+da)+' of '+num(bridge)+' · residual '+num(residual));
+  report.revision=(w[1]<=0?'Selected working capital was not a positive inflow. ':'Selected working capital was a positive inflow. ')+(delta>0?'Its year-on-year movement helped. ':'Its movement did not help. ')+'Other adjustments to reconcile: '+num(residual)+'.';
+  report.next='How much of the '+num(residual)+' residual comes from cash taxes, impairments and other non-cash items?';
+ }else{
+  const k=claim.metric;
+  if(!metrics.includes(k)||!['UP','DOWN'].includes(claim.direction)||!need(k))return report;
+  const sign=claim.direction==='UP'?1:-1;
+  const ok=sign*diff(k)>0;
+  add(fields[k]+' moves '+claim.direction,ok,'Change '+num(diff(k)));
+  report.revision=ok?'The predicted direction holds. Causation remains open.':'Discard the directional prediction and test a competing explanation.';
+  report.next=ok?'Does the effect persist after controlling for revenue and non-recurring items?':'Which competing driver explains the change despite the failed prediction?';
+ }
+ const passed=report.checks.filter(x=>x.ok).length;
+ report.status=passed===0?'REJECTED':passed===report.checks.length?'SUPPORTED':'MIXED';
+ return report;
+}
