@@ -98,7 +98,7 @@ export async function runCloud(store,mode='tick',clock=Date.now){
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
   if(["tick","market"].includes(process.argv[2]??"tick")){
     const {scheduled}=await import("../market.mjs");
-    try {console.log(JSON.stringify({mode:"market",result:await scheduled()}));}
+    try {console.log(JSON.stringify({mode:"market",result:await scheduled(process.argv[2]==='market')}));}
     catch(e){if(process.argv[2]==="market")throw e;console.error(JSON.stringify({severity:"ERROR",mode:"market",result:"REFRESH_FAILED",reason:e.message.slice(0,120)}))}
     if(process.argv[2]==="market")process.exit(0);
   }

@@ -64,7 +64,7 @@ export async function refresh(db,token,now=Date.now(),gather=collect,predict=ana
  await db.save({...snap,digest});
  return snap.analysis?'ANALYSED':'FILINGS_ONLY';
 }
-export async function scheduled(){
+export async function scheduled(force=false){
  const t=await fetch('http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/token',{headers:{'Metadata-Flavor':'Google'},redirect:'error',signal:AbortSignal.timeout(5000)});
  if(!t.ok)throw Error('Identity unavailable');
  const {access_token:token}=await t.json();
@@ -77,8 +77,15 @@ export async function scheduled(){
  const path='publicMarket/latest';
  let precondition='currentDocument.exists=false';
  return refresh({
- async read(){const r=await call(path);if(!r.ok)return null;const d=await r.json();precondition='currentDocument.updateTime='+encodeURIComponent(d.updateTime);return JSON.parse(d.fields.snapshot.stringValue)},
- async reserve(day){return (await call('marketReservations/'+day+'?currentDocument.exists=false',{day})).ok},
+ async read(){const r=await call(path);if(!r.ok)return null;const d=await r.json();precondition='currentDocument.updateTime='+encodeURIComponent(d.updateTime);const prev=JSON.parse(d.fields.snapshot.stringValue);if(force&&!prev.analysis)prev.checked='1970-01-01T00:00:00Z';return prev},
+ async reserve(day){
+   const permissions=await fetch('https://cloudresourcemanager.googleapis.com/v1/projects/'+project+':testIamPermissions',{
+    method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},redirect:'error',signal:AbortSignal.timeout(8000),
+    body:JSON.stringify({permissions:['aiplatform.endpoints.predict']})});
+   if(!permissions.ok||!(await permissions.json()).permissions?.includes('aiplatform.endpoints.predict')){
+    console.warn('Vertex permission not confirmed');return false;
+   }
+   return (await call('marketReservations/'+day+'?currentDocument.exists=false',{day})).ok},
  async save(data){await call(path+'?'+precondition,data)}
  },token);
 }
