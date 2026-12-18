@@ -1,0 +1,164 @@
+[
+  {
+    "scope": "mechanics",
+    "error": "Duplicate rival",
+    "trials": [
+      {
+        "role": "plan",
+        "raw": "{\"question\":\"What happens to small-angle pendulum period when length quadruples at fixed gravity? Compare square-root dependence against linear dependence?\",\"scope\":\"universe\"}",
+        "usage": {
+          "usedInputTokens": 90,
+          "usedOutputTokens": 35
+        }
+      },
+      {
+        "role": "search",
+        "raw": "{\"queries\": [\"What happens to small-angle pendulum period when length quadruples at fixed gravity? Compare square-root dependence against linear dependence.\", \"What happens to small-angle pendulum period when length quadruples at fixed gravity? Compare square-root dependence against linear dependence?\"]}",
+        "usage": {
+          "usedInputTokens": 124,
+          "usedOutputTokens": 56
+        }
+      },
+      {
+        "role": "extract",
+        "raw": "{\"quotes\":[{\"doc\":\"d1\",\"quote\":\"Length 1 m: period 2 s.\"}]}",
+        "usage": {
+          "usedInputTokens": 188,
+          "usedOutputTokens": 30
+        }
+      },
+      {
+        "role": "pattern",
+        "raw": "{\n    \"pattern\": \"The period of a small-angle pendulum is quadrupled when the length is quadrupled at a fixed gravity.\",\n    \"confounder\": \"The linear dependence of the period on the length is compared against the square-root dependence.\",\n    \"ids\": [\n        \"e1\"\n    ]\n}",
+        "usage": {
+          "usedInputTokens": 223,
+          "usedOutputTokens": 81
+        }
+      },
+      {
+        "role": "primary",
+        "raw": "{\"statement\":\"The period of a small-angle pendulum is quadrupled when the length is quadrupled at a fixed gravity.\",\"prediction\":\"The period of a small-angle pendulum is quadrupled when the length is quadrupled at a fixed gravity.\",\"falsifier\":\"The linear dependence of the period on the length is compared against the square-root dependence.\",\"ids\":[\"e1\"]}",
+        "usage": {
+          "usedInputTokens": 244,
+          "usedOutputTokens": 87
+        }
+      },
+      {
+        "role": "rival",
+        "raw": "{\"statement\":\"The period of a small-angle pendulum is quadrupled when the length is quadrupled at a fixed gravity.\",\"prediction\":\"The period of a small-angle pendulum is quadrupled when the length is quadrupled at a fixed gravity.\",\"falsifier\":\"The linear dependence of the period on the length is compared against the square-root dependence.\",\"ids\":[\"e1\"]}",
+        "usage": {
+          "usedInputTokens": 243,
+          "usedOutputTokens": 85
+        }
+      }
+    ]
+  },
+  {
+    "scope": "geometry",
+    "error": "Duplicate rival",
+    "trials": [
+      {
+        "role": "plan",
+        "raw": "{\"question\":\"Does square area scale linearly or quadratically when the side doubles?\",\"scope\":\"1990s\"}",
+        "usage": {
+          "usedInputTokens": 81,
+          "usedOutputTokens": 28
+        }
+      },
+      {
+        "role": "search",
+        "raw": "{\"queries\": [\"Does square area scale linearly when the side doubles?\", \"Does square area scale quadratically when the side doubles?\"]}",
+        "usage": {
+          "usedInputTokens": 108,
+          "usedOutputTokens": 30
+        }
+      },
+      {
+        "role": "extract",
+        "raw": "{\"quotes\":[{\"doc\":\"d1\",\"quote\":\"A square of side 3 has area 9.\"}]}",
+        "usage": {
+          "usedInputTokens": 180,
+          "usedOutputTokens": 31
+        }
+      },
+      {
+        "role": "pattern",
+        "raw": "{\n    \"pattern\": \"The area of a square scales linearly with its side length.\",\n    \"confounder\": \"The side length of the square is not specified, leading to a generalization of the relationship to the side length of the square.\",\n    \"ids\": [\n        \"e1\"\n    ]\n}",
+        "usage": {
+          "usedInputTokens": 209,
+          "usedOutputTokens": 79
+        }
+      },
+      {
+        "role": "primary",
+        "raw": "{\"statement\":\"The area of a square scales linearly with its side length.\",\"prediction\":\"The side length of the square is not specified, leading to a generalization of the relationship to the side length of the square.\",\"falsifier\":\"The side length of the square is not specified, leading to a generalization of the relationship to the side length of the square.\",\"ids\":[\"e1\"]}",
+        "usage": {
+          "usedInputTokens": 235,
+          "usedOutputTokens": 88
+        }
+      },
+      {
+        "role": "rival",
+        "raw": "{\"statement\":\"The area of a square scales linearly with its side length.\",\"prediction\":\"The side length of the square is not specified, leading to a generalization of the relationship to the side length of the square.\",\"falsifier\":\"The side length of the square is not specified, leading to a generalization of the relationship to the side length of the square.\",\"ids\":[\"e1\"]}",
+        "usage": {
+          "usedInputTokens": 234,
+          "usedOutputTokens": 87
+        }
+      }
+    ]
+  },
+  {
+    "scope": "circuits",
+    "error": "Duplicate rival",
+    "trials": [
+      {
+        "role": "plan",
+        "raw": "{\"question\":\"Does current increase or decrease as resistance doubles in an ideal resistor at a fixed voltage?\",\"scope\":\"ideal resistor, fixed voltage\"}",
+        "usage": {
+          "usedInputTokens": 84,
+          "usedOutputTokens": 31
+        }
+      },
+      {
+        "role": "search",
+        "raw": "{\"queries\": [\"Does current increase or decrease as resistance doubles in an ideal resistor at a fixed voltage?\", \"Does current increase or decrease as resistance doubles in an ideal resistor at a fixed voltage?\"]}",
+        "usage": {
+          "usedInputTokens": 114,
+          "usedOutputTokens": 42
+        }
+      },
+      {
+        "role": "extract",
+        "raw": "{\"quotes\":[{\"doc\":\"d1\",\"quote\":\"At 12 V and 3 ohms current is 4 A.\"}]}",
+        "usage": {
+          "usedInputTokens": 188,
+          "usedOutputTokens": 36
+        }
+      },
+      {
+        "role": "pattern",
+        "raw": "{\n    \"pattern\": \"current increases as resistance doubles\",\n    \"confounder\": \"ideal resistor\",\n    \"ids\": [\n        \"e1\"\n    ]\n}",
+        "usage": {
+          "usedInputTokens": 221,
+          "usedOutputTokens": 49
+        }
+      },
+      {
+        "role": "primary",
+        "raw": "{\"statement\":\"At fixed voltage, does current increase or decrease as resistance doubles in an ideal resistor?\",\"prediction\":\"current increases as resistance doubles\",\"falsifier\":\"ideal resistor\",\"ids\":[\"e1\"]}",
+        "usage": {
+          "usedInputTokens": 214,
+          "usedOutputTokens": 51
+        }
+      },
+      {
+        "role": "rival",
+        "raw": "{\"statement\":\"At fixed voltage, current increases as resistance doubles in an ideal resistor.\",\"prediction\":\"current increases as resistance doubles\",\"falsifier\":\"ideal resistor\",\"ids\":[\"e1\"]}",
+        "usage": {
+          "usedInputTokens": 213,
+          "usedOutputTokens": 45
+        }
+      }
+    ]
+  }
+]

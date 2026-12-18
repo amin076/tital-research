@@ -101,3 +101,45 @@ test('second topic routes a different verifier and a host-controlled numerical e
  const r=await research(config);
  assert.equal(r.verdict.rival,'contrary');assert.ok(r.log.some(x=>x.model==='numerical-check'));
 });
+test('pre-registered measurement overrides a misleading model verdict',async()=>{
+ const {config}=setup();
+ Object.assign(config.tools,{
+  predictions:()=>({unit:'ratio',primary:1,rival:2}),
+  measure:()=>({unit:'ratio',method:'first',source:'instrument',samples:[1,2,3],result:'2'}),
+  replicate:()=>({unit:'ratio',method:'second',source:'other',result:'2'}),
+  claims:()=>[true,false].map((value,i)=>({id:'e'+(i+1),value,unit:'boolean',context:'trial',metric:'changed'}))
+ });
+ const r=await research(config);
+ assert.equal(r.status,'CONTESTED');assert.equal(r.review.replication.status,'AGREES');
+ assert.equal(r.review.stats.sd,1);assert.equal(r.review.conflicts[0].kind,'opposition');
+ assert.equal(r.review.knowledge.documents.length,2);
+ assert.equal(r.review.causal.decision,'NO_CAUSAL_INFERENCE');
+ assert.deepEqual(r.review.numeric.disagreements,['primary','rival']);
+ assert.ok(r.evaluation.needsReview);
+});
+test('independent replication failure blocks provisional result',async()=>{
+ const {config}=setup();
+ config.tools.measure=()=>({unit:'s',result:'4',method:'timer',source:'A'});
+ config.tools.replicate=()=>({unit:'s',result:'2',method:'video',source:'B'});
+ assert.equal((await research(config)).status,'CONTESTED');
+});
+test('one duplicate can be repaired within the explicit budget',async()=>{
+ const {config,answers}=setup();
+ config.models.rival={name:'repair',generate:async({data})=>({value:data.rejectedDuplicate?answers.rival:answers.primary})};
+ const r=await research(config);assert.equal(r.log.length,12);
+});
+test('quantitative gate handles both hypothesis orders and differing units',async()=>{
+ const {adjudicate,contradictions,statistics}=await import('../specialists.mjs');
+ const {default:cases}=await import('../bench/cases.json',{with:{type:'json'}});
+ for(const [i,x] of cases.entries()){
+  const measurement={result:String(x.readings[1]/x.readings[0]),unit:'ratio'};
+  const expected=i===1?{primary:'contrary',rival:'consistent'}:{primary:'consistent',rival:'contrary'};
+  const spec={unit:'ratio',primary:x.ratios[0],rival:x.ratios[1]};
+  assert.deepEqual(adjudicate(measurement,spec,expected,0).expected,expected);
+  assert.equal(adjudicate(measurement,{...spec,unit:'seconds'},expected,0),null);
+ }
+ const fact={id:'a',metric:'period',context:'trial 1',unit:'s',value:1};
+ assert.equal(contradictions([{id:'a'}],[fact,{...fact,value:3,context:'trial 2'}]).length,0);
+ assert.equal(contradictions([{id:'a'}],[fact,{...fact,value:3}]).length,1);
+ assert.equal(statistics({samples:[2]}).sd,null);
+});

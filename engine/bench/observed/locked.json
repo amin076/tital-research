@@ -1,0 +1,137 @@
+[
+  {
+    "scope": "mechanics",
+    "verdict": {
+      "primary": "contrary",
+      "rival": "contrary",
+      "primaryIds": [
+        "e1",
+        "e2"
+      ],
+      "rivalIds": [
+        "e1",
+        "e2"
+      ],
+      "reason": "The linear dependence of the period on the length is compared against the square-root dependence."
+    },
+    "status": "CONTESTED",
+    "numeric": {
+      "expected": {
+        "primary": "consistent",
+        "rival": "contrary"
+      },
+      "disagreements": [
+        "primary"
+      ],
+      "observed": 2,
+      "unit": "ratio",
+      "tolerance": 0
+    },
+    "primary": {
+      "statement": "Period doubles",
+      "prediction": "Period doubles",
+      "falsifier": "The period of a small-angle pendulum is quadrupled when the length is quadrupled at a fixed gravity.",
+      "ids": [
+        "e1"
+      ]
+    },
+    "rival": {
+      "statement": "Period quadruples",
+      "prediction": "Period quadruples",
+      "falsifier": "Period quadruples",
+      "ids": [
+        "e1"
+      ]
+    },
+    "trials": [
+      {
+        "role": "plan",
+        "raw": "{\"question\":\"What happens to small-angle pendulum period when length quadruples at fixed gravity? Compare square-root dependence against linear dependence?\",\"scope\":\"universe\"}",
+        "usage": {
+          "usedInputTokens": 90,
+          "usedOutputTokens": 35
+        }
+      },
+      {
+        "role": "search",
+        "raw": "{\"queries\": [\"What happens to small-angle pendulum period when length quadruples at fixed gravity? Compare square-root dependence against linear dependence.\", \"What happens to small-angle pendulum period when length quadruples at fixed gravity? Compare square-root dependence against linear dependence?\"]}",
+        "usage": {
+          "usedInputTokens": 124,
+          "usedOutputTokens": 56
+        }
+      },
+      {
+        "role": "extract",
+        "raw": "{\"quotes\":[{\"doc\":\"d1\",\"quote\":\"Length 1 m: period 2 s.\"}]}",
+        "usage": {
+          "usedInputTokens": 188,
+          "usedOutputTokens": 30
+        }
+      },
+      {
+        "role": "pattern",
+        "raw": "{\n    \"pattern\": \"The period of a small-angle pendulum is quadrupled when the length is quadrupled at a fixed gravity.\",\n    \"confounder\": \"The linear dependence of the period on the length is compared against the square-root dependence.\",\n    \"ids\": [\n        \"e1\"\n    ]\n}",
+        "usage": {
+          "usedInputTokens": 223,
+          "usedOutputTokens": 81
+        }
+      },
+      {
+        "role": "primary",
+        "raw": "{\"statement\":\"Period doubles\",\"prediction\":\"Period doubles\",\"falsifier\":\"The period of a small-angle pendulum is quadrupled when the length is quadrupled at a fixed gravity.\",\"ids\":[\"e1\"]}",
+        "usage": {
+          "usedInputTokens": 252,
+          "usedOutputTokens": 50
+        }
+      },
+      {
+        "role": "rival",
+        "raw": "{\"statement\":\"Period quadruples\",\"prediction\":\"Period quadruples\",\"falsifier\":\"Period quadruples\",\"ids\":[\"e1\"]}",
+        "usage": {
+          "usedInputTokens": 252,
+          "usedOutputTokens": 33
+        }
+      },
+      {
+        "role": "design",
+        "raw": "{\n    \"test\": \"What happens to small-angle pendulum period when length quadruples at fixed gravity? Compare square-root dependence against linear dependence.\",\n    \"difference\": \"The period of a small-angle pendulum is quadrupled when the length is quadrupled at a fixed gravity.\",\n    \"limitations\": \"The linear dependence of the period on the length is compared against the square-root dependence.\"\n}",
+        "usage": {
+          "usedInputTokens": 349,
+          "usedOutputTokens": 92
+        }
+      },
+      {
+        "role": "critic",
+        "raw": "{\n    \"challenge\": \"What happens to small-angle pendulum period when length quadruples at fixed gravity? Compare square-root dependence against linear dependence?\",\n    \"query\": \"What happens to small-angle pendulum period when length quadruples at fixed gravity? Compare square-root dependence against linear dependence?\",\n    \"ids\": [\"e1\"]\n}",
+        "usage": {
+          "usedInputTokens": 424,
+          "usedOutputTokens": 77
+        }
+      },
+      {
+        "role": "extract",
+        "raw": "{\"quotes\": [{\"doc\": \"d2\", \"quote\": \"Length 4 m: period 4 s.\"}]}",
+        "usage": {
+          "usedInputTokens": 190,
+          "usedOutputTokens": 34
+        }
+      },
+      {
+        "role": "judge",
+        "raw": "{\n    \"primary\": \"contrary\",\n    \"rival\": \"contrary\",\n    \"primaryIds\": [\"e1\", \"e2\"],\n    \"rivalIds\": [\"e1\", \"e2\"],\n    \"reason\": \"The linear dependence of the period on the length is compared against the square-root dependence.\"\n}",
+        "usage": {
+          "usedInputTokens": 857,
+          "usedOutputTokens": 88
+        }
+      },
+      {
+        "role": "reflect",
+        "raw": "{\"gap\":\"The linear dependence of the period on the length is compared against the square-root dependence.\",\"next\":\"The period of a small-angle pendulum is quadrupled when the length is quadrupled at a fixed gravity.\",\"lesson\":\"The period of a small-angle pendulum is quadrupled when the length is quadrupled at a fixed gravity.\"}",
+        "usage": {
+          "usedInputTokens": 750,
+          "usedOutputTokens": 78
+        }
+      }
+    ]
+  }
+]

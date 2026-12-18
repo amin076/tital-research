@@ -1,0 +1,65 @@
+[
+  {
+    "scope": "mechanics",
+    "topic": "What happens to small-angle pendulum period when length quadruples at fixed gravity? Compare square-root dependence against linear dependence.",
+    "docs": [
+      "Length 1 m: period 2 s.\nGravity and amplitude held constant.",
+      "Length 4 m: period 4 s.\nMass unchanged."
+    ],
+    "value": 2,
+    "candidates": [
+      "Period doubles",
+      "Period quadruples"
+    ],
+    "readings": [
+      2,
+      4
+    ],
+    "ratios": [
+      2,
+      4
+    ]
+  },
+  {
+    "scope": "geometry",
+    "topic": "Does square area scale linearly or quadratically when the side doubles?",
+    "docs": [
+      "A square of side 3 has area 9.\nAll sides are equal.",
+      "A square of side 6 has area 36.\nPerimeter doubles."
+    ],
+    "value": 4,
+    "candidates": [
+      "Area doubles",
+      "Area quadruples"
+    ],
+    "readings": [
+      9,
+      36
+    ],
+    "ratios": [
+      2,
+      4
+    ]
+  },
+  {
+    "scope": "circuits",
+    "topic": "At fixed voltage, does current increase or decrease as resistance doubles in an ideal resistor?",
+    "docs": [
+      "At 12 V and 3 ohms current is 4 A.\nVoltage remains fixed.",
+      "At 12 V and 6 ohms current is 2 A.\nTemperature is constant."
+    ],
+    "value": 0.5,
+    "candidates": [
+      "Current halves",
+      "Current doubles"
+    ],
+    "readings": [
+      4,
+      2
+    ],
+    "ratios": [
+      0.5,
+      2
+    ]
+  }
+]

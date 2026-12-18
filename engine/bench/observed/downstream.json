@@ -1,0 +1,210 @@
+{
+  "results": [
+    {
+      "scope": "mechanics",
+      "answers": {
+        "design": {
+          "test": "Compare the period of a small-angle pendulum with quadrupling length against quadrupling period with length doubling.",
+          "difference": "Period doubles",
+          "limitations": "Square-root dependence against linear dependence"
+        },
+        "critic": {
+          "challenge": "What happens to small-angle pendulum period when length quadruples at fixed gravity? Compare square-root dependence against linear dependence.",
+          "query": "What happens to small-angle pendulum period when length quadruples at fixed gravity? Compare square-root dependence against linear dependence?",
+          "ids": [
+            "e1",
+            "e2"
+          ]
+        },
+        "judge": {
+          "primary": "contrary",
+          "rival": "contrary",
+          "primaryIds": [
+            "e1",
+            "e2"
+          ],
+          "rivalIds": [
+            "e1",
+            "e2"
+          ],
+          "reason": "numerical comparison"
+        },
+        "reflect": {
+          "gap": "What might change the result?",
+          "next": "Compare the square-root dependence against linear dependence.",
+          "lesson": "Length 1 m: period 2 s; Length 4 m: period 4 s."
+        }
+      }
+    },
+    {
+      "scope": "geometry",
+      "answers": {
+        "design": {
+          "test": "Does square area scale linearly or quadratically when the side doubles?",
+          "difference": "A square of side 3 has area 9 vs A square of side 6 has area 36.",
+          "limitations": "Primary hypothesis: Does square area scale linearly or quadratically when the side doubles? Rival hypothesis: Does square area scale linearly or quadratically when the side doubles?"
+        },
+        "critic": {
+          "challenge": "Does the area of a square double or quadruple when the side doubles?",
+          "query": "Does square area scale linearly or quadratically when the side doubles?",
+          "ids": [
+            "e1",
+            "e2"
+          ]
+        },
+        "judge": {
+          "primary": "contrary",
+          "rival": "contrary",
+          "primaryIds": [
+            "e1",
+            "e2"
+          ],
+          "rivalIds": [
+            "e2",
+            "e1"
+          ],
+          "reason": "Area doubles when side doubles, but quadruples when side doubles"
+        },
+        "reflect": {
+          "gap": "What might change the result?",
+          "next": "The square's area doubles when the side doubles.",
+          "lesson": "The square's area quadruples when the side doubles."
+        }
+      }
+    },
+    {
+      "scope": "circuits",
+      "answers": {
+        "design": {
+          "test": "At fixed voltage, does current increase or decrease as resistance doubles in an ideal resistor?",
+          "difference": "Current halves",
+          "limitations": "Rival hypothesis states current doubles, but this is not true for ideal resistors."
+        },
+        "critic": {
+          "challenge": "Does current increase or decrease as resistance doubles in an ideal resistor?",
+          "query": "At 12 V and 3 ohms current is 4 A.",
+          "ids": [
+            "e1",
+            "e2"
+          ]
+        },
+        "judge": {
+          "primary": "contrary",
+          "rival": "contrary",
+          "primaryIds": [
+            "e1",
+            "e2"
+          ],
+          "rivalIds": [
+            "e1",
+            "e2"
+          ],
+          "reason": "evidence[0].quote is 4A, evidence[1].quote is 2A"
+        },
+        "reflect": {
+          "gap": "At what voltage does the current double?",
+          "next": "At what voltage does the current double?",
+          "lesson": "At 12 V and 3 ohms current is 4 A."
+        }
+      }
+    }
+  ],
+  "trials": [
+    {
+      "role": "design",
+      "raw": "{\"test\":\"Compare the period of a small-angle pendulum with quadrupling length against quadrupling period with length doubling.\",\"difference\":\"Period doubles\",\"limitations\":\"Square-root dependence against linear dependence\"}",
+      "usage": {
+        "usedInputTokens": 135,
+        "usedOutputTokens": 47
+      }
+    },
+    {
+      "role": "critic",
+      "raw": "{\"challenge\":\"What happens to small-angle pendulum period when length quadruples at fixed gravity? Compare square-root dependence against linear dependence.\",\"query\":\"What happens to small-angle pendulum period when length quadruples at fixed gravity? Compare square-root dependence against linear dependence?\",\"ids\":[\"e1\",\"e2\"]}",
+      "usage": {
+        "usedInputTokens": 136,
+        "usedOutputTokens": 72
+      }
+    },
+    {
+      "role": "judge",
+      "raw": "{\"primary\":\"contrary\",\"rival\":\"contrary\",\"primaryIds\":[\"e1\",\"e2\"],\"rivalIds\":[\"e1\",\"e2\"],\"reason\":\"numerical comparison\"}",
+      "usage": {
+        "usedInputTokens": 144,
+        "usedOutputTokens": 46
+      }
+    },
+    {
+      "role": "reflect",
+      "raw": "{\"gap\":\"What might change the result?\",\"next\":\"Compare the square-root dependence against linear dependence.\",\"lesson\":\"Length 1 m: period 2 s; Length 4 m: period 4 s.\"}",
+      "usage": {
+        "usedInputTokens": 148,
+        "usedOutputTokens": 50
+      }
+    },
+    {
+      "role": "design",
+      "raw": "{\"test\":\"Does square area scale linearly or quadratically when the side doubles?\",\"difference\":\"A square of side 3 has area 9 vs A square of side 6 has area 36.\",\"limitations\":\"Primary hypothesis: Does square area scale linearly or quadratically when the side doubles? Rival hypothesis: Does square area scale linearly or quadratically when the side doubles?\"}",
+      "usage": {
+        "usedInputTokens": 129,
+        "usedOutputTokens": 88
+      }
+    },
+    {
+      "role": "critic",
+      "raw": "{\"challenge\":\"Does the area of a square double or quadruple when the side doubles?\",\"query\":\"Does square area scale linearly or quadratically when the side doubles?\",\"ids\":[\"e1\",\"e2\"]}",
+      "usage": {
+        "usedInputTokens": 130,
+        "usedOutputTokens": 54
+      }
+    },
+    {
+      "role": "judge",
+      "raw": "{\"primary\":\"contrary\",\"rival\":\"contrary\",\"primaryIds\":[\"e1\",\"e2\"],\"rivalIds\":[\"e2\",\"e1\"],\"reason\":\"Area doubles when side doubles, but quadruples when side doubles\"}",
+      "usage": {
+        "usedInputTokens": 138,
+        "usedOutputTokens": 56
+      }
+    },
+    {
+      "role": "reflect",
+      "raw": "{\"gap\":\"What might change the result?\",\"next\":\"The square's area doubles when the side doubles.\",\"lesson\":\"The square's area quadruples when the side doubles.\"}",
+      "usage": {
+        "usedInputTokens": 142,
+        "usedOutputTokens": 42
+      }
+    },
+    {
+      "role": "design",
+      "raw": "{\"test\":\"At fixed voltage, does current increase or decrease as resistance doubles in an ideal resistor?\",\"difference\":\"Current halves\",\"limitations\":\"Rival hypothesis states current doubles, but this is not true for ideal resistors.\"}",
+      "usage": {
+        "usedInputTokens": 140,
+        "usedOutputTokens": 53
+      }
+    },
+    {
+      "role": "critic",
+      "raw": "{\"challenge\":\"Does current increase or decrease as resistance doubles in an ideal resistor?\",\"query\":\"At 12 V and 3 ohms current is 4 A.\",\"ids\":[\"e1\",\"e2\"]}",
+      "usage": {
+        "usedInputTokens": 141,
+        "usedOutputTokens": 52
+      }
+    },
+    {
+      "role": "judge",
+      "raw": "{\"primary\":\"contrary\",\"rival\":\"contrary\",\"primaryIds\":[\"e1\",\"e2\"],\"rivalIds\":[\"e1\",\"e2\"],\"reason\":\"evidence[0].quote is 4A, evidence[1].quote is 2A\"}",
+      "usage": {
+        "usedInputTokens": 149,
+        "usedOutputTokens": 67
+      }
+    },
+    {
+      "role": "reflect",
+      "raw": "{\"gap\":\"At what voltage does the current double?\",\"next\":\"At what voltage does the current double?\",\"lesson\":\"At 12 V and 3 ohms current is 4 A.\"}",
+      "usage": {
+        "usedInputTokens": 153,
+        "usedOutputTokens": 47
+      }
+    }
+  ]
+}

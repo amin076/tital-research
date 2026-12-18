@@ -1,10 +1,11 @@
+import * as expert from './specialists.mjs';
 import {z} from 'zod';
 import {createHash,randomUUID} from 'node:crypto';
 const text=z.string().trim().min(1).max(900);
 const ids=z.array(z.string().max(64)).min(1).max(8);
 const theory=z.strictObject({statement:text,prediction:text,falsifier:text,ids});
 const mark=z.enum(['consistent','contrary','unclear']);
-const jobs={
+export const jobs={
  plan:['Frame a precise research question and delimit scope.',{question:text,scope:text}],
  search:['Design two short keyword queries targeting different evidence, including contrary results.',{queries:z.array(text.max(180)).length(2)}],
  extract:['Select exact contiguous quotations with document ids. Never invent a source.',{quotes:z.array(z.strictObject({doc:text,quote:text})).min(1).max(8)}],
@@ -68,19 +69,33 @@ export async function research({topic,scope,models,tools,memory,maxCalls=12,sign
   const pattern=await ask('pattern',{plan,evidence});
   const pair=await Promise.allSettled(['primary','rival'].map(role=>ask(role,{pattern,evidence})));
   for(const r of pair)if(r.status==='rejected')throw r.reason;
-  const [primary,rival]=pair.map(r=>r.value);
-  if(['statement','prediction'].some(k=>norm(primary[k])===norm(rival[k])))throw Error('Duplicate rival');
+  let [primary,rival]=pair.map(r=>r.value);
+  const duplicate=()=>['statement','prediction'].some(k=>!norm(primary[k])||!norm(rival[k])||norm(primary[k])===norm(rival[k]));
+  if(duplicate()&&log.length+6<=maxCalls){
+   rival=await ask('rival',{pattern,evidence,rejectedDuplicate:primary,requirement:'Choose the other mechanism. Predict a different numerical outcome.'});
+  }
+  if(duplicate())throw Error('Duplicate rival');
   const frame={plan,pattern,primary,rival};
   const design=await ask('design',{...frame,evidence});
   const critic=await ask('critic',{...frame,design,evidence});
   const count=evidence.length;
   await gather({objective:critic.challenge,queries:[critic.query]});
-  const observation=tools.measure?z.object({method:text,result:text,source:text}).parse(await tools.measure({topic,design,primary,rival,signal})):null;
-  const verdict=await ask('judge',{...frame,design,critic,evidence,observation});
+  const input={topic,design,primary,rival,signal};
+  const locked=tools.predictions?structuredClone(await tools.predictions(structuredClone({topic,primary,rival,design}))):null;
+  const observation=await expert.experiment(tools,input);
+  const claims=tools.claims?await tools.claims({evidence:structuredClone(evidence),signal}):[];
+  const tolerance=z.number().nonnegative().parse(tools.tolerance??0);
+  const review={observation,provenance:expert.provenance(evidence),
+   conflicts:expert.contradictions(evidence,claims,tolerance),stats:expert.statistics(observation),
+   causal:expert.causalReview(observation,pattern),replication:await expert.reproduce(tools,observation,input,tolerance),
+   knowledge:expert.knowledge(history,evidence)};
+  const verdict=await ask('judge',{...frame,design,critic,evidence,observation,review});
+  review.numeric=expert.adjudicate(observation,locked,verdict,tolerance);
   const roots=k=>new Set(evidence.filter(e=>verdict[k].includes(e.id)&&e.origin).map(e=>e.origin)).size;
-  const status=Math.min(roots('primaryIds'),roots('rivalIds'))<2||!['primaryIds','rivalIds'].every(k=>verdict[k].some(i=>evidence.slice(count).some(e=>e.id===i)))?'INSUFFICIENT':'PROVISIONAL';
-  const reflection=await ask('reflect',{...frame,design,critic,verdict,status,observation});
-  const result={id,key,scope,topic,...frame,search,design,critic,evidence,observation,verdict,status,reflection,log,searches};
+  const status=review.numeric?.disagreements.length||review.conflicts.length||review.replication.status==="DISAGREES"?"CONTESTED":Math.min(roots('primaryIds'),roots('rivalIds'))<2||!['primaryIds','rivalIds'].every(k=>verdict[k].some(i=>evidence.slice(count).some(e=>e.id===i)))?'INSUFFICIENT':'PROVISIONAL';
+  const reflection=await ask('reflect',{...frame,design,critic,verdict,status,observation,review});
+  const evaluation=expert.evaluateCycle({log,review,verdict,status});
+  const result={review,evaluation,id,key,scope,topic,...frame,search,design,critic,evidence,observation,verdict,status,reflection,log,searches};
   memory?.record(result);return result;
  }catch(e){memory?.record({id,key,topic,scope,status:'FAILED',log,searches});throw e}
 }
