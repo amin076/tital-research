@@ -37,7 +37,7 @@ function cached(data,ticker){
  const company=data?.companies?.find(c=>c.ticker===ticker);
  if(!company)return null;
  const info=data.origins?.[ticker];
- return {company,checked:info?.checked??data.checked,observations:data.observations?.[ticker],extra:data.extra?.[ticker],notices:info?.notices,noticesChecked:info?.noticesChecked};
+ return {company,archiveDate:info?.archiveDate,checked:info?.checked??data.checked,observations:data.observations?.[ticker],extra:data.extra?.[ticker],notices:info?.notices,noticesChecked:info?.noticesChecked};
 }
 export function combine(old,saved,direct,relay,attempted){
  const companies=[],origins={},observations={},extra={};

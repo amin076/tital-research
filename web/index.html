@@ -59,6 +59,7 @@ function showFeeds(c){
  if(selected==='RIO')add(box,'small','Australian listing and UK filing entity differ. Group results are not standalone results for the Australian entity.');
  if(info){
   add(box,'p','Annual data · '+info.route+' · checked '+info.checked+' · direct SEC '+info.direct);
+  if(info.archiveDate)add(box,'small','SEC nightly archive · '+info.archiveDate+' · latest refresh via GitHub · '+(data.relayStatus||'unknown'));
   const rec=add(box,'details','');add(rec,'summary','Recent filings · '+(info.notices?.length||0)+' · metadata only');
   add(rec,'small','Checked '+(info.noticesChecked||'unknown')+' · '+(info.noticeRoute||'unavailable'));
   for(const x of info.notices||[])link(rec,x.date+' · '+x.form+' · '+x.accn+' ↗','https://www.sec.gov/Archives/edgar/data/'+Number(c.cik)+'/'+x.accn.replaceAll('-','')+'/'+x.accn+'-index.html');
