@@ -18,6 +18,8 @@ stage(){
   local context=$1
   # Stage only the runtime allowlist, never Terraform state or credentials.
   mkdir -p "$context/src/director"
+  mkdir -p "$context/web"
+  cp web/market.json "$context/web/"
   cp deploy/v2/Dockerfile "$context/Dockerfile"
   cp src/core.mjs src/market.mjs "$context/src/"
   cp src/director/{firestore,model,engine,coverage,fixture}.mjs "$context/src/director/"
@@ -100,6 +102,7 @@ case "${1:-}" in
      gc run jobs update "$job" --region="$R" --image="$old"
      exit 1
    fi
+   runjob market
    publish ;;
  *) exit 2 ;;
 esac

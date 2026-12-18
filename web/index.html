@@ -26,7 +26,7 @@ function render(){
  const trend=i=>b.values[i]>a.values[i]?'rose':b.values[i]<a.values[i]?'fell':'was flat';
  $('summary').textContent='Revenue '+trend(0)+', profit '+trend(1)+' and operating cash flow '+trend(2)+'.';
  const ai=data.analysis?.find(x=>x.ticker===selected);
- $('method').textContent=ai?'GEMINI · UNTESTED HYPOTHESIS · '+data.generated:'RESEARCH QUESTION · PRESET · NO MODEL RESULT';
+ $('method').textContent=ai?'GEMINI · UNTESTED HYPOTHESIS · '+data.generated:'RESEARCH QUESTION · PRESET · '+(data.modelStatus||'NO MODEL RESULT');
  $('question').textContent=ai?.hypothesis||questions[selected][0];$('check').textContent=ai?.check||questions[selected][1];
  $('source').href='https://www.sec.gov/Archives/edgar/data/'+Number(c.cik)+'/'+c.accn.replaceAll('-','')+'/'+c.accn+'-index.html';
  $('facts').href='https://data.sec.gov/api/xbrl/companyfacts/CIK'+c.cik+'.json';
@@ -39,7 +39,7 @@ async function update(){
  if(!r.ok)throw Error();
  const next=JSON.parse((await r.json()).fields.snapshot.stringValue);
  if(!Number.isFinite(Date.parse(next.checked))||next.companies.map(c=>c.ticker).join()!=='BHP,RIO,WDS'||!next.companies.every(c=>c.years.length===2&&c.years.every(y=>y.values.length===3&&y.values.every(Number.isFinite))))throw Error();
- data=next;render();$('status').textContent=Date.now()-Date.parse(next.checked)>8*3600000?'Cloud · stale data':'Cloud · connected';
+ data=next;render();$('status').textContent=next.source==='CACHE'?'Cloud · saved filings (SEC refresh unavailable)':Date.now()-Date.parse(next.checked)>8*3600000?'Cloud · stale data':'Cloud · connected';
  }catch{data=initial;render();$('status').textContent='Saved SEC snapshot · feed unavailable'}
  finally{$('reload').disabled=false}
 }

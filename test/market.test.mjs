@@ -21,3 +21,21 @@ test('one daily reservation, fallback and replay of unchanged disclosures',async
  assert.equal(await run(0),'FILINGS_ONLY');assert.equal(await run(0.1),'NOT_DUE');await run(2);assert.equal(attempts,1);
  assert.equal(await run(24),'ANALYSED');await run(48);assert.equal(attempts,2);
 });
+import {marketInput} from '../src/market.mjs';
+test('SEC block: retain original timestamp and allow analysis; throttle rechecks',async()=>{
+ let saved;
+ const db={read:async()=>saved,reserve:async()=>true,save:async v=>{saved=v}};
+ const blocked=()=>{throw Error('BHP SEC HTTP 403')};
+ const now=Date.now();
+ assert.equal(await refresh(db,'mock',now,old=>marketInput(old,blocked),async companies=>companies.map(c=>({ticker:c.ticker}))),'ANALYSED');
+ assert.equal(saved.source,'CACHE');assert.equal(saved.sourceStatus,'403');assert.equal(saved.checked,snapshot.checked);
+ assert.equal(saved.analysis.length,3);
+ assert.equal(await refresh(db,'mock',now+60000,blocked),'NOT_DUE');
+});
+test('failed prediction does not lose disclosures',async()=>{
+ let result;
+ const db={read:async()=>null,reserve:async()=>true,save:async v=>{result=v}};
+ await refresh(db,'mock',Date.now(),async()=>({...snapshot}),async()=>{throw Error('Vertex HTTP 403')});
+ assert.equal(result.modelStatus,'Vertex HTTP 403');
+ assert.equal(result.analysis,undefined);
+});

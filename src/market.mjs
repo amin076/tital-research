@@ -1,6 +1,6 @@
 import {createHash} from 'node:crypto';
 import {pathToFileURL} from 'node:url';
-import {writeFile} from 'node:fs/promises';
+import {readFile,writeFile} from 'node:fs/promises';
 export const issuers={BHP:'0000811809',RIO:'0000863064',WDS:'0000844551'};
 export const tags=['Revenue','ProfitLoss','CashFlowsFromUsedInOperatingActivities'];
 export const model='gemini-3.5-flash';
@@ -48,19 +48,35 @@ export async function analyse(companies,token,request=fetch){
  return {ticker,hypothesis:row.hypothesis,check:row.check};
  });
 }
+export async function marketInput(old,gather=collect){
+ const attempted=new Date().toISOString();
+ try{return {...await gather(),attempted,source:'SEC'}}
+ catch(error){
+  const code=error.message?.match(/SEC HTTP (\d{3})/)?.[1]||'UNAVAILABLE';
+  console.warn('SEC refresh failed',code);
+  const saved=JSON.parse(await readFile(new URL('../web/market.json',import.meta.url),'utf8'));
+  const latest=old&&Date.parse(old.checked)>Date.parse(saved.checked)?old:saved;
+  if(!latest.companies?.length)throw Error('Missing fallback');
+  return {companies:latest.companies,checked:latest.checked,attempted,source:'CACHE',sourceStatus:code};
+ }
+}
 export async function refresh(db,token,now=Date.now(),gather=collect,predict=analyse){
  const day=new Date(now).toISOString().slice(0,10);
  const old=await db.read();
- if(old&&now-Date.parse(old.checked)<(old.analysis?21600000:3600000))return 'NOT_DUE';
- const snap=await gather();
+ if(old&&now-Date.parse(old.attempted??old.checked)<(old.analysis&&old.source!=='CACHE'?21600000:3600000))return 'NOT_DUE';
+ const snap=await gather(old);
  const digest=createHash('sha256').update(JSON.stringify(snap.companies)).digest('hex');
  if(old?.digest===digest&&old.analysis)Object.assign(snap,{analysis:old.analysis,generated:old.generated,model:old.model});
  else if(await db.reserve(day)){
  try{
  snap.analysis=await predict(snap.companies,token);
  snap.generated=new Date(now).toISOString();snap.model=model;
- }catch(e){console.warn('Model unavailable',/^Vertex HTTP \d+$/.test(e.message)?e.message:'Invalid or incomplete response')}
+ }catch(e){
+  snap.modelStatus=/^Vertex HTTP \d+$/.test(e.message)?e.message:'INVALID_OR_INCOMPLETE';
+  console.warn('Model unavailable',snap.modelStatus);
  }
+ }
+ if(!snap.analysis&&!snap.modelStatus)snap.modelStatus='DAILY_LIMIT';
  await db.save({...snap,digest});
  return snap.analysis?'ANALYSED':'FILINGS_ONLY';
 }
@@ -71,23 +87,17 @@ export async function scheduled(force=false){
  const base='https://firestore.googleapis.com/v1/projects/'+project+'/databases/research-memory/documents/';
  async function call(path,body){
  const res=await fetch(base+path,{method:body?'PATCH':'GET',redirect:'error',signal:AbortSignal.timeout(9000),headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:body&&JSON.stringify({fields:{snapshot:{stringValue:JSON.stringify(body)}}})});
- if(!res.ok&&!(res.status===404&&!body)&&!(res.status===409&&path.startsWith('marketReservations/')))throw Error('Firestore HTTP '+res.status);
+ if(!res.ok&&!(res.status===404&&!body)&&!([409,412].includes(res.status)&&path.startsWith('marketReservations/')))throw Error('Firestore HTTP '+res.status);
  return res;
  }
  const path='publicMarket/latest';
  let precondition='currentDocument.exists=false';
  return refresh({
- async read(){const r=await call(path);if(!r.ok)return null;const d=await r.json();precondition='currentDocument.updateTime='+encodeURIComponent(d.updateTime);const prev=JSON.parse(d.fields.snapshot.stringValue);if(force&&!prev.analysis)prev.checked='1970-01-01T00:00:00Z';return prev},
+ async read(){const r=await call(path);if(!r.ok)return null;const d=await r.json();precondition='currentDocument.updateTime='+encodeURIComponent(d.updateTime);const prev=JSON.parse(d.fields.snapshot.stringValue);if(force&&!prev.analysis)prev.attempted='1970-01-01T00:00:00Z';return prev},
  async reserve(day){
-   const permissions=await fetch('https://cloudresourcemanager.googleapis.com/v1/projects/'+project+':testIamPermissions',{
-    method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},redirect:'error',signal:AbortSignal.timeout(8000),
-    body:JSON.stringify({permissions:['aiplatform.endpoints.predict']})});
-   if(!permissions.ok||!(await permissions.json()).permissions?.includes('aiplatform.endpoints.predict')){
-    console.warn('Vertex permission not confirmed');return false;
-   }
    return (await call('marketReservations/'+day+'?currentDocument.exists=false',{day})).ok},
  async save(data){await call(path+'?'+precondition,data)}
- },token);
+ },token,Date.now(),marketInput);
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
  const snap=await collect();

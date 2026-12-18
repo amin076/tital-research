@@ -8,3 +8,5 @@
 !src/director/coverage.mjs
 !src/director/fixture.mjs
 !src/market.mjs
+!web/
+!web/market.json
