@@ -19,7 +19,7 @@ stage(){
   # Stage only the runtime allowlist, never Terraform state or credentials.
   mkdir -p "$context/src/director"
   cp deploy/v2/Dockerfile "$context/Dockerfile"
-  cp src/core.mjs "$context/src/"
+  cp src/core.mjs src/market.mjs "$context/src/"
   cp src/director/{firestore,model,engine,coverage,fixture}.mjs "$context/src/director/"
   chmod 0755 "$context/src" "$context/src/director"
   chmod 0644 "$context/Dockerfile" "$context/src/"*.mjs "$context/src/director/"*.mjs

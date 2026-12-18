@@ -1,25 +1,47 @@
-<!doctype html>
-<html lang="en" data-revision="__REVISION__">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Tital Research · Evidence review</title>
+<!doctype html><html lang="en" data-revision="__REVISION__"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tital Research | Australian equities</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f6f5ee;color:#143931;font:16px/1.55 system-ui}main{max-width:1010px;margin:auto;padding:30px 5vw}header,footer{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #c1cbbf;padding:12px 0;gap:12px;flex-wrap:wrap}header b{font-size:21px}small,label,footer{font:12px monospace;letter-spacing:.06em;text-transform:uppercase}h1{font:clamp(38px,6vw,68px)/1.06 Georgia;max-width:750px;letter-spacing:-.03em;margin:42px 0 24px}section{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:28px 0}article{background:white;border:1px solid #dfe2d9;border-radius:12px;padding:24px}strong{display:block;font:44px Georgia;margin:12px 0}button{background:#143931;color:white;border:none;padding:12px 18px;border-radius:6px;cursor:pointer;font:inherit}button[aria-pressed=true]{color:#143931;background:#c6e7ab}button:focus-visible{outline:3px solid #cb7800}#detail{margin:16px 0 38px;border-left:4px solid #6c9658;padding:8px 18px;min-height:90px}footer{border-top:1px solid #c1cbbf;border-bottom:none}nav{display:flex;gap:8px;flex-wrap:wrap}@media(max-width:600px){section{grid-template-columns:1fr}article{padding:16px}}
+*{box-sizing:border-box}body{margin:0;background:#f4f5ef;color:#16382e;font:16px/1.5 system-ui}main{max-width:1120px;margin:auto;padding:24px 4%}header,nav,.line{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between}header{padding-bottom:18px;border-bottom:1px solid #c9d4c9}h1,h2{font:normal clamp(32px,4.4vw,58px)/1.1 Georgia;margin:24px 0 10px}h2{font-size:27px;margin:6px 0 10px}p{margin:8px 0 16px}small,footer{font-size:13px;color:#456458}button{font:inherit;color:inherit;cursor:pointer;padding:9px 16px;border:1px solid #bdccbf;background:white;border-radius:9px}button[aria-pressed=true]{background:#123f32;color:white}nav{justify-content:flex-start;margin:22px 0}section{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}article,aside{padding:20px;border:1px solid #dae0d8;border-radius:15px;background:white}strong{display:block;font:38px Georgia;margin:10px 0}b{font-weight:650}em{font-style:normal;background:#e0f5df;color:#135938;border-radius:5px;padding:2px 7px}.down{color:#943b17;background:#ffeadf}aside{margin:18px 0;background:#103d33;color:white}aside small{color:#bbdfc4}a{color:#116c53}footer{margin:20px 0}#status{font-size:13px}i{display:block;background:#abc4ba;height:8px;margin:8px 0;border-radius:3px}i:last-child{background:#197456}#name{font-weight:bold} @media(max-width:700px){section{grid-template-columns:1fr}strong{font-size:30px}article{padding:14px}}
 </style>
-<main>
-<header><b>◩ Tital Research</b><small>Synthetic case · no live data</small></header>
-<h1>Did higher sales volume drive revenue growth?</h1>
-<p>Review two fictional disclosures and decide what to investigate next.</p>
-<section><article><small>01 / Company filing</small><strong>100 → 120</strong>Revenue rose 20%. Management attributes the change to higher volume.</article>
-<article><small>02 / Shipment survey</small><strong>0% volume</strong>Units shipped were unchanged. The average selling price rose 20%.</article></section>
-<nav><button aria-pressed="true">Claim</button><button aria-pressed="false">Counterevidence</button><button aria-pressed="false">Follow-up</button></nav>
-<div id="detail" aria-live="polite">Both sources support higher revenue. The explanation for that growth is a separate claim.</div>
-<footer><span>Illustrative evidence review</span><span id="version"></span></footer>
-</main>
+<main><header><b>◩ &nbsp; Tital Research</b><span id="status" role="status">Checking feed…</span><button id="reload">Refresh</button></header>
+<h1>Do earnings and cash flow agree?</h1><p>Australian equities &nbsp; / &nbsp; Annual disclosures &nbsp; / &nbsp; USD millions</p>
+<nav id="tabs"></nav><div class="line"><span id="name"></span><small id="period"></small></div>
+<p id="summary"></p><section id="cards"></section>
+<aside><small id="method"></small><h2 id="question"></h2><p id="check"></p></aside>
+<div class="line"><a id="source" target="_blank" rel="noopener">View original filing ↗</a><a id="facts" target="_blank" rel="noopener">SEC company facts ↗</a></div>
+<footer id="detail"></footer><footer>Each metric uses the same issuer’s annual 20-F and its comparative year. IFRS Revenue, ProfitLoss and CashFlowsFromUsedInOperatingActivities. Bars scale separately by metric. Hypotheses require independent review. No trading recommendations.</footer></main>
 <script>
-const detail=document.querySelector('#detail'),buttons=document.querySelectorAll('button');
-const messages=[detail.textContent,'With the same number of units, a 20% higher price explains the full increase. The volume explanation is challenged.','Compare segment prices and shipments over matching periods. Check whether changes in product mix affected the average price.'];
-buttons.forEach((b,i)=>b.onclick=()=>{buttons.forEach(x=>x.setAttribute('aria-pressed',String(x===b)));detail.textContent=messages[i]});
-document.querySelector('#version').textContent='Build '+document.documentElement.dataset.revision.slice(0,8);
-</script>
-</html>
+const initial=__SNAPSHOT__, $=id=>document.getElementById(id);
+let data=initial,selected='BHP';
+const questions={BHP:['Did a change in exceptional charges affect profit?','Compare the impairment notes and tax reconciliation for both years. Check whether the profit trend persists excluding one-off items.'],RIO:['Why did profit move differently from revenue?','Test unit costs and depreciation against segment disclosures. Check commodity prices independently before attributing a cause.'],WDS:['Did working capital affect cash generation?','Reconcile receivables, inventory and payables with the cash-flow statement. Compare operating cash before working-capital movements.']};
+function render(){
+ const c=data.companies.find(x=>x.ticker===selected),[a,b]=c.years;
+ $('tabs').replaceChildren();for(const x of data.companies){const btn=document.createElement('button');btn.textContent=x.ticker;btn.setAttribute('aria-pressed',String(x.ticker===selected));btn.onclick=()=>{selected=x.ticker;render()};$('tabs').append(btn)}
+ $('name').textContent=c.name;$('period').textContent='Years ended '+a.end+' → '+b.end;
+ const labels=['Revenue','Profit / loss','Operating cash flow'];$('cards').replaceChildren();
+ b.values.forEach((v,i)=>{const old=a.values[i],d=v-old,card=document.createElement('article'),fmt=n=>n.toLocaleString('en-US'),pct=old>0?(d>0?'+':'')+(100*d/old).toFixed(1)+'%':'Δ '+fmt(d);
+ card.innerHTML='<small>'+labels[i]+'</small><strong>'+fmt(v)+'</strong><div class="line"><span>Prior '+fmt(old)+'</span><em class="'+(d<0?'down':'')+'">'+pct+'</em></div>';
+ for(const n of [old,v]){const bar=document.createElement('i');bar.style.width=100*Math.abs(n)/Math.max(1,Math.abs(old),Math.abs(v))+'%';card.append(bar)}
+ $('cards').append(card)});
+ const trend=i=>b.values[i]>a.values[i]?'rose':b.values[i]<a.values[i]?'fell':'was flat';
+ $('summary').textContent='Revenue '+trend(0)+', profit '+trend(1)+' and operating cash flow '+trend(2)+'.';
+ const ai=data.analysis?.find(x=>x.ticker===selected);
+ $('method').textContent=ai?'GEMINI · UNTESTED HYPOTHESIS · '+data.generated:'RESEARCH QUESTION · PRESET · NO MODEL RESULT';
+ $('question').textContent=ai?.hypothesis||questions[selected][0];$('check').textContent=ai?.check||questions[selected][1];
+ $('source').href='https://www.sec.gov/Archives/edgar/data/'+Number(c.cik)+'/'+c.accn.replaceAll('-','')+'/'+c.accn+'-index.html';
+ $('facts').href='https://data.sec.gov/api/xbrl/companyfacts/CIK'+c.cik+'.json';
+ $('detail').textContent='Filed '+c.filed+' · '+c.accn+' · Data checked '+data.checked+' · Build '+document.documentElement.dataset.revision.slice(0,8);
+}
+async function update(){
+ $('reload').disabled=true;
+ try{
+ const r=await fetch('https://firestore.googleapis.com/v1/projects/tital-research-234612f6c9/databases/research-memory/documents/publicMarket/latest',{cache:'no-store',signal:AbortSignal.timeout(8000)});
+ if(!r.ok)throw Error();
+ const next=JSON.parse((await r.json()).fields.snapshot.stringValue);
+ if(!Number.isFinite(Date.parse(next.checked))||next.companies.map(c=>c.ticker).join()!=='BHP,RIO,WDS'||!next.companies.every(c=>c.years.length===2&&c.years.every(y=>y.values.length===3&&y.values.every(Number.isFinite))))throw Error();
+ data=next;render();$('status').textContent=Date.now()-Date.parse(next.checked)>8*3600000?'Cloud · stale data':'Cloud · connected';
+ }catch{data=initial;render();$('status').textContent='Saved SEC snapshot · feed unavailable'}
+ finally{$('reload').disabled=false}
+}
+$('reload').onclick=update;render();update();setInterval(()=>{if(!document.hidden)update()},300000)
+</script></html>

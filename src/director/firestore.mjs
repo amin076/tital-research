@@ -96,6 +96,12 @@ export async function runCloud(store,mode='tick',clock=Date.now){
   return {mode,reason:result.reason,total:s.total,executed:records.length,at:new Date(clock()).toISOString()};
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
+  if(["tick","market"].includes(process.argv[2]??"tick")){
+    const {scheduled}=await import("../market.mjs");
+    try {console.log(JSON.stringify({mode:"market",result:await scheduled()}));}
+    catch(e){if(process.argv[2]==="market")throw e;console.error(JSON.stringify({severity:"ERROR",mode:"market",result:"REFRESH_FAILED",reason:e.message.slice(0,120)}))}
+    if(process.argv[2]==="market")process.exit(0);
+  }
   const store=await connect(process.env);
   console.log(JSON.stringify(await runCloud(store,process.argv[2])));
 }

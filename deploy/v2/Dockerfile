@@ -1,8 +1,8 @@
 FROM node:24-bookworm-slim
 WORKDIR /app
-COPY src/core.mjs src/
+COPY src/core.mjs src/market.mjs src/
 COPY src/director/firestore.mjs src/director/model.mjs src/director/engine.mjs src/director/coverage.mjs src/director/fixture.mjs src/director/
-# Normalize only the six allowlisted source files, even for a 077 build context.
+# Normalize only the allowlisted source files, even for a 077 build context.
 RUN chmod 0755 /app /app/src /app/src/director && chmod 0644 /app/src/*.mjs /app/src/director/*.mjs
 USER node
 RUN node --input-type=module -e "if (process.getuid() === 0) throw Error('unexpected root'); await import('./src/director/firestore.mjs')"
