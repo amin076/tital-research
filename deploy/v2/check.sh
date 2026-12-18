@@ -15,7 +15,7 @@ case "$name $*" in
     echo '{"spec":{"template":{"spec":{"template":{"spec":{"containers":[{"image":"australia-southeast1-docker.pkg.dev/tital-research-234612f6c9/research/director@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}]}}}}}}';;
   terraform*" apply "*) [[ $SCENARIO != quota ]] || exit 42;;
   gcloud*"builds submit"*)
-    [[ -f "$5/Dockerfile" && -f "$5/src/director/firestore.mjs" && $(find "$5" -type f | wc -l) == 10 ]] || exit 17
+    [[ -f "$5/Dockerfile" && -f "$5/src/director/firestore.mjs" && $(find "$5" -type f | wc -l) == 11 ]] || exit 17
     [[ $SCENARIO != network ]] || exit 18;;
   gcloud*"artifacts docker images describe"*) echo sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa;;
   gcloud*"secrets versions list"*) echo 1;;

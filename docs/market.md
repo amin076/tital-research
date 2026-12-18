@@ -17,3 +17,13 @@ The three first hypotheses are mapped by exact text hash to human-specified test
 The operating expense sensitivity subtracts the net impairment change as a scenario, not an audited profit reconciliation. The input test compares materials and expenses per revenue dollar, not unit prices. Working capital includes the signed cash-flow adjustments for inventories, receivables and payables. The residual equals the change in operating cash flow minus the change in profit minus those adjustments and the change in D&A add-backs. The full-coverage test is deliberately stricter than a partial contribution.
 
 All checks passing or failing gives SUPPORTED or REJECTED for those predictions only. Otherwise MIXED or INSUFFICIENT is returned. Revisions and next questions are rule-derived and do not initiate unrestricted web searches. The public summary keeps the six most recent distinct review batches. No changes to private fixture state or the one-reservation-per-day model cap.
+
+## Autonomous continuation
+
+The market worker makes up to two sequential decisions per tick. It re-ranks after every result so a newly raised question competes with older questions. No extra model request is made. A follow-up can run even while SEC retrieval is cooling down. A successful Firestore conditional write persists the queue alongside its evidence. A concurrent loser cannot overwrite the winner.
+
+A rule translates each review into a narrower, measurable subquestion. The original question is retained in origin. This is not a free-form web search. A missing or incompatible filing blocks the research branch. Missing required metrics produce an unresolved result, never zero. A branch ends after two steps, when its condition closes, or when another source is required. Reaching the limit does not answer outstanding questions.
+
+Priority is round(abs(delta profit) / max(1, abs(prior profit)) × 100) capped at 40, plus rounded failed share × 40, plus five per decision waited capped at 20, minus ten for a second step. Ties use task ID. These are heuristic scheduling weights, not probabilities. Score components and decision order are visible on the dashboard. No user writes are exposed. A future operator control should be private, authenticated and auditable.
+
+A stable digest of companies, reviews and follow-up observations prevents the same data from restarting the queue. A changed digest replaces the current program. Individual follow-up runs are retained for the current data version only. Earlier years are drawn from the same annual filing as the two-year comparison. The tax adjustment is not a cash tax payment. Residuals are arithmetic diagnostics, not established causal contributions.

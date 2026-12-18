@@ -11,3 +11,4 @@
 !web/
 !web/market.json
 !src/evidence.mjs
+!src/priority.mjs

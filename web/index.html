@@ -3,10 +3,11 @@
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f4f5ef;color:#16382e;font:16px/1.5 system-ui}main{max-width:1120px;margin:auto;padding:24px 4%}header,nav,.line{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between}header{padding-bottom:18px;border-bottom:1px solid #c9d4c9}h1,h2{font:normal clamp(32px,4.4vw,58px)/1.1 Georgia;margin:24px 0 10px}h2{font-size:27px;margin:6px 0 10px}p{margin:8px 0 16px}small,footer{font-size:13px;color:#456458}button{font:inherit;color:inherit;cursor:pointer;padding:9px 16px;border:1px solid #bdccbf;background:white;border-radius:9px}button[aria-pressed=true]{background:#123f32;color:white}nav{justify-content:flex-start;margin:22px 0}section{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}article,aside{padding:20px;border:1px solid #dae0d8;border-radius:15px;background:white}strong{display:block;font:38px Georgia;margin:10px 0}b{font-weight:650}em{font-style:normal;background:#e0f5df;color:#135938;border-radius:5px;padding:2px 7px}.down{color:#943b17;background:#ffeadf}aside{margin:18px 0;background:#103d33;color:white}aside small{color:#bbdfc4}a{color:#116c53}footer{margin:20px 0}#status{font-size:13px}i{display:block;background:#abc4ba;height:8px;margin:8px 0;border-radius:3px}i:last-child{background:#197456}#name{font-weight:bold} @media(max-width:700px){section{grid-template-columns:1fr}strong{font-size:30px}article{padding:14px}}
 #review{margin:18px 0;padding:22px;background:white;border-radius:16px;border:1px solid #dae0d8}#review h3{font-size:16px;margin-bottom:6px}#review p{margin-top:4px}.result{border-top:1px solid #ddd;padding:12px 0;display:grid;grid-template-columns:110px 1fr;gap:8px}.result small{grid-column:2}details{overflow-wrap:anywhere;color:#456458;font-size:14px}summary{cursor:pointer;font-weight:600}#review h2{font-size:24px}.fail{color:#913514}.pass{color:#176746}
+#program{background:#e7eee3;border-radius:15px;padding:18px 21px;margin:18px 0}#program h2{font:25px Georgia}#program p{margin:4px 0 10px}#program details{padding:9px 0;border-top:1px solid #c0d0bd}#program summary{font-size:15px}#program small{display:block}#program button{margin:3px}
 </style>
 <main><header><b>◩ &nbsp; Tital Research</b><span id="status" role="status">Checking feed…</span><button id="reload">Refresh</button></header>
 <h1>Do earnings and cash flow agree?</h1><p>Australian equities &nbsp; / &nbsp; Annual disclosures &nbsp; / &nbsp; USD millions</p>
-<nav id="tabs"></nav><div class="line"><span id="name"></span><small id="period"></small></div>
+<div id="program" hidden></div><nav id="tabs"></nav><div class="line"><span id="name"></span><small id="period"></small></div>
 <p id="summary"></p><section id="cards"></section>
 <aside><small id="method"></small><h2 id="question"></h2><p id="check"></p></aside><div id="review"></div>
 <div class="line"><a id="source" target="_blank" rel="noopener">View original filing ↗</a><a id="facts" target="_blank" rel="noopener">SEC company facts ↗</a></div>
@@ -15,7 +16,23 @@
 const initial=__SNAPSHOT__, $=id=>document.getElementById(id);
 let data=initial,selected='BHP';
 const questions={BHP:['Did a change in exceptional charges affect profit?','Compare the impairment notes and tax reconciliation for both years. Check whether the profit trend persists excluding one-off items.'],RIO:['Why did profit move differently from revenue?','Test unit costs and depreciation against segment disclosures. Check commodity prices independently before attributing a cause.'],WDS:['Did working capital affect cash generation?','Reconcile receivables, inventory and payables with the cash-flow statement. Compare operating cash before working-capital movements.']};
+function showProgram(program){
+ const box=$('program');box.replaceChildren();box.hidden=!program;
+ if(!program)return;
+ const add=(parent,tag,text)=>{const e=document.createElement(tag);e.textContent=text;parent.append(e);return e};
+ const {runs,queue,blocked}=program;
+ add(box,'small','AUTONOMOUS FOLLOW-UPS   /   '+runs.length+' completed   /   '+queue.length+' queued');
+ add(box,'h2',queue.length?'Next up · '+queue[0].ticker+' · '+queue[0].question:'Waiting for new evidence');
+ if(runs.length)add(box,'p','Latest · '+runs.at(-1).ticker+' · '+runs.at(-1).finding);
+ const rank=add(box,'details','');
+ add(rank,'summary','Why these priorities?');
+ add(rank,'p','Higher scores run first. Absolute profit change (%) capped at 40 + failed test share × 40 + 5 per turn waited (up to 20) − 10 for a second step. Scores express priority, not confidence.');
+ for(const j of [...runs,...queue])add(rank,'p',(j.rank?'#'+j.rank:'Queued')+' · '+j.ticker+' · '+j.score+' points ('+j.impact+' + '+j.conflict+' + '+Math.min(20,j.wait*5)+' − '+10*(j.depth-1)+') · '+j.question);
+ for(const j of blocked)add(rank,'p',j.ticker+' · Missing comparable evidence · '+j.question);
+ add(box,'small','Rule-based selection · two steps per branch · USD millions · same issuer filing');
+}
 function render(){
+ showProgram(data.program);
  const c=data.companies.find(x=>x.ticker===selected),[a,b]=c.years;
  $('tabs').replaceChildren();for(const x of data.companies){const btn=document.createElement('button');btn.textContent=x.ticker;btn.setAttribute('aria-pressed',String(x.ticker===selected));btn.onclick=()=>{selected=x.ticker;render()};$('tabs').append(btn)}
  $('name').textContent=c.name;$('period').textContent='Years ended '+a.end+' → '+b.end;
@@ -42,6 +59,19 @@ function render(){
   const d=item(panel,'details','');item(d,'summary','Inspect IFRS facts · '+review.evidence.length+' series');
   for(const e of review.evidence)item(d,'p',e.tag+' · '+e.values.join(' → '));
   item(panel,'small','Rule-based checks using additional fields from the same filing. No independent confirmation or proof of causation.');
+ }
+ if(review&&data.program){
+  const steps=data.program.runs.filter(x=>x.ticker===selected);
+  const line=(parent,tag,text)=>{const e=document.createElement(tag);e.textContent=text;parent.append(e);return e};
+  for(const step of steps){
+   line(panel,'h3','Follow-up '+step.depth+' · '+step.question);
+   line(panel,'p',step.finding);
+   const notes=line(panel,'details','');
+   line(notes,'summary','Review evidence · '+step.at);
+   for(const e of step.evidence)line(notes,'p',e.tag+' · '+(e.periods||[]).map((p,i)=>p+' = '+(e.values?.[i]??'missing')).join(' / '));
+   if(!step.child&&step.state!=='FOLLOW_UP')line(panel,'small','Open question · '+step.next);
+  }
+  for(const j of data.program.queue.filter(x=>x.ticker===selected))line(panel,'p','Queued · '+j.question);
  }
  $('method').textContent=ai?'GEMINI · HYPOTHESIS · '+data.generated:'RESEARCH QUESTION · PRESET · '+(data.modelStatus||'NO MODEL RESULT');
  $('question').textContent=ai?.hypothesis||questions[selected][0];$('check').textContent=ai?.check||questions[selected][1];

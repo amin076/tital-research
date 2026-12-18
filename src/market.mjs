@@ -1,3 +1,4 @@
+import {advance,extraFacts} from './priority.mjs';
 import {discover,evaluate,metrics} from './evidence.mjs';
 import {createHash} from 'node:crypto';
 import {pathToFileURL} from 'node:url';
@@ -25,15 +26,15 @@ export function extract(ticker,data,today=new Date().toISOString().slice(0,10)){
  return {ticker,name:data.entityName,cik,filed,accn,years};
 }
 export async function collect(request=fetch){
- const companies=[],observations={};
+ const companies=[],observations={},extra={};
  for(const [ticker,cik] of Object.entries(issuers)){
  const res=await request('https://data.sec.gov/api/xbrl/companyfacts/CIK'+cik+'.json',{headers:{'User-Agent':'Tital Research amin076@users.noreply.github.com'},redirect:'error',signal:AbortSignal.timeout(18000)});
  if(!res.ok)throw Error(ticker+' SEC HTTP '+res.status);
  const raw=await res.json(),c=extract(ticker,raw);
  companies.push(c);
- observations[ticker]=discover(c,raw);
+ observations[ticker]=discover(c,raw);extra[ticker]=extraFacts(c,raw);
  }
- return {checked:new Date().toISOString(),companies,observations};
+ return {checked:new Date().toISOString(),companies,observations,extra};
 }
 export async function analyse(companies,token,request=fetch){
  const res=await request('https://aiplatform.googleapis.com/v1/projects/'+project+'/locations/global/publishers/google/models/'+model+':generateContent',{
@@ -61,13 +62,21 @@ export async function marketInput(old,gather=collect){
   const saved=JSON.parse(await readFile(new URL('../web/market.json',import.meta.url),'utf8'));
   const latest=old&&Date.parse(old.checked)>Date.parse(saved.checked)?old:saved;
   if(!latest.companies?.length)throw Error('Missing fallback');
-  return {companies:latest.companies,observations:latest.observations??saved.observations,checked:latest.checked,attempted,source:'CACHE',sourceStatus:code};
+  return {companies:latest.companies,extra:latest.extra??saved.extra,observations:latest.observations??saved.observations,checked:latest.checked,attempted,source:'CACHE',sourceStatus:code};
  }
 }
 export async function refresh(db,token,now=Date.now(),gather=collect,predict=analyse){
  const day=new Date(now).toISOString().slice(0,10);
  const old=await db.read();
- if(old&&now-Date.parse(old.attempted??old.checked)<(old.analysis&&old.source!=='CACHE'?21600000:3600000))return 'NOT_DUE';
+ if(old&&now-Date.parse(old.attempted??old.checked)<(old.analysis&&old.source!=='CACHE'?21600000:3600000)){
+  if(old.program?.queue?.length){
+   const program=advance(old,old.program,now);
+   if(program&&program.last!==old.program.last){
+    await db.save({...old,program});return 'FOLLOW_UP';
+   }
+  }
+  return 'NOT_DUE';
+ }
  const input=await gather(old);
  const {analysis:unused,reviews:ignored,generated:previous,model:priorModel,...snap}=input;
  const digest=createHash('sha256').update(JSON.stringify(snap.companies)).digest('hex');
@@ -92,6 +101,7 @@ export async function refresh(db,token,now=Date.now(),gather=collect,predict=ana
   const history=old?.history??[];
   snap.history=JSON.stringify(history.at(-1)?.reports)===JSON.stringify(entry.reports)?history:[...history,entry].slice(-6);
  }else snap.history=old?.history??[];
+ snap.program=advance(snap,old?.program,now);
  await db.save({...snap,digest});
  return snap.analysis?'ANALYSED':'FILINGS_ONLY';
 }

@@ -408,5 +408,232 @@
       "revision": "Selected working capital was not a positive inflow. Its year-on-year movement helped. Other adjustments to reconcile: 1,579.",
       "next": "How much of the 1,579 residual comes from cash taxes, impairments and other non-cash items?"
     }
-  ]
+  ],
+  "extra": {
+    "BHP": {
+      "accn": "0001193125-25-185641",
+      "cik": "0000811809",
+      "years": [
+        [
+          "2022-07-01",
+          "2023-06-30"
+        ],
+        [
+          "2023-07-01",
+          "2024-06-30"
+        ],
+        [
+          "2024-07-01",
+          "2025-06-30"
+        ]
+      ],
+      "series": {
+        "taxBack": [
+          null,
+          null,
+          null
+        ],
+        "writeDown": [
+          75,
+          3890,
+          108
+        ],
+        "derivative": [
+          null,
+          null,
+          null
+        ],
+        "other": [
+          394,
+          1285,
+          368
+        ],
+        "netFinance": [
+          -1531,
+          -1489,
+          -1111
+        ],
+        "pretax": [
+          21401,
+          16048,
+          18353
+        ],
+        "wages": [
+          null,
+          null,
+          null
+        ],
+        "raw": [
+          6710,
+          6536,
+          5950
+        ],
+        "costs": [
+          31873,
+          36750,
+          32319
+        ],
+        "sales": [
+          53817,
+          55658,
+          51262
+        ],
+        "income": [
+          22932,
+          17537,
+          19464
+        ]
+      }
+    },
+    "RIO": {
+      "accn": "0001628280-26-009531",
+      "cik": "0000863064",
+      "years": [
+        [
+          "2023-01-01",
+          "2023-12-31"
+        ],
+        [
+          "2024-01-01",
+          "2024-12-31"
+        ],
+        [
+          "2025-01-01",
+          "2025-12-31"
+        ]
+      ],
+      "series": {
+        "taxBack": [
+          3832,
+          4041,
+          4319
+        ],
+        "writeDown": [
+          936,
+          538,
+          341
+        ],
+        "derivative": [
+          null,
+          null,
+          null
+        ],
+        "other": [
+          null,
+          null,
+          null
+        ],
+        "netFinance": [
+          -1713,
+          -876,
+          -1846
+        ],
+        "pretax": [
+          13785,
+          15615,
+          14568
+        ],
+        "wages": [
+          6636,
+          7055,
+          7605
+        ],
+        "raw": [
+          12019,
+          12115,
+          13201
+        ],
+        "costs": [
+          37052,
+          37745,
+          41784
+        ],
+        "sales": [
+          54041,
+          53658,
+          57638
+        ],
+        "income": [
+          14823,
+          15653,
+          14936
+        ]
+      }
+    },
+    "WDS": {
+      "accn": "0001628280-26-010858",
+      "cik": "0000844551",
+      "years": [
+        [
+          "2023-01-01",
+          "2023-12-31"
+        ],
+        [
+          "2024-01-01",
+          "2024-12-31"
+        ],
+        [
+          "2025-01-01",
+          "2025-12-31"
+        ]
+      ],
+      "series": {
+        "taxBack": [
+          1551,
+          723,
+          1112
+        ],
+        "writeDown": [
+          1917,
+          0,
+          143
+        ],
+        "derivative": [
+          -349,
+          -352,
+          345
+        ],
+        "other": [
+          322,
+          624,
+          948
+        ],
+        "netFinance": [
+          null,
+          null,
+          null
+        ],
+        "pretax": [
+          3273,
+          4369,
+          3849
+        ],
+        "wages": [
+          603,
+          602,
+          674
+        ],
+        "raw": [
+          null,
+          null,
+          null
+        ],
+        "costs": [
+          null,
+          null,
+          null
+        ],
+        "sales": [
+          13994,
+          13179,
+          12984
+        ],
+        "income": [
+          3307,
+          4514,
+          3889
+        ]
+      }
+    }
+  }
 }
