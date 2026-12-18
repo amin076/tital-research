@@ -36,11 +36,15 @@ if current:
  existing=api(current['rulesetName'])['source']['files']
  if len(existing)!=1 or existing[0]['content']!=rule:raise SystemExit('Existing rules differ. Stopped without replacing them.')
 else:
- new=api(p+'/rulesets',{'source':{'files':[{'name':'firestore.rules','content':rule}]}})
+ new=api(p+'/rulesets',{'attachment_point':'firestore.googleapis.com/projects/891170111945/databases/research-memory','source':{'files':[{'name':'firestore.rules','content':rule}]}})
  api(p+'/releases',{'name':release,'rulesetName':new['name']})
 print('Dashboard rule installed')
 PY
-gc run jobs execute research-v2 --region="$R" --args=market --wait
+for i in 1 2 3; do
+  if gc run jobs execute research-v2 --region="$R" --args=market --wait; then break; fi
+  if [[ $i == 3 ]]; then exit 1; fi
+  sleep 12
+done
 python3 - <<'PY'
 import json,urllib.request,urllib.error,time
 url='https://firestore.googleapis.com/v1/projects/tital-research-234612f6c9/databases/research-memory/documents/'
