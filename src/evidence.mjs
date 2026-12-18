@@ -89,3 +89,23 @@ export function evaluate(c,claim,pack){
  report.status=passed===0?'REJECTED':passed===report.checks.length?'SUPPORTED':'MIXED';
  return report;
 }
+
+// A second publication of an issuer's figures is a consistency check only.
+export function crosscheck(c,sources={}){
+ const {annual,prices,asx}=sources;
+ const y=c.years.at(-1);
+ const comparable=annual?.status==='OK'&&annual.end===y.end&&Number.isFinite(annual.revenue);
+ const reconciliation=comparable?(annual.revenue===y.values[0]?'MATCH':'CONFLICT'):'UNVERIFIED';
+ const out={reconciliation};
+ if(comparable)Object.assign(out,{reported:annual.revenue,filed:y.values[0],end:y.end});
+ if(asx?.status!=='OK'||prices?.status!=='OK')return out;
+ const days=prices.items;
+ const event=asx.items[0];
+ if(!event)return out;
+ const i=days.findIndex(x=>x[0]===event[0]);
+ if(i<0||days.length<i+6)return out;
+ const baseline=days.slice(i+1,i+6).reduce((n,x)=>n+x[2],0)/5;
+ if(!(baseline>0&&days[i+1][1]>0))return out;
+ out.activity={date:event[0],ratio:days[i][2]/baseline,change:100*(days[i][1]/days[i+1][1]-1),above:days[i][2]>baseline};
+ return out;
+}

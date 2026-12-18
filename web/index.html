@@ -51,7 +51,7 @@ function showFeeds(c){
  box.replaceChildren();
  const add=(parent,tag,text)=>{const el=document.createElement(tag);el.textContent=text;parent.append(el);return el};
  const link=(parent,label,url)=>{
-  if(!/^https:\/\/(www\.asx\.com\.au|www\.rba\.gov\.au|data\.api\.abs\.gov\.au|home\.treasury\.gov|api\.bls\.gov|fred\.stlouisfed\.org|www\.sec\.gov|finance\.yahoo\.com|www\.bloomberg\.com)\//.test(url))return;
+  if(!/^https:\/\/(www\.asx\.com\.au|www\.bhp\.com|www\.woodside\.com|www\.riotinto\.com|stockanalysis\.com|www\.rba\.gov\.au|data\.api\.abs\.gov\.au|home\.treasury\.gov|api\.bls\.gov|fred\.stlouisfed\.org|www\.sec\.gov|finance\.yahoo\.com|www\.bloomberg\.com)\//.test(url))return;
   const a=add(parent,'a',label);a.href=url;a.target='_blank';a.rel='noopener noreferrer';return a;
  };
  add(box,'h2','Sources & market context');
@@ -76,6 +76,20 @@ function showFeeds(c){
   link(row,(x.label||id)+' ↗',x.url);
   add(row,'span',x.names?(x.names[selected]||'No match'):Number.isFinite(x.value)?Number(x.value.toFixed(4))+' '+x.unit:'Unavailable');
   add(row,'small',(x.date||'No observation')+' · '+(x.status==='OK'?'Retrieved':(x.checked?'Saved · ':'')+x.status)+' · last success '+(x.checked||'none'));
+ }
+ for(const [key,label] of Object.entries({asx:'ASX announcements',prices:'Stock Analysis · delayed close & volume',annual:'Annual report · FY2025',operations:'Selected operational report'})){
+  const x=data.coverage?.[selected]?.[key];if(!x)continue;
+  const d=add(box,'details','');add(d,'summary',label+' · '+x.status+(x.items?' · '+x.items.length:''));
+  if(x.url)link(d,'Original source ↗',x.url);
+  add(d,'small','Source snapshot · '+(x.at||'unavailable'));
+  if(x.heading)add(d,'p',x.heading+' · '+x.pages+' pages');
+  if(x.line)add(d,'p','Table excerpt · PDF p. '+x.page+' · '+x.line);
+  if(x.revenue)add(d,'p','Revenue · US$ '+x.revenue+' million · PDF p. '+x.page);
+  for(const [day,a,b] of x.items||[]){
+   const row=add(d,'p','');
+   if(key==='asx')link(row,day+' · '+b,'https://www.asx.com.au/asx/v2/statistics/displayAnnouncement.do?display=pdf&idsId='+encodeURIComponent(a));
+   else row.textContent=day+' · A$'+a+' · '+b.toLocaleString()+' shares';
+  }
  }
  const quote=add(box,'p','Market pages · ');
  link(quote,'Yahoo Finance ↗','https://finance.yahoo.com/quote/'+selected+'.AX/');
@@ -120,6 +134,15 @@ function render(){
   for(const x of review.checks){
    const row=item(panel,'div','','result');
    item(row,'b',x.ok?'Pass':'Fail',x.ok?'pass':'fail');item(row,'span',x.prediction);item(row,'small',x.observed);
+  }
+  const ext=review.external;
+  if(ext){
+   item(panel,'h3','External checks · separate from model verdict');
+   item(panel,'p','Annual revenue · '+ext.reconciliation+(ext.end?' · '+ext.end+' · issuer '+ext.reported+' vs SEC '+ext.filed+' (USD millions)':''));
+   item(panel,'small','Both reports originate with the issuer. A match checks transcription only. Conflicts require review.');
+   const a=ext.activity;
+   item(panel,'p',a?'Latest ASX notice · '+a.date+' · volume above prior five sessions’ mean? '+(a.above?'Yes':'No')+' · '+a.ratio.toFixed(2)+'× · close change '+a.change.toFixed(2)+'%':'No comparable event window');
+   item(panel,'small','Separate trading data. Same-day association only. Release time and other events are uncontrolled.');
   }
   item(panel,'h3','Revised assessment');item(panel,'p',review.revision);
   item(panel,'h3','Next question');item(panel,'p',review.next);

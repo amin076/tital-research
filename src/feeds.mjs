@@ -57,7 +57,7 @@ export function combine(old,saved,direct,relay,attempted){
 export async function connected(old){
  const saved=JSON.parse(await readFile(new URL('../web/market.json',import.meta.url),'utf8'));
  const attempted=new Date().toISOString();
- const [direct,context]=await Promise.all([filings(),indicators(old?.context??saved.context)]);
+ const [direct,context,coverage]=await Promise.all([filings(),indicators(old?.context??saved.context),loadCoverage(old?.coverage)]);
  let relay={},relayStatus='NOT_NEEDED';
  if(Object.values(direct).some(x=>x.error||x.noticeError)){
   try{
@@ -67,5 +67,22 @@ export async function connected(old){
   }catch(e){relayStatus=reason(e)}
  }
  const result=combine(old,saved,direct,relay,attempted);
- return {...result,context,relayStatus,benchmarks:Object.fromEntries(result.companies.map(c=>[c.ticker,benchmark(c,context)]))};
+ return {...result,context,coverage,relayStatus,benchmarks:Object.fromEntries(result.companies.map(c=>[c.ticker,benchmark(c,context)]))};
+}
+async function loadCoverage(old={}){
+ let data={};
+ try{data=JSON.parse(await get(mirror.replace('annual.json','coverage.json'),fetch,12000))}catch{}
+ const output={};
+ for(const t of Object.keys(issuers)){
+  const row=output[t]={};
+  for(const k of ['asx','prices','annual','operations']){
+   const x=data?.[t]?.[k],previous=old[t]?.[k];
+   const age=Date.now()-Date.parse(x?.at);
+   if(x?.status==='OK'&&age>=-60000&&age<48*3600000&&
+      (['annual','operations'].includes(k)?x.pages>0:Array.isArray(x.items)&&x.items.length>0&&x.items.length<=30)){
+    row[k]=x;
+   }else row[k]={...(previous?.sha?previous:x),status:x?.status==='OK'?'STALE':x?.status||'UNAVAILABLE'};
+  }
+ }
+ return output;
 }
