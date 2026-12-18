@@ -1,0 +1,103 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {research,roles} from '../engine.mjs';
+import {openMemory} from '../memory.mjs';
+import {provider} from '../providers.mjs';
+import {parallel} from '../tools.mjs';
+import {Client} from '@modelcontextprotocol/sdk/client/index.js';
+import {McpServer} from '@modelcontextprotocol/sdk/server/mcp.js';
+import {InMemoryTransport} from '@modelcontextprotocol/sdk/inMemory.js';
+import {z} from 'zod';
+const ids=['e1'],both=['e1','e2'];
+function setup(){
+ const calls=[];
+ const answers={
+ plan:{question:'Does extending a pendulum change period?',scope:'small angles'},
+ search:{queries:['pendulum period length','pendulum period mass']},
+ pattern:{pattern:'Longer period at greater length',confounder:'mass',ids},
+ primary:{statement:'Period scales with square root of length',prediction:'Doubling length increases period',falsifier:'Unchanged period',ids},
+ rival:{statement:'Only mass matters',prediction:'Period unchanged at fixed mass',falsifier:'Change with length alone',ids},
+ design:{test:'Hold mass fixed and double length',difference:'Ratio sqrt(2) versus one',limitations:'Idealisation'},
+ critic:{challenge:'Check independent fixed mass measurements',query:'pendulum fixed mass period',ids},
+ judge:{primary:'consistent',rival:'contrary',primaryIds:both,rivalIds:both,reason:'Length varied at fixed mass'},
+ reflect:{gap:'Damping unknown',next:'Repeat with varying drag',lesson:'Record amplitude'}
+ };
+ const model={name:'scripted',async generate({role,data}){
+  calls.push({role,data});
+  if(role==='extract')return {value:{quotes:data.documents.map(d=>({doc:d.id,quote:d.body}))}};
+  return {value:answers[role]};
+ }};
+ let i=0;
+ const tools={async search(){i++;return [{url:'https://example.org/'+i,origin:'lab'+i,body:i===1?'Longer length increased period.':'Fixed mass, longer period.'}]},
+ async measure(){return {method:'Ideal pendulum equation, 1 m to 2 m',result:String(Math.sqrt(2)),source:'analytical model, not independent evidence'}}};
+ return {calls,answers,config:{topic:'Pendulum',scope:'physics',models:{default:model},tools}};
+}
+test('two passes, distinct roles, reviewed memory and no fabricated token counts',async()=>{
+ const memory=openMemory(':memory:');
+ const {config}=setup();const r=await research({...config,memory});
+ assert.equal(r.status,'PROVISIONAL');assert.equal(new Set(r.log.map(x=>x.role)).size,roles.length);
+ assert.equal(r.searches,2);assert.equal(r.log.length,11);assert.equal(r.log[0].usage,null);
+ assert.equal(memory.recall(r.key)[0].lesson,undefined);memory.approve(r.id);
+ const b=setup();await research({...b.config,memory});assert.ok(b.calls[0].data.history[0].lesson);
+ assert.equal(memory.recall('another').length,0);memory.close();
+});
+test('reject false evidence, repeated hypotheses and overspending',async()=>{
+ for(const [change,message] of [[x=>x.answers.primary.ids=['missing'],/Unknown evidence/],[x=>x.answers.rival=x.answers.primary,/Duplicate/],[x=>x.config.maxCalls=1,/budget/],[x=>x.config.models.extract={generate:async()=>({value:{quotes:[{doc:'d1',quote:'invented'}]}})},/Unverified/]]){
+  const x=setup();change(x);await assert.rejects(research(x.config),message);
+ }
+});
+test('shared origin cannot corroborate',async()=>{
+ const {config}=setup(),f=config.tools.search;
+ config.tools.search=async()=>[ {...(await f())[0],origin:'same'} ];
+ assert.equal((await research(config)).status,'INSUFFICIENT');
+});
+test('real MCP protocol over memory transport with simulated provider',async()=>{
+ const client=new Client({name:'test',version:'1'}),server=new McpServer({name:'mock',version:'1'});
+ server.registerTool('web_search',{inputSchema:{objective:z.string(),search_queries:z.array(z.string())}},async()=>({content:[{type:'text',text:JSON.stringify({results:[{url:'https://example.org/',excerpts:['observed'],origin:'untrusted'}]})}]}));
+ const [a,b]=InMemoryTransport.createLinkedPair();await server.connect(a);await client.connect(b);
+ try{const [d]=await parallel(client).search({objective:'test',queries:['test']});assert.equal(d.body,'observed');assert.equal(d.origin,undefined)}
+ finally{await client.close();await server.close()}
+});
+test('four model adapters capture provider usage with mocked HTTP',async()=>{
+ for(const kind of ['gemini','anthropic','openai','local']){
+ const text='{"a":1}',usage={total:5};
+ const p=provider({kind,key:'fake',url:'http://localhost:8080/v1/chat/completions',model:'test',request:async()=>Response.json({usage,candidates:[{content:{parts:[{text}]}}],content:[{type:'text',text}],choices:[{message:{content:text}}]})});
+ assert.deepEqual(await p.generate({system:'test'}),{value:{a:1},usage});
+ }
+});
+import {mkdtempSync,rmSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+test('SQLite reopening retains completed and failed attempts separately',async()=>{
+ const dir=mkdtempSync(join(tmpdir(),'titan-')),file=join(dir,'runs.db');
+ let m=openMemory(file);
+ try{
+  const r=await research({...setup().config,memory:m});m.close();m=openMemory(file);
+  assert.equal(m.get(r.id).observation.result,String(Math.sqrt(2)));
+  await assert.rejects(research({...setup().config,memory:m,maxCalls:2}),/budget/);
+  assert.deepEqual(m.recall(r.key).map(x=>x.status),['FAILED','PROVISIONAL']);
+ }finally{m.close();rmSync(dir,{recursive:true,force:true})}
+});
+test('second topic routes a different verifier and a host-controlled numerical experiment',async()=>{
+ const {config,answers}=setup();
+ config.topic='Does halving the step improve the integral of x squared over [0,1]?';
+ config.scope='numerical-analysis';
+ const integrate=n=>Array.from({length:n},(_,i)=>((i+.5)/n)**2/n).reduce((a,b)=>a+b,0);
+ let i=0;
+ config.tools.search=async()=>[{origin:++i===1?'simulation':'theorem',url:'https://example.org/'+i,body:i===1?'Midpoint samples approximate a quadratic integral.':'For constant second derivative midpoint error scales as h squared.'}];
+ Object.assign(answers,{
+ plan:{question:config.topic,scope:config.scope},search:{queries:['midpoint rule convergence','quadratic quadrature error']},
+ pattern:{pattern:'Midpoint error shrinks',confounder:'roundoff',ids},
+ primary:{statement:'Quadratic convergence',prediction:'Error drops fourfold',falsifier:'Error drops twofold',ids},
+ rival:{statement:'Linear convergence',prediction:'Error drops twofold',falsifier:'Error drops fourfold',ids},
+ design:{test:'Compare 8 and 16 panels',difference:'Ratio 4 or 2',limitations:'Only x squared'},
+ critic:{challenge:'Find exact error',query:'midpoint error theorem',ids},
+ reflect:{gap:'Other functions',next:'Try cubics',lesson:'Check precision'}});
+ config.tools.measure=async()=>({method:'Midpoint sum vs exact integral',source:'local computation',result:String((1/3-integrate(8))/(1/3-integrate(16)))});
+ config.models.judge={name:'numerical-check',async generate({data}){
+  assert.ok(Math.abs(Number(data.observation.result)-4)<1e-9);
+  return {value:{primary:'consistent',rival:'contrary',primaryIds:both,rivalIds:both,reason:'Computed ratio near four'}};
+ }};
+ const r=await research(config);
+ assert.equal(r.verdict.rival,'contrary');assert.ok(r.log.some(x=>x.model==='numerical-check'));
+});
