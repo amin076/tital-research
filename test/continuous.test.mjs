@@ -57,6 +57,15 @@ test('abrupt process exit releases writer and retains committed reservation',asy
   await withStore(path,async(s,save)=>{
     await assert.rejects(withStore(path,()=>{}),/locked/);
     assert.equal(s.usage['2025-02-01'].calls,1);
+    // Replay the same persisted crash at successive failure counts.
+    for(const [prior,delay] of [[0,30],[1,60],[2,3*24*60]]){
+      const copy=structuredClone(s);
+      const gap=copy.companies[0].gaps.find(g=>g.id===copy.runs[0].gapId);
+      gap.failures=prior;
+      await tick(copy,directorFixture,async()=>{},{clock:()=>start});
+      assert.equal(gap.failures,prior+1);
+      assert.equal(Date.parse(gap.dueAt),start+delay*60000);
+    }
     await tick(s,directorFixture,save,{clock:()=>start});
     assert.equal(s.runs[0].status,'INTERRUPTED');
     assert.equal(s.runs[1].status,'AWAITING_HUMAN_REVIEW');
