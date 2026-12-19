@@ -25,3 +25,6 @@
 !src/director/sqlite.mjs
 !src/director/cli.mjs
 !src/director/science-fixture.mjs
+!src/director/parallel-mcp.mjs
+!src/director/mcp.mjs
+!src/director/probe.mjs

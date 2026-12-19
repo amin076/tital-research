@@ -23,7 +23,7 @@ stage(){
   cp web/market.json "$context/web/"
   cp deploy/v2/Dockerfile "$context/Dockerfile"
   cp src/core.mjs src/market.mjs src/evidence.mjs src/priority.mjs src/feeds.mjs src/sources.mjs "$context/src/"
-  cp src/director/{firestore,model,engine,coverage,fixture,agents,contracts,topics,general,research-store,store,sqlite,cli,science-fixture}.mjs "$context/src/director/"
+  cp src/director/{firestore,model,engine,coverage,fixture,agents,contracts,topics,general,research-store,store,sqlite,cli,science-fixture,parallel-mcp,mcp,probe}.mjs "$context/src/director/"
   chmod 0755 "$context/src" "$context/src/director"
   chmod 0644 "$context/Dockerfile" "$context/src/"*.mjs "$context/src/director/"*.mjs
 }
@@ -101,11 +101,17 @@ case "${1:-}" in
    old=$(gc run jobs describe "$job" --region="$R" --format='value(spec.template.spec.template.spec.containers[0].image)')
    [[ $old == "$IMAGE"@sha256:* ]] || { echo 'Cannot verify previous digest'; exit 1; }
    gc run jobs update "$job" --region="$R" --image="$next"
-   if ! runjob smoke; then
+   if ! runjob general-bootstrap; then
      gc run jobs update "$job" --region="$R" --image="$old"
      exit 1
    fi
-   runjob market
-   publish ;;
+   gc run jobs update "$job" --region="$R" --update-env-vars="TITAL_DIRECTOR=general,TITAL_GEMINI_MODEL=gemini-3.5-flash,TITAL_SEARCH_TRANSPORT=mcp" --task-timeout=900s
+   runjob general,status
+   echo "Tital general deployment verified: $next"
+   failed=0
+   for service in vertex parallel; do
+     if runjob "$service-probe"; then echo "PASS $service"; else echo "FAIL $service"; failed=1; fi
+   done
+   exit "$failed" ;;
  *) exit 2 ;;
 esac

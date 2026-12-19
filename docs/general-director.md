@@ -98,8 +98,28 @@ include database charges. Read-only local HTTP endpoints remain file-based.
 A new Google ADK LlmAgent and isolated InMemoryRunner execute each model role.
 The transport permits a single generation per reservation. Ten role contracts
 and two Parallel contracts use strict Zod validation before scientific review.
-Parallel uses HTTPS search and extract directly. This does not expose an MCP
+Parallel supports MCP in production and REST in development. A separate stdio entrypoint exposes a local MCP
 server. Failed schema checks retain billed usage and cannot advance to findings.
 Use `bash scripts/test-director.sh` with Java 21 to run the full suite including
 the pinned local Firestore emulator. Vertex and Parallel HTTP responses are
 mocked. No cloud credentials or paid calls are needed.
+
+## MCP and release
+
+Run `node src/director/mcp.mjs DB` over stdio with one trusted database path.
+The default tools are research_status, research_questions, research_recall and
+research_run. Enabling TITAL_MCP_EDIT=1 permits research_topic and
+research_hypothesis. TITAL_MCP_EXECUTE=1 permits research_tick and can spend
+money on a live store. Leave both off for untrusted clients. Human approval
+and budget changes remain outside the model's tool list.
+
+The director uses the official Parallel MCP endpoint for production web_search
+and web_fetch. TITAL_SEARCH_TRANSPORT can be mcp or rest. Supply PARALLEL_API_KEY
+through the worker secret environment or explicitly enable TITAL_PUBLIC_SEARCH=1
+for public topics only. Probes use a fixed public physics query, request at
+most two documents and one Vertex plan. Search and retrieval share the
+existing budget guard in regular cycles. Probes run separately during release.
+The job's general-bootstrap command creates a paused LIVE workspace only if
+missing. Subsequent releases preserve its state. Confirm limits, provider
+access and the approved topic before resuming recurring work. A failure of
+a live probe is reported separately after deploying the general image.

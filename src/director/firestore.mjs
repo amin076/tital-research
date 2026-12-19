@@ -96,7 +96,10 @@ export async function runCloud(store,mode='tick',clock=Date.now){
   return {mode,reason:result.reason,total:s.total,executed:records.length,at:new Date(clock()).toISOString()};
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
-  if(process.argv[2]==='general'||(process.env.TITAL_DIRECTOR==='general'&&(!process.argv[2]||process.argv[2]==='tick'))){
+  if(['vertex-probe','parallel-probe','general-bootstrap'].includes(process.argv[2])){
+    const {bootstrapWorkspace,probe}=await import('./probe.mjs');
+    console.log(JSON.stringify(process.argv[2]==='general-bootstrap'?await bootstrapWorkspace():await probe(process.argv[2].split('-')[0])));
+  }else if(process.argv[2]==='general'||(process.env.TITAL_DIRECTOR==='general'&&(!process.argv[2]||process.argv[2]==='tick'))){
     process.env.TITAL_PRODUCTION='1';
     process.env.TITAL_MODEL_BACKEND='vertex';
     const name=process.env.TITAL_WORKSPACE||'research';

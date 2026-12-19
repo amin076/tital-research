@@ -20,10 +20,16 @@ async function post(url,headers,data){
 export function generalAdapter(env=process.env,auth){
  if(env.TITAL_PRODUCTION==='1')env={...env,TITAL_MODEL_BACKEND:'vertex'};
  const {PARALLEL_API_KEY:parallel,TITAL_GEMINI_MODEL:model}=env;
- if(!parallel||!model||!/^gemini-[\w.-]+$/.test(model))throw Error('Configure Parallel and Gemini model');
+ const path=env.TITAL_SEARCH_TRANSPORT??(env.TITAL_PRODUCTION==='1'?'mcp':'rest');
+ if(!['mcp','rest'].includes(path))throw Error('Invalid search transport');
+ if((!parallel&&!(path==='mcp'&&env.TITAL_PUBLIC_SEARCH==='1'))||!model||!/^gemini-[\w.-]+$/.test(model))throw Error('Configure Parallel and Gemini model');
  return {mode:'LIVE',domain:'GENERAL',model,
   async invoke(role,args,context,output){
    if(role==='search'||role==='fetch'){
+    if(path==='mcp'){
+      const {parallelTool}=await import('./parallel-mcp.mjs');
+      return {tokens:0,value:await parallelTool(role,args[0],parallel)};
+    }
     const search=role==='search';
     const body=search?{objective:args[0].question,search_queries:[args[0].keywords],mode:'basic'}:{urls:[args[0].url],advanced_settings:{full_content:true}};
     const data=await post('https://api.parallel.ai/v1/'+(search?'search':'extract'),{'x-api-key':parallel},body);
