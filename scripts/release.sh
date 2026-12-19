@@ -23,7 +23,7 @@ stage(){
   cp web/market.json "$context/web/"
   cp deploy/v2/Dockerfile "$context/Dockerfile"
   cp src/core.mjs src/market.mjs src/evidence.mjs src/priority.mjs src/feeds.mjs src/sources.mjs "$context/src/"
-  cp src/director/{firestore,model,engine,coverage,fixture,agents,contracts,topics,general,research-store,store,sqlite,cli,science-fixture,parallel-mcp,mcp,session,specialists,live-check,probe}.mjs "$context/src/director/"
+  cp src/director/{firestore,model,engine,coverage,fixture,agents,contracts,topics,general,research-store,store,sqlite,cli,science-fixture,parallel-mcp,mcp,session,specialists,live-check,web-api,probe}.mjs "$context/src/director/"
   chmod 0755 "$context/src" "$context/src/director"
   chmod 0644 "$context/Dockerfile" "$context/src/"*.mjs "$context/src/director/"*.mjs
 }
@@ -127,6 +127,7 @@ case "${1:-}" in
      if runjob "$service-probe"; then echo "PASS $service"; else echo "FAIL $service"; failed=1; fi
    done
    if [[ $(git log -1 --format=%s) == integration:* ]]; then runjob live-check; echo "PASS real research and MCP readback"; fi
+   if [[ $(git log -1 --format=%s) == portal:* && "$failed" == 0 ]]; then publish; fi
    exit "$failed" ;;
  *) exit 2 ;;
 esac

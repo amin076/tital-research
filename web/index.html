@@ -5,13 +5,19 @@
 <style>
 *{box-sizing:border-box}body{margin:0;color:#162e32;font:16px/1.6 system-ui,sans-serif;background:#fafbf9;min-height:100svh;display:flex;flex-direction:column}button,input,select{font:inherit;color:inherit}button,select{cursor:pointer}button{border:0;background:none;border-radius:12px;padding:8px 14px}button:hover{background:#e7efed}button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #27a696}header,footer,nav,form,.brand{display:flex;align-items:center;gap:10px}header,footer{padding:20px 4vw;justify-content:space-between}header{font-size:14px}svg{width:21px;height:21px;vertical-align:middle}.brand{font-weight:650;letter-spacing:-1px;font-size:23px}.brand svg{width:32px;height:32px}main{width:min(736px,92vw);margin:clamp(55px,16vh,210px) auto 64px;flex:1}h1{font:normal 88px/1 Georgia,serif;letter-spacing:-5px;text-align:center;margin:0 0 34px}h1:after{content:'.';color:#038375}form{border:1px solid #d5dfdc;padding:9px 10px 9px 20px;background:white;box-shadow:0 10px 36px #193d3410,0 2px 4px #193d3407;border-radius:28px}form:focus-within{border-color:#128574;box-shadow:0 0 0 3px #117d6912}input{flex:1;min-width:0;background:transparent;border:none;outline:none;padding:9px 2px;font-size:18px}input::placeholder{color:#647874}form button{background:#096f61;color:white;border-radius:20px;padding:11px 19px}form button:hover{background:#075749}nav{justify-content:center;margin:18px auto;color:#486361;font-size:14px;flex-wrap:wrap}select{border:1px solid #d9e4e1;padding:6px 10px;border-radius:20px;background:transparent}footer{border-top:1px solid #e7ece9;color:#647874;font-size:13px}article{padding:18px 0;border-bottom:1px solid #dde6e3;overflow-wrap:anywhere}a{color:#046f60;text-decoration:none}a:hover{text-decoration:underline}h3{margin:5px 0;font-size:20px;font-weight:550}small,#status{color:#576f6b}#status{text-align:center}p{margin:4px 0}body.active main{margin-top:25px}body.active h1{display:none}dialog{border:1px solid #dde6e3;border-radius:22px;width:min(92vw,500px);color:inherit;padding:22px}dialog::backdrop{background:#112d3455}#list button{display:block;width:100%;text-align:start;overflow-wrap:anywhere}#list{max-height:50vh;overflow:auto}bdi{unicode-bidi:isolate}[hidden]{display:none!important}
 @media(max-width:540px){header,footer{padding:14px 3vw}header button{padding:7px}h1{font-size:70px}form{padding:7px 8px 7px 14px}form button{padding:10px 13px}form>svg{display:none}input{font-size:16px}nav{gap:5px}footer{font-size:11px}}
+
+#controls{padding:12px 0 18px;display:grid;gap:10px}#controls input{border:1px solid #ccdcd8;border-radius:12px;padding:10px;width:100%;font-size:15px;background:white}#controls div{display:flex;align-items:center;flex-wrap:wrap;gap:8px}#controls button,article button{color:#036859;background:#edf4f1}details{margin:10px 0;overflow-wrap:anywhere}summary{cursor:pointer;font-weight:600}#results h2{font-size:19px;margin-top:24px}#results p{white-space:pre-wrap}#results small{overflow-wrap:anywhere}article a{overflow-wrap:anywhere}
 </style>
 <header><button class="brand" id="home"><svg viewBox="0 0 32 32" fill="#08796b"><path d="M2 5Q2 2 5 2H30L24 9H2ZM13 12H21V26L13 31ZM2 12H10L2 21Z"/></svg>Tital</button><div><button id="recent">History</button><button id="lang">فارسی</button></div></header>
 <main><h1>Tital</h1>
 <form role="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
 <input type="search" dir="auto" id="q" required maxlength="500" autocomplete="off" placeholder="Ask a question or search any topic"><button id="go">Search</button></form>
 <nav><select id="mode"><option value="all">All sources</option><option value="wiki">Wikipedia</option><option value="papers">Research papers</option><option value="deep" hidden>Tital Research</option></select><button id="fresh" hidden>New search</button></nav>
-<div id="status" role="status"></div><section id="results"></section></main>
+<section hidden id="controls">
+<input id="access" type="password" autocomplete="off" maxlength="64" dir="ltr">
+<input id="conditions" maxlength="500" dir="auto">
+<div><label for="rounds" id="roundLabel"></label><select id="rounds"><option>1</option><option>2</option><option>3</option></select><button id="saved"></button><button id="lock"></button></div>
+<small id="notice"></small></section><div id="status"  role="status"></div><section id="results"></section></main>
 <footer><span>Tital Research</span><button id="privacy">Search &amp; privacy</button></footer>
 <dialog><button id="close" style="float:inline-end">✕</button><h2 id="heading"></h2><div id="list"></div><button id="clear">Clear history</button></dialog>
 <script>
@@ -26,11 +32,77 @@ function translate(){
  q.placeholder=t('Ask a question or search any topic','دربارهٔ هر موضوعی بپرسید');q.setAttribute('aria-label',q.placeholder);mode.setAttribute('aria-label',t('Source','منبع'));$('close').ariaLabel=t('Close','بستن')
 }
 translate()
-const deep=document.documentElement.dataset.service==='director'
+const local=document.documentElement.dataset.service==='director'
+const cloud=['tital-research-234612f6c9-ui.web.app','tital-research-234612f6c9-ui.firebaseapp.com'].includes(location.hostname)
+const deep=local||cloud
+const endpoint='https://tital-api-891170111945.australia-southeast1.run.app'
+function privateLabels(){
+ $('roundLabel').textContent=t('Maximum cycles','حداکثر دور پژوهش')
+ $('access').placeholder=t('Operator access code','کد دسترسی مسئول پژوهش')
+ $('conditions').placeholder=t('Optional scope, dates or fixed conditions','دامنه، زمان یا شرایط ثابت پژوهش (اختیاری)')
+ for(const id of ['access','conditions'])$(id).ariaLabel=$(id).placeholder
+ $('saved').textContent=t('Research archive','بایگانی پژوهش')
+ $('lock').textContent=t('Lock','قفل کردن')
+ $('notice').textContent=t('Public questions only. Research uses model credits and stores evidence in Firestore. Closing this tab does not stop a running cycle.','فقط پرسش‌های عمومی وارد کنید. پژوهش از اعتبار مدل استفاده می‌کند و شواهد در پایگاه ابری ذخیره می‌شوند. بستن صفحه اجرای جاری را متوقف نمی‌کند.')
+}
+privateLabels()
+async function api(action,body,signal){
+ const code=$('access').value.trim()
+ if(!/^[a-f0-9]{64}$/.test(code))throw Error('AUTH')
+ const r=await fetch(endpoint+'/api/'+action,{method:'POST',headers:{Authorization:'Bearer '+code,'Content-Type':'application/json'},redirect:'error',credentials:'omit',body:JSON.stringify(body),signal})
+ if(!r.ok)throw Error(String(r.status))
+ return r.json()
+}
+function failed(e){
+ $('status').textContent=['AUTH','401'].includes(e.message)?t('Enter a valid operator code.','کد دسترسی معتبر وارد کنید.'):e.message==='409'?t('A cycle is running. Check the archive.','یک دور پژوهش در حال اجراست. بایگانی را بررسی کنید.'):t('Research service unavailable. Check the archive before retrying.','ارتباط با سرویس پژوهش برقرار نشد. پیش از تکرار بایگانی را بررسی کنید.')
+}
+function showReport(r){
+ const box=$('results')
+ element('h2',r.question,box)
+ element('small',[r.model,r.status,r.calls+' '+t('calls','فراخوانی'),r.tokens+' '+t('tokens','توکن')].join(' · '),box)
+ if(r.errorCode)element('p',r.errorCode+' · '+r.steps?.at(-1)?.role,box)
+ if(r.pattern)render([t('Pattern','الگو'),r.pattern.pattern,null,r.pattern.confounder])
+ const c=r.comparison
+ if(c){
+ for(const k of ['primary','rival']){
+ const h=c[k],v=c[k+'Review']
+ if(h)render([k==='primary'?t('Primary hypothesis','فرضیهٔ اصلی'):t('Rival hypothesis','فرضیهٔ رقیب'),h.statement,null,[h.prediction,h.falsifier,v?.verdict,v?.reason].filter(Boolean).join('\n')])
+ }
+ render([c.state,c.test,null,c.limitations])
+ }
+ for(const f of r.findings||[]){
+ render([f.verdict+' · '+f.humanStatus,f.text,null,f.reason])
+ const card=box.lastElementChild
+ for(const a of f.citations){
+ const d=element('details','',card);element('summary',a.role+' · '+a.publishDate,d);element('p',a.excerpt,d);link(d,a.url,a.url)
+ }
+ if(f.humanStatus==='PENDING')for(const decision of ['APPROVE','REJECT']){
+ const button=element('button',decision==='APPROVE'?t('Approve','تأیید'):t('Reject','رد'),card)
+ button.onclick=async()=>{const reason=prompt(t('Review reason','دلیل داوری'));if(!reason?.trim())return
+ try{await api('review',{decision,reason,claimId:f.claimId,runId:r.id});await openRun(r.id)}catch(e){failed(e)}}
+ }
+ }
+ const details=element('details','',box);element('summary',t('Sources and steps','منابع و مراحل'),details)
+ for(const d of r.sources||[])link(element('div','',details),d.url,d.url)
+ element('small',r.steps?.map(x=>x.role).join(' → '),details)
+}
+async function openRun(runId){
+ reset();const id=seq;document.body.classList.add('active');$('fresh').hidden=false
+ try{const r=await api('run',{runId});if(id===seq)showReport(r)}catch(e){if(id===seq)failed(e)}
+}
+$('lock').onclick=()=>{$('access').value='';$('conditions').value='';q.value='';reset()}
+$('saved').onclick=async()=>{
+ reset();const id=seq
+ try{const s=await api('status',{});if(seq!==id)return
+ if(s.busy){$('status').textContent=s.progress.stage;return}
+ if(!s.history.length)$('status').textContent=t('No research yet.','هنوز پژوهشی ثبت نشده است.')
+ for(const row of s.history)element('button',row.question+' · '+row.id.slice(-6),$('results')).onclick=()=>openRun(row.id)
+ }catch(e){if(seq===id)failed(e)}
+}
 mode.options[3].hidden=!deep
 function reset(){seq++;request?.abort();document.body.classList.remove('active');$('results').replaceChildren();$('status').textContent='';$('fresh').hidden=true;q.focus()}
-$('lang').onclick=()=>{fa=!fa;translate();reset()}
-$('home').onclick=$('fresh').onclick=()=>{q.value='';mode.value='all';reset()}
+$('lang').onclick=()=>{fa=!fa;translate();privateLabels();reset()}
+$('home').onclick=$('fresh').onclick=()=>{q.value='';mode.value='all';$('controls').hidden=true;$('access').value='';reset()}
 function save(){try{localStorage.setItem('tital.queries',JSON.stringify(historyItems))}catch{}}
 function element(tag,txt,parent){const el=document.createElement(tag);el.textContent=txt;el.dir='auto';parent.append(el);return el}
 $('close').onclick=()=>dialog.close()
@@ -57,16 +129,28 @@ function render([label,title,url,detail,refs]){
  if(url)link(h,title,url);else h.textContent=title
  element('p',detail,card);for(const c of refs||[])link(element('div','',card),c.role+' · '+c.url,c.url)
 }
-mode.onchange=()=>{reset();if(mode.value==='deep')$('status').textContent=t('One research cycle uses configured model credits. Public questions only.','یک دور پژوهش از اعتبار مدل استفاده می‌کند. فقط پرسش‌های عمومی وارد کنید.')}
+mode.onchange=()=>{reset();$('controls').hidden=mode.value!=='deep'||!cloud;if(mode.value==='deep')$('status').textContent=t('One research cycle uses configured model credits. Public questions only.','یک دور پژوهش از اعتبار مدل استفاده می‌کند. فقط پرسش‌های عمومی وارد کنید.')}
 q.oninput=()=>{if(document.body.classList.contains('active'))reset()}
 form.onsubmit=async e=>{
  e.preventDefault();const s=q.value.trim();if(!s){q.focus();return}
  reset();const id=seq;request=new AbortController();const signal=request.signal
- historyItems=[s,...historyItems.filter(x=>x!==s)].slice(0,20);save()
+ if(mode.value!=='deep'){historyItems=[s,...historyItems.filter(x=>x!==s)].slice(0,20);save()}
  document.body.classList.add('active');$('fresh').hidden=false;$('status').textContent=t('Searching…','در حال جست‌وجو…')
  try{
  let rows=[],failed=[]
- if(mode.value==='deep'&&deep){
+ if(mode.value==='deep'&&cloud){
+ const input={question:s,cycles:Number($('rounds').value)}
+ if($('conditions').value.trim())input.conditions=$('conditions').value.trim()
+ const timer=setInterval(async()=>{try{const state=await api('status',{},signal);if(seq===id&&state.progress)$('status').textContent=[state.progress.round,state.progress.stage,state.progress.calls].join(' · ')}catch{}},10000)
+ try{
+ const result=await api('research',input,signal)
+ if(seq!==id)return
+ $('status').textContent=result.reports.length?t('Research cycles completed: ','تعداد دورهای اجراشده‌ ')+result.reports.length:t('No eligible task or budget.','بودجه یا کار قابل اجرا وجود ندارد.')
+ result.reports.forEach(showReport)
+ }catch(e){if(seq===id)failed(e)}finally{clearInterval(timer)}
+ return
+ }
+ if(mode.value==='deep'&&local){
  const response=await fetch('/api/research',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question:s}),signal})
  if(!response.ok)throw Error()
  const data=await response.json();rows=data.findings.map(f=>[f.verdict+' · '+t('Pending review','در انتظار داوری'),f.text,null,f.reason,f.citations])

@@ -1,5 +1,5 @@
 import {z} from 'zod'
-import {createDirector} from './model.mjs'
+import {createDirector,norm} from './model.mjs'
 import {addTopic} from './topics.mjs'
 import {limits} from './general.mjs'
 import {tick} from './engine.mjs'
@@ -23,9 +23,17 @@ export async function cycle(path,input,adapter,onUpdate=()=>{}){
  return withStore(path,async(s,save)=>{
   s??={...createDirector({mode:adapter.mode,limits:{tasksPerTick:1,dailyCalls:120,maxSources:3}}),domain:'GENERAL',limits:limits(),reviewTasks:false}
   if(s.paused||s.domain!=='GENERAL'||s.mode!==adapter.mode||s.reviewTasks||s.policy.tasksPerTick!==1)throw Error('Workspace unavailable')
-  if(s.companies.some(c=>c.active)&&!s.runs.some(r=>r.status==='RUNNING'))throw Error('Active workspace')
+  if(s.companies.some(c=>c.active)&&!s.webSession)throw Error('Active workspace')
+  s.webSession=true
   for(const c of s.companies)c.active=false
-  const c=addTopic(s,{name:'Q'+(s.companies.length+1)+' '+question.slice(0,125),question,conditions})
+  const prior=s.companies.find(t=>t.conditions===conditions&&norm(t.gaps[0].question)===norm(question))
+  const c=prior??addTopic(s,{name:'Q'+(s.companies.length+1)+' '+question.slice(0,125),question,conditions})
+  if(prior){
+   c.active=true
+   const pending=c.gaps.find(g=>!g.attempts&&!g.admission)
+   if(pending)pending.dueAt=new Date().toISOString()
+   else if(!c.gaps[0].failures)c.gaps[0].dueAt=new Date().toISOString()
+  }
   const reports=[]
   for(let i=0;i<cycles;i++){
    if(i){
