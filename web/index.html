@@ -1,199 +1,84 @@
-<!doctype html><html lang="en" data-revision="__REVISION__"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tital Research | Australian equities</title>
+<!doctype html>
+<html lang="en" data-revision="__REVISION__">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer"><title>Tital · Search</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f4f5ef;color:#16382e;font:16px/1.5 system-ui}main{max-width:1120px;margin:auto;padding:24px 4%}header,nav,.line{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between}header{padding-bottom:18px;border-bottom:1px solid #c9d4c9}h1,h2{font:normal clamp(32px,4.4vw,58px)/1.1 Georgia;margin:24px 0 10px}h2{font-size:27px;margin:6px 0 10px}p{margin:8px 0 16px}small,footer{font-size:13px;color:#456458}button{font:inherit;color:inherit;cursor:pointer;padding:9px 16px;border:1px solid #bdccbf;background:white;border-radius:9px}button[aria-pressed=true]{background:#123f32;color:white}nav{justify-content:flex-start;margin:22px 0}section{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}article,aside{padding:20px;border:1px solid #dae0d8;border-radius:15px;background:white}strong{display:block;font:38px Georgia;margin:10px 0}b{font-weight:650}em{font-style:normal;background:#e0f5df;color:#135938;border-radius:5px;padding:2px 7px}.down{color:#943b17;background:#ffeadf}aside{margin:18px 0;background:#103d33;color:white}aside small{color:#bbdfc4}a{color:#116c53}footer{margin:20px 0}#status{font-size:13px}i{display:block;background:#abc4ba;height:8px;margin:8px 0;border-radius:3px}i:last-child{background:#197456}#name{font-weight:bold} @media(max-width:700px){section{grid-template-columns:1fr}strong{font-size:30px}article{padding:14px}}
-#review{margin:18px 0;padding:22px;background:white;border-radius:16px;border:1px solid #dae0d8}#review h3{font-size:16px;margin-bottom:6px}#review p{margin-top:4px}.result{border-top:1px solid #ddd;padding:12px 0;display:grid;grid-template-columns:110px 1fr;gap:8px}.result small{grid-column:2}details{overflow-wrap:anywhere;color:#456458;font-size:14px}summary{cursor:pointer;font-weight:600}#review h2{font-size:24px}.fail{color:#913514}.pass{color:#176746}
-#program{background:#e7eee3;border-radius:15px;padding:18px 21px;margin:18px 0}#program h2{font:25px Georgia}#program p{margin:4px 0 10px}#program details{padding:9px 0;border-top:1px solid #c0d0bd}#program summary{font-size:15px}#program small{display:block}#program button{margin:3px}
-#sources{margin:20px 0;background:white;padding:20px;border-radius:16px;overflow-wrap:anywhere}#sources details{margin:15px 0}#sources summary{font-size:16px}#sources details a{display:block;padding:6px 0}.feedrow{border-top:1px solid #ccd8ca;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:8px 0}.feedrow small{width:100%}input{max-width:100%}
+*{box-sizing:border-box}body{margin:0;color:#162e32;font:16px/1.6 system-ui,sans-serif;background:#fafbf9;min-height:100svh;display:flex;flex-direction:column}button,input,select{font:inherit;color:inherit}button,select{cursor:pointer}button{border:0;background:none;border-radius:12px;padding:8px 14px}button:hover{background:#e7efed}button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #27a696}header,footer,nav,form,.brand{display:flex;align-items:center;gap:10px}header,footer{padding:20px 4vw;justify-content:space-between}header{font-size:14px}svg{width:21px;height:21px;vertical-align:middle}.brand{font-weight:650;letter-spacing:-1px;font-size:23px}.brand svg{width:32px;height:32px}main{width:min(736px,92vw);margin:clamp(55px,16vh,210px) auto 64px;flex:1}h1{font:normal 88px/1 Georgia,serif;letter-spacing:-5px;text-align:center;margin:0 0 34px}h1:after{content:'.';color:#038375}form{border:1px solid #d5dfdc;padding:9px 10px 9px 20px;background:white;box-shadow:0 10px 36px #193d3410,0 2px 4px #193d3407;border-radius:28px}form:focus-within{border-color:#128574;box-shadow:0 0 0 3px #117d6912}input{flex:1;min-width:0;background:transparent;border:none;outline:none;padding:9px 2px;font-size:18px}input::placeholder{color:#647874}form button{background:#096f61;color:white;border-radius:20px;padding:11px 19px}form button:hover{background:#075749}nav{justify-content:center;margin:18px auto;color:#486361;font-size:14px;flex-wrap:wrap}select{border:1px solid #d9e4e1;padding:6px 10px;border-radius:20px;background:transparent}footer{border-top:1px solid #e7ece9;color:#647874;font-size:13px}article{padding:18px 0;border-bottom:1px solid #dde6e3;overflow-wrap:anywhere}a{color:#046f60;text-decoration:none}a:hover{text-decoration:underline}h3{margin:5px 0;font-size:20px;font-weight:550}small,#status{color:#576f6b}#status{text-align:center}p{margin:4px 0}body.active main{margin-top:25px}body.active h1{display:none}dialog{border:1px solid #dde6e3;border-radius:22px;width:min(92vw,500px);color:inherit;padding:22px}dialog::backdrop{background:#112d3455}#list button{display:block;width:100%;text-align:start;overflow-wrap:anywhere}#list{max-height:50vh;overflow:auto}bdi{unicode-bidi:isolate}[hidden]{display:none!important}
+@media(max-width:540px){header,footer{padding:14px 3vw}header button{padding:7px}h1{font-size:70px}form{padding:7px 8px 7px 14px}form button{padding:10px 13px}form>svg{display:none}input{font-size:16px}nav{gap:5px}footer{font-size:11px}}
 </style>
-<main><header><b>◩ &nbsp; Tital Research</b><span id="status" role="status">Checking feed…</span><button id="reload">Refresh</button></header>
-<h1>Do earnings and cash flow agree?</h1><p>Australian equities &nbsp; / &nbsp; Annual disclosures &nbsp; / &nbsp; USD millions</p>
-<div id="program" hidden></div><nav id="tabs"></nav><div class="line"><span id="name"></span><small id="period"></small></div>
-<p id="summary"></p><section id="cards"></section>
-<aside><small id="method"></small><h2 id="question"></h2><p id="check"></p></aside><div id="review"></div>
-<div class="line"><a id="source" target="_blank" rel="noopener">View original filing ↗</a><a id="facts" target="_blank" rel="noopener">SEC company facts ↗</a></div>
-<div id="sources"><div id="feeds"></div><details><summary>Compare a licensed price export locally</summary><p>Choose one CSV for the selected ticker. Date (YYYY-MM-DD) with Close (Yahoo) or PX_LAST (Bloomberg). No upload, no automatic vendor feed. Prices are unverified and excluded from public research.</p><input id="prices" aria-label="Price CSV" type="file" accept=".csv"></details><b id="local"></b></div>
-<footer id="detail"></footer><footer>Each metric uses the same issuer’s annual 20-F and its comparative year. IFRS Revenue, ProfitLoss and CashFlowsFromUsedInOperatingActivities. Bars scale separately by metric. Hypotheses require independent review. No trading recommendations.</footer></main>
+<header><button class="brand" id="home"><svg viewBox="0 0 32 32" fill="#08796b"><path d="M2 5Q2 2 5 2H30L24 9H2ZM13 12H21V26L13 31ZM2 12H10L2 21Z"/></svg>Tital</button><div><button id="recent">History</button><button id="lang">فارسی</button></div></header>
+<main><h1>Tital</h1>
+<form role="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+<input type="search" dir="auto" id="q" required maxlength="500" autocomplete="off" placeholder="Ask a question or search any topic"><button id="go">Search</button></form>
+<nav><select id="mode"><option value="all">All sources</option><option value="wiki">Wikipedia</option><option value="papers">Research papers</option><option value="deep" hidden>Tital Research</option></select><button id="fresh" hidden>New search</button></nav>
+<div id="status" role="status"></div><section id="results"></section></main>
+<footer><span>Tital Research</span><button id="privacy">Search &amp; privacy</button></footer>
+<dialog><button id="close" style="float:inline-end">✕</button><h2 id="heading"></h2><div id="list"></div><button id="clear">Clear history</button></dialog>
 <script>
-const initial=__SNAPSHOT__, $=id=>document.getElementById(id);
-let data=initial,selected='BHP';
-const questions={BHP:['Did a change in exceptional charges affect profit?','Compare the impairment notes and tax reconciliation for both years. Check whether the profit trend persists excluding one-off items.'],RIO:['Why did profit move differently from revenue?','Test unit costs and depreciation against segment disclosures. Check commodity prices independently before attributing a cause.'],WDS:['Did working capital affect cash generation?','Reconcile receivables, inventory and payables with the cash-flow statement. Compare operating cash before working-capital movements.']};
-const imports={};
-function readQuotes(text){
- const lines=text.trim().split(/\r?\n/);
- const cells=l=>l.split(',').map(x=>x.trim().replace(/^"|"$/g,''));
- const cols=cells(lines.shift()).map(x=>x.toUpperCase());
- const di=cols.indexOf('DATE'),pi=cols.includes('PX_LAST')?cols.indexOf('PX_LAST'):cols.indexOf('CLOSE');
- if(di<0||pi<0)throw Error('Expected Date and Close or PX_LAST.');
- const points=new Map();
- for(const line of lines){
-  if(!line.trim())continue;
-  const v=cells(line),d=v[di],n=Number(v[pi]);
-  if(v.length!==cols.length||!/^\d{4}-\d\d-\d\d$/.test(d)||!Number.isFinite(Date.parse(d))||new Date(d).toISOString().slice(0,10)!==d||!(n>0&&Number.isFinite(n))||points.has(d))throw Error('Check ISO dates, unique rows and positive closing prices.');
-  points.set(d,n);
- }
- const list=[...points].sort(([a],[b])=>a.localeCompare(b));
- if(list.length<2)throw Error('At least two observations required.');
- const [d,p]=list[0],[end,last]=list.at(-1);
- return list.length+' prices · '+d+' to '+end+' · '+p+' → '+last+' · '+(100*(last/p-1)).toFixed(2)+'% unadjusted change';
+const $=id=>document.getElementById(id),q=$('q'),mode=$('mode'),form=document.querySelector('form'),dialog=document.querySelector('dialog')
+let fa=navigator.language.startsWith('fa'),request,seq=0,historyItems=[]
+try{const saved=JSON.parse(localStorage.getItem('tital.queries'));if(Array.isArray(saved))historyItems=saved.filter(x=>typeof x==='string').slice(0,20)}catch{}
+const t=(a,b)=>fa?b:a
+function translate(){
+ document.documentElement.lang=fa?'fa':'en'; document.documentElement.dir=fa?'rtl':'ltr'
+ for(const [id,a,b] of [['recent','History','تاریخچه'],['lang','فارسی','English'],['go','Search','جست‌وجو'],['fresh','New search','جست‌وجوی تازه'],['privacy','Search & privacy','حریم خصوصی'],['clear','Clear history','پاک کردن تاریخچه']])$(id).textContent=t(a,b)
+ mode.options[0].text=t('All sources','همهٔ منابع');mode.options[1].text=t('Wikipedia','ویکی‌پدیا');mode.options[2].text=t('Research papers','مقالات پژوهشی');mode.options[3].text=t('Tital Research','پژوهش تیتال')
+ q.placeholder=t('Ask a question or search any topic','دربارهٔ هر موضوعی بپرسید');q.setAttribute('aria-label',q.placeholder);mode.setAttribute('aria-label',t('Source','منبع'));$('close').ariaLabel=t('Close','بستن')
 }
-$('prices').onchange=async e=>{
- const f=e.target.files[0],ticker=selected;
- if(!f)return;
+translate()
+const deep=document.documentElement.dataset.service==='director'
+mode.options[3].hidden=!deep
+function reset(){seq++;request?.abort();document.body.classList.remove('active');$('results').replaceChildren();$('status').textContent='';$('fresh').hidden=true;q.focus()}
+$('lang').onclick=()=>{fa=!fa;translate();reset()}
+$('home').onclick=$('fresh').onclick=()=>{q.value='';mode.value='all';reset()}
+function save(){try{localStorage.setItem('tital.queries',JSON.stringify(historyItems))}catch{}}
+function element(tag,txt,parent){const el=document.createElement(tag);el.textContent=txt;el.dir='auto';parent.append(el);return el}
+$('close').onclick=()=>dialog.close()
+$('recent').onclick=()=>{
+ $('heading').textContent=t('History on this device','تاریخچهٔ این دستگاه');$('clear').hidden=!historyItems.length;$('list').replaceChildren()
+ if(!historyItems.length)$('list').textContent=t('No searches yet.','هنوز جست‌وجویی انجام نشده است.')
+ historyItems.forEach(s=>element('button',s,$('list')).onclick=()=>{dialog.close();reset();q.value=s;q.focus()});dialog.showModal()
+}
+$('clear').onclick=()=>{historyItems=[];save();dialog.close()}
+$('privacy').onclick=()=>{$('heading').textContent=$('privacy').textContent;$('clear').hidden=true;$('list').textContent=t('Search sends your query to the selected sources. All sources uses Wikipedia and Crossref. The last 20 queries stay in this browser until cleared.','پرسش به منابع انتخابی فرستاده می‌شود. گزینهٔ همهٔ منابع از ویکی‌پدیا و کراس‌رف استفاده می‌کند. بیست پرسش آخر تا زمان پاک‌کردن در این مرورگر می‌ماند.')+(deep?t(' Research sends public questions to the configured research providers and saves the run on the server.',' حالت پژوهش پرسش را به سرویس‌های پژوهشی می‌فرستد و در سرور ثبت می‌کند.'):'');dialog.showModal()}
+async function source(key,s,signal){
+ const wiki=key==='wiki',lang=/[\u0600-\u06ff]/.test(s)?'fa':'en'
+ const base='https://'+lang+'.wikipedia.org'
+ const url=wiki?base+'/w/api.php?'+new URLSearchParams({origin:'*',action:'query',format:'json',list:'search',srsearch:s,srlimit:8}):'https://api.crossref.org/works?'+new URLSearchParams({'query.bibliographic':s,rows:8,select:'title,DOI,published,container-title'})
+ const response=await fetch(url,{signal:AbortSignal.any([signal,AbortSignal.timeout(15000)]),credentials:'omit'})
+ if(!response.ok)throw Error()
+ const data=await response.json()
+ return wiki?data.query.search.map(x=>['Wikipedia',x.title,base+'/?curid='+x.pageid,x.snippet.replace(/<[^>]*>/g,'').replaceAll('&amp;','&')]):
+ data.message.items.filter(x=>x.DOI&&x.title?.[0]).map(x=>['Crossref',x.title[0].replace(/<[^>]*>/g,''),'https://doi.org/'+x.DOI,[x['container-title']?.[0],x.published?.['date-parts']?.[0]?.[0]].filter(Boolean).join(' · ')])
+}
+function link(parent,title,url){try{const u=new URL(url);if(u.protocol!=='https:')return;const a=element('a',title,parent);a.href=u.href;a.target='_blank';a.rel='noopener noreferrer'}catch{}}
+function render([label,title,url,detail,refs]){
+ const card=element('article','',$('results'));element('small',label,card);const h=element('h3','',card)
+ if(url)link(h,title,url);else h.textContent=title
+ element('p',detail,card);for(const c of refs||[])link(element('div','',card),c.role+' · '+c.url,c.url)
+}
+mode.onchange=()=>{reset();if(mode.value==='deep')$('status').textContent=t('One research cycle uses configured model credits. Public questions only.','یک دور پژوهش از اعتبار مدل استفاده می‌کند. فقط پرسش‌های عمومی وارد کنید.')}
+q.oninput=()=>{if(document.body.classList.contains('active'))reset()}
+form.onsubmit=async e=>{
+ e.preventDefault();const s=q.value.trim();if(!s){q.focus();return}
+ reset();const id=seq;request=new AbortController();const signal=request.signal
+ historyItems=[s,...historyItems.filter(x=>x!==s)].slice(0,20);save()
+ document.body.classList.add('active');$('fresh').hidden=false;$('status').textContent=t('Searching…','در حال جست‌وجو…')
  try{
-  if(f.size>2000000)throw Error('Maximum file size 2 MB.');
-  imports[ticker]=ticker+' · '+readQuotes(await f.text());
- }catch(err){imports[ticker]=err.message}
- e.target.value='';$('local').textContent=imports[selected]||'';
-};
-function showFeeds(c){
- const box=$('feeds'),info=data.origins?.[selected],ctx=data.context||{};
- box.replaceChildren();
- const add=(parent,tag,text)=>{const el=document.createElement(tag);el.textContent=text;parent.append(el);return el};
- const link=(parent,label,url)=>{
-  if(!/^https:\/\/(www\.asx\.com\.au|www\.bhp\.com|www\.woodside\.com|www\.riotinto\.com|stockanalysis\.com|www\.rba\.gov\.au|data\.api\.abs\.gov\.au|home\.treasury\.gov|api\.bls\.gov|fred\.stlouisfed\.org|www\.sec\.gov|finance\.yahoo\.com|www\.bloomberg\.com)\//.test(url))return;
-  const a=add(parent,'a',label);a.href=url;a.target='_blank';a.rel='noopener noreferrer';return a;
- };
- add(box,'h2','Sources & market context');
- add(box,'p','ASX · '+(ctx.asx?.names?.[selected]||'Listing unavailable')+' / SEC filer · '+c.name);
- if(selected==='RIO')add(box,'small','Australian listing and UK filing entity differ. Group results are not standalone results for the Australian entity.');
- if(info){
-  add(box,'p','Annual data · '+info.route+' · checked '+info.checked+' · direct SEC '+info.direct);
-  if(info.archiveDate)add(box,'small','SEC nightly archive · '+info.archiveDate+' · latest refresh via GitHub · '+(data.relayStatus||'unknown'));
-  const rec=add(box,'details','');add(rec,'summary','Recent filings · '+(info.notices?.length||0)+' · metadata only');
-  add(rec,'small','Checked '+(info.noticesChecked||'unknown')+' · '+(info.noticeRoute||'unavailable'));
-  for(const x of info.notices||[])link(rec,x.date+' · '+x.form+' · '+x.accn+' ↗','https://www.sec.gov/Archives/edgar/data/'+Number(c.cik)+'/'+x.accn.replaceAll('-','')+'/'+x.accn+'-index.html');
+ let rows=[],failed=[]
+ if(mode.value==='deep'&&deep){
+ const response=await fetch('/api/research',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question:s}),signal})
+ if(!response.ok)throw Error()
+ const data=await response.json();rows=data.findings.map(f=>[f.verdict+' · '+t('Pending review','در انتظار داوری'),f.text,null,f.reason,f.citations])
+ }else{
+ const keys=mode.value==='all'?['wiki','papers']:[mode.value]
+ const data=await Promise.allSettled(keys.map(k=>source(k,s,signal)))
+ data.forEach((x,i)=>{if(x.status==='rejected')failed.push(keys[i]==='wiki'?'Wikipedia':'Crossref')})
+ for(let i=0;i<8;i++)for(const x of data)if(x.value?.[i])rows.push(x.value[i])
  }
- const b=data.benchmarks?.[selected];
- if(b){
-  add(box,'p',(b.key==='brent'?'Brent':'Copper')+' · '+b.means.map(v=>v.toFixed(2)).join(' → ')+' '+ctx[b.key].unit+' · '+b.change.toFixed(2)+'%');
-  add(box,'small','IMF via FRED · 12 monthly prices averaged for each fiscal year. External comparison only. Product mix and realised prices may differ.');
- }
- const table=add(box,'details','');add(table,'summary','Australian & US data · '+Object.keys(ctx).length+' feeds');
- for(const id of ['asx','rba','abs','ust','bls','fred','copper','brent']){
-  const x=ctx[id];if(!x)continue;
-  const row=add(table,'div','');row.className='feedrow';
-  link(row,(x.label||id)+' ↗',x.url);
-  add(row,'span',x.names?(x.names[selected]||'No match'):Number.isFinite(x.value)?Number(x.value.toFixed(4))+' '+x.unit:'Unavailable');
-  add(row,'small',(x.date||'No observation')+' · '+(x.status==='OK'?'Retrieved':(x.checked?'Saved · ':'')+x.status)+' · last success '+(x.checked||'none'));
- }
- for(const [key,label] of Object.entries({asx:'ASX announcements',prices:'Stock Analysis · delayed close & volume',annual:'Annual report · FY2025',operations:'Selected operational report'})){
-  const x=data.coverage?.[selected]?.[key];if(!x)continue;
-  const d=add(box,'details','');add(d,'summary',label+' · '+x.status+(x.items?' · '+x.items.length:''));
-  if(x.url)link(d,'Original source ↗',x.url);
-  add(d,'small','Source snapshot · '+(x.at||'unavailable'));
-  if(x.heading)add(d,'p',x.heading+' · '+x.pages+' pages');
-  if(x.line)add(d,'p','Table excerpt · PDF p. '+x.page+' · '+x.line);
-  if(x.revenue)add(d,'p','Revenue · US$ '+x.revenue+' million · PDF p. '+x.page);
-  for(const [day,a,b] of x.items||[]){
-   const row=add(d,'p','');
-   if(key==='asx')link(row,day+' · '+b,'https://www.asx.com.au/asx/v2/statistics/displayAnnouncement.do?display=pdf&idsId='+encodeURIComponent(a));
-   else row.textContent=day+' · A$'+a+' · '+b.toLocaleString()+' shares';
-  }
- }
- const quote=add(box,'p','Market pages · ');
- link(quote,'Yahoo Finance ↗','https://finance.yahoo.com/quote/'+selected+'.AX/');
- add(quote,'span','   /   ');link(quote,'Bloomberg ↗','https://www.bloomberg.com/quote/'+selected+':AU');
- $('local').textContent=imports[selected]||'';
+ if(seq!==id)return
+ rows.forEach(render)
+ $('status').textContent=failed.length?t('Unavailable: ','منابع در دسترس نیستند‌ — ')+failed.join(' · '):rows.length?t(rows.length+' results',rows.length+' نتیجه'):t('No results. Try different keywords.','نتیجه‌ای پیدا نشد. کلیدواژه‌های دیگری را امتحان کنید.')
+ }catch{if(seq===id)$('status').textContent=t('Research could not finish. Check the service before retrying.','پژوهش کامل نشد. وضعیت سرویس را بررسی کنید.')}
 }
-
-function showProgram(program){
- const box=$('program');box.replaceChildren();box.hidden=!program;
- if(!program)return;
- const add=(parent,tag,text)=>{const e=document.createElement(tag);e.textContent=text;parent.append(e);return e};
- const {runs,queue,blocked}=program;
- add(box,'small','AUTONOMOUS FOLLOW-UPS   /   '+runs.length+' completed   /   '+queue.length+' queued');
- add(box,'h2',queue.length?'Next up · '+queue[0].ticker+' · '+queue[0].question:'Waiting for new evidence');
- if(runs.length)add(box,'p','Latest · '+runs.at(-1).ticker+' · '+runs.at(-1).finding);
- const rank=add(box,'details','');
- add(rank,'summary','Why these priorities?');
- add(rank,'p','Conflicts start at 100. Other checks use the following ranking. Absolute profit change (%) capped at 40 + failed test share × 40 + 5 per turn waited (up to 20) − 10 for a second step. Scores express priority, not confidence.');
- for(const j of [...runs,...queue])add(rank,'p',(j.rank?'#'+j.rank:'Queued')+' · '+j.ticker+' · '+j.score+' points ('+j.impact+' + '+j.conflict+' + '+Math.min(20,j.wait*5)+' − '+10*(j.depth-1)+') · '+j.question);
- for(const j of blocked)add(rank,'p',j.ticker+' · Missing comparable evidence · '+j.question);
- add(box,'small','Rule-based selection · two steps per branch · USD millions · same issuer filing');
-}
-function render(){
- showProgram(data.program);
- const c=data.companies.find(x=>x.ticker===selected),[a,b]=c.years;
- $('tabs').replaceChildren();for(const x of data.companies){const btn=document.createElement('button');btn.textContent=x.ticker;btn.setAttribute('aria-pressed',String(x.ticker===selected));btn.onclick=()=>{selected=x.ticker;render()};$('tabs').append(btn)}
- showFeeds(c);$('name').textContent=c.name;$('period').textContent='Years ended '+a.end+' → '+b.end;
- const labels=['Revenue','Profit / loss','Operating cash flow'];$('cards').replaceChildren();
- b.values.forEach((v,i)=>{const old=a.values[i],d=v-old,card=document.createElement('article'),fmt=n=>n.toLocaleString('en-US'),pct=old>0?(d>0?'+':'')+(100*d/old).toFixed(1)+'%':'Δ '+fmt(d);
- card.innerHTML='<small>'+labels[i]+'</small><strong>'+fmt(v)+'</strong><div class="line"><span>Prior '+fmt(old)+'</span><em class="'+(d<0?'down':'')+'">'+pct+'</em></div>';
- for(const n of [old,v]){const bar=document.createElement('i');bar.style.width=100*Math.abs(n)/Math.max(1,Math.abs(old),Math.abs(v))+'%';card.append(bar)}
- $('cards').append(card)});
- const trend=i=>b.values[i]>a.values[i]?'rose':b.values[i]<a.values[i]?'fell':'was flat';
- $('summary').textContent='Revenue '+trend(0)+', profit '+trend(1)+' and operating cash flow '+trend(2)+'.';
- const ai=data.analysis?.find(x=>x.ticker===selected);
- const review=data.reviews?.find(x=>x.ticker===selected&&x.accn===c.accn);
- const panel=$('review');panel.replaceChildren();panel.hidden=!review;
- if(review){
-  const item=(parent,tag,text,cls='')=>{const e=document.createElement(tag);e.textContent=text;e.className=cls;parent.append(e);return e};
-  item(panel,'small','PREDICTION TESTS   /   USD MILLIONS   /   '+review.status);
-  item(panel,'h2',({MIXED:'Mixed evidence',SUPPORTED:'Predictions supported',REJECTED:'Predictions rejected',INSUFFICIENT:'More evidence needed'})[review.status]);
-  for(const x of review.checks){
-   const row=item(panel,'div','','result');
-   item(row,'b',x.ok?'Pass':'Fail',x.ok?'pass':'fail');item(row,'span',x.prediction);item(row,'small',x.observed);
-  }
-  const ext=review.external;
-  if(ext){
-   item(panel,'h3','External checks · separate from model verdict');
-   item(panel,'p','Annual revenue · '+ext.reconciliation+(ext.end?' · '+ext.end+' · issuer '+ext.reported+' vs SEC '+ext.filed+' (USD millions)':''));
-   item(panel,'small','Both reports originate with the issuer. A match checks transcription only. Conflicts require review.');
-   const a=ext.activity;
-   item(panel,'p',a?'Latest ASX notice · '+a.date+' · volume above prior five sessions’ mean? '+(a.above?'Yes':'No')+' · '+a.ratio.toFixed(2)+'× · close change '+a.change.toFixed(2)+'%':'No comparable event window');
-   item(panel,'small','Separate trading data. Same-day association only. Release time and other events are uncontrolled.');
-  }
-  const audit=review.audit;
-  if(audit){
-   item(panel,'h3','Evidence review · '+audit.confidence);
-   item(panel,'p',audit.support==null?'Insufficient tests':audit.support+'% of predictions passed · descriptive, not a probability. Causal confidence capped at moderate without independent confirmation.');
-   for(const x of audit.past)item(panel,'small','Previous · '+x.at+' · '+x.confidence+' · '+(x.support??'—')+'%');
-   for(const x of audit.issues)item(panel,'p','Conflict · '+x);
-   for(const x of audit.failed)item(panel,'p','Failed prediction · '+x);
-   const m=audit.management;
-   item(panel,'p',m?'Management · annual PDF p. '+m.page+' · '+m.text+' · '+m.status+' · '+m.key+' '+(m.change??'unavailable')+(m.change==null?'':'%'):'No verified management claim mapped to this report.');
-   item(panel,'small','Benchmark direction checks market context only. Contracts, timing and product mix can differ.');
-   const details=item(panel,'details','');
-   item(details,'summary','Source grades and shared origins');
-   item(details,'p','0 unavailable · 1 usable with limited provenance · 2 traceable. Same origin counts once. A grade describes traceability for this use, not truth.');
-   for(const x of audit.sources)item(details,'p',x.grade+'/2 · '+x.name+' · origin: '+x.root+' · '+x.scope);
-  }
-  item(panel,'h3','Revised assessment');item(panel,'p',review.revision);
-  item(panel,'h3','Next question');item(panel,'p',review.next);
-  const d=item(panel,'details','');item(d,'summary','Inspect IFRS facts · '+review.evidence.length+' series');
-  for(const e of review.evidence)item(d,'p',e.tag+' · '+e.values.join(' → '));
-  item(panel,'small','Rule-based checks using additional fields from the same filing. No independent confirmation or proof of causation.');
- }
- if(review&&data.program){
-  const steps=data.program.runs.filter(x=>x.ticker===selected);
-  const line=(parent,tag,text)=>{const e=document.createElement(tag);e.textContent=text;parent.append(e);return e};
-  for(const step of steps){
-   line(panel,'h3','Follow-up '+step.depth+' · '+step.question);
-   line(panel,'p',step.finding);
-   const notes=line(panel,'details','');
-   line(notes,'summary','Review evidence · '+step.at);
-   for(const e of step.evidence)line(notes,'p',e.tag+' · '+(e.periods||[]).map((p,i)=>p+' = '+(e.values?.[i]??'missing')).join(' / '));
-   if(!step.child&&step.state!=='FOLLOW_UP')line(panel,'small','Open question · '+step.next);
-  }
-  for(const j of data.program.queue.filter(x=>x.ticker===selected))line(panel,'p','Queued · '+j.question);
- }
- $('method').textContent=ai?'GEMINI · HYPOTHESIS · '+data.generated:'RESEARCH QUESTION · PRESET · '+(data.modelStatus||'NO MODEL RESULT');
- $('question').textContent=ai?.hypothesis||questions[selected][0];$('check').textContent=ai?.check||questions[selected][1];
- $('source').href='https://www.sec.gov/Archives/edgar/data/'+Number(c.cik)+'/'+c.accn.replaceAll('-','')+'/'+c.accn+'-index.html';
- $('facts').href='https://data.sec.gov/api/xbrl/companyfacts/CIK'+c.cik+'.json';
- $('detail').textContent='Filed '+c.filed+' · '+c.accn+' · Data checked '+data.checked+' · Build '+document.documentElement.dataset.revision.slice(0,8);
-}
-async function update(){
- $('reload').disabled=true;
- try{
- const r=await fetch('https://firestore.googleapis.com/v1/projects/tital-research-234612f6c9/databases/research-memory/documents/publicMarket/latest',{cache:'no-store',signal:AbortSignal.timeout(8000)});
- if(!r.ok)throw Error();
- const next=JSON.parse((await r.json()).fields.snapshot.stringValue);
- if(!Number.isFinite(Date.parse(next.checked))||next.companies.map(c=>c.ticker).join()!=='BHP,RIO,WDS'||!next.companies.every(c=>c.years.length===2&&c.years.every(y=>y.values.length===3&&y.values.every(Number.isFinite))))throw Error();
- data=next;render();$('status').textContent=next.source==='CACHE'?'Cloud · includes saved filings':next.source==='RELAY'?'Cloud · SEC via GitHub':Date.now()-Date.parse(next.checked)>8*3600000?'Cloud · stale data':'Cloud · connected';
- }catch{data=initial;render();$('status').textContent='Saved SEC snapshot · feed unavailable'}
- finally{$('reload').disabled=false}
-}
-$('reload').onclick=update;render();update();setInterval(()=>{if(!document.hidden)update()},300000)
 </script></html>

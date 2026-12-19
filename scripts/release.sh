@@ -95,7 +95,13 @@ case "${1:-}" in
  cloud-build) cloud_build ;;
  build) build ;;
  init) runjob init; runjob tick; runjob smoke; publish ;;
+ hosting) publish ;;
  release)
+   # UI-only pushes publish Firebase without replacing the worker or invoking paid probes.
+   if [[ ${GITHUB_EVENT_NAME:-} == push && $(git log -1 --format=%s) == ui:* ]]; then
+     publish
+     exit 0
+   fi
    next=$(build)
    [[ $next == "$IMAGE"@sha256:* ]]
    old=$(gc run jobs describe "$job" --region="$R" --format='value(spec.template.spec.template.spec.containers[0].image)')

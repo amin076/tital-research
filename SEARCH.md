@@ -1,0 +1,5 @@
+# Tital Search
+Firebase serves only web/index.html. This static public tier searches Wikipedia and Crossref from the browser. No secrets or director credentials are embedded. Each query is saved locally (20 entries, clear in History). Archived market UI is excluded from hosting. Use the ui: commit subject prefix for a hosting-only push to main, or run bash scripts/release.sh hosting with deployment credentials.
+
+## Private director
+Run npm ci with Node 24. In a trusted operator session with a configured generalAdapter, use TITAL_SEARCH_LIVE=1 node scripts/search-server.mjs and open http://127.0.0.1:4173. Select Tital Research to execute a single cycle for public data. This can incur search and model costs. Each submission uses a new inactive-after-completion topic in output/search.sqlite. The local server requires a matching loopback host and origin. Never proxy this server publicly. No provider is used by the fixture test. A hosted private research endpoint needs authentication, per-user authorization and budget enforcement before enabling this mode in public hosting.

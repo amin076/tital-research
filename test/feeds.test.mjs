@@ -36,7 +36,7 @@ test('fiscal matching requires 12 unique months and handles June year end',()=>{
  assert.equal(benchmark(c,obs),null);
 });
 test('vendor exports stay offline, reject duplicate dates, invalid prices and formulas',()=>{
- const code=readFileSync('web/index.html','utf8').split('function readQuotes(text){')[1].split("$('prices').onchange")[0];
+ const code=readFileSync('web/market.html','utf8').split('function readQuotes(text){')[1].split("$('prices').onchange")[0];
  const read=vm.runInNewContext('(function readQuotes(text){'+code+')');
  for(const k of ['Close','PX_LAST'])assert.match(read('Date,'+k+'\n2025-02-10,12\n2025-02-09,10'),/20.00%/);
  for(const bad of ['2025-02-10,4','2025-02-30,5','2025-02-11,=3+2'])assert.throws(()=>read('Date,Close\n2025-02-10,10\n'+bad));

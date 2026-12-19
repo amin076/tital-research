@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import {readFileSync} from 'node:fs';
 const snapshot=JSON.parse(readFileSync('web/market.json'));
-const code=readFileSync('web/index.html','utf8').split('<script>')[1].split('</script>')[0].replace('__SNAPSHOT__',JSON.stringify(snapshot));
+const code=readFileSync('web/market.html','utf8').split('<script>')[1].split('</script>')[0].replace('__SNAPSHOT__',JSON.stringify(snapshot));
 test('dashboard displays saved data, switches issuer, then fetches analysis',async()=>{
  const el=()=>({children:[],style:{},append(x){this.children.push(x)},replaceChildren(){this.children=[]},setAttribute(){}});
  const nodes={};let live=false;
