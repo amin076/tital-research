@@ -151,3 +151,19 @@ test('BHP sibling hosts keep the gap on the unresolved schedule after restart',a
     assert.equal(Date.parse(gap.dueAt),start+s.policy.unresolvedDays*DAY);
   });
 });
+
+test('two fetch slots prefer an outside source over another BHP host',async()=>{
+  const s=createDirector({now:start,limits:{maxSources:2,tasksPerTick:1}});
+  addCompany(s,{name:'Test',market:'FAKE',ticker:'T'},start);
+  const [filing,survey]=await directorFixture.search();
+  const rows=[{...filing,url:'https://reports.bhp.com/filing'},
+    {...filing,url:'https://news.bhp.com/filing',title:'Second fictional filing'},survey];
+  const fetched=[];
+  const adapter={...directorFixture,search:async()=>rows,fetch:async src=>{
+    fetched.push(src.url);
+    return {...await directorFixture.fetch(src.url===survey.url?survey:filing),url:src.url};
+  }};
+  await tick(s,adapter,async()=>{},{clock:()=>start});
+  assert.deepEqual(fetched,[rows[0].url,survey.url]);
+  assert.equal(s.runs[0].status,'AWAITING_HUMAN_REVIEW');
+});
