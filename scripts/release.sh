@@ -7,6 +7,28 @@ HOST=$R-docker.pkg.dev
 IMAGE=$HOST/$P/research/director
 job=research-v2
 gc(){ gcloud --project="$P" --quiet "$@"; }
+api_release(){
+  local image=$1 services old_api url
+  url=https://tital-api-891170111945.australia-southeast1.run.app
+  services=$(gc run services list --region="$R" --format='value(metadata.name)')
+  if ! grep -Fxq tital-api <<<"$services"; then
+    echo '::warning::tital-api missing. Owner must run scripts/activate-api.sh once.'
+    return 2
+  fi
+  [[ $image == "$IMAGE"@sha256:* ]] || return 1
+  old_api=$(gc run services describe tital-api --region="$R" --format='value(spec.template.spec.containers[0].image)')
+  [[ $old_api == "$IMAGE"@sha256:* ]] || { echo 'Unexpected API image'; return 1; }
+  if [[ $old_api != "$image" ]]; then
+    gc run services update tital-api --region="$R" --image="$image" --quiet
+  fi
+  if curl -fsS --retry 4 "$url/health" | grep -q '"service":"tital"' &&
+     [[ $(curl -sS -o /dev/null -w '%{http_code}' -H 'Content-Type: application/json' -d '{}' "$url/api/status") == 401 ]]; then
+    echo 'PASS API health and unauthenticated request rejection'
+  else
+    if [[ $old_api != "$image" ]]; then gc run services update tital-api --region="$R" --image="$old_api" --quiet; fi
+    return 1
+  fi
+}
 build(){
   gc auth configure-docker "$HOST" >&2
   local tag="$IMAGE:$(git rev-parse --short=12 HEAD)-$(date +%s)"
@@ -105,6 +127,12 @@ case "${1:-}" in
      echo "Existing director and provider checks completed"
      exit 0
    fi
+   if [[ ${GITHUB_EVENT_NAME:-} == push && $(git log -1 --format=%s) == delivery:* ]]; then
+     node scripts/readiness.mjs
+     current=$(gc run jobs describe "$job" --region="$R" --format='value(spec.template.spec.template.spec.containers[0].image)')
+     api_release "$current"
+     exit 0
+   fi
    # UI-only pushes publish Firebase without replacing the worker or invoking paid probes.
    if [[ ${GITHUB_EVENT_NAME:-} == push && $(git log -1 --format=%s) == ui:* ]]; then
      publish
@@ -145,7 +173,10 @@ case "${1:-}" in
      fi
      rm -f "$log"
    fi
-   if [[ $(git log -1 --format=%s) == portal:* && "$failed" == 0 ]]; then publish; fi
+   if [[ "$failed" == 0 ]]; then
+     api_release "$next"
+     publish
+   fi
    exit "$failed" ;;
  *) exit 2 ;;
 esac
