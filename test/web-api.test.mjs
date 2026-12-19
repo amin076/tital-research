@@ -40,3 +40,10 @@ test('Firestore web archive survives an independent client and reuses the topic'
  assert.equal(a.reports.length,2)
  await withStore(db,async s=>{assert.equal(s.runs[0].id,a.reports[0].id);assert.ok(s.runs[0].findings.length)},a.reports[0].id)
 })
+test('model schemas constrain IDs to the supplied evidence and claims',async()=>{
+ const {outputSchema}=await import('../src/director/agents.mjs')
+ const s=outputSchema('claims',[{},[{id:'EV-one'}]])
+ assert.deepEqual(s.items.properties.evidenceIds.items.enum,['EV-one'])
+ assert.ok(!JSON.stringify(s).includes('$schema'))
+ assert.deepEqual(outputSchema('reflect',[{findings:[{claimId:'CL-one'}]}]).properties.gaps.items.properties.basedOnClaimIds.items.enum,['CL-one'])
+})

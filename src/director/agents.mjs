@@ -1,3 +1,22 @@
+import {contracts} from './contracts.mjs';
+import {z} from 'zod';
+export function outputSchema(role,args){
+  const schema=z.toJSONSchema(contracts[role]);
+  const rows=role==='pattern'?args[0]?.evidence:role==='audit'?args[0]?.evidence:args[1];
+  const evidence=Array.isArray(rows)?rows.map(x=>x.id).filter(Boolean):[];
+  const claims=role==='reflect'?args[0]?.findings?.map(x=>x.claimId):[];
+  function clean(obj){
+    if(!obj||typeof obj!=='object')return;
+    if(obj.maxItems===64)delete obj.maxItems;
+    for(const k of ['$schema','minLength','maxLength'])delete obj[k];
+    for(const [name,field] of Object.entries(obj.properties??{})){
+      if(['ids','supportIds','oppositionIds','relevantIds','evidenceIds'].includes(name)&&evidence.length)field.items.enum=evidence;
+      if(name==='basedOnClaimIds'&&claims?.length)field.items.enum=claims;
+    }
+    Object.values(obj).forEach(clean);
+  }
+  clean(schema);return schema;
+}
 import {BaseLlm,LlmAgent,InMemoryRunner} from '@google/adk';
 import {GoogleAuth} from 'google-auth-library';
 
@@ -35,7 +54,7 @@ export function geminiTransport(env,model,post,auth){
   };
 }
 export async function runRole({role,model,send,instruction,args,context,output}){
-  const agent=new LlmAgent({name:'tital_'+role,model:new MeteredGemini(model,send),
+  const agent=new LlmAgent({name:'tital_'+role,model:new MeteredGemini(model,body=>send({...body,generationConfig:{...body.generationConfig,responseJsonSchema:outputSchema(role,args)}})),
     instruction:async()=>instruction,
     generateContentConfig:{temperature:0,responseMimeType:'application/json',maxOutputTokens:output}});
   const runner=new InMemoryRunner({agent});

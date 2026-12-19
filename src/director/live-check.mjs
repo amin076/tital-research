@@ -34,6 +34,7 @@ export async function liveCheck(){
  }catch{
   await receipt.set({status:'FAILED',stage:last,completed:Date.now()},{merge:true})
   console.error('Incomplete live integration at '+last)
-  process.exitCode=1
+  const stages=['init','start','plan','search','fetch','extract','pattern','theory','alternative','design','claims','verify','audit','reflect','recall']
+  process.exitCode=20+stages.indexOf(last)
  }finally{await db.terminate()}
 }

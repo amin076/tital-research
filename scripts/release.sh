@@ -126,7 +126,25 @@ case "${1:-}" in
    for service in vertex parallel; do
      if runjob "$service-probe"; then echo "PASS $service"; else echo "FAIL $service"; failed=1; fi
    done
-   if [[ $(git log -1 --format=%s) == integration:* ]]; then runjob live-check; echo "PASS real research and MCP readback"; fi
+   if [[ $(git log -1 --format=%s) == integration:* ]]; then
+     log=$(mktemp)
+     if runjob live-check >"$log" 2>&1; then
+       echo "PASS real research and MCP readback"
+     else
+       tail -6 "$log"
+       execution=$(grep -oE 'research-v2-[[:alnum:]]{5}' "$log" |tail -1 || true)
+       if [[ -n $execution ]]; then
+         code=$(gc run jobs executions tasks list --execution="$execution" --region="$R" --format='value(lastAttemptResult.exitCode)' 2>/dev/null || true)
+         if [[ -z $code ]]; then
+           code=$(curl -fsS -H "Authorization: Bearer $(gc auth print-access-token)" "https://run.googleapis.com/v2/projects/$P/locations/$R/jobs/$job/executions/$execution/tasks" |jq -r '.tasks[0].lastAttemptResult.exitCode // 1')
+         fi
+         stages=(init start plan search fetch extract pattern theory alternative design claims verify audit reflect recall)
+         if [[ $code =~ ^(2[0-9]|3[0-4])$ ]];then echo "Last research stage: ${stages[code-20]}";fi
+       fi
+       exit 1
+     fi
+     rm -f "$log"
+   fi
    if [[ $(git log -1 --format=%s) == portal:* && "$failed" == 0 ]]; then publish; fi
    exit "$failed" ;;
  *) exit 2 ;;
