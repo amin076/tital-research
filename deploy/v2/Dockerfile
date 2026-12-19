@@ -6,7 +6,7 @@ COPY web/market.json web/
 COPY src/core.mjs src/market.mjs src/evidence.mjs src/priority.mjs src/feeds.mjs src/sources.mjs src/
 COPY src/director/firestore.mjs src/director/model.mjs src/director/engine.mjs src/director/coverage.mjs src/director/fixture.mjs src/director/agents.mjs src/director/contracts.mjs src/director/topics.mjs src/director/general.mjs src/director/research-store.mjs src/director/store.mjs src/director/sqlite.mjs src/director/cli.mjs src/director/science-fixture.mjs src/director/parallel-mcp.mjs src/director/mcp.mjs src/director/probe.mjs src/director/
 # Normalize only the allowlisted source files, even for a 077 build context.
-RUN chmod 0755 /app/web /app /app/src /app/src/director && chmod 0644 /app/web/market.json /app/src/*.mjs /app/src/director/*.mjs
+RUN chmod 0755 /app/web /app /app/src /app/src/director && chmod 0644 /app/package.json /app/package-lock.json /app/web/market.json /app/src/*.mjs /app/src/director/*.mjs
 USER node
 RUN node --input-type=module -e "if (process.getuid() === 0) throw Error('unexpected root'); await import('./src/director/firestore.mjs')"
 ENTRYPOINT ["node","src/director/firestore.mjs"]
