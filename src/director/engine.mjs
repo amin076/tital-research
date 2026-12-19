@@ -1,3 +1,5 @@
+import {recall,investigate,checkRatio} from './topics.mjs';
+import {metered} from './general.mjs';
 import {coverage} from './coverage.mjs';
 import * as core from '../core.mjs';
 import {isIP} from 'node:net';
@@ -16,7 +18,7 @@ const strategies={
   comparative:'Compare reporting periods, peers, industry metrics and credible independent sources; seek opposing evidence.'
 };
 function contextFor(s,company,gap) {
-  const subject=`${company.name} (${company.market}:${company.ticker})`;
+  const subject=s.domain==="GENERAL"?company.name:`${company.name} (${company.market}:${company.ticker})`;
   const h=company.hypotheses.find(h=>h.id===gap.hypothesisId);
   return {subject,hypothesis:h,objective:`Investigate this specific knowledge gap: ${gap.question}`+(h?` Hypothesis to challenge: ${h.statement}. Prediction: ${h.prediction}. Falsifier: ${h.falsifier}.`:'')};
 }
@@ -137,23 +139,51 @@ function reflectionInput(company,gap,run,limit) {
 async function execute(s,company,gap,run,adapter,save,clock) {
   const {subject,objective,hypothesis}=contextFor(s,company,gap);
   const research=run.research=core.createResearch({subject,objective,asOf:day(clock()),mode:s.mode});
+  const general=s.domain==='GENERAL';
+  const context=general?{topic:subject,conditions:company.conditions,question:gap.question,memory:recall(company,gap.question)}:null;
+  if(general){run.context=context;run.model=adapter.model??'fixture';}
   const call=async(method,...args)=>{
-    if(typeof adapter[method]!=='function')throw new Error(`Adapter missing ${method}`);
+    if(!general&&typeof adapter[method]!=='function')throw new Error(`Adapter missing ${method}`);
     const dayKey=day(clock());const usage=s.usage[dayKey]??={calls:0,byMethod:{}};
     if(usage.calls>=s.policy.dailyCalls)throw new BudgetError('daily');
     if(run.calls>=s.policy.callsPerTask)throw new BudgetError('task');
+    if(general)return metered(s,run,usage,adapter,save,method,args,context,BudgetError);
     // Reserve the call durably before invoking any provider. Failed calls count.
     usage.calls++;usage.byMethod[method]=(usage.byMethod[method]??0)+1;run.calls++;
     await save(s);return adapter[method](...args);
   };
   const enrich=ev=>ev.map(e=>{const d=research.snapshots.find(d=>d.id===e.snapshotId);return {...e,sourceUrl:d?.url,sourceDate:d?.publishDate,sourceHash:d?.sha256};});
   const governed=Object.fromEntries(['search','fetch','extract','claims'].map(k=>[k,(...args)=>call(k,...args)]));
-  governed.verify=(claim,ev)=>call('verify',claim,enrich(ev));
+  governed.verify=async(claim,ev)=>{
+    const evidence=enrich(ev);
+    const v=await call('verify',claim,evidence);
+    if(!general)return v;
+    validateVerdict(v,ev);
+    const audit=await call('audit',{claim,evidence,verdict:v});
+    const cited=[...v.supportIds,...v.oppositionIds];
+    const relevant=Array.isArray(audit.relevantIds)&&cited.every(k=>audit.relevantIds.includes(k));
+    const sources=evidence.filter(e=>cited.includes(e.id));
+    const diverse=coverage([{claimId:claim.id,verdict:'SUPPORTED',citations:sources.map(e=>({role:'SUPPORT',url:e.sourceUrl,sha256:e.sourceHash,excerpt:e.excerpt}))}]).status==='PROVISIONAL';
+    const pass=!(run.comparison?.state==='NEEDS_REVIEW'&&claim.id)&&relevant&&audit.consistent===true&&audit.independent===true&&diverse;
+    (run.audits??=[]).push({claim:claim.text,verdict:v,audit,pass});
+    if(!pass)return {verdict:'INSUFFICIENT',supportIds:[],oppositionIds:[],reason:'Citation, consistency or independence check unresolved: '+textField(audit.reason,'reason')};
+    return v;
+  };
   // The director already owns the targeted question. It is not replaced by a
   // generic planner; the next research question is chosen from persistent gaps.
   await core.plan(research,{plan:async()=>[{question:gap.question,purpose:gap.reason,priority:'HIGH'}]});
   autoGate(research,'questions',()=>true,'Director-selected persistent knowledge gap');await save(s);
-  await core.search(research,{search:(q,rs)=>governed.search({...q,question:`${q.question} ${strategies[run.strategy]}${hypothesis?` Hypothesis: ${hypothesis.statement} Falsifier: ${hypothesis.falsifier}`:''}`},rs)});
+  if(general){
+    await core.search(research,{search:async q=>{
+      const plan=await call('plan',{strategy:run.strategy,hypothesis:hypothesis?.statement,falsifier:hypothesis?.falsifier});
+      run.queries={primary:textField(plan.primary,'primary query',180),challenge:textField(plan.challenge,'challenge query',180)};
+      if(norm(plan.primary)===norm(plan.challenge))throw Error('Duplicate challenge query');
+      const target=[subject,company.conditions,q.question,hypothesis?.statement,hypothesis?.falsifier].filter(Boolean).join(' ');
+      const a=await call('search',{keywords:run.queries.primary,question:target+' Seek original research and reproducible measurements. Approach: '+run.strategy});
+      const b=await call('search',{keywords:run.queries.challenge,question:target+' Seek counterexamples, null results, retractions and failed replications.'});
+      return Array.from({length:4},(_,i)=>[a[i],b[i]]).flat().filter(Boolean);
+    }});
+  }else await core.search(research,{search:(q,rs)=>governed.search({...q,question:`${q.question} ${strategies[run.strategy]}${hypothesis?` Hypothesis: ${hypothesis.statement} Falsifier: ${hypothesis.falsifier}`:''}`},rs)});
   const picked=new Set();const hosts=new Set();
   // Prefer source diversity; hostnames are a heuristic, not publisher independence.
   for(const row of research.sources.filter(eligibleSource)){const host=sourceHost(row.url);if(!hosts.has(host)&&picked.size<s.policy.maxSources){picked.add(row.id);hosts.add(host);}}
@@ -161,17 +191,36 @@ async function execute(s,company,gap,run,adapter,save,clock) {
   autoGate(research,'sources',r=>picked.has(r.id),'Eligible HTTPS discovery record; bounded source selection, not endorsement');await save(s);
   await core.extract(research,governed,{onSourceError:e=>!(e instanceof BudgetError||e instanceof PersistenceError)});
   autoGate(research,'evidence',()=>true,'Exact excerpt and dated snapshot passed structural checks; semantics unconfirmed');await save(s);
+  if(general){
+    const ev=enrich(research.evidence);
+    await investigate(call,company,gap,hypothesis,ev,run);
+    if(gap.measurement)run.measurement=structuredClone(gap.measurement);
+    for(const key of ['primary','rival']){
+      const candidate=run.comparison[key];
+      if(!candidate||key==='rival'&&run.comparison.state!=='TESTABLE')continue;
+      run.comparison[key+'Review']=await governed.verify({...candidate,text:candidate.statement,evidenceIds:[]},research.evidence);
+    }
+    for(const key of ['primary','rival'])checkRatio(run.measurement,run.comparison,key);
+    if(run.comparison.state==='TESTABLE'&&run.measurement){
+      const {primary,rival}=run.comparison;
+      if(primary.ratio!=null&&rival.ratio!=null&&Math.abs(primary.ratio-rival.ratio)<=2*run.measurement.tolerance)
+        run.comparison.state='INDISTINGUISHABLE';
+    }
+    await save(s);
+  }
   await core.makeClaims(research,governed);await save(s);
   await core.verify(research,governed);await save(s);
   // Deliberately stop at CLAIM_REVIEW. No autonomous final claim approval.
   const summary=summarize(research);run.findings=summary.findings;run.audit=summary.audit;
   if(hypothesis){
-    const assessment=validateVerdict(await governed.verify({text:hypothesis.statement,evidenceIds:[],prediction:hypothesis.prediction,falsifier:hypothesis.falsifier},research.evidence.filter(e=>e.status==='APPROVED')),research.evidence.filter(e=>e.status==='APPROVED'));
+    const assessment=validateVerdict(run.comparison?.primaryReview??await governed.verify({text:hypothesis.statement,evidenceIds:[],prediction:hypothesis.prediction,falsifier:hypothesis.falsifier},research.evidence.filter(e=>e.status==='APPROVED')),research.evidence.filter(e=>e.status==='APPROVED'));
     run.hypothesisAssessment={hypothesisId:hypothesis.id,...assessment};
   }
   let reflectionPayload=null;
-  if(s.policy.maxReflectionItems>0&&typeof adapter.reflect==='function'){
-    try{reflectionPayload=await call('reflect',reflectionInput(company,gap,run,s.policy.maxReflectionItems));}
+  if(s.policy.maxReflectionItems>0&&(general||typeof adapter.reflect==='function')){
+    try{const input=reflectionInput(company,gap,run,s.policy.maxReflectionItems);
+      if(general){delete input.company;delete input.priorKnowledge;input.comparison=run.comparison;input.pattern=run.pattern;}
+      reflectionPayload=await call('reflect',input);}
     catch(e){if(e instanceof PersistenceError)throw e;run.reflectionError=e instanceof BudgetError?'BUDGET_EXHAUSTED':'REFLECTION_PROVIDER_ERROR';}
   }
   // Commit derived memory only after successful verification, with no intermediate
@@ -183,7 +232,22 @@ async function execute(s,company,gap,run,adapter,save,clock) {
     try{run.reflection=reflect(s,company,gap,run,reflectionPayload,now);}
     catch{run.reflectionError='REFLECTION_VALIDATION_FAILED';}
   }
+  if(general&&run.reflection&&typeof reflectionPayload.lesson==='string'&&reflectionPayload.lesson.trim()){
+    company.lessons.push({text:reflectionPayload.lesson.trim().slice(0,500),runId:run.id,status:'PENDING'});
+  }
+  if(general&&run.pattern&&run.reflection&&run.comparison.primaryReview.verdict==='INSUFFICIENT'){
+    const q=run.comparison.test;
+    const follow=addGap(s,company,{question:q,reason:'Independent test needed: '+run.comparison.state,importance:5,origin:'AUDIT',parentRunId:run.id,dueAt:now+s.policy.minGapDays*DAY},now);
+    if(follow)run.followupId=follow.id;
+  }
   run.coverage=coverage(run.findings);
+  if(general&&run.coverage.status==='PROVISIONAL'&&(run.comparison.state!=='TESTABLE'||
+      !['SUPPORTED','CONTRADICTED'].includes(run.comparison.primaryReview.verdict)||
+      !['SUPPORTED','CONTRADICTED'].includes(run.comparison.rivalReview?.verdict)||
+      run.comparison.primaryReview.verdict===run.comparison.rivalReview.verdict))run.coverage.status='PARTIAL';
+  if(general&&s.reviewTasks){
+    for(const next of company.gaps)if(next.parentRunId===run.id)next.admission='PENDING';
+  }
   gap.status=run.coverage.status;
   gap.lastCoverage={runId:run.id,...run.coverage};
   delete gap.reviewTrigger;
@@ -193,6 +257,7 @@ async function execute(s,company,gap,run,adapter,save,clock) {
 }
 export async function tick(s,adapter,checkpoint,{clock=Date.now}={}) {
   validateState(s);if(s.paused)return {reason:'PAUSED',runs:[]};
+  if((s.domain==='GENERAL')!==(adapter?.domain==='GENERAL'))throw Error('Research domain mismatch');
   if(!adapter||adapter.mode!==s.mode)throw new Error('Explicit matching adapter mode required');
   if(typeof checkpoint!=='function')throw new Error('Durable checkpoint callback required');
   const save=async state=>{try{await checkpoint(state);}catch(e){throw new PersistenceError(e);}};
@@ -240,6 +305,11 @@ export function humanReview(s,runId,claimId,decision,actor,reason,now=Date.now()
   core.review(run.research,claimId,decision,actor,reason);finding.humanStatus=decision==='APPROVE'?'APPROVED':'REJECTED';finding.humanReview={actor,reason,at:iso(now)};
   if(run.findings.every(f=>f.humanStatus!=='PENDING')){core.continueGate(run.research);core.report(run.research);run.status='REVIEWED';}
   const company=s.companies.find(c=>c.id===run.companyId);
+  if(s.domain==='GENERAL'){
+    const stats=company.strategies[run.strategy];
+    const k=decision==='APPROVE'?'approved':'rejected';
+    stats[k]=(stats[k]??0)+1;
+  }
   for(const entry of company.knowledge){
     const obs=entry.observations.find(o=>o.runId===runId&&o.claimId===claimId);
     if(obs){obs.humanStatus=finding.humanStatus;refresh(entry);}
@@ -247,6 +317,10 @@ export function humanReview(s,runId,claimId,decision,actor,reason,now=Date.now()
   if(decision==='REJECT'){
     // A rejected interpretation is not evidence for its opposite. Preserve
     // raw citations and prior assessments, then require a separate retest.
+    if(s.domain==='GENERAL'){
+      for(const l of company.lessons)if(l.runId===runId&&l.status!=='CORRECTION')l.status='REVOKED';
+      company.lessons.push({runId,claimId,status:'CORRECTION',text:reason,actor});
+    }
     const affected=[];
     for(const gap of company.gaps){
       const derived=gap.parentRunId===runId&&gap.basedOnClaimIds.includes(claimId);
@@ -269,8 +343,8 @@ export function humanReview(s,runId,claimId,decision,actor,reason,now=Date.now()
 }
 export function status(s,now=Date.now()){
   validateState(s);
-  return {mode:s.mode,paused:s.paused,usageToday:s.usage[day(now)]?.calls??0,dailyCallLimit:s.policy.dailyCalls,runs:s.runs.length+(s.archivedRuns??0),archivedRuns:s.archivedRuns??0,storageLimit:s.policy.maxRuns,
-    companies:s.companies.map(c=>({id:c.id,company:`${c.market}:${c.ticker}`,name:c.name,active:c.active,knowledge:c.knowledge.length,documents:c.documentHashes.length,
-      gaps:c.gaps.reduce((a,g)=>(a[g.status]=(a[g.status]??0)+1,a),{}),due:c.active?c.gaps.filter(g=>Date.parse(g.dueAt)<=now).length:0,hypotheses:c.hypotheses.map(h=>({id:h.id,statement:h.statement,status:h.status})),strategies:c.strategies})),
+  return {...(s.domain==="GENERAL"?{domain:s.domain,limits:s.limits,prices:s.prices??null,reviewTasks:s.reviewTasks??false,consumption:s.usage[day(now)]??{}}:{}),mode:s.mode,paused:s.paused,usageToday:s.usage[day(now)]?.calls??0,dailyCallLimit:s.policy.dailyCalls,runs:s.runs.length+(s.archivedRuns??0),archivedRuns:s.archivedRuns??0,storageLimit:s.policy.maxRuns,
+    companies:s.companies.map(c=>({id:c.id,company:c.conditions?c.name:`${c.market}:${c.ticker}`,name:c.name,active:c.active,knowledge:c.knowledge.length,documents:c.documentHashes.length,
+      gaps:c.gaps.reduce((a,g)=>(a[g.status]=(a[g.status]??0)+1,a),{}),pendingTasks:c.gaps.filter(g=>g.admission==='PENDING').length,due:c.active?c.gaps.filter(g=>!['PENDING','REJECTED'].includes(g.admission)&&Date.parse(g.dueAt)<=now).length:0,hypotheses:c.hypotheses.map(h=>({id:h.id,statement:h.statement,status:h.status})),strategies:c.strategies})),
     pendingHumanClaims:(s.archivedPending??0)+s.runs.reduce((n,r)=>n+(r.status==='AWAITING_HUMAN_REVIEW'?(r.findings??[]).filter(f=>f.humanStatus==='PENDING').length:0),0)};
 }

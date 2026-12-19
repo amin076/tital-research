@@ -1,0 +1,50 @@
+# Tital Research director
+
+Use Node 24 from the repository root. The existing scheduler, provenance checks, SQLite history, claim review and retry policy run every cycle. The general CLI uses no ticker, filings, market feed or financial provider. It retains the internal company ID field for storage compatibility. Never mix a legacy database with a general one.
+
+## Reproduce an offline cycle
+
+```sh
+npm test
+npm run director -- init output/science.sqlite FIXTURE
+npm run director -- topic output/science.sqlite Circuits "Does doubling resistance halve current?" "Hold resistor terminal voltage fixed"
+npm run director -- gate output/science.sqlite on
+npm run director -- tick output/science.sqlite
+npm run director -- status output/science.sqlite
+```
+
+The fixture always describes a synthetic circuit, even if another topic is typed. Its two documents come from one simulated family. Expect an inconclusive result and pending review. No provider traffic. For the following commands use the printed IDs. Each command is prefixed with `npm run director --`. DB denotes your SQLite file.
+
+| Command | Purpose |
+|---|---|
+| `dossier DB TOPIC` and `run DB RUN` | Inspect gaps, hypotheses, lesson candidates and the full provenance of an attempt |
+| `gap DB TOPIC "Question" "Why" 5` | Queue a question, with importance 1–5 |
+| `prioritize DB TOPIC GAP 4` | Change importance without bypassing retry backoff |
+| `hypothesis DB TOPIC '{"statement":"Current halves","prediction":"50% decrease","falsifier":"Different ratio","question":"What ratio is measured at fixed voltage?","author":"Amin"}'` | Register a falsifiable human hypothesis and its own test |
+| `measurement DB TOPIC GAP '{"initial":4,"final":2,"tolerance":0.01,"actor":"Amin","source":"Bench log"}'` | Register a held-out final/initial ratio and absolute ratio tolerance for this question |
+| `gate DB on` or `gate DB off` | Require human release of newly generated tasks. Existing pending tasks still need a decision |
+| `decide DB TOPIC GAP APPROVE "Amin" "In scope"` | Approve or REJECT a proposed follow-up |
+| `review DB RUN CLAIM REJECT "Amin" "Check terminal voltage"` | Record feedback. Only supported claims allow APPROVE |
+| `lesson DB TOPIC RUN APPROVE "Amin" "Repeatable method"` | Approve or REJECT a proposed lesson |
+| `recall DB TOPIC "current ratio"` | Show the context retrieved for planning |
+| `watch DB 300` | Poll every 300 seconds while the process runs. Work is due-date driven |
+| `pause DB`, `resume DB`, `topic-pause DB TOPIC`, `topic-resume DB TOPIC` | Control subsequent ticks |
+
+## How the director adapts
+
+Planning gets up to five approved supported findings ranked by normalized term overlap, five latest approved method lessons and three recent reviewer corrections in the topic. These are hints and never new evidence. Rejecting a finding withdraws the cycle's lesson and schedules a challenge. Strategy selection explores then scores novelty and human feedback. This is retrieval and policy adaptation. It does not update model weights or demonstrate improved accuracy. Validate improvement on held-out questions against frozen memory before claiming a gain.
+
+The planner issues separate primary and counterevidence searches. The extractor must quote dated page snapshots. Pattern discovery records confounders. An operator hypothesis can replace the primary theorist. A competing explanation is optional. A designer checks conditions and distinguishability. Verification and citation audit are separate model calls. A numeric disagreement can block support. The director queues gaps for later ticks and allows human claim review. Search, inference and review roles share a model by default. Model agreement cannot establish truth or source independence. Test designs are proposals. No model-generated experiments or code execute. Measurement checks apply only to the registered ratio, not arbitrary equations.
+
+## Live configuration
+
+Set GEMINI_API_KEY, TITAL_GEMINI_MODEL and PARALLEL_API_KEY in the worker's secret environment. Use a fresh database. Topic details, evidence and memory may leave the machine. Use public, non-sensitive research inputs. Keep the database private. Reviewer names are local audit labels, not authenticated identities.
+
+```sh
+npm run director -- init output/live.sqlite LIVE --enable-paid-calls '{"tasksPerTick":1,"maxSources":2,"dailyCalls":40}'
+npm run director -- budget output/live.sqlite '{"dailyTokens":200000,"taskTokens":100000,"dailyUnits":500}'
+```
+
+Add a topic and run one tick before enabling watch. Use `configure DB '{"dailyCalls":30}'` for call limits. UTC daily counters are per database. Weighted units are internal quotas. Optional `prices DB JSON` accepts positive integers dailyMicros, perMillionTokensMicros, searchMicros and fetchMicros in millionths of a single currency. Set conservative maximum prices for both input and output including any pricing tiers. Without these settings no currency cap is applied. A UTF-8 allowance plus output and framing is reserved before inference and reconciled to provider totals. Unknown outcomes retain their reservation. Cost is an estimate, not an invoice or hard provider guarantee. Check provider-side limits too.
+
+The local SQLite writer serializes one tick at a time. Review between ticks. If a worker crashes, restart with the same path. Keep backups and monitor database growth. Source dates, ambiguous quotes and invalid outputs can block progress. The CLI does not migrate, deploy or stop legacy cloud services.

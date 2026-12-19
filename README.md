@@ -1,4 +1,8 @@
-# Tital Research — evidence-governed autonomous research (0.2.0)
+# Tital Research
+
+The existing research director now accepts general scientific topics. Start with the [general director guide](docs/general-director.md). New CLI databases use the general workflow and no financial data adapters. The financial pilot, historical examples, and cloud deployment remain separate. Live general research has been tested with mocked providers only.
+
+## Legacy financial pilot
 
 An evidence-governed research prototype extracted from the design and selected code of [Tital](https://github.com/amin076/tital). First application: fundamental financial research. The original film-production repository is not modified.
 
@@ -18,26 +22,7 @@ npm run director -- status output/example-director.json
 
 The demo runs three simulated dates for three invented companies. It persists results, generates a new knowledge gap and hypothesis from contradictory evidence, schedules a hypothesis test on the next simulated day, and retains the counterevidence. Choose a new output filename for each demonstration.
 
-Start a persistent local research job (fixture mode):
-
-```sh
-npm run director -- init output/research.json FIXTURE
-npm run director -- add output/research.json 'Fictional Company' FCO SYNTHETIC
-npm run director -- tick output/research.json
-npm run director -- watch output/research.json 300
-```
-
-`watch` runs due tasks every 300 seconds until stopped. Reopening the same file resumes the portfolio, not a brand new conversation. `status` reports pending claims, due questions, usage and hypotheses; `dossier STATE CO-ID` returns a company's full research memory; `run STATE RUN-ID` returns one attempt and its full provenance. `gap STATE CO-ID 'Question' 'Reason' 5` adds a question. `pause`, `resume`, `company-pause STATE CO-ID`, `company-resume STATE CO-ID` control work between ticks. `configure STATE '{"dailyCalls":20}'` explicitly changes validated resource limits. Human review: `review STATE RUN-ID CLAIM-ID APPROVE|REJECT 'Reviewer' 'Reason'`. Only supported claims can be approved; mixed, contradicted and insufficient claims remain visible.
-
-Live mode is implemented but **not tested against providers**. Follow the Vertex/Parallel setup below, then opt in explicitly:
-
-```sh
-npm run director:live -- init output/live-director.json LIVE --enable-paid-calls '{"dailyCalls":20,"callsPerTask":16,"tasksPerTick":1,"maxSources":2}'
-npm run director:live -- add output/live-director.json 'BHP Group' BHP ASX
-npm run director:live -- tick output/live-director.json
-```
-
-Do not start `watch` in live mode until one paid run has been reviewed and costs verified. The caps count **logical adapter invocations**, not provider-level requests, monetary cost, or tokens. Some upstream MCP calls themselves make more than one provider request.
+For new research databases use the [general workflow](docs/general-director.md). For existing financial databases, the director CLI requires explicit TITAL_ENABLE_MARKETS=yes to run a tick. Existing scheduled deployments and standalone workflows are unchanged.
 
 A private read-only local API lets Tital or a later dashboard inspect status, company dossiers, and findings. Set `TITAL_RESEARCH_API_TOKEN` to a randomly generated secret of at least 32 characters, then run `npm run director:api -- output/research.json 8787`. It binds only to `127.0.0.1`; use a bearer token for `/v1/status`, `/v1/companies/{id}`, `/v1/runs` and `/v1/runs/{id}`. No cloud deployment is included.
 

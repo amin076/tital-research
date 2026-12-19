@@ -66,6 +66,7 @@ export function addGap(state, company, input, now) {
 }
 export function addCompany(s,input,now=Date.now()) {
   validateState(s);
+  if(s.domain==='GENERAL')throw Error('Financial adapters disabled');
   const name=textField(input.name,'company name',160);
   const ticker=textField(input.ticker,'ticker',32).toUpperCase();
   const market=textField(input.market,'market',40).toUpperCase();
@@ -86,10 +87,10 @@ export function priority(gap,now) {
 }
 export function selectTask(s,now,excluded=new Set()) {
   // Round robin by oldest last activity, then information need within the company.
-  const candidates=s.companies.filter(c=>c.active&&c.gaps.some(g=>!excluded.has(g.id)&&Date.parse(g.dueAt)<=now));
+  const candidates=s.companies.filter(c=>c.active&&c.gaps.some(g=>!excluded.has(g.id)&&!['PENDING','REJECTED'].includes(g.admission)&&Date.parse(g.dueAt)<=now));
   candidates.sort((a,b)=>(Date.parse(a.lastAttemptAt??'1970-01-01')-Date.parse(b.lastAttemptAt??'1970-01-01'))||a.key.localeCompare(b.key));
   const chosen=candidates[0]; if(!chosen)return null;
-  const gaps=chosen.gaps.filter(g=>!excluded.has(g.id)&&Date.parse(g.dueAt)<=now).sort((a,b)=>priority(b,now)-priority(a,now)||a.createdAt.localeCompare(b.createdAt)||a.id.localeCompare(b.id));
+  const gaps=chosen.gaps.filter(g=>!excluded.has(g.id)&&!['PENDING','REJECTED'].includes(g.admission)&&Date.parse(g.dueAt)<=now).sort((a,b)=>priority(b,now)-priority(a,now)||a.createdAt.localeCompare(b.createdAt)||a.id.localeCompare(b.id));
   return {company:chosen,gap:gaps[0]};
 }
 export function chooseStrategy(company,gap) {
@@ -99,6 +100,7 @@ export function chooseStrategy(company,gap) {
   const stats=company.strategies;
   const unseen=STRATEGIES.find(x=>stats[x].attempts===0); if(unseen)return unseen;
   const total=STRATEGIES.reduce((n,k)=>n+stats[k].attempts,0);
-  const score=k=>(stats[k].novelDocuments+2*stats[k].novelClaims-stats[k].failures)/stats[k].attempts+Math.sqrt(2*Math.log(total)/stats[k].attempts);
+  const score=k=>(stats[k].novelDocuments+2*stats[k].novelClaims-stats[k].failures
+    +2*(stats[k].approved??0)-3*(stats[k].rejected??0))/stats[k].attempts+Math.sqrt(2*Math.log(total)/stats[k].attempts);
   return [...STRATEGIES].sort((a,b)=>score(b)-score(a)||STRATEGIES.indexOf(a)-STRATEGIES.indexOf(b))[0];
 }
