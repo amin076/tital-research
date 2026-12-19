@@ -5,6 +5,11 @@ import { randomUUID } from 'node:crypto';
 // One durable local writer. The lock is deliberately not stolen automatically:
 // a sleeping worker may still be alive and make paid requests.
 export async function withStore(path, fn, runId) {
+  if(path.startsWith('firestore:')){
+    const {withResearchStore}=await import('./research-store.mjs');
+    return withResearchStore(path.slice(10),fn,runId);
+  }
+  if(process.env.TITAL_PRODUCTION==='1')throw Error('Production requires firestore:NAME');
   if(path.endsWith('.sqlite')) {
     const {withDatabase}=await import('./sqlite.mjs');
     return withDatabase(path,fn,runId);

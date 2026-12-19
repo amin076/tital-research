@@ -77,4 +77,5 @@ async function main(){
     await save(s);
   }, ['review','run'].includes(command)?args[0]:undefined);
 }
-main().catch(e=>{console.error(e instanceof Error?e.message:String(e));process.exitCode=1;});
+try{await main();}
+catch(e){console.error(e instanceof Error?e.message:String(e));process.exitCode=1;}

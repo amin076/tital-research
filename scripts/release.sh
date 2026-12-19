@@ -19,10 +19,11 @@ stage(){
   # Stage only the runtime allowlist, never Terraform state or credentials.
   mkdir -p "$context/src/director"
   mkdir -p "$context/web"
+  cp package.json package-lock.json "$context/"
   cp web/market.json "$context/web/"
   cp deploy/v2/Dockerfile "$context/Dockerfile"
   cp src/core.mjs src/market.mjs src/evidence.mjs src/priority.mjs src/feeds.mjs src/sources.mjs "$context/src/"
-  cp src/director/{firestore,model,engine,coverage,fixture}.mjs "$context/src/director/"
+  cp src/director/{firestore,model,engine,coverage,fixture,agents,contracts,topics,general,research-store,store,sqlite,cli,science-fixture}.mjs "$context/src/director/"
   chmod 0755 "$context/src" "$context/src/director"
   chmod 0644 "$context/Dockerfile" "$context/src/"*.mjs "$context/src/director/"*.mjs
 }
@@ -42,11 +43,13 @@ check_image() (
   fi
   grep -F "EACCES: permission denied, open '/app/src/director/firestore.mjs'" "$context/pre.log"
   rm "$context/pre.log"
-  docker build --network none -t research-after "$context"
+  docker build -t research-after "$context"
   docker run --rm --network none --entrypoint node research-after --input-type=module -e "
     import {accessSync,constants} from 'node:fs';
     if(process.getuid()===0) throw Error('unexpected root');
     await import('./src/director/firestore.mjs');
+    await import('./src/director/agents.mjs');
+    await import('./src/director/research-store.mjs');
     try {accessSync('./src/director/firestore.mjs',constants.W_OK);throw Error('writable source')} catch(e){if(e.code!=='EACCES')throw e}
     console.log('Runtime import OK, source not writable, uid='+process.getuid())"
 )

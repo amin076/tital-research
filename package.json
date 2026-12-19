@@ -17,7 +17,9 @@
     "director:api": "node src/director/api.mjs"
   },
   "dependencies": {
+    "@google-cloud/firestore": "9.4.1",
     "@google/adk": "1.6.0",
+    "google-auth-library": "11.4.1",
     "zod": "4.4.3"
   },
   "devDependencies": {

@@ -5,6 +5,7 @@ Use Node 24 from the repository root. The existing scheduler, provenance checks,
 ## Reproduce an offline cycle
 
 ```sh
+npm ci --ignore-scripts
 npm test
 npm run director -- init output/science.sqlite FIXTURE
 npm run director -- topic output/science.sqlite Circuits "Does doubling resistance halve current?" "Hold resistor terminal voltage fixed"
@@ -38,7 +39,7 @@ The planner issues separate primary and counterevidence searches. The extractor 
 
 ## Live configuration
 
-Set GEMINI_API_KEY, TITAL_GEMINI_MODEL and PARALLEL_API_KEY in the worker's secret environment. Use a fresh database. Topic details, evidence and memory may leave the machine. Use public, non-sensitive research inputs. Keep the database private. Reviewer names are local audit labels, not authenticated identities.
+Use TITAL_GEMINI_MODEL and PARALLEL_API_KEY. For local developer access only, set TITAL_MODEL_BACKEND=developer and GEMINI_API_KEY. Cloud runs use Vertex ADC. Use a fresh database. Topic details, evidence and memory may leave the machine. Use public, non-sensitive research inputs. Keep the database private. Reviewer names are local audit labels, not authenticated identities.
 
 ```sh
 npm run director -- init output/live.sqlite LIVE --enable-paid-calls '{"tasksPerTick":1,"maxSources":2,"dailyCalls":40}'
@@ -48,3 +49,57 @@ npm run director -- budget output/live.sqlite '{"dailyTokens":200000,"taskTokens
 Add a topic and run one tick before enabling watch. Use `configure DB '{"dailyCalls":30}'` for call limits. UTC daily counters are per database. Weighted units are internal quotas. Optional `prices DB JSON` accepts positive integers dailyMicros, perMillionTokensMicros, searchMicros and fetchMicros in millionths of a single currency. Set conservative maximum prices for both input and output including any pricing tiers. Without these settings no currency cap is applied. A UTF-8 allowance plus output and framing is reserved before inference and reconciled to provider totals. Unknown outcomes retain their reservation. Cost is an estimate, not an invoice or hard provider guarantee. Check provider-side limits too.
 
 The local SQLite writer serializes one tick at a time. Review between ticks. If a worker crashes, restart with the same path. Keep backups and monitor database growth. Source dates, ambiguous quotes and invalid outputs can block progress. The CLI does not migrate, deploy or stop legacy cloud services.
+
+## Google Cloud deployment contract
+
+Use the same director and image for local and production work. The cloud command
+`general` sets production mode, forces Vertex credentials, routes storage to
+`firestore:research`, and skips all legacy market scheduling. Existing jobs
+keep their original routing unless explicitly switched. Set TITAL_DIRECTOR=general
+on the general job for scheduled ticks and TITAL_WORKSPACE to a stable workspace
+identifier. Its value defaults to research. Set DATABASE=research-memory,
+GOOGLE_CLOUD_PROJECT (or PROJECT_ID), GOOGLE_CLOUD_LOCATION (defaults to global),
+and a Vertex-supported Gemini model ID in TITAL_GEMINI_MODEL. Use the job's
+service identity with Firestore read/write access scoped to the database,
+Vertex prediction access, and access to the specific Parallel secret. Enable the
+Vertex API and inject PARALLEL_API_KEY from Secret Manager. Never use the
+developer key on the job. Set an execution timeout sufficient for a full tick,
+a single worker and zero job retries. The existing financial deployment script
+is not an activation command for general research.
+
+The image accepts these arguments after its entrypoint. A new demo workspace
+must be used for fixtures. Commands never overwrite an existing store.
+
+```sh
+general init FIXTURE
+general topic Circuits "Does current halve?" "Fixed terminal voltage"
+general tick
+general status
+```
+
+Local administrative commands can use `firestore:NAME` in place of DB with
+Application Default Credentials. Reviewers need trusted CLI access. Production
+refuses local file storage. For a new live workspace use `general init LIVE --enable-paid-calls`
+with explicit task limits, then configure budgets before adding research.
+No automatic migration of legacy records or SQLite data occurs.
+
+The generalDirectors collection is isolated from director/current, publicMarket
+and legacy history. Each workspace holds a transactionally fenced five-minute
+lease. Each checkpoint updates the owner and stores compressed state and run
+chunks with content digests. A second writer backs off. A crashed worker leaves
+its reservations intact. The next tick after lease expiry archives the interrupted
+attempt. Run IDs are accessible through the topic dossier and 'run' command.
+Limit compressed changes per transaction to 7.5 MB and uncompressed records
+to 32 MB. Monitor Firestore reads, writes and size. The model budget does not
+include database charges. Read-only local HTTP endpoints remain file-based.
+
+## Validation and integration tests
+
+A new Google ADK LlmAgent and isolated InMemoryRunner execute each model role.
+The transport permits a single generation per reservation. Ten role contracts
+and two Parallel contracts use strict Zod validation before scientific review.
+Parallel uses HTTPS search and extract directly. This does not expose an MCP
+server. Failed schema checks retain billed usage and cannot advance to findings.
+Use `bash scripts/test-director.sh` with Java 21 to run the full suite including
+the pinned local Firestore emulator. Vertex and Parallel HTTP responses are
+mocked. No cloud credentials or paid calls are needed.

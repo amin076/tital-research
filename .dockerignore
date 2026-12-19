@@ -14,3 +14,14 @@
 !src/priority.mjs
 !src/feeds.mjs
 !src/sources.mjs
+!package.json
+!package-lock.json
+!src/director/agents.mjs
+!src/director/contracts.mjs
+!src/director/topics.mjs
+!src/director/general.mjs
+!src/director/research-store.mjs
+!src/director/store.mjs
+!src/director/sqlite.mjs
+!src/director/cli.mjs
+!src/director/science-fixture.mjs
