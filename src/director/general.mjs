@@ -2,15 +2,15 @@
 const theory='{statement,prediction,falsifier,ratio:number or null (final/initial for the specified outcome)}';
 const jobs={
  plan:'Return {primary,challenge} as two distinct 3-6 word keyword queries. Use approved prior learning to guide the search. Challenge must target failed replication, confounding or contrary evidence.',
- extract:'Return an array of up to 4 {excerpt,interpretation,strength,uncertainty}. Use verbatim excerpts, HIGH/MEDIUM/LOW strength, uncertainty string or null. Include adverse evidence.',
+ extract:'Return an array of up to 4 {excerpt,interpretation,strength,uncertainty}. Use short exact consecutive quotes under 220 characters without edits or ellipses. Return [] if irrelevant. Use verbatim excerpts, HIGH/MEDIUM/LOW strength, uncertainty string or null. Include adverse evidence.',
  pattern:'Identify a descriptive pattern. Return {pattern,confounder,ids:[evidence IDs]}. Distinguish correlation from mechanism.',
  theory:'Propose one testable explanation '+theory,
  alternative:'Find a credible alternative within exactly the same assumptions. Return {rival:'+theory+'} or {rival:null}. Never force a difference.',
  design:'Audit fixed conditions and predictions. Return {sameConditions:boolean,distinct:boolean,test,limitations}. Reject different boundary conditions and paraphrases. Specify what would discriminate.',
  claims:'Return an array of up to 3 atomic {text,evidenceIds,confidence,uncertainty}. Use only actual evidence IDs. Confidence HIGH/MEDIUM/LOW. Uncertainty string or null.',
- verify:'Act as adversarial peer reviewer. Evaluate the precise statement and falsifier. Return {verdict,reason,supportIds,oppositionIds}. Verdict SUPPORTED, CONTRADICTED, MIXED or INSUFFICIENT. IDs are arrays of evidence IDs. Check quantitative claims.',
+ verify:'Act as adversarial peer reviewer. Evaluate the precise statement and falsifier. Return {verdict,reason,supportIds,oppositionIds}. Verdict SUPPORTED, CONTRADICTED, MIXED or INSUFFICIENT. IDs are arrays of exact EV- identifiers. SUPPORTED must include every proposed evidenceId with no opposition. Check quantitative claims.',
  audit:'Audit each cited excerpt against the claim and proposed verdict. Verify numerical consistency, independent origin, confounders and unchanged conditions. Return {relevantIds:[directly relevant evidence IDs],consistent:boolean,independent:boolean,reason}. Unknown independence is false.',
- reflect:'Return {lesson,gaps:[{question,importance:integer 1..5,reason,basedOnClaimIds:[]}],hypotheses:[{statement,prediction,falsifier,question,basedOnClaimIds:[claim IDs]}]}. Lesson is a short method improvement. Include unresolved falsifiers. Respect maxItems per list. Never reuse an excluded rival.'
+ reflect:'Return {lesson,gaps:[{question,importance:integer 1..5,reason,basedOnClaimIds:[]}],hypotheses:[{statement,prediction,falsifier,question,basedOnClaimIds:[claim IDs]}]}. Lesson is a short method improvement. Use only exact CL- identifiers. Include unresolved falsifiers. Respect maxItems per list. Never reuse an excluded rival.'
 };
 async function post(url,headers,data){
  const response=await fetch(url,{method:'POST',headers:{'content-type':'application/json',...headers},body:JSON.stringify(data),redirect:'error',signal:AbortSignal.timeout(60000)});

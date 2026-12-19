@@ -28,3 +28,9 @@
 !src/director/parallel-mcp.mjs
 !src/director/mcp.mjs
 !src/director/probe.mjs
+
+!src/director/session.mjs
+
+!src/director/specialists.mjs
+
+!src/director/live-check.mjs

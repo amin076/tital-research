@@ -147,7 +147,10 @@ async function execute(s,company,gap,run,adapter,save,clock) {
     const dayKey=day(clock());const usage=s.usage[dayKey]??={calls:0,byMethod:{}};
     if(usage.calls>=s.policy.dailyCalls)throw new BudgetError('daily');
     if(run.calls>=s.policy.callsPerTask)throw new BudgetError('task');
-    if(general)return metered(s,run,usage,adapter,save,method,args,context,BudgetError);
+    if(general){
+      const payload=method==='extract'?[args[0],{...args[1],content:args[1].content.slice(0,18000)}]:args;
+      return metered(s,run,usage,adapter,save,method,payload,context,BudgetError);
+    }
     // Reserve the call durably before invoking any provider. Failed calls count.
     usage.calls++;usage.byMethod[method]=(usage.byMethod[method]??0)+1;run.calls++;
     await save(s);return adapter[method](...args);
