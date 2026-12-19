@@ -97,6 +97,14 @@ case "${1:-}" in
  init) runjob init; runjob tick; runjob smoke; publish ;;
  hosting) publish ;;
  release)
+   if [[ ${GITHUB_EVENT_NAME:-} == push && $(git log -1 --format=%s) == readiness:* ]]; then
+     node scripts/readiness.mjs
+     runjob general,status >/dev/null
+     runjob vertex-probe
+     runjob parallel-probe
+     echo "Existing director and provider checks completed"
+     exit 0
+   fi
    # UI-only pushes publish Firebase without replacing the worker or invoking paid probes.
    if [[ ${GITHUB_EVENT_NAME:-} == push && $(git log -1 --format=%s) == ui:* ]]; then
      publish
