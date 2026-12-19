@@ -3,16 +3,21 @@ import {z} from 'zod';
 import {createHash,randomUUID} from 'node:crypto';
 const text=z.string().trim().min(1).max(900);
 const ids=z.array(z.string().max(64)).min(1).max(8);
-const theory=z.strictObject({statement:text,prediction:text,falsifier:text,ids});
+const theory=z.strictObject({statement:text,prediction:text,ratio:z.number().nullable(),falsifier:text,ids});
+const ratioInstruction=' For the outcome and intervention in the question, encode prediction as ratio = final / initial (half = 0.5, double = 2). Use null if no precise ratio applies.';
+function indistinguishable(a,b,tolerance=0){
+ // The two acceptance intervals must not overlap, including their endpoints.
+ return Math.abs(a-b)<=2*tolerance+4*Number.EPSILON*Math.max(Math.abs(a),Math.abs(b));
+}
 const mark=z.enum(['consistent','contrary','unclear']);
 export const jobs={
  plan:['Frame a precise research question and delimit scope.',{question:text,scope:text}],
  search:['Design two short keyword queries targeting different evidence, including contrary results.',{queries:z.array(text.max(180)).length(2)}],
  extract:['Select exact contiguous quotations with document ids. Never invent a source.',{quotes:z.array(z.strictObject({doc:text,quote:text})).min(1).max(8)}],
  pattern:['Identify a descriptive pattern and a possible confounder. Cite quotation ids.',{pattern:text,confounder:text,ids}],
- primary:['Propose a falsifiable explanation, not a conclusion. Cite quotation ids.',theory],
- rival:['Independently explain the pattern using a competing mechanism. Cite quotation ids.',theory],
- design:['Plan a discriminating test. Specify expected differences and uncertainty.',{test:text,difference:text,limitations:text}],
+ primary:['Propose a falsifiable explanation, not a conclusion. Cite quotation ids.'+ratioInstruction,theory],
+ rival:['Independently explain the pattern using a competing mechanism. Cite quotation ids.'+ratioInstruction,theory],
+ design:['Plan a discriminating test. Specify expected differences and uncertainty. Set discriminates true only if the predictions imply distinguishable observations under the same conditions. Different mechanisms alone are insufficient.',{discriminates:z.boolean(),test:text,difference:text,limitations:text}],
  critic:['Try to refute both explanations. Give a focused new search query.',{challenge:text,query:text.max(180),ids}],
  judge:['Compare both predictions with all observations. Cite quotation ids separately. Do not infer causation from association.',{primary:mark,rival:mark,primaryIds:ids,rivalIds:ids,reason:text}],
  reflect:['Explain limitations and propose the next research question and a process improvement for review.',{gap:text,next:text,lesson:text}]
@@ -70,21 +75,26 @@ export async function research({topic,scope,models,tools,memory,maxCalls=12,sign
   const pair=await Promise.allSettled(['primary','rival'].map(role=>ask(role,{pattern,evidence})));
   for(const r of pair)if(r.status==='rejected')throw r.reason;
   let [primary,rival]=pair.map(r=>r.value);
-  const duplicate=()=>['statement','prediction'].some(k=>!norm(primary[k])||!norm(rival[k])||norm(primary[k])===norm(rival[k]));
+  const duplicate=()=>(
+   primary.ratio!==null && rival.ratio!==null && indistinguishable(primary.ratio,rival.ratio)
+  ) || ['statement','prediction'].some(k=>!norm(primary[k])||!norm(rival[k])||norm(primary[k])===norm(rival[k]));
   if(duplicate()&&log.length+6<=maxCalls){
-   rival=await ask('rival',{pattern,evidence,rejectedDuplicate:primary,requirement:'Choose the other mechanism. Predict a different numerical outcome.'});
+   rival=await ask('rival',{pattern,evidence,rejectedDuplicate:primary,previousRival:rival,requirement:'Predict a distinguishable outcome for the same measured variable under the same intervention. Do not just rephrase the mechanism.'});
   }
   if(duplicate())throw Error('Duplicate rival');
   const frame={plan,pattern,primary,rival};
   const design=await ask('design',{...frame,evidence});
+  if(!design.discriminates)throw Error('Test cannot distinguish predictions');
+  const tolerance=z.number().nonnegative().parse(tools.tolerance??0);
+  const locked=tools.predictions?structuredClone(await tools.predictions(structuredClone({topic,primary,rival,design}))):null;
+  if(locked && indistinguishable(locked.primary,locked.rival,tolerance))
+   throw Error('Locked predictions overlap within tolerance');
   const critic=await ask('critic',{...frame,design,evidence});
   const count=evidence.length;
   await gather({objective:critic.challenge,queries:[critic.query]});
   const input={topic,design,primary,rival,signal};
-  const locked=tools.predictions?structuredClone(await tools.predictions(structuredClone({topic,primary,rival,design}))):null;
   const observation=await expert.experiment(tools,input);
   const claims=tools.claims?await tools.claims({evidence:structuredClone(evidence),signal}):[];
-  const tolerance=z.number().nonnegative().parse(tools.tolerance??0);
   const review={observation,provenance:expert.provenance(evidence),
    conflicts:expert.contradictions(evidence,claims,tolerance),stats:expert.statistics(observation),
    causal:expert.causalReview(observation,pattern),replication:await expert.reproduce(tools,observation,input,tolerance),

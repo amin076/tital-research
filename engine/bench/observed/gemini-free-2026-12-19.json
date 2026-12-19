@@ -1,0 +1,443 @@
+[
+  {
+    "scope": "mechanics",
+    "trials": [
+      {
+        "role": "plan",
+        "model": "gemini-3.8-flash",
+        "tokens": 498,
+        "value": {
+          "question": "How does quadrupling pendulum length affect oscillation period under small-angle approximations?",
+          "scope": "Simple pendulums, small-angle regime, fixed gravity, comparing square-root and linear models."
+        }
+      },
+      {
+        "role": "search",
+        "model": "gemini-3.8-flash",
+        "tokens": 250,
+        "value": {
+          "queries": [
+            "pendulum period length quadrupled square root dependence small angle formula",
+            "simple pendulum period directly proportional to length linear dependence misconception"
+          ]
+        }
+      },
+      {
+        "role": "extract",
+        "model": "gemini-3.8-flash",
+        "tokens": 323,
+        "value": {
+          "quotes": [
+            {
+              "doc": "d1",
+              "quote": "Length 1 m: period 2 s."
+            }
+          ]
+        }
+      },
+      {
+        "role": "pattern",
+        "model": "gemini-3.8-flash",
+        "tokens": 504,
+        "value": {
+          "pattern": "Period doubles when length quadruples following square-root scaling.",
+          "confounder": "Amplitude variations violating the small-angle approximation assumption.",
+          "ids": [
+            "e1"
+          ]
+        }
+      },
+      {
+        "role": "primary",
+        "model": "gemini-3.8-flash",
+        "tokens": 726,
+        "value": {
+          "statement": "Pendulum period scales with square root of length at small angles.",
+          "prediction": "Period doubles from two to four seconds when length quadruples.",
+          "ratio": 2,
+          "falsifier": "Measured period differs significantly from four seconds at small angles.",
+          "ids": [
+            "e1"
+          ]
+        }
+      },
+      {
+        "role": "rival",
+        "model": "gemini-3.8-flash",
+        "tokens": 839,
+        "value": {
+          "statement": "Linear scaling governs swing duration directly through pendulum length without root scaling.",
+          "prediction": "Period quadruples from two seconds to eight seconds upon quadrupling length.",
+          "ratio": 4,
+          "falsifier": "Measured period doubles to four seconds matching square-root scaling instead.",
+          "ids": [
+            "e1"
+          ]
+        }
+      },
+      {
+        "role": "design",
+        "model": "gemini-3.8-flash",
+        "tokens": 657,
+        "value": {
+          "discriminates": true,
+          "test": "Measure oscillation period of four-meter pendulum at small release angle.",
+          "difference": "Primary predicts four-second period; rival predicts eight-second period.",
+          "limitations": "Pivot friction, aerodynamic drag, and release angle measurement uncertainties."
+        }
+      },
+      {
+        "role": "critic",
+        "model": "gemini-3.8-flash",
+        "tokens": 694,
+        "value": {
+          "challenge": "Distributed pendulum mass and air buoyancy distort ideal length scaling relationships.",
+          "query": "compound pendulum period string mass air drag effects",
+          "ids": [
+            "e1"
+          ]
+        }
+      },
+      {
+        "role": "extract",
+        "model": "gemini-3.8-flash",
+        "tokens": 339,
+        "value": {
+          "quotes": [
+            {
+              "doc": "d2",
+              "quote": "Length 4 m: period 4 s."
+            }
+          ]
+        }
+      },
+      {
+        "role": "judge",
+        "model": "gemini-3.8-flash",
+        "tokens": 1420,
+        "value": {
+          "primary": "consistent",
+          "rival": "contrary",
+          "primaryIds": [
+            "e1",
+            "e2"
+          ],
+          "rivalIds": [
+            "e1",
+            "e2"
+          ],
+          "reason": "Observed period doubles from two seconds to four seconds when length quadruples. Primary prediction matches the observed two-fold increase. Rival prediction of four-fold increase contradicts evidence."
+        }
+      },
+      {
+        "role": "reflect",
+        "model": "gemini-3.8-flash",
+        "tokens": 1138,
+        "value": {
+          "gap": "Aerodynamic drag and pivot friction were not quantitatively accounted for.",
+          "next": "How does increasing initial amplitude alter the length-to-period scaling relationship?",
+          "lesson": "Incorporate automated replication protocols and causal design checks before evaluation."
+        }
+      }
+    ],
+    "status": "INSUFFICIENT"
+  },
+  {
+    "scope": "geometry",
+    "trials": [
+      {
+        "role": "plan",
+        "model": "gemini-3.8-flash",
+        "tokens": 504,
+        "value": {
+          "question": "How does doubling the side length affect a square's area?",
+          "scope": "Geometric scaling factor of Euclidean square area under side length doubling."
+        }
+      },
+      {
+        "role": "search",
+        "model": "gemini-3.8-flash",
+        "tokens": 225,
+        "value": {
+          "queries": [
+            "square area scaling factor double side length quadratic proof",
+            "does doubling square perimeter or area scale linearly geometry"
+          ]
+        }
+      },
+      {
+        "role": "extract",
+        "model": "gemini-3.8-flash",
+        "tokens": 382,
+        "value": {
+          "quotes": [
+            {
+              "doc": "d1",
+              "quote": "A square of side 3 has area 9."
+            }
+          ]
+        }
+      },
+      {
+        "role": "pattern",
+        "model": "gemini-3.8-flash",
+        "tokens": 528,
+        "value": {
+          "pattern": "Area equals side squared, indicating quadratic scaling with side length.",
+          "confounder": "Observations limited to one size without comparative side-doubling data.",
+          "ids": [
+            "e1"
+          ]
+        }
+      },
+      {
+        "role": "primary",
+        "model": "gemini-3.8-flash",
+        "tokens": 829,
+        "value": {
+          "statement": "Square area scales quadratically with side length squared.",
+          "prediction": "Doubling side length will quadruple the measured area.",
+          "ratio": 4,
+          "falsifier": "Doubled side length yields an area scaling factor differing from four.",
+          "ids": [
+            "e1"
+          ]
+        }
+      },
+      {
+        "role": "rival",
+        "model": "gemini-3.8-flash",
+        "tokens": 1060,
+        "value": {
+          "statement": "Area scales linearly with side length via a constant factor of three.",
+          "prediction": "Doubling side length will result in doubled area.",
+          "ratio": 2,
+          "falsifier": "Area quadruples instead of doubling when side doubles.",
+          "ids": [
+            "e1"
+          ]
+        }
+      },
+      {
+        "role": "design",
+        "model": "gemini-3.8-flash",
+        "tokens": 567,
+        "value": {
+          "discriminates": true,
+          "test": "Measure and compare area when side length increases from three to six.",
+          "difference": "Primary predicts area increases fourfold to thirty-six; rival predicts doubling to eighteen.",
+          "limitations": "Physical measurement errors or non-Euclidean surface curvature."
+        }
+      },
+      {
+        "role": "critic",
+        "model": "gemini-3.8-flash",
+        "tokens": 707,
+        "value": {
+          "challenge": "Single data point fits multiple scaling models without testing side doubling directly.",
+          "query": "square area scaling factor side length doubling Euclidean geometry",
+          "ids": [
+            "e1"
+          ]
+        }
+      },
+      {
+        "role": "extract",
+        "model": "gemini-3.8-flash",
+        "tokens": 344,
+        "value": {
+          "quotes": [
+            {
+              "doc": "d2",
+              "quote": "A square of side 6 has area 36."
+            }
+          ]
+        }
+      },
+      {
+        "role": "judge",
+        "model": "gemini-3.8-flash",
+        "tokens": 1371,
+        "value": {
+          "primary": "consistent",
+          "rival": "contrary",
+          "primaryIds": [
+            "e1",
+            "e2"
+          ],
+          "rivalIds": [
+            "e1",
+            "e2"
+          ],
+          "reason": "Area quadruples from nine to thirty-six when side doubles from three to six. Primary prediction matches observation. Rival prediction conflicts with observation."
+        }
+      },
+      {
+        "role": "reflect",
+        "model": "gemini-3.8-flash",
+        "tokens": 1237,
+        "value": {
+          "gap": "Synthetic evidence lacks physical measurement replication across varied side lengths.",
+          "next": "Does quadratic scaling persist across continuous real-world side length measurements?",
+          "lesson": "Incorporate independent physical trials to prevent single synthetic source reliance."
+        }
+      }
+    ],
+    "status": "INSUFFICIENT"
+  },
+  {
+    "scope": "circuits",
+    "trials": [
+      {
+        "role": "plan",
+        "model": "gemini-3.8-flash",
+        "tokens": 492,
+        "value": {
+          "question": "How does doubling resistance affect electric current through an ideal resistor at constant voltage?",
+          "scope": "Ideal linear resistors under direct current with constant voltage per Ohm's law."
+        }
+      },
+      {
+        "role": "search",
+        "model": "gemini-3.8-flash",
+        "tokens": 418,
+        "value": {
+          "queries": [
+            "Ohms law constant voltage effect of doubling resistance on current",
+            "does current increase when resistance increases at fixed voltage"
+          ]
+        }
+      },
+      {
+        "role": "extract",
+        "model": "gemini-3.8-flash",
+        "tokens": 390,
+        "value": {
+          "quotes": [
+            {
+              "doc": "d1",
+              "quote": "Voltage remains fixed."
+            }
+          ]
+        }
+      },
+      {
+        "role": "pattern",
+        "model": "gemini-3.8-flash",
+        "tokens": 465,
+        "value": {
+          "pattern": "Current halves when resistance doubles at fixed voltage.",
+          "confounder": "Temperature fluctuations altering resistance in non-ideal conditions.",
+          "ids": [
+            "e1"
+          ]
+        }
+      },
+      {
+        "role": "primary",
+        "model": "gemini-3.8-flash",
+        "tokens": 747,
+        "value": {
+          "statement": "Ohm's law governs current inversely relative to resistance under constant voltage.",
+          "prediction": "Current will halve when resistance doubles.",
+          "ratio": 0.5,
+          "falsifier": "Current does not equal half its initial value after doubling resistance.",
+          "ids": [
+            "e1"
+          ]
+        }
+      },
+      {
+        "role": "rival",
+        "model": "gemini-3.8-flash",
+        "tokens": 766,
+        "value": {
+          "statement": "Ohm's law dictates current varies inversely with resistance given constant voltage.",
+          "prediction": "Current will halve when ideal resistance is doubled.",
+          "ratio": 0.5,
+          "falsifier": "Current remains unchanged or does not equal half original value.",
+          "ids": [
+            "e1"
+          ]
+        }
+      },
+      {
+        "role": "rival",
+        "model": "gemini-3.8-flash",
+        "tokens": 1093,
+        "value": {
+          "statement": "Significant source internal resistance dampens current drops when load doubles.",
+          "prediction": "Current decreases to two thirds of original level.",
+          "ratio": 0.67,
+          "falsifier": "Current exactly halves when load resistance doubles.",
+          "ids": [
+            "e1"
+          ]
+        }
+      },
+      {
+        "role": "design",
+        "model": "gemini-3.8-flash",
+        "tokens": 580,
+        "value": {
+          "discriminates": true,
+          "test": "Measure current through double resistance connected to an ideal regulated voltage source.",
+          "difference": "Current drops by fifty percent versus dropping by thirty-three percent.",
+          "limitations": "Non-zero internal resistance of real power supplies and measurement meters."
+        }
+      },
+      {
+        "role": "critic",
+        "model": "gemini-3.8-flash",
+        "tokens": 710,
+        "value": {
+          "challenge": "Power supply regulation limits can fail. Source impedance is rarely equal to load resistance.",
+          "query": "ideal voltage source load resistance variation current response experimental validation",
+          "ids": [
+            "e1"
+          ]
+        }
+      },
+      {
+        "role": "extract",
+        "model": "gemini-3.8-flash",
+        "tokens": 324,
+        "value": {
+          "quotes": [
+            {
+              "doc": "d2",
+              "quote": "At 12 V and 6 ohms current is 2 A."
+            }
+          ]
+        }
+      },
+      {
+        "role": "judge",
+        "model": "gemini-3.8-flash",
+        "tokens": 1849,
+        "value": {
+          "primary": "consistent",
+          "rival": "contrary",
+          "primaryIds": [
+            "e1"
+          ],
+          "rivalIds": [
+            "e1"
+          ],
+          "reason": "Observed ratio equals 0.5. Primary prediction matches the observed ratio. Rival prediction of 0.67 contradicts the observed ratio. Quotation e1 confirms fixed voltage conditions. Quotation e2 provides baseline circuit parameters."
+        }
+      },
+      {
+        "role": "reflect",
+        "model": "gemini-3.8-flash",
+        "tokens": 1163,
+        "value": {
+          "gap": "Non-ideal source impedance and thermal effects were unmeasured in baseline benchmarks.",
+          "next": "How does internal supply impedance alter current scaling during load resistance changes?",
+          "lesson": "Calibrate meter burden voltage and power supply regulation prior to testing."
+        }
+      }
+    ],
+    "status": "INSUFFICIENT"
+  }
+]

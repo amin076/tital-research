@@ -15,9 +15,9 @@ function setup(){
  plan:{question:'Does extending a pendulum change period?',scope:'small angles'},
  search:{queries:['pendulum period length','pendulum period mass']},
  pattern:{pattern:'Longer period at greater length',confounder:'mass',ids},
- primary:{statement:'Period scales with square root of length',prediction:'Doubling length increases period',falsifier:'Unchanged period',ids},
- rival:{statement:'Only mass matters',prediction:'Period unchanged at fixed mass',falsifier:'Change with length alone',ids},
- design:{test:'Hold mass fixed and double length',difference:'Ratio sqrt(2) versus one',limitations:'Idealisation'},
+ primary:{statement:'Period scales with square root of length',ratio:null,prediction:'Doubling length increases period',falsifier:'Unchanged period',ids},
+ rival:{statement:'Only mass matters',ratio:1,prediction:'Period unchanged at fixed mass',falsifier:'Change with length alone',ids},
+ design:{discriminates:true,test:'Hold mass fixed and double length',difference:'Ratio sqrt(2) versus one',limitations:'Idealisation'},
  critic:{challenge:'Check independent fixed mass measurements',query:'pendulum fixed mass period',ids},
  judge:{primary:'consistent',rival:'contrary',primaryIds:both,rivalIds:both,reason:'Length varied at fixed mass'},
  reflect:{gap:'Damping unknown',next:'Repeat with varying drag',lesson:'Record amplitude'}
@@ -88,9 +88,9 @@ test('second topic routes a different verifier and a host-controlled numerical e
  Object.assign(answers,{
  plan:{question:config.topic,scope:config.scope},search:{queries:['midpoint rule convergence','quadratic quadrature error']},
  pattern:{pattern:'Midpoint error shrinks',confounder:'roundoff',ids},
- primary:{statement:'Quadratic convergence',prediction:'Error drops fourfold',falsifier:'Error drops twofold',ids},
- rival:{statement:'Linear convergence',prediction:'Error drops twofold',falsifier:'Error drops fourfold',ids},
- design:{test:'Compare 8 and 16 panels',difference:'Ratio 4 or 2',limitations:'Only x squared'},
+ primary:{statement:'Quadratic convergence',ratio:0.25,prediction:'Error drops fourfold',falsifier:'Error drops twofold',ids},
+ rival:{statement:'Linear convergence',ratio:0.5,prediction:'Error drops twofold',falsifier:'Error drops fourfold',ids},
+ design:{discriminates:true,test:'Compare 8 and 16 panels',difference:'Ratio 4 or 2',limitations:'Only x squared'},
  critic:{challenge:'Find exact error',query:'midpoint error theorem',ids},
  reflect:{gap:'Other functions',next:'Try cubics',lesson:'Check precision'}});
  config.tools.measure=async()=>({method:'Midpoint sum vs exact integral',source:'local computation',result:String((1/3-integrate(8))/(1/3-integrate(16)))});
@@ -142,4 +142,30 @@ test('quantitative gate handles both hypothesis orders and differing units',asyn
  assert.equal(contradictions([{id:'a'}],[fact,{...fact,value:3,context:'trial 2'}]).length,0);
  assert.equal(contradictions([{id:'a'}],[fact,{...fact,value:3}]).length,1);
  assert.equal(statistics({samples:[2]}).sd,null);
+});
+test('same current ratio under different mechanisms triggers one retry before design',async()=>{
+ const {answers,config,calls}=setup();
+ config.topic='Double resistance at fixed voltage';
+ answers.primary={...answers.primary,statement:'Ohm law',prediction:'Current halves',ratio:0.5};
+ answers.rival={...answers.rival,statement:'Drift velocity drops',prediction:'Current decreases by 50 percent',ratio:0.5};
+ await assert.rejects(research(config),/Duplicate rival/);
+ assert.equal(calls.filter(x=>x.role==='rival').length,2);
+ assert.ok(!calls.some(x=>x.role==='design'));
+});
+test('non-discriminating designs and overlapping locked intervals stop before measurement',async()=>{
+ for(const qualitative of [true,false]){
+  const {answers,config}=setup();
+  if(qualitative) answers.design.discriminates=false;
+  else Object.assign(config.tools,{predictions:()=>({unit:'ratio',primary:1,rival:1.2}),tolerance:0.1});
+  config.tools.measure=()=>assert.fail('should not measure');
+  await assert.rejects(research(config),qualitative?/cannot distinguish/:/overlap/);
+ }
+});
+test('distinct ratios in the same direction pass but one origin remains insufficient',async()=>{
+ const {answers,config}=setup();
+ Object.assign(answers.primary,{ratio:2,prediction:'Period doubles'});
+ Object.assign(answers.rival,{ratio:4,prediction:'Period quadruples',statement:'Linear relationship'});
+ const search=config.tools.search;
+ config.tools.search=async q=>(await search(q)).map(d=>({...d,origin:'shared'}));
+ assert.equal((await research(config)).status,'INSUFFICIENT');
 });

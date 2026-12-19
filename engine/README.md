@@ -49,3 +49,11 @@ The first three attempts stopped on duplicate rivals. Each of the three isolated
 The prediction-assigned trial still rejected duplicate statements in mechanics and geometry. Circuits reached reflection but had only one synthetic origin and remained insufficient. In an additional mechanics run both statements and predictions were supplied. The judge rejected both. The independent numerical check compared 4/2 with 2 and 4, flagged disagreement on the primary and returned CONTESTED. This validates a guard on an incorrect answer, not autonomous discovery. Archived results span these development iterations. Across 66 requests the local meter counted 14,524 input and 3,589 output tokens.
 
 Production acceptance remains blocked. Evaluate a larger model on unseen, counterbalanced cases, independently curated corpora and withheld measurements. Require correct alternative discrimination, abstention on missing data and independently reproducible experiments before any scheduling.
+
+### Comparing predictions before measurement
+
+Both theorists must supply a numeric `ratio` (final divided by initial for the same observable and intervention) or null when unavailable. The engine retries a duplicate once if the call budget permits. The designer must return a boolean `discriminates`. A negative assessment stops the cycle, including for qualitative predictions. Model-supplied ratios and design assessments can be wrong. They do not establish logical independence or replace trusted measurements. When the host registers numeric predictions, their acceptance intervals (each ± tools.tolerance in the registered unit) must be disjoint. Evidence provenance is checked separately. Archived results predate these schema changes.
+
+### Live Gemini benchmark
+
+With Node 24, Python 3 and GEMINI_API_KEY supplied externally, run `node bench/gemini.mjs 2 /tmp/circuits.json` from engine. Index 0 is mechanics, 1 geometry and 2 circuits. Each run makes up to 12 billable model requests using the Flash alias. Check the recorded version before comparing runs. Inputs are synthetic and share one origin. Inspect final ratios and judge labels separately from the evidence status. Failed attempts can leave partial traces.
