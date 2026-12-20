@@ -177,6 +177,10 @@ for(const type of ['error','unhandledrejection'])window.addEventListener(type,()
  if(shownErrors++<3)browserIssue(type,t('Check the browser console and the deployed page version. Verify archive status before retrying.','نسخهٔ صفحه و خطاهای مرورگر را بررسی کنید. پیش از تکرار، بایگانی را ببینید.'))
 })
 function failed(e){
+ if(e.diagnostics?.issues?.some(x=>x.code==='BRANCH_UNAVAILABLE')){
+  $('status').textContent=t('Branch unavailable. Reopen the report and select an open question.','شاخه در دسترس نیست. گزارش را دوباره باز کنید و یک پرسش باز را انتخاب کنید.')
+  return
+ }
  if(e.diagnostics)showDiagnostics(e.diagnostics,$('results'))
  else if(!['401','AUTH','409'].includes(e.message))showDiagnostics({severity:'ERROR',issues:[{stage:'browser',code:/^\d{3}$/.test(e.message)?e.message:'NO_RESPONSE',advice:t('Check connectivity and archive status before resubmitting.','پیش از اجرای دوباره، ارتباط و بایگانی را بررسی کنید.')}]},$('results'))
  $('status').textContent=['AUTH','401'].includes(e.message)?t('Sign in with your verified email.','با ایمیل تأییدشده وارد شوید.'):e.message==='409'?t('A cycle is running. Check the archive.','یک دور پژوهش در حال اجراست. بایگانی را بررسی کنید.'):t('Research service unavailable. Check the archive before retrying.','ارتباط با سرویس پژوهش برقرار نشد. پیش از تکرار بایگانی را بررسی کنید.')
