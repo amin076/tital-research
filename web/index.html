@@ -56,6 +56,28 @@ async function api(action,body,signal){
  }
  return r.json()
 }
+const diagnosticFa={
+ NO_EVIDENCE:'هیچ شاهد تأییدشده‌ای باقی نماند. علت کنار گذاشتن منابع و عبارت جست‌وجو را بررسی کنید.',
+ EMPTY:'مدل نقل‌قول مرتبطی برنگرداند. پوشش متن و دامنهٔ پرسش را بررسی کنید.',
+ QUOTE:'نقل‌قول با متن اصلی تطابق ندارد. عبارت پیوستهٔ متن سند را بررسی کنید.',
+ DATE:'تاریخ انتشار را با تاریخ جست‌وجو و تاریخ مجاز مقایسه کنید.',
+ DOCUMENT:'نشانی تأییدشده، حجم سند و دسترسی به متن کامل را بررسی کنید.',
+ SCHEMA:'ساختار و طول فیلدهای پاسخ را با قرارداد مرحله مقایسه کنید.',
+ NO_SOURCES:'دامنهٔ جست‌وجو و تاریخ انتشار منابع را بررسی کنید.',
+ PROVENANCE:'شناسهٔ شواهد و ارتباط آن‌ها با ادعاها را بررسی کنید.',
+ QUOTA:'سهمیه و زمان مجاز تلاش بعدی را بررسی کنید.',
+ IDENTITY:'مجوزهای حساب سرویس را بررسی کنید.',
+ PROVIDER:'وضعیت سرویس، علت پایان پاسخ مدل و میزان استفاده را بررسی کنید.',
+ MCP:'دسترسی ابزار و ساختار پاسخ آن را بررسی کنید.',
+ STORE:'قفل نوشتن، حجم و یکپارچگی آخرین وضعیت ذخیره‌شده را بررسی کنید.',
+ BUSY:'تا پایان عملیات جاری صبر کنید و بایگانی را ببینید.',
+ LIMIT:'محدودیت مصرف روزانه و بودجهٔ هر کار را بررسی کنید.',
+ TIMEOUT:'تأخیر سرویس و مهلت پاسخ را بررسی کنید.',
+ JSON:'ساختار داده و ناقص بودن پاسخ را بررسی کنید.',
+ INTERRUPTED:'آخرین وضعیت ذخیره‌شده و راه‌اندازی مجدد سرویس را بررسی کنید.',
+ LEGACY:'علت قطعی ثبت نشده است. آخرین مرحله و فراخوانی‌های تأییدنشده را بررسی کنید.',
+ UNKNOWN:'علت مشخص نیست. زمان، نسخه و مرحله را با لاگ سرویس مقایسه کنید.'
+}
 function showDiagnostics(d,box){
  if(!d)return
  const panel=element('details','',box)
@@ -68,7 +90,7 @@ function showDiagnostics(d,box){
  if(d.reflection)element('p',d.reflection,panel)
  for(const issue of d.issues){
    element('strong',[issue.stage,issue.code,issue.sourceId,issue.count>1?'×'+issue.count:''].filter(Boolean).join(' · '),panel)
-   element('p',issue.advice,panel)
+   element('p',fa&&Object.hasOwn(diagnosticFa,issue.code)?diagnosticFa[issue.code]:issue.advice,panel)
  }
  const copy=element('button',t('Copy diagnostic report','کپی گزارش تشخیص'),panel)
  copy.type='button'

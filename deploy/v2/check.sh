@@ -3,6 +3,11 @@ set -euo pipefail
 cd "$(dirname "$0")/../.."
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
+# Check the exact COPY inputs, not a brittle count of staged files.
+export MANIFEST="$tmp/manifest"
+awk '/^COPY /{for(i=2;i<NF;i++)print $i}' deploy/v2/Dockerfile > "$MANIFEST"
+echo Dockerfile >> "$MANIFEST"
+sort -u -o "$MANIFEST" "$MANIFEST"
 export TRACE="$tmp/actions" PATH="$tmp:$PATH"
 cat > "$tmp/stub" <<'STUB'
 #!/usr/bin/env bash
@@ -15,7 +20,8 @@ case "$name $*" in
     echo '{"spec":{"template":{"spec":{"template":{"spec":{"containers":[{"image":"australia-southeast1-docker.pkg.dev/tital-research-234612f6c9/research/director@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}]}}}}}}';;
   terraform*" apply "*) [[ $SCENARIO != quota ]] || exit 42;;
   gcloud*"builds submit"*)
-    [[ -f "$5/Dockerfile" && -f "$5/src/director/firestore.mjs" && $(find "$5" -type f | wc -l) == 27 && -f "$5/package-lock.json" && -f "$5/src/director/agents.mjs" && -f "$5/src/director/research-store.mjs" ]] || exit 17
+    diff -u "$MANIFEST" <(cd "$5" && find . -type f -printf '%P\n' | sort) || exit 17
+    [[ -f "$5/src/director/diagnostics.mjs" ]] || exit 17
     [[ $SCENARIO != network ]] || exit 18;;
   gcloud*"artifacts docker images describe"*) echo sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa;;
   gcloud*"secrets versions list"*) echo 1;;
