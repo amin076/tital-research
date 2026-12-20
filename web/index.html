@@ -7,13 +7,32 @@
 @media(max-width:540px){header,footer{padding:14px 3vw}header button{padding:7px}h1{font-size:70px}form{padding:7px 8px 7px 14px}form button{padding:10px 13px}form>svg{display:none}input{font-size:16px}nav{gap:5px}footer{font-size:11px}}
 
 #controls{padding:12px 0 18px;display:grid;gap:10px}#controls input{border:1px solid #ccdcd8;border-radius:12px;padding:10px;width:100%;font-size:15px;background:white}#controls div{display:flex;align-items:center;flex-wrap:wrap;gap:8px}#controls button,article button{color:#036859;background:#edf4f1}details{margin:10px 0;overflow-wrap:anywhere}summary{cursor:pointer;font-weight:600}#results h2{font-size:19px;margin-top:24px}#results p{white-space:pre-wrap}#results small{overflow-wrap:anywhere}article a{overflow-wrap:anywhere}
+header>div{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center}
+#memoryLink,#saved{color:#fff!important;background:#096f61!important}
+#memoryLink{padding:8px 13px;border-radius:20px;font-weight:600;display:inline-flex;align-items:center;gap:7px}
+#memoryLink:hover,#saved:hover{background:#075749!important;text-decoration:none}
+#memoryLink svg{width:17px;height:17px}
+.memory main{margin-top:4vh}
+.memory h1,.memory form,.memory nav,.memory #conditions,.memory #rounds,.memory #roundLabel,.memory #notice,.unlocked #access,.unlocked #accessLabel{display:none}
+#memoryHead h2{font-size:29px;margin:14px 0 4px}
+#memoryHead p{color:#486361}
+#returnSearch{color:#096f61;padding-inline:0}
+#controls input:focus,#filter:focus{outline:2px solid #128574}
+#filter,.record{width:100%;border:1px solid #d5dfdc;background:white;border-radius:14px;padding:14px;margin:6px 0}
+.record{display:block;text-align:start;overflow-wrap:anywhere}
+.record:hover{border-color:#128574;background:#f1faf7}
+.record small{display:block;color:#096f61;margin-bottom:5px}
+#results h2{overflow-wrap:anywhere}
+@media(max-width:540px){header{flex-wrap:wrap;gap:6px}header>div{font-size:13px;gap:2px}#memoryLink{padding:7px 9px}.memory main{margin-top:12px}}
 </style>
-<header><button class="brand" id="home"><svg viewBox="0 0 32 32" fill="#08796b"><path d="M2 5Q2 2 5 2H30L24 9H2ZM13 12H21V26L13 31ZM2 12H10L2 21Z"/></svg>Tital</button><div><button id="recent">History</button><button id="lang">فارسی</button></div></header>
+<header><button class="brand" id="home"><svg viewBox="0 0 32 32" fill="#08796b"><path d="M2 5Q2 2 5 2H30L24 9H2ZM13 12H21V26L13 31ZM2 12H10L2 21Z"/></svg>Tital</button><div><a hidden id="memoryLink" href="#memory"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 5h8l2 3h10v12H2zM2 11h20"/></svg><span id="memoryLabel"></span></a><button id="recent">History</button><button id="lang">فارسی</button></div></header>
 <main><h1>Tital</h1>
 <form role="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
 <input type="search" dir="auto" id="q" required maxlength="500" autocomplete="off" placeholder="Ask a question or search any topic"><button id="go">Search</button></form>
 <nav><select id="mode"><option value="all">All sources</option><option value="wiki">Wikipedia</option><option value="papers">Research papers</option><option value="deep" hidden>Tital Research</option></select><button id="fresh" hidden>New search</button></nav>
+<section hidden id="memoryHead"><button id="returnSearch"></button><h2 id="memoryTitle"></h2><p id="memoryHint"></p></section>
 <section hidden id="controls">
+<label hidden id="accessLabel" for="access"></label>
 <input id="access" type="password" autocomplete="off" maxlength="64" dir="ltr">
 <input id="conditions" maxlength="500" dir="auto">
 <div><label for="rounds" id="roundLabel"></label><select id="rounds"><option>1</option><option>2</option><option>3</option></select><button id="saved"></button><button id="lock"></button></div>
@@ -22,7 +41,7 @@
 <dialog><button id="close" style="float:inline-end">✕</button><h2 id="heading"></h2><div id="list"></div><button id="clear">Clear history</button></dialog>
 <script>
 const $=id=>document.getElementById(id),q=$('q'),mode=$('mode'),form=document.querySelector('form'),dialog=document.querySelector('dialog')
-let fa=navigator.language.startsWith('fa'),request,seq=0,historyItems=[]
+let fa=location.hash==='#memory-fa'||navigator.language.startsWith('fa'),request,seq=0,historyItems=[]
 try{const saved=JSON.parse(localStorage.getItem('tital.queries'));if(Array.isArray(saved))historyItems=saved.filter(x=>typeof x==='string').slice(0,20)}catch{}
 const t=(a,b)=>fa?b:a
 function translate(){
@@ -37,6 +56,12 @@ const cloud=['tital-research-234612f6c9-ui.web.app','tital-research-234612f6c9-u
 const deep=local||cloud
 const endpoint='https://tital-api-891170111945.australia-southeast1.run.app'
 function privateLabels(){
+ $('memoryLink').hidden=!cloud
+ $('memoryLabel').textContent=t('Research memory','حافظهٔ پژوهش')
+ $('memoryTitle').textContent=t('Research memory','حافظهٔ پژوهش')
+ $('returnSearch').textContent=t('← Back to search','بازگشت به جست‌وجو ←')
+ $('accessLabel').textContent=t('Operator access code','کد دسترسی مسئول پژوهش')
+ $('recent').textContent=t('Local history','سابقهٔ محلی')
  $('roundLabel').textContent=t('Maximum cycles','حداکثر دور پژوهش')
  $('access').placeholder=t('Operator access code','کد دسترسی مسئول پژوهش')
  $('conditions').placeholder=t('Optional scope, dates or fixed conditions','دامنه، زمان یا شرایط ثابت پژوهش (اختیاری)')
@@ -146,13 +171,60 @@ function showReport(r){
 }
 async function openRun(runId){
  reset();const id=seq;document.body.classList.add('active');$('fresh').hidden=false
- try{const r=await api('run',{runId});if(id===seq)showReport(r)}catch(e){if(id===seq)failed(e)}
+ $('saved').textContent=t('Back to archive','بازگشت به بایگانی')
+ $('status').textContent=t('Opening report…','در حال دریافت گزارش…')
+ try{const r=await api('run',{runId});if(id===seq){$('status').textContent='';showReport(r);$('memoryTitle').scrollIntoView()}}catch(e){if(id===seq)failed(e)}
 }
-$('lock').onclick=()=>{$('access').value='';$('conditions').value='';q.value='';reset()}
-$('saved').onclick=async()=>{
+function isMemory(){return cloud&&['#memory','#memory-fa'].includes(location.hash)}
+function archiveMode(on){
+ document.body.classList.toggle('memory',on)
+ document.body.classList.remove('unlocked')
+ $('memoryHead').hidden=$('accessLabel').hidden=!on
+ $('controls').hidden=!on&&!(mode.value==='deep'&&cloud)
+ $('saved').textContent=on?t('Open archive','نمایش بایگانی'):t('Research archive','بایگانی پژوهش')
+ $('memoryHint').textContent=t('Enter your operator code to view saved questions, evidence and diagnostics. Opening the archive uses no model credits.','برای دیدن پرسش‌های ذخیره‌شده، شواهد و گزارش خطاها کد دسترسی را وارد کنید. مشاهدهٔ بایگانی اعتبار مدل مصرف نمی‌کند.')
+}
+function route(){
+ reset()
+ archiveMode(isMemory())
+ if(isMemory()){
+  if($('access').value.trim())loadArchive()
+  else $('access').focus()
+ }
+}
+$('lock').onclick=()=>{$('access').value='';$('conditions').value='';q.value='';route()}
+$('access').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('saved').click()}}
+$('memoryLink').onclick=e=>{if(isMemory()){e.preventDefault();route()}}
+window.addEventListener('hashchange',route)
+$('returnSearch').onclick=()=>{location.hash=''}
+
+$('saved').onclick=()=>{if(isMemory()){route();if(!$('access').value.trim())failed(Error('AUTH'))}else location.hash='memory'}
+async function loadArchive(){
  reset();const id=seq
+ $('status').textContent=t('Loading saved research…','در حال دریافت پژوهش‌های ذخیره‌شده…')
  try{const s=await api('status',{});if(seq!==id)return
- if(s.busy){$('status').textContent=s.progress.stage;return}
+ if(s.busy){$('status').textContent=t('Research in progress. Refresh the archive after completion. ','پژوهش در حال اجراست. پس از پایان، بایگانی را تازه کنید. ')+s.progress.stage;return}
+ document.body.classList.add('unlocked')
+ $('saved').textContent=t('Refresh archive','تازه‌سازی بایگانی')
+ $('memoryHint').textContent=t('Select a saved run to see its hypotheses, sources and diagnostic report.','برای دیدن فرضیه‌ها، منابع و گزارش تشخیص، یکی از اجراهای ذخیره‌شده را انتخاب کنید.')
+ $('status').textContent=t('Saved runs shown — ','تعداد اجراهای نمایش‌داده‌شده — ')+s.history.length
+ const list=element('div','',$('results'))
+ const filter=element('input','',list)
+ filter.type='search';filter.id='filter';filter.placeholder=t('Filter by question or run ID','جست‌وجو در پرسش‌ها یا شناسهٔ اجرا');filter.setAttribute('aria-label',filter.placeholder)
+ const records=element('div','',list)
+ function draw(){
+  records.replaceChildren()
+  const term=filter.value.trim().toLowerCase()
+  for(const row of s.history){
+   if(!(row.question+' '+row.id).toLowerCase().includes(term))continue
+   const btn=element('button','',records);btn.className='record'
+   element('small',t('Open report','مشاهدهٔ گزارش')+' · '+row.id.slice(-6),btn)
+   element('span',row.question,btn)
+   btn.onclick=()=>openRun(row.id)
+  }
+  if(term&&!records.childElementCount)element('p',t('No matching runs','اجرایی با این مشخصات پیدا نشد'),records)
+ }
+ filter.oninput=draw;filter.hidden=!s.history.length;draw()
  const check=element('button',t('Recent API errors on this instance','خطاهای اخیر سرویس در این نمونه'),$('results'))
  check.type='button'
  check.onclick=async()=>{
@@ -165,13 +237,13 @@ $('saved').onclick=async()=>{
   }catch(e){if(seq===id)failed(e)}
  }
  if(!s.history.length)$('status').textContent=t('No research yet.','هنوز پژوهشی ثبت نشده است.')
- for(const row of s.history)element('button',row.question+' · '+row.id.slice(-6),$('results')).onclick=()=>openRun(row.id)
+
  }catch(e){if(seq===id)failed(e)}
 }
 mode.options[3].hidden=!deep
 function reset(){seq++;request?.abort();document.body.classList.remove('active');$('results').replaceChildren();$('status').textContent='';$('fresh').hidden=true;q.focus()}
-$('lang').onclick=()=>{fa=!fa;translate();privateLabels();reset()}
-$('home').onclick=$('fresh').onclick=()=>{q.value='';mode.value='all';$('controls').hidden=true;$('access').value='';reset()}
+$('lang').onclick=()=>{fa=!fa;translate();privateLabels();route()}
+$('home').onclick=$('fresh').onclick=()=>{if(isMemory())history.replaceState(null,'',location.pathname+location.search);archiveMode(false);q.value='';mode.value='all';$('controls').hidden=true;$('access').value='';reset()}
 function save(){try{localStorage.setItem('tital.queries',JSON.stringify(historyItems))}catch{}}
 function element(tag,txt,parent){const el=document.createElement(tag);el.textContent=txt;el.dir='auto';parent.append(el);return el}
 $('close').onclick=()=>dialog.close()
@@ -236,4 +308,5 @@ form.onsubmit=async e=>{
  $('status').textContent=unavailable.length?t('Unavailable: ','منابع در دسترس نیستند‌ — ')+unavailable.join(' · '):rows.length?t(rows.length+' results',rows.length+' نتیجه'):t('No results. Try different keywords.','نتیجه‌ای پیدا نشد. کلیدواژه‌های دیگری را امتحان کنید.')
  }catch{if(seq===id)$('status').textContent=t('Research could not finish. Check the service before retrying.','پژوهش کامل نشد. وضعیت سرویس را بررسی کنید.')}
 }
+if(isMemory())route()
 </script></html>
