@@ -93,6 +93,13 @@ export async function withResearchStore(name,fn,runId,env=process.env){
         tx.set(ref,{...next,until:Date.now()+leaseMs});
       });
       meta=next;
+      if(name==='web-research'&&env.TITAL_PRODUCTION==='1'&&!env.FIRESTORE_EMULATOR_HOST){
+        for(const {id,row,packed} of changed){
+          if(row.status==='RUNNING')continue;
+          try{await mirror(history.doc(id),packed,env.DOC_BUCKET||projectId+'-documents-v2')}
+          catch{console.error(JSON.stringify({severity:'ERROR',component:'tital-diagnostics',code:'BACKUP_PENDING',runId:id}))}
+        }
+      }
       for(const {id,row} of changed)cache.set(id,row);
     }
     return await fn(state,save);
@@ -104,4 +111,45 @@ export async function withResearchStore(name,fn,runId,env=process.env){
       });
     }finally{await db.terminate();}
   }
+}
+
+// Firestore is authoritative. Immutable per-version snapshots use the worker's
+// existing create-only grant. A failed mirror must never repeat model work.
+import {GoogleAuth} from 'google-auth-library'
+const storageAuth=new GoogleAuth({scopes:['https://www.googleapis.com/auth/devstorage.read_write']})
+export async function uploadVersion(bucket,id,packed,request=fetch){
+  if(!/^[a-z0-9-]+$/.test(bucket)||!/^RUN-[a-f0-9-]{36}$/.test(id)||digest(packed.bytes)!==packed.sha)throw Error('Invalid backup')
+  const name='web-research/runs/'+id+'/'+packed.sha+'.json.gz'
+  const url='https://storage.googleapis.com/upload/storage/v1/b/'+bucket+'/o?uploadType=media&ifGenerationMatch=0&name='+encodeURIComponent(name)
+  const response=await request(url,{method:'POST',headers:{'Content-Type':'application/gzip'},body:packed.bytes,redirect:'error',signal:AbortSignal.timeout(25000)})
+  if(response.status===412)return {name,sha:packed.sha,existing:true}
+  if(!response.ok)throw Error('Backup upload failed')
+  const data=await response.json()
+  if(data.name!==name||!data.generation||Number(data.size)!==packed.bytes.length)throw Error('Invalid backup receipt')
+  return {name,sha:packed.sha,generation:data.generation}
+}
+async function mirror(ref,packed,bucket){
+  const token=await storageAuth.getAccessToken()
+  if(!token)throw Error('Missing storage identity')
+  const receipt=await uploadVersion(bucket,ref.id,packed,(url,opts)=>fetch(url,{...opts,headers:{...opts.headers,Authorization:'Bearer '+token}}))
+  await ref.update({backup:receipt})
+}
+export async function backfillWeb(env=process.env){
+ const db=new Firestore({projectId:env.PROJECT_ID,databaseId:env.DATABASE||'research-memory'})
+ try{
+  const runs=db.collection('generalDirectors').doc('web-research').collection('runs')
+  let count=0
+  for await(const record of runs.stream()){
+   const meta=record.data()
+   if(meta.status==='RUNNING')continue
+   if(meta.backup?.sha!==meta.sha){
+    const value=await unpack(record.ref,meta)
+    const packed=pack(value)
+    if(value.id!==record.id)throw Error('Run identity mismatch')
+    await mirror(record.ref,packed,env.DOC_BUCKET)
+   }
+   count++
+  }
+  return {count}
+ }finally{await db.terminate()}
 }

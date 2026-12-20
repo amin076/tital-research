@@ -99,6 +99,9 @@ runjob(){
 }
 publish(){
   node scripts/hosting.mjs
+  if curl -fsS --max-time 15 "https://$P-ui.web.app/__/firebase/init.json" | jq -e --arg p "$P" '.projectId==$p and (.apiKey|length>0)' >/dev/null; then
+    echo "Firebase web configuration present"
+  else echo "::warning::Register Firebase web application for email login"; fi
   local rev page delay
   rev=$(git rev-parse HEAD)
   for delay in 0 3 6 10 15 20 30 40; do
@@ -174,6 +177,8 @@ case "${1:-}" in
      rm -f "$log"
    fi
    if [[ "$failed" == 0 ]]; then
+     runjob backup-web
+     echo 'PASS web archive backup'
      api_release "$next"
      publish
    fi
