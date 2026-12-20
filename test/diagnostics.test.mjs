@@ -29,13 +29,15 @@ test('mixed extract keeps only validated exact quotes without new calls',async t
 })
 test('empty responses cannot produce research claims',async t=>{
  const r=await trial(t,()=>[])
- assert.equal(r.status,'FAILED')
+ assert.equal(r.status,'NO_EVIDENCE')
+ assert.equal(r.errorCode,undefined)
  assert.equal(r.diagnostics.skipped,2)
  assert.equal(r.diagnostics.issues.at(-1).code,'NO_EVIDENCE')
  assert.equal(r.steps.some(s=>s.role==='claims'),false)
 })
 test('no fabricated quotes survive, provider data never included',async t=>{
  const r=await trial(t,v=>[{...v,excerpt:'this quotation is fabricated'}])
+ assert.equal(r.status,'FAILED')
  assert.equal(r.diagnostics.accepted,0)
  const bad=await trial(t,()=>{throw Error('Provider HTTP 429 SECRET_SENTINEL')})
  assert.equal(bad.diagnostics.issues[0].code,'QUOTA')
@@ -45,8 +47,22 @@ test('no fabricated quotes survive, provider data never included',async t=>{
 test('old archive distinguishes skipped sources and invalid responses from unknown causes',()=>{
  const d=diagnose({status:'FAILED',meter:[{role:'extract',invalid:true,actual:10}],research:{stage:'EXTRACT',events:[{action:'SOURCE_SKIPPED'}]}})
  assert.equal(d.legacy,true)
- assert.deepEqual(d.issues.map(i=>i.code),['NO_EVIDENCE','SCHEMA'])
+ assert.deepEqual(d.issues.map(i=>i.code),['LEGACY','SCHEMA'])
  assert.equal(diagnose({status:'FAILED'}).issues[0].code,'LEGACY')
  assert.equal(classify(Error('Director lease lost')),'STORE')
  assert.equal(classify(Error('Parallel tool returned an error')),'MCP')
+})
+import {passages} from '../src/director/engine.mjs'
+test('legacy execution with three valid empty arrays is distinguished from a failed provider',()=>{
+ const run={status:'FAILED',errorCode:'PIPELINE_ERROR',research:{stage:'EXTRACT',events:[],sources:Array(3).fill({status:'APPROVED'}),evidence:[]},
+ meter:['plan','search','search','fetch','extract','fetch','extract','fetch','extract'].map(role=>({role,actual:1}))}
+ assert.equal(diagnose(run).issues[0].code,'NO_EVIDENCE')
+ run.meter.at(-1).actual=null
+ assert.equal(diagnose(run).issues[0].code,'LEGACY')
+})
+test('long document selection includes late matches without growing token window',()=>{
+ const input='intro '.repeat(11000)+'Li2AgH6 stability data'
+ const selected=passages(input,'Can Li2AgH6 become stable?')
+ assert.ok(selected.startsWith('intro ')&&selected.length<=18000)
+ assert.match(selected,/Li2AgH6 stability data/)
 })

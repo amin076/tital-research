@@ -35,16 +35,27 @@ export function observe(run,stage,error,sourceId){
  if((run.incidents?.length??0)<40)(run.incidents??=[]).push(issue)
  return issue
 }
+// Reconstruct only where the old extractor's all-or-nothing contract
+// guarantees every failed source would have emitted SOURCE_SKIPPED.
+export function legacyEmpty(run){
+ const m=run.meter??[], research=run.research
+ if(run.diagnosticVersion||run.status!=='FAILED'||run.errorCode!=='PIPELINE_ERROR'||
+    research?.stage!=='EXTRACT'||research.evidence?.length||!Array.isArray(research.events)||
+    research.events.some(e=>e.action==='SOURCE_SKIPPED')||m.some(r=>r.invalid||r.actual==null))return false
+ const n=research.sources?.filter(s=>s.status==='APPROVED').length
+ return n>0&&m.at(-1)?.role==='extract'&&m.filter(r=>r.role==='extract').length===n
+}
 export function diagnose(run){
  const meter=run.meter??[], last=meter.at(-1)?.role??'start'
  const issues=[...(run.incidents??[])]
  const skipped=(run.research?.events??[]).filter(e=>e.action==='SOURCE_SKIPPED').length
  if(run.status==='FAILED'&&!run.failure){
-   const empty=run.research?.stage==='EXTRACT'&&!run.research?.evidence?.length&&last==='extract'&&skipped>0
+   const empty=legacyEmpty(run)
    issues.push(finding(last,empty?'NO_EVIDENCE':'LEGACY'))
  }
  if(run.status==='INTERRUPTED')issues.push(finding(last,'INTERRUPTED'))
  if(run.failure)issues.push(run.failure)
+ if(run.status==='NO_EVIDENCE')issues.push(finding('extract','NO_EVIDENCE'))
  for(const m of meter){
    if(m.rejected)issues.push(finding(m.role,'SCHEMA'))
    if(m.invalid&&!issues.some(i=>i.stage===m.role&&i.code==='SCHEMA'))issues.push(finding(m.role,'SCHEMA'))

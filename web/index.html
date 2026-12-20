@@ -81,7 +81,7 @@ const diagnosticFa={
 function showDiagnostics(d,box){
  if(!d)return
  const panel=element('details','',box)
- panel.open=d.severity==='ERROR'
+ panel.open=d.severity==='ERROR'||d.issues.some(i=>i.code==='NO_EVIDENCE')
  panel.style.cssText='border-inline-start:4px solid #ad600a;padding:8px 14px;margin:14px 0;background:#fff8eb;color:#403017;overflow-wrap:anywhere'
  element('summary',t('Tital diagnostics','گزارش تشخیص تیتال')+' · '+d.severity,panel)
  if(d.at)element('small',[d.at,d.runId,d.revision].filter(Boolean).join(' · '),panel)
@@ -116,6 +116,7 @@ function showReport(r){
  const box=$('results')
  element('h2',r.question,box)
  element('small',[r.model,r.status,r.calls+' '+t('calls','فراخوانی'),r.tokens+' '+t('tokens','توکن')].join(' · '),box)
+ if(r.status==='NO_EVIDENCE')element('p',t('No relevant evidence found. No claims generated. Try broader search terms.','شاهد مرتبط پیدا نشد. ادعایی تولید نشد. دامنهٔ جست‌وجو را گسترده‌تر کنید.'),box)
  if(r.errorCode)element('p',r.errorCode+' · '+r.steps?.at(-1)?.role,box)
  showDiagnostics(r.diagnostics,box)
  if(r.pattern)render([t('Pattern','الگو'),r.pattern.pattern,null,r.pattern.confounder])

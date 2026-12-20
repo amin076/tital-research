@@ -6,6 +6,22 @@ import * as core from '../core.mjs';
 import {isIP} from 'node:net';
 import {DAY,id,iso,norm,textField,event,validateState,selectTask,priority,chooseStrategy,addGap} from './model.mjs';
 
+// Keep the opening context and sample verbatim passages from the entire paper.
+// Space-separated windows are individually checked against the full snapshot.
+export function passages(content,query){
+ if(content.length<=18000)return content;
+ const terms=[...new Set(query.toLowerCase().match(/[\p{L}\p{N}]{3,}/gu)??[])]
+   .filter(x=>!['the','and','are','can','for','what','how','with','from','that','this'].includes(x)).slice(0,40);
+ const windows=[];
+ for(let i=0;i<content.length;i+=2900){
+   const text=content.slice(i,i+2900),lower=text.toLowerCase();
+   const score=terms.reduce((n,t)=>n+(lower.includes(t)?(/\d/.test(t)?6:1):0),0);
+   windows.push({i,text,score});
+ }
+ const first=windows.shift();
+ const best=windows.sort((a,b)=>b.score-a.score).slice(0,5).sort((a,b)=>a.i-b.i);
+ return [first,...best].map(w=>w.text).join('\n[passage boundary]\n');
+}
 const POLICY_ACTOR='director-policy-v1 (automated; not human)';
 const supported='SUPPORTED';
 const verdicts=new Set(['SUPPORTED','CONTRADICTED','MIXED','INSUFFICIENT']);
@@ -152,7 +168,7 @@ async function execute(s,company,gap,run,adapter,save,clock) {
     if(usage.calls>=s.policy.dailyCalls)throw new BudgetError('daily');
     if(run.calls>=s.policy.callsPerTask)throw new BudgetError('task');
     if(general){
-      const payload=method==='extract'?[args[0],{...args[1],content:args[1].content.slice(0,18000)}]:args;
+      const payload=method==='extract'?[args[0],{...args[1],content:passages(args[1].content,gap.question)}]:args;
       return metered(s,run,usage,adapter,save,method,payload,context,BudgetError);
     }
     // Reserve the call durably before invoking any provider. Failed calls count.
@@ -300,6 +316,15 @@ export async function tick(s,adapter,checkpoint,{clock=Date.now}={}) {
     try {await execute(s,company,gap,run,adapter,save,clock);}
     catch(error){
       if(error instanceof PersistenceError)throw error;
+      // An empty but valid set of responses is a research outcome. Never
+      // turn a failed fetch, rejected quote or budget error into a success.
+      if(s.domain==='GENERAL'&&error.message==='No grounded evidence'&&
+         run.incidents?.length&&run.incidents.every(i=>i.code==='EMPTY')){
+        run.status='NO_EVIDENCE';run.finishedAt=iso(clock());
+        gap.dueAt=iso(clock()+s.policy.unresolvedDays*DAY);
+        event(s,'NO_EVIDENCE',{runId:run.id,gapId:gap.id},clock());
+        await save(s);notify(diagnose(run));ran.push(run.id);continue;
+      }
       // Do not persist raw provider errors, which can contain credentials or content.
       run.failure=finding(run.activeStage??'start',classify(error));
       run.status=error instanceof BudgetError?'BUDGET_DEFERRED':'FAILED';run.errorCode=error instanceof BudgetError?`BUDGET_${error.scope.toUpperCase()}`:'PIPELINE_ERROR';run.finishedAt=iso(clock());
