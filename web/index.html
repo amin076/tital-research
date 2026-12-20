@@ -34,6 +34,28 @@ body:not(.admin) #conditions,body:not(.admin) #roundLabel,body:not(.admin) #roun
 .sharing{padding:15px;background:#edf4f1;border-radius:14px}
 .sharing input{border:1px solid #ccdcd8;border-radius:10px;background:#fff;width:100%;padding:8px}
 .sharing button{color:#06685b;font-weight:600}
+.kt{background:#102d32;color:#e3f7f4;border-radius:20px;margin:20px 0;overflow:hidden;text-align:start;line-height:1.5}
+.kt .top{padding:18px 20px 0;font-weight:650}
+.kt .map{overflow:auto;max-height:420px;padding:22px;background:radial-gradient(#ffffff16 1px,transparent 1px) 0 0/16px 16px}
+.kt .row{display:flex;align-items:center;position:relative;width:max-content;padding-block:7px}
+.kt .kids{padding-inline-start:36px}
+.kt .kids>.row:before,.kt .kids>.row:after{content:"";position:absolute;inset-inline-start:-18px;border-inline-start:1px solid #699895;height:50%}
+.kt .kids>.row:before{top:0;width:18px;border-bottom:1px solid #699895}
+.kt .kids>.row:after{bottom:0}
+.kt .kids>.row:first-child:before{border-inline-start:0}
+.kt .kids>.row:last-child:after{display:none}
+.kt .node{position:relative;background:#1a4046;border:1px solid #568083;color:white;border-radius:12px;width:164px;padding:10px;text-align:start;font:13px/1.5 system-ui}
+.kt .node:has(+.kids):after{content:"";position:absolute;top:50%;inset-inline-end:-19px;width:18px;border-top:1px solid #699895}
+.kt .node[aria-pressed=true]{border-color:#7bf1cb;background:#215453;box-shadow:0 0 0 3px #80ffdc22}
+.kt .node span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.kt .node b{color:#b5d7dc;font-size:12px}
+.kt .node b:before{display:inline-block;content:"";width:8px;height:8px;border-radius:50%;background:currentColor;margin-inline-end:8px}
+.kt .ready b{color:#79ffd3}
+@media(prefers-reduced-motion:no-preference){.kt .ready b:before{animation:glow 1.9s infinite alternate}}
+@keyframes glow{to{box-shadow:0 0 12px 4px #65ffd7aa}}
+.kt .info{background:#e7f4ef;color:#123937;padding:16px 20px;overflow-wrap:anywhere}
+.kt .info div{margin-block:6px;font-size:14px}
+.kt .info button{background:#096858;color:white;border-radius:20px;padding:9px 14px;margin:6px 4px}
 </style>
 <header><button class="brand" id="home"><svg viewBox="0 0 32 32" fill="#08796b"><path d="M2 5Q2 2 5 2H30L24 9H2ZM13 12H21V26L13 31ZM2 12H10L2 21Z"/></svg>Tital</button><div><a hidden id="memoryLink" href="#memory"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 5h8l2 3h10v12H2zM2 11h20"/></svg><span id="memoryLabel"></span></a><button id="recent">History</button><button id="lang">فارسی</button></div></header>
 <main><h1>Tital</h1>
@@ -159,9 +181,65 @@ function failed(e){
  else if(!['401','AUTH','409'].includes(e.message))showDiagnostics({severity:'ERROR',issues:[{stage:'browser',code:/^\d{3}$/.test(e.message)?e.message:'NO_RESPONSE',advice:t('Check connectivity and archive status before resubmitting.','پیش از اجرای دوباره، ارتباط و بایگانی را بررسی کنید.')}]},$('results'))
  $('status').textContent=['AUTH','401'].includes(e.message)?t('Sign in with your verified email.','با ایمیل تأییدشده وارد شوید.'):e.message==='409'?t('A cycle is running. Check the archive.','یک دور پژوهش در حال اجراست. بایگانی را بررسی کنید.'):t('Research service unavailable. Check the archive before retrying.','ارتباط با سرویس پژوهش برقرار نشد. پیش از تکرار بایگانی را بررسی کنید.')
 }
-function showReport(r){
+async function continueTree(g){
+ if(role!=='admin'||!confirm(t('Run one research cycle using model credits?','یک دور پژوهش با مصرف اعتبار مدل اجرا شود؟')+'\n'+g.question))return
+ reset();const id=seq;request=new AbortController()
+ document.body.classList.add('active');$('fresh').hidden=false
+ $('status').textContent=t('Researching… ','در حال پژوهش… ')+g.question
+ try{
+  const {reports}=await api('research',{gapId:g.id,question:g.question,cycles:1},request.signal)
+  if(id!==seq)return
+  $('status').textContent=reports.length?'':t('No eligible task or budget.','کار قابل اجرا یا بودجه موجود نیست.')
+  reports.forEach(showReport)
+ }catch(e){if(id===seq)failed(e)}
+}
+function knowledgeTree(r,box){
+ const panel=element('section','',box);panel.className='kt';panel.dir=fa?'rtl':'ltr'
+ const nodes=r.tree,owners=new Map(),buttons=new Map()
+ for(const g of nodes)for(const id of g.runIds)owners.set(id,g)
+ const children=g=>nodes.filter(x=>x.parentRunId&&owners.get(x.parentRunId)===g)
+ const title=element('div',t('Knowledge tree','درخت دانش')+' · '+nodes.filter(g=>g.ready).length+t(' open questions',' پرسش باز'),panel);title.className='top'
+ const map=element('div','',panel);map.className='map';map.dir=panel.dir
+ const info=element('div','',panel);info.className='info';info.dir=panel.dir;info.setAttribute('aria-live','polite')
+ function select(g){
+  for(const [x,b] of buttons)b.setAttribute('aria-pressed',String(x===g))
+  info.replaceChildren()
+  element('strong',g.question,info)
+  const h=g.hypothesis
+  if(h)for(const [label,value] of [[t('Hypothesis','فرضیه'),h.statement],[t('Prediction','پیش‌بینی'),h.prediction],[t('Falsifier','شرط رد'),h.falsifier],[t('Assessment','ارزیابی'),h.status]])element('div',label+' — '+value,info)
+  else if(g.parentRunId)element('div',g.reason,info)
+  if(g.ready)element('button',t('Continue here · 1 cycle','ادامه از اینجا · یک دور'),info).onclick=()=>continueTree(g)
+  else if(!g.runIds.length)element('div',g.status,info)
+  g.runIds.forEach((id,i)=>{
+   if(id===r.id){
+    element('div',t('Current report','گزارش فعلی')+' · '+r.status,info)
+    for(const h of [r.comparison?.primary,r.comparison?.rival])if(h)element('div',t('Hypothesis','فرضیه')+' — '+h.statement,info)
+    if(r.comparison?.test)element('div',t('Test','آزمون')+' — '+r.comparison.test,info)
+   }else element('button',t('Open report ','نمایش گزارش ')+(i+1),info).onclick=()=>openRun(id)
+  })
+ }
+ function draw(g,parent,path){
+  if(buttons.has(g))return
+  const row=element('div','',parent);row.className='row';row.dir=panel.dir
+  const b=element('button','',row);buttons.set(g,b);b.className='node'+(g.ready?' ready':'');b.dir=panel.dir
+  element('b',path+' · '+(g.ready?t('Open','باز'):g.runIds.includes(r.id)?t('Current','فعلی'):g.runIds.length?t('Report','گزارش'):g.status),b)
+  element('span',g.hypothesis?.statement||g.question,b);b.title=g.question;b.onclick=()=>select(g)
+  const next=children(g)
+  if(next.length){
+   const group=element('div','',row);group.className='kids';group.dir=panel.dir
+   next.forEach((x,i)=>draw(x,group,path+'.'+(i+1)))
+  }
+ }
+ nodes.filter(g=>!owners.has(g.parentRunId)).forEach((g,i)=>draw(g,map,String(i+1)))
+ const current=owners.get(r.id)||nodes[0];select(current)
+ const b=buttons.get(current)
+ if(b){const a=b.getBoundingClientRect(),m=map.getBoundingClientRect()
+ map.scrollBy(a.left-m.left+(a.width-m.width)/2,a.top-m.top+(a.height-m.height)/2)}
+}
+function showReport(r,index=0){
  const box=$('results')
  element('h2',r.question,box)
+ if(!index&&role==='admin'&&r.tree?.length)knowledgeTree(r,box)
  element('small',role==='admin'?[r.model,r.status,r.calls+' '+t('calls','فراخوانی'),r.tokens+' '+t('tokens','توکن')].join(' · '):t('Shared report · Read only','گزارش اشتراکی · فقط مشاهده'),box)
  if(role==='admin'&&r.id)sharing(box,r.id)
  if(r.status==='NO_EVIDENCE')element('p',t('No relevant evidence found. No claims generated. Try broader search terms.','شاهد مرتبط پیدا نشد. ادعایی تولید نشد. دامنهٔ جست‌وجو را گسترده‌تر کنید.'),box)
