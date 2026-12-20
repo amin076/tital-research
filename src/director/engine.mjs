@@ -285,7 +285,7 @@ async function execute(s,company,gap,run,adapter,save,clock) {
   run.status='AWAITING_HUMAN_REVIEW';run.finishedAt=iso(now);event(s,'TASK_RESEARCHED',{runId:run.id,gapId:gap.id,status:gap.status},now);
   await save(s);
 }
-export async function tick(s,adapter,checkpoint,{clock=Date.now}={}) {
+export async function tick(s,adapter,checkpoint,{clock=Date.now,onlyGapId}={}) {
   validateState(s);if(s.paused)return {reason:'PAUSED',runs:[]};
   if((s.domain==='GENERAL')!==(adapter?.domain==='GENERAL'))throw Error('Research domain mismatch');
   if(!adapter||adapter.mode!==s.mode)throw new Error('Explicit matching adapter mode required');
@@ -299,7 +299,7 @@ export async function tick(s,adapter,checkpoint,{clock=Date.now}={}) {
     if(company)company.strategies[run.strategy].failures++;
     notify(diagnose(run));event(s,'TASK_INTERRUPTED',{runId:run.id},clock());await save(s);
   }
-  const ran=[],excluded=new Set();let reason='TICK_LIMIT';
+  const ran=[],excluded=new Set(onlyGapId?s.companies.flatMap(c=>c.gaps.filter(g=>g.id!==onlyGapId).map(g=>g.id)):[]);let reason='TICK_LIMIT';
   for(let n=0;n<s.policy.tasksPerTick;n++){
     const now=clock();
     if((s.usage[day(now)]?.calls??0)>=s.policy.dailyCalls){reason='DAILY_BUDGET';break;}
