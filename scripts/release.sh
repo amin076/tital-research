@@ -177,6 +177,7 @@ case "${1:-}" in
      rm -f "$log"
    fi
    if [[ "$failed" == 0 ]]; then
+     node scripts/email-auth.mjs || echo "::warning::Check Firebase email authentication in console"
      runjob backup-web
      echo 'PASS web archive backup'
      api_release "$next"

@@ -1,6 +1,8 @@
 import {classify,finding,notify,diagnose} from './diagnostics.mjs'
 import {createServer} from 'node:http'
-import {createHash,timingSafeEqual} from 'node:crypto'
+import {createHash} from 'node:crypto'
+import {Firestore} from '@google-cloud/firestore'
+import {createRemoteJWKSet,jwtVerify} from 'jose'
 import {pathToFileURL} from 'node:url'
 import {z} from 'zod'
 import {StreamableHTTPServerTransport} from '@modelcontextprotocol/sdk/server/streamableHttp.js'
@@ -13,8 +15,39 @@ import {humanReview,status} from './engine.mjs'
 const origins=new Set(['https://tital-research-234612f6c9-ui.web.app','https://tital-research-234612f6c9-ui.firebaseapp.com'])
 const runId=z.string().regex(/^RUN-[a-f0-9-]{36}$/)
 const review=z.strictObject({runId,claimId:z.string().regex(/^CL-[a-f0-9-]{36}$/),decision:z.enum(['APPROVE','REJECT']),reason:z.string().trim().min(1).max(400)})
-export function api({path,adapter,digest}){
- if(!/^[0-9a-f]{64}$/.test(digest??'')||!path||!adapter)throw Error('Missing private API configuration')
+const project='tital-research-234612f6c9'
+const keys=createRemoteJWKSet(new URL('https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com'))
+const emailKey=email=>createHash('sha256').update(email.trim().toLowerCase()).digest('hex')
+const adminKey='b21a760a43ec69e83027b47e8c7883697e001a0a4a2073e803e56a61f824e369'
+export async function firebaseIdentity(token,keySet=keys){
+ const {payload:c}=await jwtVerify(token,keySet,{
+  issuer:'https://securetoken.google.com/'+project,audience:project,algorithms:['RS256'],
+  requiredClaims:['exp','iat','auth_time','sub','email','email_verified'],maxTokenAge:'1h'
+ })
+ if(c.aud!==project||!c.sub||c.sub.length>128||!Number.isInteger(c.auth_time)||c.auth_time>c.iat||
+    c.firebase?.tenant||c.firebase?.sign_in_provider!=='password'||c.email_verified!==true||
+    typeof c.email!=='string'||!c.email.trim())throw Error('Invalid identity')
+ const key=emailKey(c.email)
+ return {uid:c.sub,key,admin:key===adminKey}
+}
+function permissions(){
+ const db=new Firestore({projectId:project,databaseId:process.env.DATABASE||'research-memory'})
+ const grants=db.collection('webReportGrants')
+ const ref=(id,key)=>grants.doc(id+'_'+key)
+ return {
+  async list(key){return (await grants.where('key','==',key).get()).docs.map(d=>d.data().runId)},
+  async has(id,key){return (await ref(id,key).get()).exists},
+  async update(id,email,allow){
+   const key=emailKey(email)
+   if(allow)await ref(id,key).set({runId:id,key,email,created:new Date()})
+   else await ref(id,key).delete()
+  },
+  async viewers(id){return (await grants.where('runId','==',id).get()).docs.map(d=>d.data().email)}
+ }
+}
+const share=z.strictObject({runId,email:z.string().trim().toLowerCase().max(254).email(),allow:z.boolean()})
+export function api({path,adapter,authenticate=firebaseIdentity,grants}){
+ if(!path||!adapter)throw Error('Missing private API configuration')
  let busy=false,progress=null
  async function launch(input){
   if(busy)throw Error('Busy')
@@ -67,12 +100,28 @@ export function api({path,adapter,digest}){
   res.writeHead(204,{'Access-Control-Allow-Methods':'POST','Access-Control-Allow-Headers':'authorization,content-type,mcp-protocol-version,mcp-session-id'});return res.end()
  }
  if(req.method==='GET'&&req.url==='/health')return send(200,{service:'tital',version:1})
- const key=/^Bearer ([a-f0-9]{64})$/.exec(req.headers.authorization??'')?.[1]
- if(!key||!timingSafeEqual(createHash('sha256').update(key).digest(),Buffer.from(digest,'hex')))return send(401,{error:'AUTH'})
+ const token=/^Bearer (\S{1,8192})$/.exec(req.headers.authorization??'')?.[1]
+ if(!token)return send(401,{error:'AUTH'})
+ let user
+ try{user=await authenticate(token)}catch{return send(401,{error:'AUTH'})}
+ if(!user?.uid||!user.key)return send(401,{error:'AUTH'})
+ if(!user.admin&&!['/api/me','/api/status','/api/run'].includes(req.url))return send(403,{error:'FORBIDDEN'})
  if(req.method!=='POST'||req.headers['content-type']?.split(';')[0]!=='application/json')return send(405,{error:'POST_JSON'})
  try{
   let raw='';req.setEncoding('utf8');for await(const chunk of req){raw+=chunk;if(raw.length>16384)return send(413,{error:'SIZE'})}
   const data=JSON.parse(raw)
+  if(req.url==='/api/me')return send(200,{role:user.admin?'admin':'guest'})
+  if(req.url==='/api/grants'||req.url==='/api/share'){
+   const change=req.url==='/api/share'
+   const parsed=(change?share:z.strictObject({runId})).safeParse(data)
+   if(!parsed.success)return send(400,{error:'INPUT'})
+   const {runId:id,email,allow}=parsed.data
+   if(change){
+    if(allow)await actions.research_run[1]({runId:id})
+    await grants.update(id,email,allow)
+   }
+   return send(200,{viewers:await grants.viewers(id)})
+  }
   if(req.url==='/mcp'){
    const server=new McpServer({name:'tital-research',version:'1.1.0'})
    for(const [name,[schema,fn,description]] of Object.entries(actions)){
@@ -90,8 +139,20 @@ export function api({path,adapter,digest}){
   const parsed=a[0].safeParse(data)
   if(!parsed.success)return send(400,{error:'INPUT'})
   if(busy&&req.url!=='/api/status')return send(409,{error:'BUSY'})
+  if(!user.admin){
+   if(req.url==='/api/status'){
+    const ids=new Set(await grants.list(user.key))
+    if(!ids.size||busy)return send(200,{history:[],busy})
+    const {history}=await actions.research_status[1]()
+    return send(200,{history:(history??[]).filter(r=>ids.has(r.id)).map(({id,question})=>({id,question}))})
+   }
+   if(!await grants.has(parsed.data.runId,user.key))return send(403,{error:'FORBIDDEN'})
+   const {id,question,status,findings,pattern,comparison,sources}=await a[1](parsed.data)
+   return send(200,{id,question,status,findings,pattern,comparison,sources})
+  }
   send(200,await a[1](parsed.data))
  }catch(e){
+  if(!user.admin)return send(503,{error:'REQUEST_FAILED'})
   const stage=['/api/research','/api/diagnostics','/api/review','/api/status','/api/run','/mcp'].includes(req.url)?req.url:'api'
   send(e instanceof SyntaxError?400:e?.errcode===5?409:503,{error:'REQUEST_FAILED',diagnostics:incident(stage,e)})
  }
@@ -100,5 +161,5 @@ export function api({path,adapter,digest}){
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
  process.env.TITAL_PRODUCTION='1'
  const adapter=generalAdapter({...process.env,TITAL_SEARCH_TRANSPORT:'mcp',TITAL_PUBLIC_SEARCH:'1'})
- api({path:'firestore:web-research',adapter,digest:process.env.TITAL_ACCESS_SHA256}).listen(Number(process.env.PORT??8080),'0.0.0.0')
+ api({path:'firestore:web-research',adapter,grants:permissions()}).listen(Number(process.env.PORT??8080),'0.0.0.0')
 }

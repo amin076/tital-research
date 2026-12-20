@@ -13,7 +13,7 @@ header>div{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:cent
 #memoryLink:hover,#saved:hover{background:#075749!important;text-decoration:none}
 #memoryLink svg{width:17px;height:17px}
 .memory main{margin-top:4vh}
-.memory h1,.memory form,.memory nav,.memory #conditions,.memory #rounds,.memory #roundLabel,.memory #notice,.unlocked #access,.unlocked #accessLabel{display:none}
+.memory h1,.memory form[role=search],.memory nav,.memory #conditions,.memory #rounds,.memory #roundLabel,.memory #notice{display:none}
 #memoryHead h2{font-size:29px;margin:14px 0 4px}
 #memoryHead p{color:#486361}
 #returnSearch{color:#096f61;padding-inline:0}
@@ -24,6 +24,16 @@ header>div{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:cent
 .record small{display:block;color:#096f61;margin-bottom:5px}
 #results h2{overflow-wrap:anywhere}
 @media(max-width:540px){header{flex-wrap:wrap;gap:6px}header>div{font-size:13px;gap:2px}#memoryLink{padding:7px 9px}.memory main{margin-top:12px}}
+#login{display:grid;gap:10px;border-radius:18px;box-shadow:none;padding:20px;max-width:450px;margin:12px auto;width:100%}
+#login button:not([type=submit]){background:transparent;color:#086c60;padding:6px}
+#login div{justify-content:space-between}
+#login input:focus,.sharing input:focus{outline:2px solid #08796b}
+#session{justify-content:space-between;overflow-wrap:anywhere}
+#session span{min-width:0}
+body:not(.admin) #conditions,body:not(.admin) #roundLabel,body:not(.admin) #rounds,body:not(.admin) #notice{display:none}
+.sharing{padding:15px;background:#edf4f1;border-radius:14px}
+.sharing input{border:1px solid #ccdcd8;border-radius:10px;background:#fff;width:100%;padding:8px}
+.sharing button{color:#06685b;font-weight:600}
 </style>
 <header><button class="brand" id="home"><svg viewBox="0 0 32 32" fill="#08796b"><path d="M2 5Q2 2 5 2H30L24 9H2ZM13 12H21V26L13 31ZM2 12H10L2 21Z"/></svg>Tital</button><div><a hidden id="memoryLink" href="#memory"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 5h8l2 3h10v12H2zM2 11h20"/></svg><span id="memoryLabel"></span></a><button id="recent">History</button><button id="lang">فارسی</button></div></header>
 <main><h1>Tital</h1>
@@ -32,10 +42,17 @@ header>div{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:cent
 <nav><select id="mode"><option value="all">All sources</option><option value="wiki">Wikipedia</option><option value="papers">Research papers</option><option value="deep" hidden>Tital Research</option></select><button id="fresh" hidden>New search</button></nav>
 <section hidden id="memoryHead"><button id="returnSearch"></button><h2 id="memoryTitle"></h2><p id="memoryHint"></p></section>
 <section hidden id="controls">
-<label hidden id="accessLabel" for="access"></label>
-<input id="access" type="password" autocomplete="off" maxlength="64" dir="ltr">
+<form id="login">
+<label for="email" id="emailLabel"></label>
+<input type="email" dir="ltr" id="email" autocomplete="username" required>
+<label for="password" id="passwordLabel"></label>
+<input type="password" dir="ltr" id="password" minlength="6" autocomplete="current-password" required>
+<button type="submit" id="signin"></button>
+<div><button type="button" id="register"></button><button type="button" id="recover"></button></div>
+<small id="authMsg" role="status"></small></form>
+<div hidden id="session"><span id="identity"></span><button id="lock"></button></div>
 <input id="conditions" maxlength="500" dir="auto">
-<div><label for="rounds" id="roundLabel"></label><select id="rounds"><option>1</option><option>2</option><option>3</option></select><button id="saved"></button><button id="lock"></button></div>
+<div><label for="rounds" id="roundLabel"></label><select id="rounds"><option>1</option><option>2</option><option>3</option></select><button id="saved" hidden></button></div>
 <small id="notice"></small></section><div id="status"  role="status"></div><section id="results"></section></main>
 <footer><span>Tital Research</span><button id="privacy">Search &amp; privacy</button></footer>
 <dialog><button id="close" style="float:inline-end">✕</button><h2 id="heading"></h2><div id="list"></div><button id="clear">Clear history</button></dialog>
@@ -60,20 +77,24 @@ function privateLabels(){
  $('memoryLabel').textContent=t('Research memory','حافظهٔ پژوهش')
  $('memoryTitle').textContent=t('Research memory','حافظهٔ پژوهش')
  $('returnSearch').textContent=t('← Back to search','بازگشت به جست‌وجو ←')
- $('accessLabel').textContent=t('Operator access code','کد دسترسی مسئول پژوهش')
+ $('emailLabel').textContent=t('Email','ایمیل')
+ $('passwordLabel').textContent=t('Password','رمز عبور')
+ $('signin').textContent=t('Sign in','ورود')
+ $('register').textContent=t('Create account','ساخت حساب')
+ $('recover').textContent=t('Reset password','بازیابی رمز عبور')
  $('recent').textContent=t('Local history','سابقهٔ محلی')
  $('roundLabel').textContent=t('Maximum cycles','حداکثر دور پژوهش')
- $('access').placeholder=t('Operator access code','کد دسترسی مسئول پژوهش')
+
  $('conditions').placeholder=t('Optional scope, dates or fixed conditions','دامنه، زمان یا شرایط ثابت پژوهش (اختیاری)')
- for(const id of ['access','conditions'])$(id).ariaLabel=$(id).placeholder
+ for(const id of ['conditions'])$(id).ariaLabel=$(id).placeholder
  $('saved').textContent=t('Research archive','بایگانی پژوهش')
- $('lock').textContent=t('Lock','قفل کردن')
+ $('lock').textContent=t('Sign out','خروج از حساب')
  $('notice').textContent=t('Public questions only. Research uses model credits and stores evidence in Firestore. Closing this tab does not stop a running cycle.','فقط پرسش‌های عمومی وارد کنید. پژوهش از اعتبار مدل استفاده می‌کند و شواهد در پایگاه ابری ذخیره می‌شوند. بستن صفحه اجرای جاری را متوقف نمی‌کند.')
 }
 privateLabels()
 async function api(action,body,signal){
- const code=$('access').value.trim()
- if(!/^[a-f0-9]{64}$/.test(code))throw Error('AUTH')
+ if(!auth?.currentUser)throw Error('AUTH')
+ const code=await auth.currentUser.getIdToken()
  const r=await fetch(endpoint+'/api/'+action,{method:'POST',headers:{Authorization:'Bearer '+code,'Content-Type':'application/json'},redirect:'error',credentials:'omit',body:JSON.stringify(body),signal})
  if(!r.ok){
   const detail=await r.json().catch(()=>null)
@@ -135,12 +156,13 @@ for(const type of ['error','unhandledrejection'])window.addEventListener(type,()
 function failed(e){
  if(e.diagnostics)showDiagnostics(e.diagnostics,$('results'))
  else if(!['401','AUTH','409'].includes(e.message))showDiagnostics({severity:'ERROR',issues:[{stage:'browser',code:/^\d{3}$/.test(e.message)?e.message:'NO_RESPONSE',advice:t('Check connectivity and archive status before resubmitting.','پیش از اجرای دوباره، ارتباط و بایگانی را بررسی کنید.')}]},$('results'))
- $('status').textContent=['AUTH','401'].includes(e.message)?t('Enter a valid operator code.','کد دسترسی معتبر وارد کنید.'):e.message==='409'?t('A cycle is running. Check the archive.','یک دور پژوهش در حال اجراست. بایگانی را بررسی کنید.'):t('Research service unavailable. Check the archive before retrying.','ارتباط با سرویس پژوهش برقرار نشد. پیش از تکرار بایگانی را بررسی کنید.')
+ $('status').textContent=['AUTH','401'].includes(e.message)?t('Sign in with your verified email.','با ایمیل تأییدشده وارد شوید.'):e.message==='409'?t('A cycle is running. Check the archive.','یک دور پژوهش در حال اجراست. بایگانی را بررسی کنید.'):t('Research service unavailable. Check the archive before retrying.','ارتباط با سرویس پژوهش برقرار نشد. پیش از تکرار بایگانی را بررسی کنید.')
 }
 function showReport(r){
  const box=$('results')
  element('h2',r.question,box)
- element('small',[r.model,r.status,r.calls+' '+t('calls','فراخوانی'),r.tokens+' '+t('tokens','توکن')].join(' · '),box)
+ element('small',role==='admin'?[r.model,r.status,r.calls+' '+t('calls','فراخوانی'),r.tokens+' '+t('tokens','توکن')].join(' · '):t('Shared report · Read only','گزارش اشتراکی · فقط مشاهده'),box)
+ if(role==='admin'&&r.id)sharing(box,r.id)
  if(r.status==='NO_EVIDENCE')element('p',t('No relevant evidence found. No claims generated. Try broader search terms.','شاهد مرتبط پیدا نشد. ادعایی تولید نشد. دامنهٔ جست‌وجو را گسترده‌تر کنید.'),box)
  if(r.errorCode)element('p',r.errorCode+' · '+r.steps?.at(-1)?.role,box)
  showDiagnostics(r.diagnostics,box)
@@ -159,7 +181,7 @@ function showReport(r){
  for(const a of f.citations){
  const d=element('details','',card);element('summary',a.role+' · '+a.publishDate,d);element('p',a.excerpt,d);link(d,a.url,a.url)
  }
- if(f.humanStatus==='PENDING')for(const decision of ['APPROVE','REJECT']){
+ if(role==='admin'&&f.humanStatus==='PENDING')for(const decision of ['APPROVE','REJECT']){
  const button=element('button',decision==='APPROVE'?t('Approve','تأیید'):t('Reject','رد'),card)
  button.onclick=async()=>{const reason=prompt(t('Review reason','دلیل داوری'));if(!reason?.trim())return
  try{await api('review',{decision,reason,claimId:f.claimId,runId:r.id});await openRun(r.id)}catch(e){failed(e)}}
@@ -179,26 +201,117 @@ function isMemory(){return cloud&&['#memory','#memory-fa'].includes(location.has
 function archiveMode(on){
  document.body.classList.toggle('memory',on)
  document.body.classList.remove('unlocked')
- $('memoryHead').hidden=$('accessLabel').hidden=!on
+ $('memoryHead').hidden=!on
  $('controls').hidden=!on&&!(mode.value==='deep'&&cloud)
  $('saved').textContent=on?t('Open archive','نمایش بایگانی'):t('Research archive','بایگانی پژوهش')
- $('memoryHint').textContent=t('Enter your operator code to view saved questions, evidence and diagnostics. Opening the archive uses no model credits.','برای دیدن پرسش‌های ذخیره‌شده، شواهد و گزارش خطاها کد دسترسی را وارد کنید. مشاهدهٔ بایگانی اعتبار مدل مصرف نمی‌کند.')
+ $('memoryHint').textContent=role==='guest'?t('Only reports shared with you are visible.','فقط گزارش‌هایی که مدیر با شما به اشتراک گذاشته نمایش داده می‌شوند.'):t('Sign in to see saved research. Viewing a report does not use model credits.','برای دیدن پژوهش‌های ذخیره‌شده وارد شوید. مشاهدهٔ گزارش اعتبار مدل مصرف نمی‌کند.')
 }
-function route(){
- reset()
- archiveMode(isMemory())
- if(isMemory()){
-  if($('access').value.trim())loadArchive()
-  else $('access').focus()
+let auth,sdk,role='',ready,epoch=0
+const authMessage=(en,faText)=>{$('authMsg').textContent=t(en,faText)}
+function authError(e){
+ const messages={
+ 'auth/invalid-credential':['Check your email and password.','ایمیل و رمز عبور را بررسی کنید.'],
+ 'auth/email-already-in-use':['Sign in or reset your password.','وارد شوید یا رمز عبور را بازیابی کنید.'],
+ 'auth/weak-password':['Choose a stronger password.','رمز قوی‌تری انتخاب کنید.'],
+ 'auth/too-many-requests':['Please try later.','کمی بعد دوباره تلاش کنید.'],
+ 'auth/operation-not-allowed':['Email sign-in is disabled in Firebase.','ورود ایمیلی در فایربیس فعال نشده است.'],
+ 'auth/configuration-not-found':['Firebase Authentication setup is incomplete.','تنظیمات احراز هویت فایربیس کامل نیست.'],
+ 'config':['Firebase web configuration is missing.','پیکربندی وب فایربیس در دسترس نیست.']
  }
+ authMessage(...(messages[e.code]||['Unable to sign in. Check your connection and account.','ورود انجام نشد. ارتباط و حساب خود را بررسی کنید.']))
 }
-$('lock').onclick=()=>{$('access').value='';$('conditions').value='';q.value='';route()}
-$('access').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('saved').click()}}
+function initAuth(){
+ return ready??=(async()=>{
+  const response=await fetch('/__/firebase/init.json',{cache:'no-store'})
+  const config=await response.json().catch(()=>null)
+  if(!response.ok||!config?.apiKey||config.projectId!=='tital-research-234612f6c9')throw {code:'config'}
+  const base='https://www.gstatic.com/firebasejs/11.10.0/'
+  const {initializeApp}=await import(base+'firebase-app.js')
+  sdk=await import(base+'firebase-auth.js')
+  auth=sdk.initializeAuth(initializeApp(config),{persistence:sdk.browserSessionPersistence})
+  await auth.authStateReady()
+ })().catch(e=>{ready=null;throw e})
+}
+function displaySession(){
+ $('login').hidden=!!role
+ $('session').hidden=$('saved').hidden=!role
+ document.body.classList.toggle('admin',role==='admin')
+ $('identity').textContent=role?(role==='admin'?t('Admin','مدیر'):t('Guest','مهمان'))+' · '+auth.currentUser.email:''
+}
+async function restore(){
+ const n=++epoch
+ try{
+  await initAuth()
+  if(n!==epoch||!auth.currentUser?.emailVerified)return
+  const me=await api('me',{})
+  if(n!==epoch)return
+  role=me.role;displaySession()
+  if(isMemory())await loadArchive()
+  else if(role==='guest'&&mode.value==='deep')location.hash='memory'
+ }catch(e){if(n===epoch){role='';displaySession();authError(e)}}
+}
+async function login(action){
+ if(!$('email').reportValidity()||action!=='reset'&&!$('password').reportValidity())return
+ const email=$('email').value.trim(),password=$('password').value
+ for(const b of $('login').querySelectorAll('button'))b.disabled=true
+ try{
+  authMessage('Please wait…','لطفاً صبر کنید…')
+  await initAuth()
+  auth.languageCode=fa?'fa':'en'
+  if(action==='reset'){
+   await sdk.sendPasswordResetEmail(auth,email)
+   return authMessage('If registered, check your email for a reset link.','اگر حساب دارید، پیوند بازیابی را در ایمیل بررسی کنید.')
+  }
+  const op=action==='create'?sdk.createUserWithEmailAndPassword:sdk.signInWithEmailAndPassword
+  const {user}=await op(auth,email,password)
+  if(!user.emailVerified){
+   try{await sdk.sendEmailVerification(user)}finally{await sdk.signOut(auth)}
+   return authMessage('Check your email, verify it and sign in again.','پیوند تأیید ایمیل را باز کنید و سپس دوباره وارد شوید.')
+  }
+  authMessage('','')
+  await restore()
+ }catch(e){authError(e)}
+ finally{$('password').value='';for(const b of $('login').querySelectorAll('button'))b.disabled=false}
+}
+$('login').onsubmit=e=>{e.preventDefault();login('login')}
+$('register').onclick=()=>login('create')
+$('recover').onclick=()=>login('reset')
+function route(){
+ reset();archiveMode(isMemory());displaySession()
+ if(isMemory()||mode.value==='deep'&&cloud)restore()
+}
+$('lock').onclick=async()=>{
+ ++epoch;reset();role='';displaySession()
+ $('conditions').value='';q.value='';$('email').value='';$('password').value=''
+ await sdk.signOut(auth);route()
+}
+function sharing(box,runId){
+ const panel=element('details','',box);panel.className='sharing'
+ element('summary',t('Manage report access','مدیریت دسترسی گزارش'),panel)
+ const email=element('input','',panel);email.type='email';email.dir='ltr';email.required=true
+ email.placeholder=t('Guest email','ایمیل مهمان');email.setAttribute('aria-label',email.placeholder)
+ const add=element('button',t('Grant read access','اجازهٔ مشاهده'),panel)
+ const note=element('p',t('Only this report is shared. No invitation is sent.','فقط همین گزارش به اشتراک گذاشته می‌شود. دعوت‌نامه ارسال نمی‌شود.'),panel)
+ const list=element('div','',panel)
+ async function update(address,allow){
+  try{
+   const {viewers}=await api(address?'share':'grants',address?{runId,email:address,allow}:{runId})
+   list.replaceChildren()
+   for(const addr of viewers){
+    const line=element('div',addr,list)
+    element('button',t('Revoke','لغو دسترسی'),line).onclick=()=>update(addr,false)
+   }
+   if(address){email.value='';note.textContent=t('Access updated.','دسترسی به‌روز شد.')}
+  }catch{note.textContent=t('Could not manage access.','مدیریت دسترسی انجام نشد.')}
+ }
+ panel.ontoggle=()=>{if(panel.open)update()}
+ add.onclick=()=>{if(email.reportValidity())update(email.value.trim(),true)}
+}
 $('memoryLink').onclick=e=>{if(isMemory()){e.preventDefault();route()}}
 window.addEventListener('hashchange',route)
 $('returnSearch').onclick=()=>{location.hash=''}
 
-$('saved').onclick=()=>{if(isMemory()){route();if(!$('access').value.trim())failed(Error('AUTH'))}else location.hash='memory'}
+$('saved').onclick=()=>{if(isMemory())route();else location.hash='memory'}
 async function loadArchive(){
  reset();const id=seq
  $('status').textContent=t('Loading saved research…','در حال دریافت پژوهش‌های ذخیره‌شده…')
@@ -225,6 +338,7 @@ async function loadArchive(){
   if(term&&!records.childElementCount)element('p',t('No matching runs','اجرایی با این مشخصات پیدا نشد'),records)
  }
  filter.oninput=draw;filter.hidden=!s.history.length;draw()
+ if(role==='admin'){
  const check=element('button',t('Recent API errors on this instance','خطاهای اخیر سرویس در این نمونه'),$('results'))
  check.type='button'
  check.onclick=async()=>{
@@ -236,14 +350,15 @@ async function loadArchive(){
    for(const d of recent)showDiagnostics(d,$('results'))
   }catch(e){if(seq===id)failed(e)}
  }
- if(!s.history.length)$('status').textContent=t('No research yet.','هنوز پژوهشی ثبت نشده است.')
+ }
+ if(!s.history.length)$('status').textContent=role==='guest'?t('No reports shared with this email yet.','هنوز گزارشی با این ایمیل به اشتراک گذاشته نشده است.'):t('No research yet.','هنوز پژوهشی ثبت نشده است.')
 
  }catch(e){if(seq===id)failed(e)}
 }
 mode.options[3].hidden=!deep
 function reset(){seq++;request?.abort();document.body.classList.remove('active');$('results').replaceChildren();$('status').textContent='';$('fresh').hidden=true;q.focus()}
 $('lang').onclick=()=>{fa=!fa;translate();privateLabels();route()}
-$('home').onclick=$('fresh').onclick=()=>{if(isMemory())history.replaceState(null,'',location.pathname+location.search);archiveMode(false);q.value='';mode.value='all';$('controls').hidden=true;$('access').value='';reset()}
+$('home').onclick=$('fresh').onclick=()=>{if(isMemory())history.replaceState(null,'',location.pathname+location.search);archiveMode(false);q.value='';mode.value='all';$('controls').hidden=true;reset()}
 function save(){try{localStorage.setItem('tital.queries',JSON.stringify(historyItems))}catch{}}
 function element(tag,txt,parent){const el=document.createElement(tag);el.textContent=txt;el.dir='auto';parent.append(el);return el}
 $('close').onclick=()=>dialog.close()
@@ -270,7 +385,7 @@ function render([label,title,url,detail,refs]){
  if(url)link(h,title,url);else h.textContent=title
  element('p',detail,card);for(const c of refs||[])link(element('div','',card),c.role+' · '+c.url,c.url)
 }
-mode.onchange=()=>{reset();$('controls').hidden=mode.value!=='deep'||!cloud;if(mode.value==='deep')$('status').textContent=t('One research cycle uses configured model credits. Public questions only.','یک دور پژوهش از اعتبار مدل استفاده می‌کند. فقط پرسش‌های عمومی وارد کنید.')}
+mode.onchange=()=>{route();$('controls').hidden=mode.value!=='deep'||!cloud;if(mode.value==='deep')$('status').textContent=t('One research cycle uses configured model credits. Public questions only.','یک دور پژوهش از اعتبار مدل استفاده می‌کند. فقط پرسش‌های عمومی وارد کنید.')}
 q.oninput=()=>{if(document.body.classList.contains('active'))reset()}
 form.onsubmit=async e=>{
  e.preventDefault();const s=q.value.trim();if(!s){q.focus();return}
@@ -280,6 +395,7 @@ form.onsubmit=async e=>{
  try{
  let rows=[],unavailable=[]
  if(mode.value==='deep'&&cloud){
+ if(role!=='admin'){$('status').textContent=t('Admin sign-in required to run research.','برای اجرای پژوهش با حساب مدیر وارد شوید.');return}
  const input={question:s,cycles:Number($('rounds').value)}
  if($('conditions').value.trim())input.conditions=$('conditions').value.trim()
  let monitorWarned=false
@@ -310,3 +426,4 @@ form.onsubmit=async e=>{
 }
 if(isMemory())route()
 </script></html>
+

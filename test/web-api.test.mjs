@@ -8,7 +8,9 @@ import {api} from '../src/director/web-api.mjs'
 import {scienceFixture} from '../src/director/science-fixture.mjs'
 test('private HTTP and MCP share a durable research session',async t=>{
  const dir=await mkdtemp('/tmp/tital-web-'),key=randomBytes(32).toString('hex')
- const app=api({path:dir+'/test.sqlite',adapter:scienceFixture,digest:createHash('sha256').update(key).digest('hex')})
+ let shared
+ const app=api({path:dir+'/test.sqlite',adapter:scienceFixture,authenticate:async token=>token===key?{uid:'test',admin:true,key:'owner'}:token==='guest'?{uid:'guest',admin:false,key:'guest'}:null,
+ grants:{list:async()=>[shared],has:async id=>id===shared}})
  await new Promise(r=>app.listen(0,'127.0.0.1',r))
  const url='http://127.0.0.1:'+app.address().port
  const headers={Authorization:'Bearer '+key,'Content-Type':'application/json'}
@@ -25,6 +27,14 @@ test('private HTTP and MCP share a durable research session',async t=>{
  const names=(await client.listTools()).tools.map(t=>t.name)
  assert.ok(names.includes('research_search'))
  const runId=reports[0].id
+ shared=runId
+ const guest=(route,data)=>post(route,data,{Authorization:'Bearer guest'})
+ assert.equal((await (await guest('status',{})).json()).history.length,1)
+ assert.equal((await guest('run',{runId:reports[1].id})).status,403)
+ assert.equal((await guest('run',{runId})).status,200)
+ for(const route of ['research','review','diagnostics','share','grants'])assert.equal((await guest(route,{})).status,403)
+ shared=null
+ assert.equal((await guest('run',{runId})).status,403)
  assert.equal((await post('diagnostics',{runId},{Authorization:''})).status,401)
  assert.equal((await post('diagnostics',{runId})).status,200)
  const check=await client.callTool({name:'research_diagnostics',arguments:{runId}})
@@ -50,4 +60,15 @@ test('model schemas constrain IDs to the supplied evidence and claims',async()=>
  assert.deepEqual(s.items.properties.evidenceIds.items.enum,['EV-one'])
  assert.ok(!JSON.stringify(s).includes('$schema'))
  assert.deepEqual(outputSchema('reflect',[{findings:[{claimId:'CL-one'}]}]).properties.gaps.items.properties.basedOnClaimIds.items.enum,['CL-one'])
+})
+import {SignJWT,generateKeyPair} from 'jose'
+import {firebaseIdentity} from '../src/director/web-api.mjs'
+test('require verified Firebase password identity bound to Tital, reject other projects, tenants and expired tokens',async()=>{
+ const {privateKey,publicKey}=await generateKeyPair('RS256')
+ const project='tital-research-234612f6c9',now=Math.floor(Date.now()/1000)
+ const token=changes=>new SignJWT({aud:project,iss:'https://securetoken.google.com/'+project,iat:now,auth_time:now,exp:now+3600,sub:'test-id',email:'test@example.org',email_verified:true,firebase:{sign_in_provider:'password'},...changes}).setProtectedHeader({alg:'RS256'}).sign(privateKey)
+ assert.equal((await firebaseIdentity(await token({}),publicKey)).admin,false)
+ for(const change of [{aud:'foreign'},{iss:'foreign'},{email_verified:false},{exp:now-1},{firebase:{sign_in_provider:'password',tenant:'other'}}])
+  await assert.rejects(firebaseIdentity(await token(change),publicKey))
+ await assert.rejects(firebaseIdentity('a'.repeat(64),publicKey))
 })
