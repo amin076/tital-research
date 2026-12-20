@@ -80,7 +80,7 @@ body:not(.admin) #conditions,body:not(.admin) #roundLabel,body:not(.admin) #roun
 <dialog><button id="close" style="float:inline-end">✕</button><h2 id="heading"></h2><div id="list"></div><button id="clear">Clear history</button></dialog>
 <script>
 const $=id=>document.getElementById(id),q=$('q'),mode=$('mode'),form=document.querySelector('form'),dialog=document.querySelector('dialog')
-let fa=['#memory-fa','#reset-fa'].includes(location.hash)||navigator.language.startsWith('fa'),request,seq=0,historyItems=[]
+let fa=['#memory-fa','#reset-fa'].includes(location.hash),request,seq=0,historyItems=[]
 try{const saved=JSON.parse(localStorage.getItem('tital.queries'));if(Array.isArray(saved))historyItems=saved.filter(x=>typeof x==='string').slice(0,20)}catch{}
 const t=(a,b)=>fa?b:a
 function translate(){
@@ -477,7 +477,7 @@ async function loadArchive(){
 }
 mode.options[3].hidden=!deep
 function reset(){seq++;request?.abort();document.body.classList.remove('active');$('results').replaceChildren();$('status').textContent='';$('fresh').hidden=true;q.focus()}
-$('lang').onclick=()=>{fa=!fa;translate();privateLabels();route()}
+$('lang').onclick=()=>{fa=!fa;if(isMemory())history.replaceState(null,'',location.pathname+location.search+(resetMode()?'#reset':'#memory')+(fa?'-fa':''));translate();privateLabels();route()}
 $('home').onclick=$('fresh').onclick=()=>{if(isMemory())history.replaceState(null,'',location.pathname+location.search);archiveMode(false);loginMode();$('signin').hidden=false;q.value='';mode.value='all';$('controls').hidden=true;reset()}
 function save(){try{localStorage.setItem('tital.queries',JSON.stringify(historyItems))}catch{}}
 function element(tag,txt,parent){const el=document.createElement(tag);el.textContent=txt;el.dir='auto';parent.append(el);return el}
