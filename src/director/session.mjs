@@ -1,3 +1,4 @@
+import {diagnose} from './diagnostics.mjs'
 import {z} from 'zod'
 import {createDirector,norm} from './model.mjs'
 import {addTopic} from './topics.mjs'
@@ -13,7 +14,7 @@ export const request=z.strictObject({
 export function summary(run){
  const evidence=(run.research?.snapshots??[]).map(d=>({id:d.id,digest:d.sha256,origin:new URL(d.url).hostname.replace(/^www\./,'')}))
  const {id,status,comparison,findings,pattern,tokens,calls,coverage,reflection,model,errorCode}=run
- return {id,status,question:run.context?.question,comparison,findings,pattern,tokens,calls,coverage,reflection,model,errorCode,
+ return {diagnostics:diagnose(run),id,status,question:run.context?.question,comparison,findings,pattern,tokens,calls,coverage,reflection,model,errorCode,
  sources:(run.research?.snapshots??[]).map(({url,title,publishDate,sha256})=>({url,title,publishDate,sha256})),
  steps:run.meter?.map(({role,actual,invalid})=>({role,actual,invalid})),
  provenance:provenance(evidence),causality:pattern?causalReview(null,pattern):null,knowledge:knowledge([],evidence)}

@@ -1,3 +1,4 @@
+import {observe,diagnose,notify,classify,finding} from './diagnostics.mjs';
 import {recall,investigate,checkRatio} from './topics.mjs';
 import {metered} from './general.mjs';
 import {coverage} from './coverage.mjs';
@@ -137,12 +138,15 @@ function reflectionInput(company,gap,run,limit) {
     priorKnowledge:company.knowledge.filter(k=>k.status!=='REJECTED').slice(-20).map(k=>({text:k.text,status:k.status}))};
 }
 async function execute(s,company,gap,run,adapter,save,clock) {
+  run.diagnosticVersion=1;
+  run.revision=process.env.K_REVISION??null;
   const {subject,objective,hypothesis}=contextFor(s,company,gap);
   const research=run.research=core.createResearch({subject,objective,asOf:day(clock()),mode:s.mode});
   const general=s.domain==='GENERAL';
   const context=general?{topic:subject,conditions:company.conditions,question:gap.question,memory:recall(company,gap.question)}:null;
   if(general){run.context=context;run.model=adapter.model??'fixture';}
   const call=async(method,...args)=>{
+    run.activeStage=method;
     if(!general&&typeof adapter[method]!=='function')throw new Error(`Adapter missing ${method}`);
     const dayKey=day(clock());const usage=s.usage[dayKey]??={calls:0,byMethod:{}};
     if(usage.calls>=s.policy.dailyCalls)throw new BudgetError('daily');
@@ -192,7 +196,14 @@ async function execute(s,company,gap,run,adapter,save,clock) {
   for(const row of research.sources.filter(eligibleSource)){const host=sourceHost(row.url);if(!hosts.has(host)&&picked.size<s.policy.maxSources){picked.add(row.id);hosts.add(host);}}
   for(const row of research.sources.filter(eligibleSource))if(picked.size<s.policy.maxSources)picked.add(row.id);
   autoGate(research,'sources',r=>picked.has(r.id),'Eligible HTTPS discovery record; bounded source selection, not endorsement');await save(s);
-  await core.extract(research,governed,{onSourceError:e=>!(e instanceof BudgetError||e instanceof PersistenceError)});
+  await core.extract(research,governed,{
+    onProposalError:general?(e,source)=>observe(run,'extract',e,source.id):undefined,
+    onSourceError:(e,source)=>{
+      if(e instanceof BudgetError||e instanceof PersistenceError)return false;
+      observe(run,run.activeStage,e,source.id);
+      return true;
+    }
+  });
   autoGate(research,'evidence',()=>true,'Exact excerpt and dated snapshot passed structural checks; semantics unconfirmed');await save(s);
   if(general){
     const ev=enrich(research.evidence);
@@ -224,7 +235,7 @@ async function execute(s,company,gap,run,adapter,save,clock) {
     try{const input=reflectionInput(company,gap,run,s.policy.maxReflectionItems);
       if(general){delete input.company;delete input.priorKnowledge;input.comparison=run.comparison;input.pattern=run.pattern;}
       reflectionPayload=await call('reflect',input);}
-    catch(e){if(e instanceof PersistenceError)throw e;run.reflectionError=e instanceof BudgetError?'BUDGET_EXHAUSTED':'REFLECTION_PROVIDER_ERROR';}
+    catch(e){if(e instanceof PersistenceError)throw e;observe(run,'reflect',e);run.reflectionError=e instanceof BudgetError?'BUDGET_EXHAUSTED':'REFLECTION_PROVIDER_ERROR';}
   }
   // Commit derived memory only after successful verification, with no intermediate
   // checkpoint between derived updates; retrying a lost commit cannot double-count.
@@ -270,7 +281,7 @@ export async function tick(s,adapter,checkpoint,{clock=Date.now}={}) {
     const company=s.companies.find(c=>c.id===run.companyId),gap=company?.gaps.find(g=>g.id===run.gapId);
     run.status='INTERRUPTED';run.finishedAt=iso(clock());if(gap){gap.failures++;gap.status='FAILED';gap.dueAt=iso(clock()+s.policy.retryMinutes*60000);}
     if(company)company.strategies[run.strategy].failures++;
-    event(s,'TASK_INTERRUPTED',{runId:run.id},clock());await save(s);
+    notify(diagnose(run));event(s,'TASK_INTERRUPTED',{runId:run.id},clock());await save(s);
   }
   const ran=[],excluded=new Set();let reason='TICK_LIMIT';
   for(let n=0;n<s.policy.tasksPerTick;n++){
@@ -290,12 +301,14 @@ export async function tick(s,adapter,checkpoint,{clock=Date.now}={}) {
     catch(error){
       if(error instanceof PersistenceError)throw error;
       // Do not persist raw provider errors, which can contain credentials or content.
+      run.failure=finding(run.activeStage??'start',classify(error));
       run.status=error instanceof BudgetError?'BUDGET_DEFERRED':'FAILED';run.errorCode=error instanceof BudgetError?`BUDGET_${error.scope.toUpperCase()}`:'PIPELINE_ERROR';run.finishedAt=iso(clock());
       if(error instanceof BudgetError&&error.scope==='daily'){gap.dueAt=iso(nextDay(clock()));}
       else {gap.failures++;gap.status='FAILED';company.strategies[strategy].failures++;gap.dueAt=iso(clock()+(gap.failures>=s.policy.maxAttempts?s.policy.unresolvedDays*DAY:Math.min(DAY,s.policy.retryMinutes*60000*2**(gap.failures-1))));}
       event(s,'TASK_DEFERRED',{runId:run.id,code:run.errorCode},clock());await save(s);
-      if(error instanceof BudgetError&&error.scope==='daily'){ran.push(run.id);reason='DAILY_BUDGET';break;}
+      if(error instanceof BudgetError&&error.scope==='daily'){notify(diagnose(run));ran.push(run.id);reason='DAILY_BUDGET';break;}
     }
+    notify(diagnose(run));
     ran.push(run.id);
   }
   return {reason,runs:ran};

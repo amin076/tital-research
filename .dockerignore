@@ -36,3 +36,4 @@
 !src/director/live-check.mjs
 
 !src/director/web-api.mjs
+!src/director/diagnostics.mjs

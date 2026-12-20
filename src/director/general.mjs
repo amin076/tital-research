@@ -2,7 +2,7 @@
 const theory='{statement,prediction,falsifier,ratio:number or null (final/initial for the specified outcome)}';
 const jobs={
  plan:'Return {primary,challenge} as two distinct 3-6 word keyword queries. Use approved prior learning to guide the search. Challenge must target failed replication, confounding or contrary evidence.',
- extract:'Return an array of up to 4 {excerpt,interpretation,strength,uncertainty}. Use short exact consecutive quotes under 220 characters without edits or ellipses. Return [] if irrelevant. Use verbatim excerpts, HIGH/MEDIUM/LOW strength, uncertainty string or null. Include adverse evidence.',
+ extract:'Return an array of up to 4 {excerpt,interpretation,strength,uncertainty}. Each excerpt must contain at least 10 characters. Keep interpretation and uncertainty under 500 characters each. Use short exact consecutive quotes under 220 characters without edits or ellipses. Return [] if irrelevant. Use verbatim excerpts, HIGH/MEDIUM/LOW strength, uncertainty string or null. Include adverse evidence.',
  pattern:'Identify a descriptive pattern. Return {pattern,confounder,ids:[evidence IDs]}. Distinguish correlation from mechanism.',
  theory:'Propose one testable explanation '+theory,
  alternative:'Find a credible alternative within exactly the same assumptions. Return {rival:'+theory+'} or {rival:null}. Never force a difference.',
@@ -93,7 +93,15 @@ export async function metered(s,run,usage,adapter,save,role,args,context,BudgetE
  await save(s);
  if(prices&&usage.micros>prices.dailyMicros)throw new BudgetError("daily");
  if(usage.tokens>b.dailyTokens||run.tokens>b.taskTokens)throw new BudgetError(usage.tokens>b.dailyTokens?'daily':'task');
- const {validated}=await import('./contracts.mjs');
+ const {validated,contracts}=await import('./contracts.mjs');
+ // Preserve valid siblings without relaxing the array limit or the item schema.
+ if(role==='extract'&&Array.isArray(result.value)&&result.value.length<=4){
+   const valid=result.value.filter(x=>contracts.extract.element.safeParse(x).success);
+   if(valid.length&&valid.length!==result.value.length){
+     row.rejected=result.value.length-valid.length;
+     return validated(role,valid);
+   }
+ }
  try{return validated(role,result.value);}
  catch(error){row.invalid=true;throw error;}
 }

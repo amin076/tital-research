@@ -25,6 +25,10 @@ test('private HTTP and MCP share a durable research session',async t=>{
  const names=(await client.listTools()).tools.map(t=>t.name)
  assert.ok(names.includes('research_search'))
  const runId=reports[0].id
+ assert.equal((await post('diagnostics',{runId},{Authorization:''})).status,401)
+ assert.equal((await post('diagnostics',{runId})).status,200)
+ const check=await client.callTool({name:'research_diagnostics',arguments:{runId}})
+ assert.equal(JSON.parse(check.content[0].text).runId,runId)
  const got=await client.callTool({name:'research_run',arguments:{runId}})
  assert.equal(JSON.parse(got.content[0].text).id,runId)
  assert.equal((await post('review',{runId,claimId:reports[0].findings[0].claimId,decision:'REJECT',reason:'Not independent'})).status,200)

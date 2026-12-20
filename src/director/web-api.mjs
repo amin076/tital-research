@@ -1,3 +1,4 @@
+import {classify,finding,notify,diagnose} from './diagnostics.mjs'
 import {createServer} from 'node:http'
 import {createHash,timingSafeEqual} from 'node:crypto'
 import {pathToFileURL} from 'node:url'
@@ -21,7 +22,25 @@ export function api({path,adapter,digest}){
   try{return await cycle(path,input,adapter,p=>{progress=p})}
   finally{busy=false;progress=null}
  }
+ // A storage outage cannot be recorded in the affected store. Keep a bounded
+ // instance-local feed and emit the same sanitized events to Cloud Logging.
+ const recent=[]
+ function incident(stage,e){
+   const report={severity:'ERROR',at:new Date().toISOString(),revision:process.env.K_REVISION??null,
+     issues:[finding(stage,classify(e?.cause??e))]}
+   recent.unshift(report);recent.length=Math.min(20,recent.length)
+   notify(report)
+   return report
+ }
  const actions={
+  research_diagnostics:[z.strictObject({runId:runId.optional()}),async i=>{
+   if(!i.runId)return {recent,scope:'current instance'}
+   return withStore(path,async s=>{
+    const run=s?.runs.find(r=>r.id===i.runId)
+    if(!run)throw Error('Unknown run')
+    return {runId:i.runId,diagnostics:diagnose(run)}
+   },i.runId)
+  },'Read sanitized diagnostics for a run, or recent API errors on this instance.'],
   research_search:[request,launch,'Run up to three evidence cycles. Uses model credits.'],
   research_recall:[z.strictObject({topicId:z.string().regex(/^CO-[a-f0-9-]{36}$/),question:z.string().min(1).max(500)}),async i=>withStore(path,async s=>recall(s.companies.find(c=>c.id===i.topicId),i.question)),'Read approved prior knowledge for a topic.'],
   research_status:[z.strictObject({}),async()=>busy?{busy,progress}:withStore(path,async s=>s?{...status(s),history:s.companies.flatMap(c=>c.gaps.flatMap(g=>g.runIds.map(id=>({id,topicId:c.id,question:g.question})))).slice(-60).reverse()}:{history:[]}),'List recent research runs and pending review counts.'],
@@ -59,20 +78,23 @@ export function api({path,adapter,digest}){
    for(const [name,[schema,fn,description]] of Object.entries(actions)){
     server.registerTool(name,{description,inputSchema:schema,annotations:{readOnlyHint:name!=='research_search'}},async input=>{
      try{return {content:[{type:'text',text:JSON.stringify(await fn(input))}]}}
-     catch{return {isError:true,content:[{type:'text',text:'Unavailable, busy, or invalid request.'}]}}
+     catch(e){return {isError:true,content:[{type:'text',text:JSON.stringify(incident('mcp/'+name,e))}]}}
     })
    }
    const tr=new StreamableHTTPServerTransport({sessionIdGenerator:undefined,enableJsonResponse:true})
    res.once('close',()=>server.close().catch(()=>{}))
    await server.connect(tr);return await tr.handleRequest(req,res,data)
   }
-  const a=new Map([['/api/research',actions.research_search],['/api/status',actions.research_status],['/api/run',actions.research_run],['/api/review',[review,approve]]]).get(req.url)
+  const a=new Map([['/api/diagnostics',actions.research_diagnostics],['/api/research',actions.research_search],['/api/status',actions.research_status],['/api/run',actions.research_run],['/api/review',[review,approve]]]).get(req.url)
   if(!a)return send(404,{error:'PATH'})
   const parsed=a[0].safeParse(data)
   if(!parsed.success)return send(400,{error:'INPUT'})
   if(busy&&req.url!=='/api/status')return send(409,{error:'BUSY'})
   send(200,await a[1](parsed.data))
- }catch(e){send(e instanceof SyntaxError?400:e.errcode===5?409:503,{error:'REQUEST_FAILED'})}
+ }catch(e){
+  const stage=['/api/research','/api/diagnostics','/api/review','/api/status','/api/run','/mcp'].includes(req.url)?req.url:'api'
+  send(e instanceof SyntaxError?400:e?.errcode===5?409:503,{error:'REQUEST_FAILED',diagnostics:incident(stage,e)})
+ }
  })
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){

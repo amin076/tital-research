@@ -50,10 +50,44 @@ async function api(action,body,signal){
  const code=$('access').value.trim()
  if(!/^[a-f0-9]{64}$/.test(code))throw Error('AUTH')
  const r=await fetch(endpoint+'/api/'+action,{method:'POST',headers:{Authorization:'Bearer '+code,'Content-Type':'application/json'},redirect:'error',credentials:'omit',body:JSON.stringify(body),signal})
- if(!r.ok)throw Error(String(r.status))
+ if(!r.ok){
+  const detail=await r.json().catch(()=>null)
+  throw Object.assign(Error(String(r.status)),{diagnostics:detail?.diagnostics})
+ }
  return r.json()
 }
+function showDiagnostics(d,box){
+ if(!d)return
+ const panel=element('details','',box)
+ panel.open=d.severity==='ERROR'
+ panel.style.cssText='border-inline-start:4px solid #ad600a;padding:8px 14px;margin:14px 0;background:#fff8eb;color:#403017;overflow-wrap:anywhere'
+ element('summary',t('Tital diagnostics','گزارش تشخیص تیتال')+' · '+d.severity,panel)
+ if(d.at)element('small',[d.at,d.runId,d.revision].filter(Boolean).join(' · '),panel)
+ if(d.legacy)element('p',t('Reconstructed from the archive. Original exceptions were not recorded.','این گزارش از بایگانی بازسازی شده است. جزئیات خطاهای اصلی ثبت نشده‌اند.'),panel)
+ if(d.last)element('p',t('Last step / skipped sources / accepted excerpts / unconfirmed calls','آخرین مرحله / منابع کنارگذاشته‌شده / شواهد پذیرفته‌شده / فراخوانی‌های تأییدنشده')+' — '+[d.last,d.skipped,d.accepted,d.unconfirmed].join(' / '),panel)
+ if(d.reflection)element('p',d.reflection,panel)
+ for(const issue of d.issues){
+   element('strong',[issue.stage,issue.code,issue.sourceId,issue.count>1?'×'+issue.count:''].filter(Boolean).join(' · '),panel)
+   element('p',issue.advice,panel)
+ }
+ const copy=element('button',t('Copy diagnostic report','کپی گزارش تشخیص'),panel)
+ copy.type='button'
+ copy.onclick=async()=>{
+  const text=JSON.stringify(d,null,2)
+  try{await navigator.clipboard.writeText(text);copy.textContent=t('Copied','کپی شد')}
+  catch{element('pre',text,panel).style.whiteSpace='pre-wrap';copy.disabled=true}
+ }
+}
+function browserIssue(code,advice){
+ showDiagnostics({at:new Date().toISOString(),revision:document.documentElement.dataset.revision,severity:'ERROR',issues:[{stage:'browser',code,advice}]},$('results'))
+}
+let shownErrors=0
+for(const type of ['error','unhandledrejection'])window.addEventListener(type,()=>{
+ if(shownErrors++<3)browserIssue(type,t('Check the browser console and the deployed page version. Verify archive status before retrying.','نسخهٔ صفحه و خطاهای مرورگر را بررسی کنید. پیش از تکرار، بایگانی را ببینید.'))
+})
 function failed(e){
+ if(e.diagnostics)showDiagnostics(e.diagnostics,$('results'))
+ else if(!['401','AUTH','409'].includes(e.message))showDiagnostics({severity:'ERROR',issues:[{stage:'browser',code:/^\d{3}$/.test(e.message)?e.message:'NO_RESPONSE',advice:t('Check connectivity and archive status before resubmitting.','پیش از اجرای دوباره، ارتباط و بایگانی را بررسی کنید.')}]},$('results'))
  $('status').textContent=['AUTH','401'].includes(e.message)?t('Enter a valid operator code.','کد دسترسی معتبر وارد کنید.'):e.message==='409'?t('A cycle is running. Check the archive.','یک دور پژوهش در حال اجراست. بایگانی را بررسی کنید.'):t('Research service unavailable. Check the archive before retrying.','ارتباط با سرویس پژوهش برقرار نشد. پیش از تکرار بایگانی را بررسی کنید.')
 }
 function showReport(r){
@@ -61,6 +95,7 @@ function showReport(r){
  element('h2',r.question,box)
  element('small',[r.model,r.status,r.calls+' '+t('calls','فراخوانی'),r.tokens+' '+t('tokens','توکن')].join(' · '),box)
  if(r.errorCode)element('p',r.errorCode+' · '+r.steps?.at(-1)?.role,box)
+ showDiagnostics(r.diagnostics,box)
  if(r.pattern)render([t('Pattern','الگو'),r.pattern.pattern,null,r.pattern.confounder])
  const c=r.comparison
  if(c){
@@ -95,6 +130,17 @@ $('saved').onclick=async()=>{
  reset();const id=seq
  try{const s=await api('status',{});if(seq!==id)return
  if(s.busy){$('status').textContent=s.progress.stage;return}
+ const check=element('button',t('Recent API errors on this instance','خطاهای اخیر سرویس در این نمونه'),$('results'))
+ check.type='button'
+ check.onclick=async()=>{
+  try{
+   const {recent}=await api('diagnostics',{})
+   if(seq!==id)return
+   check.disabled=true
+   if(!recent.length)check.textContent=t('No recent errors on this instance','در این نمونه خطای تازه‌ای ثبت نشده است')
+   for(const d of recent)showDiagnostics(d,$('results'))
+  }catch(e){if(seq===id)failed(e)}
+ }
  if(!s.history.length)$('status').textContent=t('No research yet.','هنوز پژوهشی ثبت نشده است.')
  for(const row of s.history)element('button',row.question+' · '+row.id.slice(-6),$('results')).onclick=()=>openRun(row.id)
  }catch(e){if(seq===id)failed(e)}
@@ -137,15 +183,16 @@ form.onsubmit=async e=>{
  if(mode.value!=='deep'){historyItems=[s,...historyItems.filter(x=>x!==s)].slice(0,20);save()}
  document.body.classList.add('active');$('fresh').hidden=false;$('status').textContent=t('Searching…','در حال جست‌وجو…')
  try{
- let rows=[],failed=[]
+ let rows=[],unavailable=[]
  if(mode.value==='deep'&&cloud){
  const input={question:s,cycles:Number($('rounds').value)}
  if($('conditions').value.trim())input.conditions=$('conditions').value.trim()
- const timer=setInterval(async()=>{try{const state=await api('status',{},signal);if(seq===id&&state.progress)$('status').textContent=[state.progress.round,state.progress.stage,state.progress.calls].join(' · ')}catch{}},10000)
+ let monitorWarned=false
+ const timer=setInterval(async()=>{try{const state=await api('status',{},signal);if(seq===id&&state.progress)$('status').textContent=[state.progress.round,state.progress.stage,state.progress.calls].join(' · ')}catch{if(seq===id&&!signal.aborted&&!monitorWarned){monitorWarned=true;browserIssue('STATUS',t('Progress unavailable. Check the archive before retrying.','وضعیت در دسترس نیست. پیش از تکرار، بایگانی را بررسی کنید.'))}}},10000)
  try{
  const result=await api('research',input,signal)
  if(seq!==id)return
- $('status').textContent=result.reports.length?t('Research cycles completed: ','تعداد دورهای اجراشده‌ ')+result.reports.length:t('No eligible task or budget.','بودجه یا کار قابل اجرا وجود ندارد.')
+ $('status').textContent=result.reports.length?t('Cycles ready for review / attempted — ','دورهای آمادهٔ داوری از کل تلاش‌ها — ')+result.reports.filter(r=>r.status==='AWAITING_HUMAN_REVIEW').length+' / '+result.reports.length:t('No eligible task or budget.','بودجه یا کار قابل اجرا وجود ندارد.')
  result.reports.forEach(showReport)
  }catch(e){if(seq===id)failed(e)}finally{clearInterval(timer)}
  return
@@ -157,12 +204,13 @@ form.onsubmit=async e=>{
  }else{
  const keys=mode.value==='all'?['wiki','papers']:[mode.value]
  const data=await Promise.allSettled(keys.map(k=>source(k,s,signal)))
- data.forEach((x,i)=>{if(x.status==='rejected')failed.push(keys[i]==='wiki'?'Wikipedia':'Crossref')})
+ data.forEach((x,i)=>{if(x.status==='rejected')unavailable.push(keys[i]==='wiki'?'Wikipedia':'Crossref')})
  for(let i=0;i<8;i++)for(const x of data)if(x.value?.[i])rows.push(x.value[i])
  }
  if(seq!==id)return
+ if(unavailable.length)browserIssue('SEARCH_PROVIDER',t('Check provider availability — ','وضعیت سرویس جست‌وجو را بررسی کنید — ')+unavailable.join(', '))
  rows.forEach(render)
- $('status').textContent=failed.length?t('Unavailable: ','منابع در دسترس نیستند‌ — ')+failed.join(' · '):rows.length?t(rows.length+' results',rows.length+' نتیجه'):t('No results. Try different keywords.','نتیجه‌ای پیدا نشد. کلیدواژه‌های دیگری را امتحان کنید.')
+ $('status').textContent=unavailable.length?t('Unavailable: ','منابع در دسترس نیستند‌ — ')+unavailable.join(' · '):rows.length?t(rows.length+' results',rows.length+' نتیجه'):t('No results. Try different keywords.','نتیجه‌ای پیدا نشد. کلیدواژه‌های دیگری را امتحان کنید.')
  }catch{if(seq===id)$('status').textContent=t('Research could not finish. Check the service before retrying.','پژوهش کامل نشد. وضعیت سرویس را بررسی کنید.')}
 }
 </script></html>

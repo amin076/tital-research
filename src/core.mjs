@@ -48,7 +48,7 @@ export async function search(s,agent) {
   }
   required(rows.length>0,'No eligible sources');s.sources=rows;return advance(s,'SOURCE_REVIEW');
 }
-export async function extract(s,agent,{onSourceError}={}) {
+export async function extract(s,agent,{onSourceError,onProposalError}={}) {
   stage(s,'EXTRACT');const snapshots=[], evidence=[];
   for(const source of approved(s.sources)) {
     const beforeSnapshots=snapshots.length, beforeEvidence=evidence.length;
@@ -61,9 +61,19 @@ export async function extract(s,agent,{onSourceError}={}) {
     required(page.content.length<=500000,'Source exceeds MVP snapshot budget; split into governed documents');
     const snapshot={id:id('DOC'),sourceId:source.id,url:source.url,publishDate:page.publishDate,fetchedAt:iso(),content:page.content,sha256:hash(page.content),providerRequestId:page.providerRequestId??null,mode:s.mode};snapshots.push(snapshot);
     const proposals=await agent.extract(q,snapshot);required(Array.isArray(proposals)&&proposals.length<=8,'Invalid evidence proposals');
-    for(const p of proposals){required(str(p.excerpt)&&normalize(p.excerpt).length>=10&&str(p.interpretation),'Invalid evidence proposal');required(normalize(snapshot.content).includes(normalize(p.excerpt)),'Evidence excerpt absent from fetched document');
+    if(!proposals.length&&onProposalError)onProposalError(Error('No relevant excerpts'),source);
+    for(const p of proposals){try{required(str(p?.excerpt)&&normalize(p.excerpt).length>=10&&str(p.interpretation),'Invalid evidence proposal');required(normalize(snapshot.content).includes(normalize(p.excerpt)),'Evidence excerpt absent from fetched document');
       required(['HIGH','MEDIUM','LOW'].includes(p.strength),'Invalid evidence strength');required(p.uncertainty===null||str(p.uncertainty),'Invalid uncertainty');
       evidence.push({id:id('EV'),sourceId:source.id,researchQuestionId:q.id,snapshotId:snapshot.id,excerpt:p.excerpt,interpretation:p.interpretation,strength:p.strength,uncertainty:p.uncertainty,status:'REVIEW_REQUIRED'});}
+      catch(error){
+        if(!onProposalError)throw error;
+        onProposalError(error,source);
+      }
+    }
+    if(onProposalError&&evidence.length===beforeEvidence){
+      snapshots.length=beforeSnapshots;
+      pushEvent(s,'SOURCE_SKIPPED',{sourceId:source.id,reason:'No verified excerpt'});
+    }
     } catch(error) {
       snapshots.length=beforeSnapshots; evidence.length=beforeEvidence;
       if(!onSourceError || !onSourceError(error,source)) throw error;
