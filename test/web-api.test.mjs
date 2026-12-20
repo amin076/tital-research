@@ -91,3 +91,22 @@ test('choose a lower priority sibling exactly once, preserving lineage',async t=
  assert.ok(child.tree.find(g=>g.question.includes('stable')).ready)
  await assert.rejects(cycle(path,input,adapter),/Branch unavailable/)
 })
+
+test('HTTP continuation inherits the archived scope and rejects repeated execution',async t=>{
+ const dir=await mkdtemp('/tmp/tital-http-tree-')
+ const app=api({path:dir+'/research.sqlite',adapter:scienceFixture,authenticate:async()=>({admin:true,uid:'test',key:'owner'})})
+ await new Promise(resolve=>app.listen(0,'127.0.0.1',resolve))
+ t.after(async()=>{app.close();await rm(dir,{recursive:true,force:true})})
+ const post=async(action,data)=>fetch('http://127.0.0.1:'+app.address().port+'/api/'+action,{
+  method:'POST',headers:{Authorization:'Bearer '+randomBytes(32).toString('hex'),'Content-Type':'application/json'},body:JSON.stringify(data)})
+ const {reports:[root]}=await (await post('research',{question:'How does resistance affect current?',conditions:'Use 12 V only.'})).json()
+ const archive=await (await post('run',{runId:root.id})).json()
+ const leaf=archive.tree.find(g=>g.ready)
+ const input={question:leaf.question,gapId:leaf.id,cycles:1}
+ const response=await post('research',input)
+ assert.equal(response.status,200)
+ const {reports:[child]}=await response.json()
+ assert.equal(child.question,leaf.question)
+ assert.ok(child.tree.find(g=>g.id===leaf.id).runIds.includes(child.id))
+ assert.equal((await post('research',input)).status,409)
+})
