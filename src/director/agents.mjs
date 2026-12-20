@@ -68,5 +68,5 @@ export async function runRole({role,model,send,instruction,args,context,output})
       value=JSON.parse(text);
     }
   }
-  return {value,tokens:usage?.totalTokenCount,input:usage?.promptTokenCount};
+  return {value,tokens:usage?.totalTokenCount,input:usage?.promptTokenCount,cached:usage?.cachedContentTokenCount??0};
 }

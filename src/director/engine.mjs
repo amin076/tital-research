@@ -150,7 +150,7 @@ function reflect(state,company,gap,run,payload,now) {
 function reflectionInput(company,gap,run,limit) {
   return {company:{name:company.name,ticker:company.ticker,market:company.market},question:gap.question,asOf:run.research.asOf,maxItems:limit,
     findings:run.findings.map(f=>({claimId:f.claimId,text:f.text,verdict:f.verdict,reason:f.reason,uncertainty:f.uncertainty,citations:f.citations.map(c=>({url:c.url,excerpt:c.excerpt.slice(0,1000),role:c.role,publishDate:c.publishDate}))})),
-    existingGaps:company.gaps.map(g=>({question:g.question,status:g.status})),existingHypotheses:company.hypotheses.map(h=>({statement:h.statement,status:h.status})),
+    existingGaps:company.gaps.slice(-40).map(g=>({question:g.question,status:g.status})),existingHypotheses:company.hypotheses.slice(-20).map(h=>({statement:h.statement,status:h.status})),
     priorKnowledge:company.knowledge.filter(k=>k.status!=='REJECTED').slice(-20).map(k=>({text:k.text,status:k.status}))};
 }
 async function execute(s,company,gap,run,adapter,save,clock) {
@@ -160,7 +160,7 @@ async function execute(s,company,gap,run,adapter,save,clock) {
   const research=run.research=core.createResearch({subject,objective,asOf:day(clock()),mode:s.mode});
   const general=s.domain==='GENERAL';
   const context=general?{topic:subject,conditions:company.conditions,question:gap.question,memory:recall(company,gap.question)}:null;
-  if(general){run.context=context;run.model=adapter.model??'fixture';}
+  if(general){run.context=context;run.model=adapter.model??'fixture';run.location=adapter.location??null;}
   const call=async(method,...args)=>{
     run.activeStage=method;
     if(!general&&typeof adapter[method]!=='function')throw new Error(`Adapter missing ${method}`);

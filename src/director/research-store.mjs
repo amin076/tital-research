@@ -102,7 +102,11 @@ export async function withResearchStore(name,fn,runId,env=process.env){
       }
       for(const {id,row} of changed)cache.set(id,row);
     }
-    return await fn(state,save);
+    return await fn(state,save,async id=>{
+      if(!/^RUN-[a-f0-9-]{36}$/.test(id))return
+      const record=await history.doc(id).get()
+      if(record.exists)return unpack(record.ref,record.data())
+    });
   }finally{
     try{
       if(acquired)await db.runTransaction(async tx=>{

@@ -7,7 +7,7 @@ import {pathToFileURL} from 'node:url'
 import {z} from 'zod'
 import {StreamableHTTPServerTransport} from '@modelcontextprotocol/sdk/server/streamableHttp.js'
 import {McpServer} from '@modelcontextprotocol/sdk/server/mcp.js'
-import {request,cycle,summary} from './session.mjs'
+import {request,cycle,summary,hydrate} from './session.mjs'
 import {generalAdapter} from './general.mjs'
 import {withStore} from './store.mjs'
 import {recall} from './topics.mjs'
@@ -77,10 +77,12 @@ export function api({path,adapter,authenticate=firebaseIdentity,grants}){
   research_search:[request,launch,'Run up to three evidence cycles. Uses model credits.'],
   research_recall:[z.strictObject({topicId:z.string().regex(/^CO-[a-f0-9-]{36}$/),question:z.string().min(1).max(500)}),async i=>withStore(path,async s=>recall(s.companies.find(c=>c.id===i.topicId),i.question)),'Read approved prior knowledge for a topic.'],
   research_status:[z.strictObject({}),async()=>busy?{busy,progress}:withStore(path,async s=>s?{...status(s),history:s.companies.flatMap(c=>c.gaps.flatMap(g=>g.runIds.map(id=>({id,topicId:c.id,question:g.question})))).slice(-60).reverse()}:{history:[]}),'List recent research runs and pending review counts.'],
-  research_run:[z.strictObject({runId}),async i=>withStore(path,async s=>{
+  research_run:[z.strictObject({runId}),async i=>withStore(path,async (s,save,readArchived)=>{
    const r=s?.runs.find(x=>x.id===i.runId)
    if(!r)throw Error('Unknown run')
-   return summary(r,s.companies.find(c=>c.id===r.companyId))
+   const company=s.companies.find(c=>c.id===r.companyId)
+   await hydrate(company,s.runs,readArchived)
+   return summary(r,company)
   },i.runId),'Retrieve one report with citations, competing hypotheses and audit stages.']
  }
  async function approve(i){

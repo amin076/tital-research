@@ -12,7 +12,7 @@ export const DEFAULT_POLICY = Object.freeze({
 });
 const bounds = {
   dailyCalls:[1,10000], callsPerTask:[1,200], tasksPerTick:[1,20], maxCompanies:[1,500],
-  maxGapsPerCompany:[1,200], maxHypothesesPerCompany:[0,100], maxAttempts:[1,10],
+  maxGapsPerCompany:[1,5000], maxHypothesesPerCompany:[0,2500], maxAttempts:[1,10],
   retryMinutes:[1,1440], unresolvedDays:[1,365], refreshDays:[1,365], minGapDays:[1,365],
   maxSources:[1,8], maxReflectionItems:[0,8], maxRuns:[1,2000]
 };

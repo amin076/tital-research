@@ -110,3 +110,33 @@ test('HTTP continuation inherits the archived scope and rejects repeated executi
  assert.ok(child.tree.find(g=>g.id===leaf.id).runIds.includes(child.id))
  assert.equal((await post('research',input)).status,409)
 })
+
+import {costs,measured,price,hydrate} from '../src/director/session.mjs'
+test('Vertex standard usage excludes reservations, search and fetch, prices cache and reasoning',async()=>{
+ const run={id:'a',model:'gemini-3.5-flash',location:'global',companyId:'tree',meter:[
+  {role:'plan',actual:1200,input:1000,cached:200},{role:'search',actual:0},{role:'fetch',actual:0},
+  {role:'audit',actual:null,reserved:6000}]}
+ const d=measured(run)
+ assert.equal(d.unknown,1)
+ assert.equal(d.external,2)
+ assert.equal(d.output,200)
+ assert.equal(price(d).usd,0.00303)
+ assert.equal(price({...d,model:'unknown'}),null)
+ const c={id:'tree',gaps:[{runIds:['a','b','a','c']}]}
+ await hydrate(c,[run],async id=>id==='b'?{...run,id,meter:[{role:'verify',input:100,actual:200}]}:null)
+ const {tree}=costs(c,run)
+ assert.deepEqual([tree.cycles,tree.partial,tree.legacy,tree.missing],[3,1,1,1])
+ assert.ok(Math.abs(tree.usd-0.00408)<1e-9)
+})
+
+test('Vertex attaches only opaque IDs for attribution and returns cached usage',async t=>{
+ const {generalAdapter}=await import('../src/director/general.mjs')
+ const adapter=generalAdapter({TITAL_PRODUCTION:'1',GOOGLE_CLOUD_PROJECT:'demo-tital',TITAL_PUBLIC_SEARCH:'1',TITAL_GEMINI_MODEL:'gemini-3.5-flash'},{getAccessToken:async()=>'mock'})
+ const labels={tital_tree:'co-test',tital_cycle:'run-test'}
+ t.mock.method(globalThis,'fetch',async(url,opt)=>{
+  assert.deepEqual(JSON.parse(opt.body).labels,labels)
+  return Response.json({candidates:[{content:{role:'model',parts:[{text:'{"primary":"p","challenge":"c"}'}]}}],usageMetadata:{totalTokenCount:21,promptTokenCount:10,cachedContentTokenCount:5}})
+ })
+ const r=await adapter.invoke('plan',[],{},900,labels)
+ assert.equal(r.cached,5)
+})
