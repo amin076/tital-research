@@ -42,14 +42,14 @@ body:not(.admin) #conditions,body:not(.admin) #roundLabel,body:not(.admin) #roun
 <nav><select id="mode"><option value="all">All sources</option><option value="wiki">Wikipedia</option><option value="papers">Research papers</option><option value="deep" hidden>Tital Research</option></select><button id="fresh" hidden>New search</button></nav>
 <section hidden id="memoryHead"><button id="returnSearch"></button><h2 id="memoryTitle"></h2><p id="memoryHint"></p></section>
 <section hidden id="controls">
-<form id="login">
+<form id="login" novalidate>
 <label for="email" id="emailLabel"></label>
 <input type="email" dir="ltr" id="email" autocomplete="username" required>
 <label for="password" id="passwordLabel"></label>
 <input type="password" dir="ltr" id="password" minlength="6" autocomplete="current-password" required>
 <button type="submit" id="signin"></button>
 <div><button type="button" id="register"></button><button type="button" id="recover"></button></div>
-<small id="authMsg" role="status"></small></form>
+<button hidden type="button" id="resend"></button><small id="authMsg" role="status"></small></form>
 <div hidden id="session"><span id="identity"></span><button id="lock"></button></div>
 <input id="conditions" maxlength="500" dir="auto">
 <div><label for="rounds" id="roundLabel"></label><select id="rounds"><option>1</option><option>2</option><option>3</option></select><button id="saved" hidden></button></div>
@@ -58,7 +58,7 @@ body:not(.admin) #conditions,body:not(.admin) #roundLabel,body:not(.admin) #roun
 <dialog><button id="close" style="float:inline-end">✕</button><h2 id="heading"></h2><div id="list"></div><button id="clear">Clear history</button></dialog>
 <script>
 const $=id=>document.getElementById(id),q=$('q'),mode=$('mode'),form=document.querySelector('form'),dialog=document.querySelector('dialog')
-let fa=location.hash==='#memory-fa'||navigator.language.startsWith('fa'),request,seq=0,historyItems=[]
+let fa=['#memory-fa','#reset-fa'].includes(location.hash)||navigator.language.startsWith('fa'),request,seq=0,historyItems=[]
 try{const saved=JSON.parse(localStorage.getItem('tital.queries'));if(Array.isArray(saved))historyItems=saved.filter(x=>typeof x==='string').slice(0,20)}catch{}
 const t=(a,b)=>fa?b:a
 function translate(){
@@ -82,6 +82,7 @@ function privateLabels(){
  $('signin').textContent=t('Sign in','ورود')
  $('register').textContent=t('Create account','ساخت حساب')
  $('recover').textContent=t('Reset password','بازیابی رمز عبور')
+ $('resend').textContent=t('Resend verification email','ارسال دوبارهٔ ایمیل تأیید')
  $('recent').textContent=t('Local history','سابقهٔ محلی')
  $('roundLabel').textContent=t('Maximum cycles','حداکثر دور پژوهش')
 
@@ -197,7 +198,7 @@ async function openRun(runId){
  $('status').textContent=t('Opening report…','در حال دریافت گزارش…')
  try{const r=await api('run',{runId});if(id===seq){$('status').textContent='';showReport(r);$('memoryTitle').scrollIntoView()}}catch(e){if(id===seq)failed(e)}
 }
-function isMemory(){return cloud&&['#memory','#memory-fa'].includes(location.hash)}
+function isMemory(){return cloud&&['#memory','#memory-fa','#reset','#reset-fa'].includes(location.hash)}
 function archiveMode(on){
  document.body.classList.toggle('memory',on)
  document.body.classList.remove('unlocked')
@@ -209,7 +210,12 @@ function archiveMode(on){
 let auth,sdk,role='',ready,epoch=0
 const authMessage=(en,faText)=>{$('authMsg').textContent=t(en,faText)}
 function authError(e){
+ if(e.message==='401')return authMessage('Firebase sign-in succeeded, but the research service rejected the session. Sign out and retry.','ورود به فایربیس موفق بود ولی سرور پژوهش نشست را نپذیرفت. یک‌بار خارج شوید و دوباره وارد شوید. کد ۴۰۱')
  const messages={
+ 'auth/invalid-email':['Enter an email address without spaces.','نشانی ایمیل را بدون فاصله بنویسید.'],
+ 'auth/user-disabled':['This account is disabled.','حساب غیرفعال شده است.'],
+ 'auth/network-request-failed':['Could not reach Firebase. Check your connection.','اتصال به فایربیس برقرار نشد. اینترنت را بررسی کنید.'],
+ 'auth/unauthorized-domain':['This site is not authorized in Firebase.','دامنهٔ سایت در فایربیس مجاز نشده است.'],
  'auth/invalid-credential':['Check your email and password.','ایمیل و رمز عبور را بررسی کنید.'],
  'auth/email-already-in-use':['Sign in or reset your password.','وارد شوید یا رمز عبور را بازیابی کنید.'],
  'auth/weak-password':['Choose a stronger password.','رمز قوی‌تری انتخاب کنید.'],
@@ -219,6 +225,7 @@ function authError(e){
  'config':['Firebase web configuration is missing.','پیکربندی وب فایربیس در دسترس نیست.']
  }
  authMessage(...(messages[e.code]||['Unable to sign in. Check your connection and account.','ورود انجام نشد. ارتباط و حساب خود را بررسی کنید.']))
+ if(/^auth\/[a-z-]+$/.test(e.code))$('authMsg').textContent+=' · '+e.code
 }
 function initAuth(){
  return ready??=(async()=>{
@@ -250,8 +257,32 @@ async function restore(){
   else if(role==='guest'&&mode.value==='deep')location.hash='memory'
  }catch(e){if(n===epoch){role='';displaySession();authError(e)}}
 }
+function resetMode(){return ['#reset','#reset-fa'].includes(location.hash)}
+function loginMode(){
+ const recover=resetMode()
+ $('password').hidden=$('passwordLabel').hidden=$('register').hidden=recover
+ $('password').disabled=recover
+ $('password').value=''
+ $('resend').hidden=true
+ $('signin').textContent=recover?t('Send reset link','ارسال لینک بازیابی'):t('Sign in','ورود')
+ $('recover').textContent=recover?t('Back to sign in','بازگشت به ورود'):t('Reset password','بازیابی رمز عبور')
+ $('authMsg').textContent=''
+ if(recover){
+  $('memoryTitle').textContent=t('Reset password','بازیابی رمز عبور')
+  $('memoryHint').textContent=t('Enter your email. Check Spam as well as Inbox. Use only the newest reset message.','فقط ایمیل را وارد کنید. پوشهٔ هرزنامه را هم ببینید. فقط آخرین ایمیل بازنشانی گذرواژه را باز کنید.')
+ }else $('memoryTitle').textContent=t('Research memory','حافظهٔ پژوهش')
+}
+let submitting=false
+function normalizeEmail(){
+ const input=$('email')
+ input.value=input.value.replace(/[\s\u200b-\u200f\u202a-\u202e\u2066-\u2069]/gu,'')
+}
+$('email').oninput=()=>{normalizeEmail();$('resend').hidden=true;$('signin').hidden=false}
 async function login(action){
+ if(submitting)return
+ normalizeEmail()
  if(!$('email').reportValidity()||action!=='reset'&&!$('password').reportValidity())return
+ submitting=true
  const email=$('email').value.trim(),password=$('password').value
  for(const b of $('login').querySelectorAll('button'))b.disabled=true
  try{
@@ -259,25 +290,36 @@ async function login(action){
   await initAuth()
   auth.languageCode=fa?'fa':'en'
   if(action==='reset'){
+   if(auth.currentUser)await sdk.signOut(auth)
    await sdk.sendPasswordResetEmail(auth,email)
-   return authMessage('If registered, check your email for a reset link.','اگر حساب دارید، پیوند بازیابی را در ایمیل بررسی کنید.')
+   $('signin').hidden=true
+   return authMessage('Check Inbox and Spam for the latest password reset message, then return to sign in.','اگر حساب دارید، آخرین ایمیل بازنشانی گذرواژه را در صندوق ورودی یا هرزنامه باز کنید. پس از تغییر رمز به ورود برگردید.')
   }
   const op=action==='create'?sdk.createUserWithEmailAndPassword:sdk.signInWithEmailAndPassword
   const {user}=await op(auth,email,password)
   if(!user.emailVerified){
-   try{await sdk.sendEmailVerification(user)}finally{await sdk.signOut(auth)}
-   return authMessage('Check your email, verify it and sign in again.','پیوند تأیید ایمیل را باز کنید و سپس دوباره وارد شوید.')
+   $('resend').hidden=false
+   try{
+    if(action==='login')return authMessage('Verify your email first. No new message sent. To resend, enter the password again and select Resend.','ایمیل هنوز تأیید نشده است. پیام جدیدی ارسال نشد. برای دریافت لینک تازه، رمز را دوباره وارد کنید و «ارسال دوبارهٔ ایمیل تأیید» را بزنید.')
+    await sdk.sendEmailVerification(user)
+    $('resend').hidden=true
+   }finally{await sdk.signOut(auth)}
+   return authMessage('Check Inbox or Spam for the newest verification email, then sign in.','آخرین ایمیل تأیید را در صندوق ورودی یا هرزنامه باز کنید و سپس وارد شوید.')
   }
   authMessage('','')
   await restore()
  }catch(e){authError(e)}
- finally{$('password').value='';for(const b of $('login').querySelectorAll('button'))b.disabled=false}
+ finally{submitting=false;$('password').value='';for(const b of $('login').querySelectorAll('button'))b.disabled=false}
 }
-$('login').onsubmit=e=>{e.preventDefault();login('login')}
+$('login').onsubmit=e=>{e.preventDefault();login(resetMode()?'reset':'login')}
 $('register').onclick=()=>login('create')
-$('recover').onclick=()=>login('reset')
+$('recover').onclick=()=>{location.hash=resetMode()?(fa?'memory-fa':'memory'):(fa?'reset-fa':'reset')}
+$('resend').onclick=()=>login('resend')
 function route(){
- reset();archiveMode(isMemory());displaySession()
+ ++epoch;reset();archiveMode(isMemory());loginMode();$('signin').hidden=false
+ if(resetMode())role=''
+ displaySession()
+ if(resetMode())return
  if(isMemory()||mode.value==='deep'&&cloud)restore()
 }
 $('lock').onclick=async()=>{
@@ -307,7 +349,7 @@ function sharing(box,runId){
  panel.ontoggle=()=>{if(panel.open)update()}
  add.onclick=()=>{if(email.reportValidity())update(email.value.trim(),true)}
 }
-$('memoryLink').onclick=e=>{if(isMemory()){e.preventDefault();route()}}
+$('memoryLink').onclick=e=>{if(isMemory()&&!resetMode()){e.preventDefault();route()}}
 window.addEventListener('hashchange',route)
 $('returnSearch').onclick=()=>{location.hash=''}
 
@@ -358,7 +400,7 @@ async function loadArchive(){
 mode.options[3].hidden=!deep
 function reset(){seq++;request?.abort();document.body.classList.remove('active');$('results').replaceChildren();$('status').textContent='';$('fresh').hidden=true;q.focus()}
 $('lang').onclick=()=>{fa=!fa;translate();privateLabels();route()}
-$('home').onclick=$('fresh').onclick=()=>{if(isMemory())history.replaceState(null,'',location.pathname+location.search);archiveMode(false);q.value='';mode.value='all';$('controls').hidden=true;reset()}
+$('home').onclick=$('fresh').onclick=()=>{if(isMemory())history.replaceState(null,'',location.pathname+location.search);archiveMode(false);loginMode();$('signin').hidden=false;q.value='';mode.value='all';$('controls').hidden=true;reset()}
 function save(){try{localStorage.setItem('tital.queries',JSON.stringify(historyItems))}catch{}}
 function element(tag,txt,parent){const el=document.createElement(tag);el.textContent=txt;el.dir='auto';parent.append(el);return el}
 $('close').onclick=()=>dialog.close()
