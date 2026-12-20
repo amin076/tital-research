@@ -9,7 +9,7 @@ import {provenance,causalReview,knowledge} from './specialists.mjs'
 export const request=z.strictObject({
  gapId:z.string().regex(/^GAP-[a-f0-9-]{36}$/).optional(),
  question:z.string().trim().min(1).max(500).regex(/[\p{L}\p{N}]/u),
- conditions:z.string().trim().min(1).max(500).default('Public sources only. Separate evidence from interpretation. Answer in the question language.'),
+ conditions:z.string().trim().min(1).max(500).optional(),
  cycles:z.int().min(1).max(3).default(1)
 })
 export function summary(run,company){
@@ -27,7 +27,7 @@ export function summary(run,company){
  provenance:provenance(evidence),causality:pattern?causalReview(null,pattern):null,knowledge:knowledge([],evidence)}
 }
 export async function cycle(path,input,adapter,onUpdate=()=>{}){
- const {question,conditions,cycles,gapId}=request.parse(input)
+ const {question,conditions='Public sources only. Separate evidence from interpretation. Answer in the question language.',cycles,gapId}=request.parse(input)
  return withStore(path,async(s,save)=>{
   s??={...createDirector({mode:adapter.mode,limits:{tasksPerTick:1,dailyCalls:120,maxSources:3}}),domain:'GENERAL',limits:limits(),reviewTasks:false}
   if(s.paused||s.domain!=='GENERAL'||s.mode!==adapter.mode||s.reviewTasks||s.policy.tasksPerTick!==1)throw Error('Workspace unavailable')
@@ -36,7 +36,7 @@ export async function cycle(path,input,adapter,onUpdate=()=>{}){
   for(const c of s.companies)c.active=false
   const owner=gapId&&s.companies.find(c=>c.gaps.some(g=>g.id===gapId))
   let target=owner?.gaps.find(g=>g.id===gapId)
-  if(gapId&&(!target||target.question!==question||target.attempts||target.runIds.length||target.admission||input.conditions||cycles!==1))throw Error('Branch unavailable')
+  if(gapId&&(!target||target.question!==question||target.attempts||target.runIds.length||target.admission||input.conditions||cycles!==1))throw Object.assign(Error('Branch unavailable'),{code:'BRANCH_UNAVAILABLE'})
   const prior=owner||s.companies.find(t=>t.conditions===conditions&&norm(t.gaps[0].question)===norm(question))
   const c=prior??addTopic(s,{name:'Q'+(s.companies.length+1)+' '+question.slice(0,125),question,conditions})
   if(prior){
