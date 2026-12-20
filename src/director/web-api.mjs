@@ -80,7 +80,7 @@ export function api({path,adapter,authenticate=firebaseIdentity,grants}){
   research_run:[z.strictObject({runId}),async i=>withStore(path,async s=>{
    const r=s?.runs.find(x=>x.id===i.runId)
    if(!r)throw Error('Unknown run')
-   return summary(r)
+   return summary(r,s.companies.find(c=>c.id===r.companyId))
   },i.runId),'Retrieve one report with citations, competing hypotheses and audit stages.']
  }
  async function approve(i){
