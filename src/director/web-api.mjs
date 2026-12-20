@@ -153,6 +153,7 @@ export function api({path,adapter,authenticate=firebaseIdentity,grants}){
   send(200,await a[1](parsed.data))
  }catch(e){
   if(!user.admin)return send(503,{error:'REQUEST_FAILED'})
+  if(e.code==='BRANCH_UNAVAILABLE')return send(409,{error:e.code,diagnostics:{severity:'ERROR',issues:[{stage:'research',code:e.code,advice:'Reopen the latest report and select an open question. Branches inherit the original scope and run one cycle.'}]}})
   const stage=['/api/research','/api/diagnostics','/api/review','/api/status','/api/run','/mcp'].includes(req.url)?req.url:'api'
   send(e instanceof SyntaxError?400:e?.errcode===5?409:503,{error:'REQUEST_FAILED',diagnostics:incident(stage,e)})
  }
