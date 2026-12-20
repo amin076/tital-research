@@ -285,6 +285,15 @@ async function execute(s,company,gap,run,adapter,save,clock) {
   run.status='AWAITING_HUMAN_REVIEW';run.finishedAt=iso(now);event(s,'TASK_RESEARCHED',{runId:run.id,gapId:gap.id,status:gap.status},now);
   await save(s);
 }
+function deferFailure(gap,policy,now) {
+  gap.failures++;
+  gap.status='FAILED';
+  const delay=gap.failures>=policy.maxAttempts
+    ? policy.unresolvedDays*DAY
+    : Math.min(DAY,policy.retryMinutes*60000*2**(gap.failures-1));
+  gap.dueAt=iso(now+delay);
+}
+
 export async function tick(s,adapter,checkpoint,{clock=Date.now}={}) {
   validateState(s);if(s.paused)return {reason:'PAUSED',runs:[]};
   if((s.domain==='GENERAL')!==(adapter?.domain==='GENERAL'))throw Error('Research domain mismatch');
@@ -295,7 +304,8 @@ export async function tick(s,adapter,checkpoint,{clock=Date.now}={}) {
   // Archive the incomplete attempt, retain its reserved calls, retry only later.
   for(const run of s.runs.filter(r=>r.status==='RUNNING')){
     const company=s.companies.find(c=>c.id===run.companyId),gap=company?.gaps.find(g=>g.id===run.gapId);
-    run.status='INTERRUPTED';run.finishedAt=iso(clock());if(gap){gap.failures++;gap.status='FAILED';gap.dueAt=iso(clock()+s.policy.retryMinutes*60000);}
+    run.status='INTERRUPTED';run.finishedAt=iso(clock());
+    if(gap)deferFailure(gap,s.policy,clock());
     if(company)company.strategies[run.strategy].failures++;
     notify(diagnose(run));event(s,'TASK_INTERRUPTED',{runId:run.id},clock());await save(s);
   }
@@ -329,7 +339,7 @@ export async function tick(s,adapter,checkpoint,{clock=Date.now}={}) {
       run.failure=finding(run.activeStage??'start',classify(error));
       run.status=error instanceof BudgetError?'BUDGET_DEFERRED':'FAILED';run.errorCode=error instanceof BudgetError?`BUDGET_${error.scope.toUpperCase()}`:'PIPELINE_ERROR';run.finishedAt=iso(clock());
       if(error instanceof BudgetError&&error.scope==='daily'){gap.dueAt=iso(nextDay(clock()));}
-      else {gap.failures++;gap.status='FAILED';company.strategies[strategy].failures++;gap.dueAt=iso(clock()+(gap.failures>=s.policy.maxAttempts?s.policy.unresolvedDays*DAY:Math.min(DAY,s.policy.retryMinutes*60000*2**(gap.failures-1))));}
+      else {deferFailure(gap,s.policy,clock());company.strategies[strategy].failures++;}
       event(s,'TASK_DEFERRED',{runId:run.id,code:run.errorCode},clock());await save(s);
       if(error instanceof BudgetError&&error.scope==='daily'){notify(diagnose(run));ran.push(run.id);reason='DAILY_BUDGET';break;}
     }
