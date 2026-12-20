@@ -31,7 +31,7 @@ test('private HTTP and MCP share a durable research session',async t=>{
  const guest=(route,data)=>post(route,data,{Authorization:'Bearer guest'})
  assert.equal((await (await guest('status',{})).json()).history.length,1)
  assert.equal((await guest('run',{runId:reports[1].id})).status,403)
- assert.equal((await guest('run',{runId})).status,200)
+ assert.equal((await (await guest('run',{runId})).json()).tree,undefined)
  for(const route of ['research','review','diagnostics','share','grants'])assert.equal((await guest(route,{})).status,403)
  shared=null
  assert.equal((await guest('run',{runId})).status,403)
@@ -71,4 +71,23 @@ test('require verified Firebase password identity bound to Tital, reject other p
  for(const change of [{aud:'foreign'},{iss:'foreign'},{email_verified:false},{exp:now-1},{firebase:{sign_in_provider:'password',tenant:'other'}}])
   await assert.rejects(firebaseIdentity(await token(change),publicKey))
  await assert.rejects(firebaseIdentity('a'.repeat(64),publicKey))
+})
+
+import {cycle} from '../src/director/session.mjs'
+test('choose a lower priority sibling exactly once, preserving lineage',async t=>{
+ const dir=await mkdtemp('/tmp/tital-tree-'),path=dir+'/tree.sqlite'
+ t.after(()=>rm(dir,{recursive:true,force:true}))
+ const adapter={...scienceFixture,async invoke(role,args){
+  const out=await scienceFixture.invoke(role,args)
+  if(role==='reflect')out.value.gaps.push({...out.value.gaps[0],question:'What about temperature?',importance:1})
+  return out
+ }}
+ const [root]=(await cycle(path,{question:'How does resistance affect current?'},adapter)).reports
+ const leaf=root.tree.find(g=>g.question==='What about temperature?')
+ assert.equal(leaf.parentRunId,root.id)
+ const input={question:leaf.question,gapId:leaf.id}
+ const [child]=(await cycle(path,input,adapter)).reports
+ assert.equal(child.question,leaf.question)
+ assert.ok(child.tree.find(g=>g.question.includes('stable')).ready)
+ await assert.rejects(cycle(path,input,adapter),/Branch unavailable/)
 })
