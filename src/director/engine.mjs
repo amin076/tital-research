@@ -1,3 +1,4 @@
+import {qualityGate,newEvidence} from './modes.mjs'
 import {validated} from './contracts.mjs';
 import {observe,diagnose,notify,classify,finding} from './diagnostics.mjs';
 import {recall,investigate,checkRatio} from './topics.mjs';
@@ -179,7 +180,8 @@ async function execute(s,company,gap,run,adapter,save,clock) {
     if(run.calls>=s.policy.callsPerTask)throw new BudgetError('task');
     if(general){
       const payload=method==='extract'?[args[0],{...args[1],content:passages(args[1].content,gap.question)}]:args;
-      const local=adapter.localStep?.(method,payload,context)
+      const local=await adapter.localStep?.(method,payload,context)
+      if(method==='pattern'&&adapter.nano)run.deviceCalls=1
       if(local!==undefined)return validated(method,local)
       return metered(s,run,usage,adapter,save,method,payload,context,BudgetError);
     }
@@ -192,7 +194,7 @@ async function execute(s,company,gap,run,adapter,save,clock) {
   governed.verify=async(claim,ev)=>{
     const evidence=enrich(ev);
     if(adapter.local||(adapter.profile&&new Set(evidence.map(e=>sourceHost(e.sourceUrl))).size<2)){
-      return {verdict:'INSUFFICIENT',supportIds:[],oppositionIds:[],reason:adapter.local?'Extractive mode requires human verification.':'No independent second host. Seek another source before review.'}
+      return {verdict:'INSUFFICIENT',supportIds:[],oppositionIds:[],reason:adapter.nano?'Unverified device analysis. Check the source manually.':adapter.local?'Extractive mode requires human verification.':'No independent second host. Seek another source before review.'}
     }
     const v=await call('verify',claim,evidence);
     if(!general)return v;
@@ -274,11 +276,18 @@ async function execute(s,company,gap,run,adapter,save,clock) {
     const assessment=validateVerdict(run.comparison?.primaryReview??await governed.verify({text:hypothesis.statement,evidenceIds:[],prediction:hypothesis.prediction,falsifier:hypothesis.falsifier},research.evidence.filter(e=>e.status==='APPROVED')),research.evidence.filter(e=>e.status==='APPROVED'));
     run.hypothesisAssessment={hypothesisId:hypothesis.id,...assessment};
   }
+  const progress=adapter.profile?newEvidence(company,run):null
+  const fresh=!progress||progress.accepted.length>0
+  const accept=adapter.profile?qualityGate(company,run):()=>true
   let reflectionPayload=null;
-  if(s.policy.maxReflectionItems>0&&(general||typeof adapter.reflect==='function')){
+  if(fresh&&s.policy.maxReflectionItems>0&&(general||typeof adapter.reflect==='function')){
     try{const input=reflectionInput(company,gap,run,s.policy.maxReflectionItems);
       if(general){delete input.company;delete input.priorKnowledge;input.comparison=run.comparison;input.pattern=run.pattern;}
-      reflectionPayload=await call('reflect',input);}
+      reflectionPayload=await call('reflect',input)
+      if(adapter.profile){
+        reflectionPayload.hypotheses=reflectionPayload.hypotheses.filter(h=>accept(h.question))
+        reflectionPayload.gaps=reflectionPayload.gaps.filter(g=>accept(g.question))
+      }}
     catch(e){if(e instanceof PersistenceError||adapter.profile&&e instanceof BudgetError)throw e;observe(run,'reflect',e);run.reflectionError=e instanceof BudgetError?'BUDGET_EXHAUSTED':'REFLECTION_PROVIDER_ERROR';}
   }
   // Commit derived memory only after successful verification, with no intermediate
@@ -287,6 +296,8 @@ async function execute(s,company,gap,run,adapter,save,clock) {
   if(run.hypothesisAssessment){hypothesis.assessments.push({runId:run.id,asOf:research.asOf,...run.hypothesisAssessment});hypothesis.status=aggregateHypothesis(hypothesis);}
   run.learning=learn(company,run);
   if(adapter.profile){
+    company.observedExcerpts=progress.history
+    run.learning.freshEvidence=progress.accepted.length
     const latest=research.snapshots.map(d=>d.url)
     company.recentUrls=[...new Set([...latest,...company.recentUrls??[]])].slice(0,80)
     run.learning.unresolved=run.findings.filter(f=>f.verdict==='INSUFFICIENT').length
@@ -300,9 +311,10 @@ async function execute(s,company,gap,run,adapter,save,clock) {
   }
   if(general&&run.pattern&&run.reflection&&run.comparison.primaryReview.verdict==='INSUFFICIENT'){
     const q=run.comparison.test;
-    const follow=addGap(s,company,{question:q,reason:'Independent test needed: '+run.comparison.state,importance:5,origin:'AUDIT',parentRunId:run.id,dueAt:now+s.policy.minGapDays*DAY},now);
+    const follow=!adapter.local&&accept(q)&&addGap(s,company,{question:q,reason:'Independent test needed: '+run.comparison.state,importance:5,origin:'AUDIT',parentRunId:run.id,dueAt:now+s.policy.minGapDays*DAY},now);
     if(follow)run.followupId=follow.id;
   }
+  if(adapter.profile)run.learning.filtered=run.filtered??0
   run.coverage=coverage(run.findings);
   if(general&&run.coverage.status==='PROVISIONAL'&&(run.comparison.state!=='TESTABLE'||
       !['SUPPORTED','CONTRADICTED'].includes(run.comparison.primaryReview.verdict)||

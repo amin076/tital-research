@@ -63,7 +63,7 @@ test('quota ends batch immediately, keeps the branch retryable and never switche
   assert.equal(reports[0].tree[0].retryRunId,reports[0].id)
  }
 })
-test('free mode follows evidence into 20 linked rounds without generated text',async t=>{
+test('free extraction stops a 20-round request when the next question repeats',async t=>{
  const path=await workspace(t),adapter=webAdapter('free',{})
  let n=0
  adapter.invoke=async(role,args)=>{
@@ -72,10 +72,11 @@ test('free mode follows evidence into 20 linked rounds without generated text',a
    if(role==='fetch')result.value={...result.value,content:'The current evidence contradicts a fixed voltage observation in sample '+(++n)+'.'}
    return result
  }
- const {reports}=await cycle(path,{profile:'free',question:'How does current vary with voltage?',cycles:20},adapter)
- assert.equal(reports.length,20)
+ const {reports,reason}=await cycle(path,{profile:'free',question:'How does current vary with voltage?',cycles:20},adapter)
+ assert.equal(reports.length,2)
+ assert.equal(reason,'NO_OPEN_QUESTIONS')
  assert.equal(reports.at(-1).costs.tree.usd,0)
- assert.equal(reports[0].tree.find(g=>g.runIds.includes(reports[19].id)).parentRunId,reports[18].id)
+ assert.equal(reports[0].tree.find(g=>g.runIds.includes(reports[1].id)).parentRunId,reports[0].id)
 })
 test('economy and deep use matching meters and evidence checks with offline providers',async t=>{
  for(const profile of ['economy','deep']){
@@ -87,4 +88,90 @@ test('economy and deep use matching meters and evidence checks with offline prov
   assert.equal(r.costs.cycle.rates[0],profile==='economy'?.25:1.5)
   assert.ok(r.costs.cycle.usd>0)
  }
+})
+
+import {withNano,cleanQuestion,qualityGate} from '../src/director/modes.mjs'
+import {api} from '../src/director/web-api.mjs'
+test('filter rejects raw tables, boilerplate, paraphrased repeats and off-topic text',()=>{
+ const run={context:{question:'What drives copper prices?'},findings:[]}
+ const pass=qualityGate({gaps:[{question:run.context.question}]},run)
+ assert.equal(cleanQuestion('What evidence contradicts | --- | copper?'),false)
+ assert.equal(pass('What evidence contradicts copper prices?'),false)
+ assert.equal(pass('Which copper production changes predict supply?'),true)
+ assert.equal(pass('Which supply changes predict copper production?'),false)
+ assert.equal(pass('How do penguins reproduce?'),false)
+ assert.equal(run.filtered,3)
+})
+const deviceAnswer={index:0,observation:'Measured current changes.',limitation:'One laboratory only.',hypothesis:'Resistance is stable.',prediction:'Current increases.',falsifier:'Current drops.',rival:'Heating affects resistance.',rivalPrediction:'Current plateaus.',rivalFalsifier:'No thermal effect.',experiment:'Measure resistance under controlled heating.',next:'How does current depend on temperature?'}
+function offline(){
+ const base=webAdapter('free',{})
+ let round=0
+ base.invoke=async(role,args)=>{
+  assert.ok(['search','fetch'].includes(role))
+  const result=await scienceFixture.invoke(role,args)
+  if(role==='fetch')result.value={...result.value,content:'| Current | Voltage |\nThe laboratory measured current through the resistor at '+(++round)+' volts.'}
+  return result
+ }
+ return base
+}
+test('device analysis follows only direct descendants for five rounds, then stops on repeat',async t=>{
+ const path=await workspace(t)
+ const keys=['temperature','pressure','humidity','resistance','conductivity','geometry']
+ const adapter=withNano(offline(),async data=>{
+  assert.ok(!data.excerpts.some(x=>x.includes('|')))
+  return {...deviceAnswer,next:'How does '+(keys.shift()??'geometry')+' affect measured current?'}
+ })
+ const root=(await cycle(path,{profile:'free',question:'What determines current at fixed voltage?'},adapter)).reports[0]
+ assert.equal(root.deviceCalls,1,JSON.stringify(root.diagnostics))
+ const leaf=root.tree.find(x=>x.ready)
+ const branch={profile:'free',gapId:leaf.id,question:leaf.question,cycles:5}
+ const {reports}=await cycle(path,branch,adapter)
+ assert.equal(reports.length,5,JSON.stringify(reports.map(r=>[r.status,r.progress])))
+ let parent=root.id
+ for(const r of reports){
+  assert.equal(r.tree.find(g=>g.runIds.includes(r.id)).parentRunId,parent)
+  assert.equal(r.costs.cycle.usd,0)
+  assert.equal(r.findings[0].verdict,'INSUFFICIENT')
+  parent=r.id
+ }
+ await assert.rejects(cycle(path,branch,adapter),{code:'BRANCH_UNAVAILABLE'})
+ const again=await cycle(path,{...branch,refreshRunId:reports[0].id},adapter)
+ assert.equal(again.reason,'BRANCH_COMPLETE')
+ assert.equal(again.reports.length,1)
+})
+test('authenticated device channel isolates prompts and accepts a single scoped reply',async t=>{
+ const app=api({path:await workspace(t),adapter:offline(),authenticate:async token=>({uid:'test',key:'owner',admin:token==='owner'})})
+ await new Promise(resolve=>app.listen(0,'127.0.0.1',resolve))
+ t.after(()=>app.close())
+ const post=(name,data,token='owner')=>fetch('http://127.0.0.1:'+app.address().port+'/api/'+name,{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(data)})
+ const channel=crypto.randomUUID()
+ const result=post('research',{profile:'free',question:'What determines current at fixed voltage?',deviceSession:channel})
+ let job
+ for(let i=0;i<100&&!job?.id;i++){
+  await new Promise(resolve=>setTimeout(resolve,15))
+  job=await (await post('nano',{channel})).json()
+ }
+ assert.ok(job.id)
+ assert.equal((await post('nano',{channel},'guest')).status,403)
+ assert.deepEqual(await (await post('nano',{channel:crypto.randomUUID()})).json(),{})
+ assert.equal((await post('nano',{channel,id:'wrong'})).status,409)
+ await post('nano',{channel,id:job.id,value:deviceAnswer})
+ const r=(await (await result).json()).reports[0]
+ assert.equal(r.model,'gemini-nano')
+ assert.equal(r.status,'AWAITING_HUMAN_REVIEW')
+ assert.equal(r.deviceCalls,1)
+ assert.equal(r.findings[0].text,job.excerpts[0])
+})
+test('the same evidence cannot grow a branch even with a different suggested question',async t=>{
+ const path=await workspace(t)
+ const adapter=withNano(offline(),async()=>deviceAnswer)
+ const input={profile:'free',question:'What determines current at fixed voltage?'}
+ const root=(await cycle(path,input,adapter)).reports[0]
+ const leaf=root.tree.find(x=>x.ready)
+ const repeat=withNano(offline(),async()=>({...deviceAnswer,next:'How does current vary between copper alloys?'}))
+ const result=await cycle(path,{...input,question:leaf.question,gapId:leaf.id,cycles:10},repeat)
+ assert.equal(result.reason,'NO_NEW_EVIDENCE')
+ assert.equal(result.reports.length,1)
+ assert.equal(result.reports[0].progress.freshEvidence,0)
+ assert.equal(result.reports[0].tree.length,root.tree.length)
 })

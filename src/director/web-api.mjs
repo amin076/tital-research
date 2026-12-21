@@ -1,6 +1,6 @@
 import {classify,finding,notify,diagnose} from './diagnostics.mjs'
 import {createServer} from 'node:http'
-import {createHash} from 'node:crypto'
+import {createHash,randomUUID} from 'node:crypto'
 import {Firestore} from '@google-cloud/firestore'
 import {createRemoteJWKSet,jwtVerify} from 'jose'
 import {pathToFileURL} from 'node:url'
@@ -8,7 +8,7 @@ import {z} from 'zod'
 import {StreamableHTTPServerTransport} from '@modelcontextprotocol/sdk/server/streamableHttp.js'
 import {McpServer} from '@modelcontextprotocol/sdk/server/mcp.js'
 import {request,cycle,summary,hydrate} from './session.mjs'
-import {webAdapter,backtest} from './modes.mjs'
+import {webAdapter,backtest,withNano} from './modes.mjs'
 import {withStore} from './store.mjs'
 import {recall,propose} from './topics.mjs'
 import {humanReview,status} from './engine.mjs'
@@ -48,11 +48,30 @@ function permissions(){
 const share=z.strictObject({runId,email:z.string().trim().toLowerCase().max(254).email(),allow:z.boolean()})
 export function api({path,adapter,authenticate=firebaseIdentity,grants}){
  if(!path||!adapter)throw Error('Missing private API configuration')
+ const deviceField=z.string().trim().min(1).max(500)
+ const reply=z.strictObject({index:z.int().min(0).max(5),observation:deviceField,limitation:deviceField,hypothesis:deviceField,
+  prediction:deviceField,falsifier:deviceField,rival:deviceField,rivalPrediction:deviceField,rivalFalsifier:deviceField,experiment:deviceField,next:z.string().trim().max(220)})
+ let pending=null
+ function device(channel,payload){
+  return new Promise((resolve,reject)=>{
+   const timer=setTimeout(()=>finish(null),90000)
+   function finish(value){
+    clearTimeout(timer);pending=null
+    if(value)resolve(value)
+    else reject(Error('Device response unavailable'))
+   }
+   pending={channel,id:randomUUID(),payload,finish}
+  })
+ }
  let busy=false,progress=null
  async function launch(input){
   if(busy)throw Error('Busy')
   busy=true;progress={stage:'start'}
-  try{return await cycle(path,input,typeof adapter==="function"?adapter(input.profile??"free"):adapter,p=>{progress=p})}
+  try{
+   const base=typeof adapter==="function"?adapter(input.profile??"free"):adapter
+   const instance=input.deviceSession?withNano(base,payload=>device(input.deviceSession,payload)):base
+   return await cycle(path,input,instance,p=>{progress=p})
+  }
   finally{busy=false;progress=null}
  }
  // A storage outage cannot be recorded in the affected store. Keep a bounded
@@ -118,7 +137,7 @@ export function api({path,adapter,authenticate=firebaseIdentity,grants}){
  if(req.method==='OPTIONS'){
   res.writeHead(204,{'Access-Control-Allow-Methods':'POST','Access-Control-Allow-Headers':'authorization,content-type,mcp-protocol-version,mcp-session-id'});return res.end()
  }
- if(req.method==='GET'&&req.url==='/health')return send(200,{service:'tital',version:2,profiles:['free','economy','deep'],freeEngine:webAdapter('free').model})
+ if(req.method==='GET'&&req.url==='/health')return send(200,{service:'tital',version:3,deviceEngine:'gemini-nano',profiles:['free','economy','deep'],freeEngine:webAdapter('free').model})
  const token=/^Bearer (\S{1,8192})$/.exec(req.headers.authorization??'')?.[1]
  if(!token)return send(401,{error:'AUTH'})
  let user
@@ -129,6 +148,14 @@ export function api({path,adapter,authenticate=firebaseIdentity,grants}){
  try{
   let raw='';req.setEncoding('utf8');for await(const chunk of req){raw+=chunk;if(raw.length>16384)return send(413,{error:'SIZE'})}
   const data=JSON.parse(raw)
+  if(req.url==='/api/nano'){
+   if(!pending||data?.channel!==pending.channel)return send(200,{})
+   if(!data.id)return send(200,{id:pending.id,...pending.payload})
+   if(data.id!==pending.id)return send(409,{error:'STALE'})
+   const result=reply.safeParse(data.value)
+   pending.finish(result.success?result.data:null)
+   return send(200,{accepted:result.success})
+  }
   if(req.url==='/api/me')return send(200,{role:user.admin?'admin':'guest'})
   if(req.url==='/api/grants'||req.url==='/api/share'){
    const change=req.url==='/api/share'
@@ -172,8 +199,8 @@ export function api({path,adapter,authenticate=firebaseIdentity,grants}){
   send(200,await a[1](parsed.data))
  }catch(e){
   if(!user.admin)return send(503,{error:'REQUEST_FAILED'})
-  if(e.code==='HISTORY_INVALID')return send(400,{error:e.code})
-  if(e.code==='BRANCH_UNAVAILABLE')return send(409,{error:e.code,diagnostics:{severity:'ERROR',issues:[{stage:'research',code:e.code,advice:'Reopen the latest report and select an open question. Branches inherit the original scope and run one cycle.'}]}})
+  if(e.code==='QUESTION_QUALITY'||e.code==='HISTORY_INVALID')return send(400,{error:e.code})
+  if(e.code==='BRANCH_UNAVAILABLE')return send(409,{error:e.code,diagnostics:{severity:'ERROR',issues:[{stage:'research',code:e.code,advice:'Reopen the latest report and select an open question. Branches inherit the original scope and only follow their own descendants.'}]}})
   const stage=['/api/research','/api/diagnostics','/api/review','/api/status','/api/run','/mcp'].includes(req.url)?req.url:'api'
   send(e instanceof SyntaxError?400:e?.errcode===5?409:503,{error:'REQUEST_FAILED',diagnostics:incident(stage,e)})
  }

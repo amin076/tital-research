@@ -1,4 +1,4 @@
-import {backtest} from './modes.mjs'
+import {backtest,cleanQuestion} from './modes.mjs'
 import {diagnose} from './diagnostics.mjs'
 import {z} from 'zod'
 import {createDirector,norm,addGap} from './model.mjs'
@@ -8,6 +8,8 @@ import {tick} from './engine.mjs'
 import {withStore} from './store.mjs'
 import {provenance,causalReview,knowledge} from './specialists.mjs'
 export const request=z.strictObject({
+ refreshRunId:z.string().regex(/^RUN-[a-f0-9-]{36}$/).optional(),
+ deviceSession:z.string().uuid().optional(),
  retryRunId:z.string().regex(/^RUN-[a-f0-9-]{36}$/).optional(),
  gapId:z.string().regex(/^GAP-[a-f0-9-]{36}$/).optional(),
  question:z.string().trim().min(1).max(500).regex(/[\p{L}\p{N}]/u),
@@ -86,7 +88,7 @@ export function summary(run,company){
  })
  const evidence=(run.research?.snapshots??[]).map(d=>({id:d.id,digest:d.sha256,origin:new URL(d.url).hostname.replace(/^www\./,'')}))
  const {id,status,comparison,findings,pattern,tokens,calls,coverage,reflection,model,errorCode}=run
- return {profile:run.profile,progress:run.learning,duplicates:run.duplicates??0,historyTest:run.historyTest,tree,costs:company?costs(company,run):undefined,diagnostics:diagnose(run),id,status,question:run.context?.question,comparison,findings,pattern,tokens,calls,coverage,reflection,model,errorCode,
+ return {deviceCalls:run.deviceCalls??0,profile:run.profile,progress:run.learning,duplicates:run.duplicates??0,historyTest:run.historyTest,tree,costs:company?costs(company,run):undefined,diagnostics:diagnose(run),id,status,question:run.context?.question,comparison,findings,pattern,tokens,calls,coverage,reflection,model,errorCode,
  sources:(run.research?.snapshots??[]).map(({url,title,publishDate,sha256})=>({url,title,publishDate,sha256})),
  steps:run.meter?.map(({role,actual,invalid})=>({role,actual,invalid})),
  provenance:provenance(evidence),causality:pattern?causalReview(null,pattern):null,knowledge:knowledge([],evidence)}
@@ -117,7 +119,10 @@ export async function cycle(path,input,adapter,onUpdate=()=>{},agenda=[]){
    const old=s.runs.find(r=>r.id===retryRunId)??await readArchived?.(retryRunId)
    retry=old?.status==='BUDGET_DEFERRED'&&old.companyId===owner.id&&old.gapId===gapId
   }
-  if((retryRunId&&!retry)||(gapId&&(!target||target.question!==question||(!retry&&(target.attempts||target.runIds.length))||target.admission||input.conditions||cycles!==1)))throw Object.assign(Error('Branch unavailable'),{code:'BRANCH_UNAVAILABLE'})
+  const refresh=input.refreshRunId&&target?.runIds.at(-1)===input.refreshRunId&&!retryRunId
+  if(gapId&&adapter.profile&&!cleanQuestion(question)&&/\||<\/?[a-z]|#{2,}|\*\*|^what evidence contradicts /i.test(question))
+   throw Object.assign(Error('Malformed legacy question'),{code:'QUESTION_QUALITY'})
+  if((input.refreshRunId&&!refresh)||(retryRunId&&!retry)||(gapId&&(!target||target.question!==question||(!retry&&!refresh&&(target.attempts||target.runIds.length))||target.admission||input.conditions||input.historyCsv||agenda.length)))throw Object.assign(Error('Branch unavailable'),{code:'BRANCH_UNAVAILABLE'})
   const prior=owner||s.companies.find(t=>t.conditions===conditions&&norm(t.gaps[0].question)===norm(question))
   const c=prior??addTopic(s,{name:'Q'+(s.companies.length+1)+' '+question.slice(0,125),question,conditions})
   if(prior){
@@ -134,12 +139,13 @@ export async function cycle(path,input,adapter,onUpdate=()=>{},agenda=[]){
    if(i&&Date.now()-started>1350000){reason='TIME_WINDOW';break}
    if(i){
     const prev=reports.at(-1)
-    const available=g=>!g.attempts&&!g.admission&&!g.runIds.length
+    const available=g=>!g.attempts&&!g.admission&&!g.runIds.length&&
+      (!adapter.profile||cleanQuestion(g.question))&&(!gapId||g.parentRunId===prev.id)
     const step=agenda[i-1]
     const gap=step?addGap(s,c,{question:step,origin:'OPERATOR',importance:5,
      reason:'Pre-registered independent test '+(i+1),parentRunId:reports[0].id},Date.now()):
      c.gaps.filter(available).sort((a,b)=>Number(b.parentRunId===prev.id)-Number(a.parentRunId===prev.id)||b.importance-a.importance)[0]
-    if(!gap){reason='NO_OPEN_QUESTIONS';break}
+    if(!gap){reason=gapId?'BRANCH_COMPLETE':'NO_OPEN_QUESTIONS';break}
     target=gap
     gap.dueAt=new Date().toISOString()
    }
@@ -153,14 +159,14 @@ export async function cycle(path,input,adapter,onUpdate=()=>{},agenda=[]){
     const r=state.runs.at(-1)
     if(r?.companyId===c.id)c.tokenLedger[r.id]=measured(r)
     await save(state)
-    if(r)await onUpdate({gapId:r.gapId,id:r.id,round:i+1,stage:r.meter?.at(-1)?.role??'start',calls:r.calls})
+    if(r)await onUpdate({startGapId:gapId,gapId:r.gapId,id:r.id,round:i+1,stage:r.meter?.at(-1)?.role??'start',calls:r.calls})
    },{onlyGapId:target?.id})
    reason=result.reason
    const run=s.runs.find(r=>r.companyId===c.id&&r.id===result.runs[0])
    if(!run)break
    reports.push(run)
    if(run.status==='BUDGET_DEFERRED'){reason=run.errorCode;break}
-   if(adapter.profile&&run.learning?.novelClaims===0&&run.learning?.novelDocuments===0){reason='NO_NEW_EVIDENCE';break}
+   if(adapter.profile&&(run.learning?.freshEvidence===0||run.status==='NO_EVIDENCE')){reason='NO_NEW_EVIDENCE';break}
    if(run.status!=='AWAITING_HUMAN_REVIEW'&&(!agenda.length||run.status==='BUDGET_DEFERRED'))break
   }
   c.active=false
