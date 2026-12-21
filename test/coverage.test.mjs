@@ -21,3 +21,13 @@ test('opposition is never counted as support and mixed evidence takes priority',
   assert.equal(coverage([claim(a,{...b,role:'OPPOSITION'})]).status,'PARTIAL');
   assert.equal(coverage([{...claim(a,b),verdict:'MIXED'}]).status,'CONTESTED');
 });
+
+test('broken BHP evidence leaves a gap without blocking other claims or valid pairs',()=>{
+  const issuer={...a,url:'https://www.bhp.com/report'};
+  for(const patch of [{url:'broken'}, {url:'file:///report'}, {excerpt:null}, {excerpt:'  '}]){
+    const bad={...b,...patch};
+    const result=coverage([claim(issuer,bad),{...claim(issuer,bad,b),claimId:'d'}]);
+    assert.deepEqual(result.claims.map(c=>c.reason),['MISSING_CORROBORATION','DIVERSE_UNVERIFIED']);
+    assert.equal(result.status,'PARTIAL');
+  }
+});

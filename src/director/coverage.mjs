@@ -14,9 +14,14 @@ function distinct(a,b) {
   const x=fingerprint(a.excerpt),y=fingerprint(b.excerpt);
   return !x.includes(y)&&!y.includes(x);
 }
+function usableSupport(c) {
+  if(c?.role!=='SUPPORT'||typeof c.excerpt!=='string'||!c.excerpt.trim())return false;
+  const url=typeof c.url==='string' ? URL.parse(c.url) : null;
+  return url?.protocol==='https:'||url?.protocol==='http:';
+}
 export function coverage(findings) {
   const claims=findings.map(f=>{
-    const citations=f.citations.filter(c=>c.role==='SUPPORT');
+    const citations=f.citations.filter(usableSupport);
     const diverse=citations.some((a,i)=>citations.slice(i+1).some(b=>distinct(a,b)));
     const reason=['MIXED','CONTRADICTED'].includes(f.verdict)?'CONFLICT':
       f.verdict!=='SUPPORTED'?'INSUFFICIENT':
