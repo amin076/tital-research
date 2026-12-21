@@ -175,3 +175,27 @@ test('the same evidence cannot grow a branch even with a different suggested que
  assert.equal(result.reports[0].progress.freshEvidence,0)
  assert.equal(result.reports[0].tree.length,root.tree.length)
 })
+test('legacy replication node can generate a cited bridge test and continue beyond round two',async t=>{
+ const base=offline(),path=await workspace(t)
+ const question='Which independent primary sources replicate the original conclusion about bridge, structural, health, monitoring?'
+ const fetch=base.invoke
+ let stage=0
+ const observations=['Structural health monitoring on the Sydney Harbour Bridge used a large array of instruments.','Bridge damage detection under variable traffic load relies on acceleration sensor measurements.','Bridge sensor drift can produce temperature dependent changes in recorded strain.']
+ base.invoke=async(role,args)=>{
+  if(role==='search')stage++
+  const r=await fetch(role,args)
+  if(role==='fetch')r.value.content=observations[Math.min(2,Math.floor((stage-1)/2))]
+  return r
+ }
+ const {reports}=await cycle(path,{profile:'free',question,cycles:3},base)
+ assert.equal(reports.length,3,JSON.stringify(reports.map(r=>[r.status,r.progress])))
+ assert.match(reports[1].question,/traffic load/)
+ assert.match(reports[2].question,/sensor drift/)
+ assert.equal(reports[2].costs.tree.usd,0)
+})
+test('equivalent bridge abstracts are counted once',()=>{
+ const a='This paper presents the results of a large scale Structural Health Monitoring application on the Sydney Harbour Bridge in Australia.'
+ const b=a.replace('presents','presented').replace('Bridge','Bridge (SHB)')
+ const result=webAdapter('free',{}).localStep('claims',['bridge',[a,b].map((excerpt,id)=>({id,excerpt}))],{question:'bridge'})
+ assert.equal(result.length,1)
+})

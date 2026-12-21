@@ -286,8 +286,8 @@ function branchResult(status,code,count){
   if(code==='BUDGET_TASK')return t('Paused at the cycle limit. Review the mode before retrying.','توقف به دلیل سقف این دور. پیش از تلاش مجدد حالت را بررسی کنید.')
   return t('Paused by a Tital budget limit. Open the report for details.','توقف به دلیل سقف مصرف تیتال. جزئیات را در گزارش ببینید.')
  }
- if(status==='AWAITING_HUMAN_REVIEW')return t('Report saved here for review. ','گزارش برای بازبینی روی همین گره ذخیره شد. ')+(count?t('Linked branches: ','شاخه‌های مرتبط — ')+count:t('No follow-up was recorded.','پرسش بعدی ثبت نشد.'))
- return [status,code,count===0?t('No follow-up recorded.','پرسش بعدی ثبت نشد.'):null].filter(Boolean).join(' · ')
+ if(status==='AWAITING_HUMAN_REVIEW')return t('Report saved here for review. ','گزارش برای بازبینی روی همین گره ذخیره شد. ')+(count?t('Linked branches: ','شاخه‌های مرتبط — ')+count:t('No valid follow-up. Add a testable hypothesis here to continue.','پرسش معتبر دیگری پیدا نشد. برای ادامه در همین گره فرضیه‌ای آزمون‌پذیر اضافه کنید.'))
+ return [status,code,count===0?t('No follow-up recorded.','پرسش معتبر دیگری پیدا نشد. برای ادامه در همین گره فرضیه‌ای آزمون‌پذیر اضافه کنید.'):null].filter(Boolean).join(' · ')
 }
 function receipt(reports,budget){
  if(!reports.length||!reports[0].costs)return

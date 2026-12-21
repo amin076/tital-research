@@ -15,6 +15,36 @@ function excerpts(question,content){
   .filter(x=>x.score).sort((a,b)=>b.score-a.score).slice(0,2)
   .map(({s})=>({excerpt:s,interpretation:s,strength:'LOW',uncertainty:'Keyword match only. Check original context.'}))
 }
+// Choose a test from the cited observations, never from the wording of a
+// previous template. A proposed test is not a finding or a verification.
+function nextTest(a){
+ const prior=a.existingGaps.map(g=>g.question)
+ const root=prior[0]||a.question
+ const bridge=/\bbridges?\b/i.test(root+' '+a.question)
+ const options=[]
+ const add=(pattern,question,reason)=>{
+  const f=a.findings.find(f=>pattern.test(f.text)&&f.citations.length)
+  if(f&&!prior.some(p=>similar(p,question)||p===question))
+   options.push({question,reason,importance:4,basedOnClaimIds:[f.claimId]})
+ }
+ if(bridge){
+  add(/temperature|weather|season|environment|strain/i,'Does temperature compensation reduce false alarms in bridge strain monitoring on held-out healthy events?','Control environmental changes before interpreting an anomaly as damage.')
+  add(/damage|anomal|monitoring/i,'Can bridge monitoring distinguish structural damage from changes in traffic load at a fixed false alarm rate?','Compare independent damage labels against an operational baseline.')
+  add(/sensor|acceleration|strain|vibration/i,'How often does sensor drift mimic bridge damage when neighbouring sensors remain stable?','Separate instrument faults from structural changes.')
+  add(/threshold|alarm|detection/i,'How does a chronological test split change the measured false alarm rate for bridge damage detection?','Prevent leakage between measurements from the same event.')
+  add(/damage|benchmark|experiment/i,'What sensitivity does bridge damage detection achieve on independently labelled controlled damage experiments?','Check whether event labels support the claimed detection performance.')
+  add(/bridge|inspection/i,'Which bridge inspection records independently confirm the location and onset of structural damage?','Require ground truth before estimating warning time.')
+ }else{
+  const terms=[...words(root)].filter(x=>/\p{L}/u.test(x)&&a.findings.some(f=>words(f.text).has(x))).slice(0,3)
+  if(terms.length>=2){
+   const topic=terms.join(' and ')
+   add(/measur|sample|observation|experiment|trial/i,'Which independent measurements reproduce the relationship between '+topic+'?','Seek independent observations.')
+   add(/uncertainty|error|variance|confidence interval/i,'How does measurement uncertainty affect the reported relationship between '+topic+'?','Check sensitivity to measurement error.')
+   add(/baseline|control group|benchmark/i,'Does the association between '+topic+' persist against an independent baseline?','Compare with a control.')
+  }
+ }
+ return {lesson:'Unverified extracts only.',gaps:options.slice(0,Math.min(1,a.maxItems)),hypotheses:[]}
+}
 function localStep(role,args,context){
  const [a,b]=args,q=context.question.slice(0,125)
  switch(role){
@@ -25,12 +55,8 @@ function localStep(role,args,context){
  case 'theory':return {statement:a.pattern.pattern,prediction:'An independent measurement reproduces the quoted observation.',falsifier:'A comparable measurement contradicts the observation.',ratio:null}
  case 'alternative':return {rival:null}
  case 'design':return {sameConditions:false,distinct:false,test:'Compare dated observations with the original source under identical conditions.',limitations:'No generative model or independent validation.'}
- case 'claims':return b.slice(0,3).map(e=>({text:e.excerpt.slice(0,480),confidence:'LOW',evidenceIds:[e.id],uncertainty:'Verbatim extract, pending review.'}))
- case 'reflect':{
-  const subject=[...words(context.question)].filter(w=>/\p{L}/u.test(w)&&!['measurements','different','result','same','conditions','vary','affect','depends','measured','independently','replicate','original','conclusion','about','primary','sources'].includes(w)).slice(0,4).join(', ')
-  const question='Which independent primary sources replicate the original conclusion about '+subject+'?'
-  return {lesson:'Unverified extracts only.',gaps:subject&&!context.question.startsWith('Which independent primary sources replicate')?[{question,importance:4,reason:'Check the claim against primary measurements.',basedOnClaimIds:[a.findings[0].claimId]}]:[],hypotheses:[]}
- }
+ case 'claims':return b.filter((e,i)=>!b.slice(0,i).some(other=>sameObservation(other.excerpt,e.excerpt))).slice(0,3).map(e=>({text:e.excerpt.slice(0,480),confidence:'LOW',evidenceIds:[e.id],uncertainty:'Verbatim extract, pending review.'}))
+ case 'reflect':return nextTest(a)
  default:throw Error('Unrecognized local step')
  }
 }
@@ -53,12 +79,22 @@ export function webAdapter(profile,env=process.env){
 }
 
 // Evidence remains verbatim. Generated prose is checked separately before admission.
-const junk=/(?:\||<\/?[a-z][^>]*>|#{2,}|\*\*|---|https?:\/\/|\[.+?\]\(|(?:\b\d+[.,]?\d*\s+){5}|(?:ignore|disregard) (?:all |the )?(?:previous|prior|above) instructions)/iu
+const junk=/(?:^\s*#\s|\||<\/?[a-z][^>]*>|#{2,}|\*\*|---|https?:\/\/|\[.+?\]\(|(?:\b\d+[.,]?\d*\s+){5}|(?:ignore|disregard) (?:all |the )?(?:previous|prior|above) instructions)/iu
 const boring=new Set('the and this that from with for are does what which can have will would there how where when were their about into why could should more than was did has under against evidence contradicts independent data study reported question find check whether چه آیا برای این آن است در از که را به با می'.split(' '))
 function words(s){
  return new Set((s.normalize('NFKC').toLowerCase().match(/[\p{L}\p{N}]+/gu)??[]).filter(w=>w.length>1&&!boring.has(w)))
 }
 function overlap(a,b){return [...a].filter(w=>b.has(w)).length}
+function expandOnly(s){
+ return s.replace(/\(([A-Z]{2,6})\)/g,(match,abbr,index)=>{
+  const prefix=s.slice(0,index).trim().split(/\s+/).slice(-abbr.length)
+  return prefix.map(w=>w[0]).join('').toUpperCase()===abbr?'':match
+ })
+}
+function sameObservation(a,b){
+ const canonical=s=>expandOnly(s).toLowerCase().replace(/\bpresent(?:s|ed)\b/g,'present').replace(/[^\p{L}\p{N}.$%+-]+/gu,' ').trim()
+ return canonical(a)===canonical(b)
+}
 function similar(a,b){
  const x=words(a),y=words(b)
  return overlap(x,y)>=Math.max(2,.8*Math.max(x.size,y.size))
@@ -90,8 +126,8 @@ export function newEvidence(company,run){
   for(const cite of f.citations){
    const x=cite.excerpt
    if(junk.test(x)||x.length<24||overlap(scope,words(x))<1)continue
-   const key=fingerprint(x)
-   if(seen.has(key)||previous.has(key)||accepted.some(v=>similar(v,key)))continue
+   const key=fingerprint(expandOnly(x))
+   if(seen.has(key)||[...seen].some(v=>sameObservation(v,key))||previous.has(key)||accepted.some(v=>similar(v,key)||sameObservation(v,x)))continue
    if(!['SUPPORTED','MIXED','CONTRADICTED'].includes(f.verdict)&&
      (overlap(words(f.text),words(x))<2||words(x).size<4))continue
    if([...seen].some(v=>similar(v,key)&&v.match(/[-+]?\d+(?:\.\d+)?/g)?.join()===key.match(/[-+]?\d+(?:\.\d+)?/g)?.join()))continue
