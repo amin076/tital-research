@@ -1,0 +1,17 @@
+{
+  "userDate": "2026-12-22",
+  "runtimeUTC": "2026-12-21T17:56:48.904Z",
+  "checks": {
+    "candidateSourceUnchanged": true,
+    "evaluatorUnchanged": true,
+    "evaluation/dev/dataset.json": true,
+    "evaluation/sealed/holdout.json": true,
+    "evaluation/sealed/manifest.json": true,
+    "evaluation/pre-registration.json": true,
+    "baselineMatchesRecordedSource": true,
+    "candidateMatchesFrozenSource": true,
+    "heldoutBundleMatches": true,
+    "heldoutDatasetMatches": true
+  },
+  "allPassed": true
+}

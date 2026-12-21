@@ -1,6 +1,7 @@
 import {spawnSync} from 'node:child_process'
 import {fileURLToPath} from 'node:url'
 import {generalAdapter} from './general.mjs'
+import {selectExcerpts} from './retrieval.mjs'
 export function backtest(csv){
  const proc=spawnSync('python3',['-I',fileURLToPath(new URL('./backtest.py',import.meta.url))],
   {input:csv,encoding:'utf8',timeout:4000,maxBuffer:65536,env:{PATH:process.env.PATH}})
@@ -8,12 +9,9 @@ export function backtest(csv){
  return JSON.parse(proc.stdout)
 }
 function excerpts(question,content){
- const terms=words(question)
- return content.split(/\n+|(?<=[.!?؟])\s+/u)
-  .map(s=>s.replace(/\s+/gu,' ').trim().slice(0,480)).filter(s=>s.length>=10&&!junk.test(s))
-  .map(s=>({s,score:[...new Set(s.toLowerCase().match(/[\p{L}\p{N}]{3,}/gu))].filter(w=>terms.has(w)).length}))
-  .filter(x=>x.score).sort((a,b)=>b.score-a.score).slice(0,2)
-  .map(({s})=>({excerpt:s,interpretation:s,strength:'LOW',uncertainty:'Keyword match only. Check original context.'}))
+ return selectExcerpts(content,question,{accept:s=>!junk.test(s)})
+  .map(({text,partialSentence})=>({excerpt:text,interpretation:text,strength:'LOW',
+   uncertainty:partialSentence?'Partial source sentence; lexical relevance only. Check omitted context.':'Lexical and source-context selection only. Check the full source.'}))
 }
 import {execFile} from 'node:child_process'
 // The neural model proposes concepts, never measurements or verdicts.

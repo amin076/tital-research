@@ -14,7 +14,9 @@
     "director": "node src/director/cli.mjs",
     "director:live": "tsx src/director/cli.mjs",
     "demo:director": "node src/director/demo.mjs",
-    "director:api": "node src/director/api.mjs"
+    "director:api": "node src/director/api.mjs",
+    "evaluate": "node evaluation/run.mjs",
+    "evaluate:compare": "node evaluation/compare.mjs"
   },
   "dependencies": {
     "@google-cloud/firestore": "9.4.1",

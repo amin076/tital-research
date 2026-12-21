@@ -11,3 +11,4 @@ output/
 *.tfvars
 .firebase/
 gha-creds-*.json
+evaluation/runs/

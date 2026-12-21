@@ -7,23 +7,8 @@ import {coverage} from './coverage.mjs';
 import * as core from '../core.mjs';
 import {isIP} from 'node:net';
 import {DAY,id,iso,norm,textField,event,validateState,selectTask,priority,chooseStrategy,addGap} from './model.mjs';
-
-// Keep the opening context and sample verbatim passages from the entire paper.
-// Space-separated windows are individually checked against the full snapshot.
-export function passages(content,query){
- if(content.length<=18000)return content;
- const terms=[...new Set(query.toLowerCase().match(/[\p{L}\p{N}]{3,}/gu)??[])]
-   .filter(x=>!['the','and','are','can','for','what','how','with','from','that','this'].includes(x)).slice(0,40);
- const windows=[];
- for(let i=0;i<content.length;i+=2900){
-   const text=content.slice(i,i+2900),lower=text.toLowerCase();
-   const score=terms.reduce((n,t)=>n+(lower.includes(t)?(/\d/.test(t)?6:1):0),0);
-   windows.push({i,text,score});
- }
- const first=windows.shift();
- const best=windows.sort((a,b)=>b.score-a.score).slice(0,5).sort((a,b)=>a.i-b.i);
- return [first,...best].map(w=>w.text).join('\n[passage boundary]\n');
-}
+import {passages} from './retrieval.mjs';
+export {passages} from './retrieval.mjs';
 const POLICY_ACTOR='director-policy-v1 (automated; not human)';
 const supported='SUPPORTED';
 const verdicts=new Set(['SUPPORTED','CONTRADICTED','MIXED','INSUFFICIENT']);

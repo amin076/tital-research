@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "userDate": "2026-12-22",
+  "baseCommit": "686824a120957d7c3085f058a98c11e79598657c",
+  "baseTree": "39cddf1729c590f64b162c2dbd60ba5dfc451714",
+  "decisionScope": "Merge-readiness evidence for a bounded offline retrieval/extraction improvement; not a deployment approval.",
+  "datasetTarget": {
+    "development": 36,
+    "holdout": 36,
+    "families": 6,
+    "clusterRule": "Entire scenario/template groups stay within one split; reused wording is not independent evidence."
+  },
+  "execution": {
+    "application": "actual free/local profile",
+    "providerIO": "synthetic search and fetch only",
+    "paidModelCalls": 0,
+    "network": "blocked",
+    "cyclesPerQuestion": 1,
+    "maxSources": 3,
+    "selectionCharactersPerDocument": 18000,
+    "extractsPerDocument": 2,
+    "charactersPerExtract": 480
+  },
+  "primaryMetric": "Per-question mean recall of required non-support spans in stored evidence, with failed/incomplete assigned questions scored zero.",
+  "secondaryMetrics": [
+    "support recall in stored evidence",
+    "required passage retention",
+    "required qualification retention in final citations",
+    "exact source anchoring",
+    "failure counts",
+    "cost and budget limits"
+  ],
+  "unmeasured": [
+    "scientific truth",
+    "semantic entailment",
+    "causal discrimination",
+    "automatic memory correction",
+    "method fidelity",
+    "paid-model reasoning",
+    "live search coverage"
+  ],
+  "advancementAndHeldoutThresholds": {
+    "minimumQualificationRecallGain": 0.1,
+    "maximumSupportRecallLoss": 0.05,
+    "minimumSourceAnchorPrecision": 1,
+    "maximumBudgetViolations": 0,
+    "maximumPaidModelCalls": 0,
+    "maximumNetworkAttempts": 0,
+    "maximumUnexpectedVerifiedFindingsInLocalMode": 0,
+    "maximumFunctionalTestFailures": 0,
+    "noIncreaseInIncompleteQuestions": true,
+    "maximumDeniedModelAttempts": 0,
+    "maximumProviderChargesUSD": 0,
+    "completedStructuralAuditPassRequired": true
+  },
+  "thresholdTiming": "Written before viewing candidate development scores and before any holdout content. Candidate source and scorer hashes will be recorded before the single final holdout evaluation.",
+  "uncertainty": "Paired question-level deltas; descriptive 4000-resample percentile bootstrap over declared dependency clusters, not individual quotes; no external population validity.",
+  "evaluationGuardClarification": "Before any dataset scoring: any denied model invocation fails the evaluator, even though it cannot incur a charge. Completed runs must pass the structural audit; provider charges must remain zero. Source URL mapping must be unambiguous. Citation retention requires each entire quotation to be source-anchored; all final citation quotations and free/local verbatim findings must be anchored. Whitespace-only gold is rejected. Final-citation retention does not assert that finding text correctly interprets a qualification. Run receipts and comparisons bind the full evaluator-module bundle, with exact-text uniqueness and unexpected-local-verdict labels kept separate from semantic claims."
+}

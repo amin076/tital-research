@@ -38,4 +38,5 @@
 !src/director/web-api.mjs
 !src/director/diagnostics.mjs
 !src/director/modes.mjs
+!src/director/retrieval.mjs
 !src/director/backtest.py

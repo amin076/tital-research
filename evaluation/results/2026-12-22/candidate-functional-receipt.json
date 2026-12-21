@@ -1,0 +1,20 @@
+{
+  "command": "node --test --test-reporter=spec test/*.test.mjs",
+  "exitCode": 0,
+  "elapsedSeconds": 3.965940791,
+  "node": "v24.24.0",
+  "runtimeUTC": "2026-12-21T17:51:09.669Z",
+  "userDate": "2026-12-22",
+  "counts": {
+    "tests": 185,
+    "pass": 181,
+    "fail": 0,
+    "skipped": 4,
+    "cancelled": 0
+  },
+  "repositorySourceSHA256": "1580264ae1a9f6689bcd0c5c9c8cf9093896a956ea9f13d76355ec3f4e157294",
+  "evaluatorBundleSHA256": "6d86b60ccc3a8900a3d315a9f75779576e22d4d44266b4ec546b2f684552503e",
+  "emulator": "not configured",
+  "stdout": "logs/candidate-functional.stdout.txt",
+  "stderr": "logs/candidate-functional.stderr.txt"
+}

@@ -1,0 +1,95 @@
+{
+  "schemaVersion": 1,
+  "status": "FROZEN_HOLDOUT",
+  "split": "holdout",
+  "frozenAtUtc": "2026-12-21T17:23:36+00:00",
+  "frozenAtAustraliaSydney": "2026-12-22T04:23:36+11:00",
+  "authorship": {
+    "agent": "/root/experiment_methods",
+    "role": "Independent holdout author relative to the development-set author and candidate implementer",
+    "method": "Manually authored scenario mechanisms, sources, questions and gold; deterministic expansion of documentary background; structural validation only",
+    "secondIndependentFullGoldAnnotator": false
+  },
+  "counts": {
+    "caseCount": 36,
+    "clusterCount": 18,
+    "casesPerCluster": 2,
+    "familyCounts": {
+      "scope": 6,
+      "shared_provenance": 6,
+      "opposing_evidence": 6,
+      "causal_alternatives": 6,
+      "memory_revision": 6,
+      "wrong_problem_execution": 6
+    },
+    "sourceCount": 56,
+    "longDocumentCaseCount": 12,
+    "requiredSpanCount": 77,
+    "requiredSpanMaximumCharacters": 177,
+    "supportOnlyControlCount": 2,
+    "nontopicCaveatControlCount": 3
+  },
+  "files": {
+    "build_holdout.py": {
+      "sha256": "76080c049f31c8926118a801c5af7216b0f3244b76a588d53df2c9321217167f",
+      "bytes": 66944
+    },
+    "holdout.json": {
+      "sha256": "0361f464ba4a6a9f98acd2bdd5505c6c5d61278ae844bb2692047f420ad3fbbc",
+      "bytes": 365751
+    },
+    "construction_validation.json": {
+      "sha256": "f5a2ec2a8d1becc432369dc401cae296c113911e6c096d818a2d47f10db3d0e4",
+      "bytes": 13993
+    },
+    "construction_templates.json": {
+      "sha256": "bf696820d901c244a22361a0e2cb4d112cb3256d46b16170024ff41b39634217",
+      "bytes": 8562
+    },
+    "nontopic_caveat_controls.json": {
+      "sha256": "db55f360f7876edf837ec87c636990f296ba13e11c8526152d70d3ed2d5f4975",
+      "bytes": 1244
+    },
+    "independent_world_reference.json": {
+      "sha256": "96eff0f19dff160d89bbf13d77618ef2feb7bd0a49298f394d6021b8fc7b9e99",
+      "bytes": 1024
+    },
+    "scorer_design_review.md": {
+      "sha256": "da59b08b7c08b004c9d5e1776066bc6cd524a4c31607fe4d7eeed6384e7d3268",
+      "bytes": 5491
+    },
+    "planned_component_checks.json": {
+      "sha256": "a85590aa0a8aa31db05a919c6683602cfcd3ec58bf4b500639a41f3535f0d6ed",
+      "bytes": 2878
+    }
+  },
+  "protocolSnapshotAtFreeze": {
+    "path": "/workspace/scratch/5075460c76a8/tital-continuation/outputs/Tital-Research-Evaluation-Protocol.md",
+    "sha256": "5c692e3f7bace978faec19b23574222dcc74d5f79a8fbfe4248b2260a727976d"
+  },
+  "constructionBlindness": {
+    "developmentQuestionsRead": false,
+    "developmentSourcesRead": false,
+    "developmentGoldRead": false,
+    "candidateSourceReadDuringConstruction": false,
+    "candidateOrBaselineExecutedDuringConstruction": false,
+    "crossSplitCoordination": "Abstract template and layout collision screening only; no exact snippets, questions or gold exchanged"
+  },
+  "execution": {
+    "applicationModified": false,
+    "modelProviderCalls": 0,
+    "networkCalls": 0,
+    "paidCalls": 0,
+    "applicationEvaluationPerformed": false
+  },
+  "publicationDateCeiling": "2026-12-01",
+  "sourceHosts": [
+    "example.com",
+    "example.org"
+  ],
+  "longDocumentDefinition": "At least one source content string longer than 18000 characters in the case.",
+  "adapterExposureRule": "Only question, conditions and source id/url/title/publishDate/content. Never expose gold, family, clusterId, provenanceGroup, sidecars or construction metadata.",
+  "evaluationInterpretation": "Exact source-specific span retention and quotation anchoring; scientific truth, semantic entailment, causal identification, memory update and method fidelity remain unmeasured without separate tests.",
+  "freezeRule": "These bytes must not be modified after sealing. If opened for tuning, preserve this version and reclassify its use as development for subsequent iterations.",
+  "sealMechanism": "Content hashes plus read-only file permissions and an access protocol; not encryption or an assertion about inaccessible shared storage."
+}

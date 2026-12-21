@@ -122,3 +122,7 @@ One operator/process must control each state file; there is no concurrent-writer
 Parallel integration reference: https://docs.parallel.ai/extract/extract-quickstart
 
 Upstream Tital code is Apache-2.0 licensed; bootstrap preserves its license and NOTICE if present. Newly authored files are provided for Amin's review; no additional public release or licensing decision is assumed.
+
+## Offline evidence-retention evaluation
+
+The versioned evaluation suite runs the actual free/local research workflow on synthetic source packets with network and model calls blocked. It records document selection, exact quotes, final proposed findings, failures, budgets and persisted state. See [evaluation/README.md](evaluation/README.md) for the 72-question development/holdout design, reproducible commands and measurement limits. These scores measure evidence retention; they do not certify scientific truth or live-model research quality.
