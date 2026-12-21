@@ -3,7 +3,7 @@ import {validated} from './contracts.mjs';
 import {observe,diagnose,notify,classify,finding} from './diagnostics.mjs';
 import {recall,investigate,checkRatio} from './topics.mjs';
 import {metered} from './general.mjs';
-import {coverage} from './coverage.mjs';
+import {coverage,publisherHost} from './coverage.mjs';
 import * as core from '../core.mjs';
 import {isIP} from 'node:net';
 import {DAY,id,iso,norm,textField,event,validateState,selectTask,priority,chooseStrategy,addGap} from './model.mjs';
@@ -239,7 +239,7 @@ async function execute(s,company,gap,run,adapter,save,clock) {
   }else await core.search(research,{search:(q,rs)=>governed.search({...q,question:`${q.question} ${strategies[run.strategy]}${hypothesis?` Hypothesis: ${hypothesis.statement} Falsifier: ${hypothesis.falsifier}`:''}`},rs)});
   const picked=new Set();const hosts=new Set();
   // Prefer source diversity; hostnames are a heuristic, not publisher independence.
-  for(const row of research.sources.filter(eligibleSource)){const host=sourceHost(row.url);if(!hosts.has(host)&&picked.size<s.policy.maxSources){picked.add(row.id);hosts.add(host);}}
+  for(const row of research.sources.filter(eligibleSource)){const host=publisherHost(row.url);if(!hosts.has(host)&&picked.size<s.policy.maxSources){picked.add(row.id);hosts.add(host);}}
   for(const row of research.sources.filter(eligibleSource))if(picked.size<s.policy.maxSources)picked.add(row.id);
   autoGate(research,'sources',r=>picked.has(r.id),'Eligible HTTPS discovery record; bounded source selection, not endorsement');await save(s);
   await core.extract(research,governed,{
