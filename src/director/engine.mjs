@@ -258,10 +258,10 @@ async function execute(s,company,gap,run,adapter,save,clock) {
     if(adapter.local&&!hypothesis&&h?.kind){
       const bench=h.kind==='benchmark'
       const target=bench?h.results[0].name:'10 and 20 sessions'
-      const primary=bench?'The '+target+' perturbation affects discrimination more than F1.':'Trend continuation outperforms the unchanged-price baseline.'
-      const rival=bench?'F1 changes at least as much as discrimination.':'Holding the last price is at least as accurate as extrapolating its trend.'
-      const measure=bench?'absolute AUC change > absolute F1 change':'trend MAE < flat MAE'
-      const opposite=bench?'absolute AUC change <= absolute F1 change':'flat MAE <= trend MAE'
+      const primary=bench?'The '+target+' condition reduces discrimination relative to baseline.':'Trend continuation outperforms the unchanged-price baseline.'
+      const rival=bench?'The '+target+' condition preserves or improves discrimination.':'Holding the last price is at least as accurate as extrapolating its trend.'
+      const measure=bench?'AUC below baseline':'trend MAE < flat MAE'
+      const opposite=bench?'AUC at least as high as baseline':'flat MAE <= trend MAE'
       run.comparison={primary:{statement:primary,prediction:measure,falsifier:opposite,ratio:null},
         rival:{statement:rival,prediction:opposite,falsifier:measure,ratio:null},state:'TESTABLE',
         test:'Compare on the same observations for '+target+'. See Python results.',

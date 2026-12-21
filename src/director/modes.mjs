@@ -25,7 +25,7 @@ async function concepts(findings){
    (err,out)=>err?reject(Error('Server generator failed')):resolve(out))
   p.stdin.on('error',()=>{});p.stdin.end(JSON.stringify(prompts))
  })
- return JSON.parse(raw).map((s,i)=>[...words(s)].filter(w=>words(findings[i].text).has(w)&&/\p{L}/u.test(w)).slice(0,6))
+ return JSON.parse(raw).map((s,i)=>[...words(s)].filter(w=>words(findings[i].text).has(w)&&/\p{L}/u.test(w)&&w.length>=3).slice(0,6))
 }
 export function candidateTests(a,keys=[]){
  const hypotheses=[],used=new Set()
@@ -34,26 +34,27 @@ export function candidateTests(a,keys=[]){
  const topic=words(root)
  const rows=a.findings.filter(f=>f.citations.length&&overlap(words(f.text),topic)&&!junk.test(f.text))
  const data=a.experiment
+ if(data&&a.initial)rows.sort((x,y)=>(keys[a.findings.indexOf(y)]??[]).filter(t=>topic.has(t)).length-(keys[a.findings.indexOf(x)]??[]).filter(t=>topic.has(t)).length)
  function propose(f,subject,metric,contrast,expected,disproof){
   if(!f||hypotheses.length>=Math.min(5,a.maxItems))return
-  const generated=keys[a.findings.indexOf(f)]?.filter(w=>!topic.has(w)&&w.length>3).slice(0,2).join(' ')
-  const question=subject+' — '+metric+' vs '+contrast+(generated&&data&&a.initial?' ('+generated+')':'')+'?'
+  const question=subject+' — '+metric+' vs '+contrast+'?'
   if(!cleanQuestion(question)||history.some(q=>similar(question,q))||used.has(subject))return
   history.push(question);used.add(subject)
   hypotheses.push({statement:subject+' — '+expected,prediction:expected,falsifier:disproof,question,basedOnClaimIds:[f.claimId]})
  }
- const anchor=[...topic].filter(x=>/^[\p{L}]{3,}$/u.test(x)&&!['how','detect','before','using','test','explain','compare','evaluate','predict','forecast','estimate','determine','assess','primary','sources','replicate','original','conclusion','about'].includes(x)).slice(0,2).join(' ')
+ const anchor=[...topic].filter(x=>/^[\p{L}][\p{L}0-9]{2,}$/u.test(x)&&!['how','detect','before','using','test','explain','compare','evaluate','predict','forecast','estimate','determine','assess','primary','sources','replicate','original','conclusion','about'].includes(x)).slice(0,2).join(' ')
  if(data&&a.initial&&rows.length){
   if(data.kind==='benchmark'){
    const groups=new Set()
    for(const r of data.results){
-    const k=r.name.split('_')[0]
+    const k=r.name
     if(groups.has(k))continue
     groups.add(k)
-    const subject=anchor+' '+r.name.replaceAll('_',' ')
-    propose(rows[groups.size%rows.length],subject,'AUC loss','F1 shift',
-      'On independent trials the absolute AUC loss exceeds the absolute F1 change under '+r.name+'.',
-      'An equal or smaller absolute AUC loss on matched held-out trials refutes the prediction.')
+    const subject=anchor+' · '+r.name.replaceAll('_',' ')
+    const direction=r.aucLoss>0?'lower':'higher'
+    propose(rows[groups.size%rows.length],subject,'replication of '+direction+' AUC','baseline under identical sampling',
+      'On independent observations, '+r.name+' has '+direction+' AUC than the baseline.',
+      'A tie or the opposite direction under the same protocol rejects this prediction.')
    }
   }else if(data.kind==='prices'){
    for(const [i,strategy] of ['trend continuation','return reversal','unchanged price'].entries()){
@@ -64,15 +65,19 @@ export function candidateTests(a,keys=[]){
    }
   }
  }
- if(!hypotheses.length){
+ if(!data){
+  // An admissible variable must occur verbatim. Never join unrelated tokens.
+  const measure=/\b(?:temperature|strain|acceleration|sensor drift|traffic load|vibration|humidity|voltage|current|pressure|resistance|frequency|return|volatility|iron ore price|copper price|exchange rate|error rate|false alarm rate|amplitude|displacement|duration|concentration|dose|speed|rainfall|income|revenue|demand|supply|production|inventory|inflation|interest rate|density|mass|velocity|energy|wavelength|conductivity|load|noise|precision|recall|sensitivity|specificity)s?\b/gi
   for(const f of rows){
-   const candidates=keys[a.findings.indexOf(f)]??[]
-   const focus=[...new Set([...candidates,...words(f.text)])].filter(w=>!topic.has(w)&&/^[\p{L}]{4,}$/u.test(w)&&!['results','paper','study','using','also','presents','show','shows','used','through','between','sample','only','based','been','other','than','during','such','were','each','some','their','these','those','into','while','when','they','both','research'].includes(w)).slice(0,2)
-   if(!focus.length||!anchor)continue
-   const term=focus.join(' + ')
-   propose(f,anchor+' · '+term,'incremental predictive value','a matched baseline without '+term,
+   const generated=keys[a.findings.indexOf(f)]??[]
+   const measures=[...new Set((f.text.match(measure)??[]).map(m=>m.toLowerCase()))]
+   measures.sort((a,b)=>Number(generated.includes(b))-Number(generated.includes(a)))
+   for(const term of measures){
+    if(!anchor||a.question.includes(' · '+term+' — '))continue
+    propose(f,anchor+' · '+term,'incremental predictive value','matched controls without '+term,
      'Including '+term+' reduces held-out error relative to otherwise identical controls.',
      'Removing '+term+' leaves error unchanged or improves it on the same independent observations.')
+   }
   }
  }
  return {lesson:'Proposals require independent testing. Source links identify motivation, not verification.',hypotheses,gaps:[]}
