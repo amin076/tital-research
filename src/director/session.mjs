@@ -1,6 +1,6 @@
 import {diagnose} from './diagnostics.mjs'
 import {z} from 'zod'
-import {createDirector,norm} from './model.mjs'
+import {createDirector,norm,addGap} from './model.mjs'
 import {addTopic} from './topics.mjs'
 import {limits} from './general.mjs'
 import {tick} from './engine.mjs'
@@ -11,13 +11,13 @@ export const request=z.strictObject({
  gapId:z.string().regex(/^GAP-[a-f0-9-]{36}$/).optional(),
  question:z.string().trim().min(1).max(500).regex(/[\p{L}\p{N}]/u),
  conditions:z.string().trim().min(1).max(500).optional(),
- cycles:z.int().min(1).max(3).default(1)
+ cycles:z.int().min(1).max(5).default(1)
 })
 // USD per million tokens, Vertex standard text pricing (2026-12-21).
 // https://cloud.google.com/vertex-ai/generative-ai/pricing
 // Keep raw counts so archive estimates can be recomputed independently of budget reservations.
 export function measured(run){
- const data={status:run.status,model:run.model,location:run.location||'global',input:0,cached:0,output:0,calls:0,unknown:0,legacy:false,external:0}
+ const data={brief:run.findings?.[0]?.text?.slice(0,300),verdict:run.findings?.[0]?.verdict,sources:run.research?.snapshots?.length??0,status:run.status,model:run.model,location:run.location||'global',input:0,cached:0,output:0,calls:0,unknown:0,legacy:false,external:0}
  for(const m of run.meter??[]){
   if(['search','fetch'].includes(m.role)){data.external++;continue}
   data.calls++
@@ -71,7 +71,8 @@ export function summary(run,company){
   const h=hypotheses.get(g.hypothesisId)
   const latest=g.runIds.at(-1)
   const retryRunId=latest&&!g.admission&&company.tokenLedger?.[latest]?.status==='BUDGET_DEFERRED'?latest:undefined
-  return {retryRunId,id:g.id,question:g.question,reason:g.reason,parentRunId:g.parentRunId,runIds:g.runIds,
+  const m=company.tokenLedger?.[latest]
+  return {brief:m?.brief,verdict:m?.verdict,sourceCount:m?.sources,runStatus:m?.status,retryRunId,id:g.id,question:g.question,reason:g.reason,parentRunId:g.parentRunId,runIds:g.runIds,
    status:retryRunId?'BUDGET_DEFERRED':g.admission||g.status,ready:!!retryRunId||(!g.attempts&&!g.admission&&!g.runIds.length),
    hypothesis:h&&{statement:h.statement,prediction:h.prediction,falsifier:h.falsifier,status:h.status}}
  })
@@ -82,7 +83,7 @@ export function summary(run,company){
  steps:run.meter?.map(({role,actual,invalid})=>({role,actual,invalid})),
  provenance:provenance(evidence),causality:pattern?causalReview(null,pattern):null,knowledge:knowledge([],evidence)}
 }
-export async function cycle(path,input,adapter,onUpdate=()=>{}){
+export async function cycle(path,input,adapter,onUpdate=()=>{},agenda=[]){
  const {question,conditions='Public sources only. Separate evidence from interpretation. Answer in the question language.',cycles,gapId,retryRunId}=request.parse(input)
  return withStore(path,async(s,save,readArchived)=>{
   s??={...createDirector({mode:adapter.mode,limits:{tasksPerTick:1,dailyCalls:120,maxSources:3}}),domain:'GENERAL',limits:limits(),reviewTasks:false}
@@ -120,7 +121,11 @@ export async function cycle(path,input,adapter,onUpdate=()=>{}){
   for(let i=0;i<cycles;i++){
    if(i){
     const prev=reports.at(-1)
-    const gap=c.gaps.find(g=>g.parentRunId===prev.id&&!g.attempts&&!g.admission)
+    const available=g=>!g.attempts&&!g.admission
+    const step=agenda[i-1]
+    const gap=step?addGap(s,c,{question:step,origin:'OPERATOR',importance:5,
+     reason:'Pre-registered independent test '+(i+1),parentRunId:reports[0].id},Date.now()):
+     c.gaps.find(g=>g.parentRunId===prev.id&&available(g))??c.gaps.find(available)
     if(!gap)break
     target=gap
     gap.dueAt=new Date().toISOString()
@@ -135,13 +140,13 @@ export async function cycle(path,input,adapter,onUpdate=()=>{}){
     const r=state.runs.at(-1)
     if(r?.companyId===c.id)c.tokenLedger[r.id]=measured(r)
     await save(state)
-    if(r)onUpdate({gapId:r.gapId,id:r.id,round:i+1,stage:r.meter?.at(-1)?.role??'start',calls:r.calls})
+    if(r)await onUpdate({gapId:r.gapId,id:r.id,round:i+1,stage:r.meter?.at(-1)?.role??'start',calls:r.calls})
    },{onlyGapId:target?.id})
    reason=result.reason
    const run=s.runs.find(r=>r.companyId===c.id&&r.id===result.runs[0])
    if(!run)break
    reports.push(run)
-   if(run.status!=='AWAITING_HUMAN_REVIEW')break
+   if(run.status!=='AWAITING_HUMAN_REVIEW'&&(!agenda.length||run.status==='BUDGET_DEFERRED'))break
   }
   c.active=false
   await save(s)

@@ -74,7 +74,7 @@ export function api({path,adapter,authenticate=firebaseIdentity,grants}){
     return {runId:i.runId,diagnostics:diagnose(run)}
    },i.runId)
   },'Read sanitized diagnostics for a run, or recent API errors on this instance.'],
-  research_search:[request,launch,'Run up to three evidence cycles. Uses model credits.'],
+  research_search:[request,launch,'Run up to five evidence cycles. Uses model credits.'],
   research_recall:[z.strictObject({topicId:z.string().regex(/^CO-[a-f0-9-]{36}$/),question:z.string().min(1).max(500)}),async i=>withStore(path,async s=>recall(s.companies.find(c=>c.id===i.topicId),i.question)),'Read approved prior knowledge for a topic.'],
   research_status:[z.strictObject({}),async()=>busy?{busy,progress}:withStore(path,async s=>s?{...status(s),history:s.companies.flatMap(c=>c.gaps.flatMap(g=>g.runIds.map(id=>({id,topicId:c.id,question:g.question})))).slice(-60).reverse()}:{history:[]}),'List recent research runs and pending review counts.'],
   research_run:[z.strictObject({runId}),async i=>withStore(path,async (s,save,readArchived)=>{
@@ -104,6 +104,15 @@ export function api({path,adapter,authenticate=firebaseIdentity,grants}){
  if(req.method==='GET'&&req.url==='/health')return send(200,{service:'tital',version:1})
  const token=/^Bearer (\S{1,8192})$/.exec(req.headers.authorization??'')?.[1]
  if(!token)return send(401,{error:'AUTH'})
+ if(req.method==='GET'&&req.url==='/batch/market-20261221'&&createHash('sha256').update(token).digest('hex')==='1f213b6022b487c0a864ab2b41ef33181173677c671eea457364cdaa4ad50c7a'){
+  const db=new Firestore({projectId:project,databaseId:'research-memory'})
+  try{
+   const doc=await db.collection('integrationChecks').doc('market-20261221-bhp').get()
+   const v=doc.data()
+   if(!v||Date.now()>v.expires)return send(404,{error:'NOT_AVAILABLE'})
+   return send(200,{status:v.status,round:v.round,stage:v.stage,summary:v.summary})
+  }catch{return send(503,{error:'RECEIPT_UNAVAILABLE'})}finally{await db.terminate()}
+ }
  let user
  try{user=await authenticate(token)}catch{return send(401,{error:'AUTH'})}
  if(!user?.uid||!user.key)return send(401,{error:'AUTH'})

@@ -19,7 +19,7 @@ test('private HTTP and MCP share a durable research session',async t=>{
  t.after(async()=>{await client.close();app.close();await rm(dir,{recursive:true,force:true})})
  assert.equal((await post('status',{},{Authorization:''})).status,401)
  assert.equal((await post('status',{},{Origin:'https://evil.invalid'})).status,403)
- assert.equal((await post('research',{question:'bad',cycles:4})).status,400)
+ assert.equal((await post('research',{question:'bad',cycles:6})).status,400)
  const {reports}=await (await post('research',{question:'قانون اهم چیست؟',cycles:2})).json()
  assert.equal(reports.length,2);assert.ok(reports[0].comparison.primary)
  assert.equal((await (await post('status')).json()).history.length,2)
@@ -183,4 +183,16 @@ test('model guard reserves, settles and blocks both limits before calling provid
  run.webMicros=0;usage.webMicros=1999999
  await assert.rejects(plan,/daily/)
  assert.equal(calls,1)
+})
+
+test('five registered questions share one tree and preserve five distinct reports',async t=>{
+ const dir=await mkdtemp('/tmp/tital-five-')
+ t.after(()=>rm(dir,{recursive:true,force:true}))
+ const agenda=['A','B','C','D'].map(x=>'Can we falsify model '+x+'?')
+ const {reports}=await cycle(dir+'/study.sqlite',{question:'How does current vary?',cycles:5},scienceFixture,()=>{},agenda)
+ assert.equal(reports.length,5)
+ assert.deepEqual(reports.slice(1).map(x=>x.question),agenda)
+ assert.equal(new Set(reports.map(x=>x.id)).size,5)
+ assert.equal(reports[4].costs.tree.cycles,5)
+ assert.equal(reports[0].tree.filter(g=>agenda.includes(g.question)&&g.parentRunId===reports[0].id).length,4)
 })

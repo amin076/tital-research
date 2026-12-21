@@ -78,6 +78,11 @@ dialog.receipt::backdrop{background:#051623a6;backdrop-filter:blur(4px)}
 @media(prefers-reduced-motion:no-preference){.kt .ready b:before{animation:glow 1.8s infinite alternate}}
 @keyframes glow{to{box-shadow:0 0 10px 3px #74ffd69c}}
 @media(max-width:560px){.kt .tools,.kt .bar,.kt .legend{padding:9px;gap:5px}.kt .tools input{flex-basis:65%;font-size:16px}.kt .tools button{padding:7px}.kt .info{max-height:59%}.kt .legend{gap:9px}.kt .bar strong{font-size:15px}}
+.kt .info{background:linear-gradient(135deg,rgba(28,68,86,.91),rgba(8,28,44,.94));backdrop-filter:blur(24px) saturate(160%);border:1px solid #c7f7ff66;box-shadow:inset 0 1px 0 #fff2,0 18px 42px #010f20a1}
+.kt .overview{background:#071e2d80;border:1px solid #91cdde45;border-radius:12px;padding:10px;margin-block:10px}
+.kt .overview summary{cursor:pointer;color:#97fada;font-weight:650}
+.kt .overview p{color:#ffd58a;border-top:1px solid #9ad8ff44;margin:8px 0 3px;padding-top:8px}
+.kt .overview div{font-size:13px;color:#eef8fa;margin-top:6px}
 </style>
 <header><button class="brand" id="home"><svg viewBox="0 0 32 32" fill="#08796b"><path d="M2 5Q2 2 5 2H30L24 9H2ZM13 12H21V26L13 31ZM2 12H10L2 21Z"/></svg>Tital</button><div><a hidden id="memoryLink" href="#memory"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 5h8l2 3h10v12H2zM2 11h20"/></svg><span id="memoryLabel"></span></a><button id="recent">History</button><button id="lang">فارسی</button></div></header>
 <main><h1>Tital</h1>
@@ -96,7 +101,7 @@ dialog.receipt::backdrop{background:#051623a6;backdrop-filter:blur(4px)}
 <button hidden type="button" id="resend"></button><small id="authMsg" role="status"></small></form>
 <div hidden id="session"><span id="identity"></span><button id="lock"></button></div>
 <input id="conditions" maxlength="500" dir="auto">
-<div><label for="rounds" id="roundLabel"></label><select id="rounds"><option>1</option><option>2</option><option>3</option></select><button id="saved" hidden></button></div>
+<div><label for="rounds" id="roundLabel"></label><select id="rounds"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select><button id="saved" hidden></button></div>
 <small id="notice"></small></section><div id="status"  role="status"></div><section id="results"></section></main>
 <footer><span>Tital Research</span><button id="privacy">Search &amp; privacy</button></footer>
 <dialog><button id="close" style="float:inline-end">✕</button><h2 id="heading"></h2><div id="list"></div><button id="clear">Clear history</button></dialog>
@@ -342,6 +347,9 @@ function knowledgeTree(r,box){
   const g=order[i];if(g.children.length)g.y=(g.children[0].y+g.children.at(-1).y)/2
   if(fa)g.x=maxX-g.x
  }
+ for(const g of nodes){
+  g.code=(!g.parent?'R':g.hypothesis?'H':'Q')+'-'+String(g.n).padStart(4,'0')
+ }
  const current=owners.get(r.id)||nodes[0],open=nodes.filter(g=>g.ready)
  let selected=current,zoom=1,dx=0,dy=0,width=0,height=0,frame,dragged=false
  const bar=part('bar')
@@ -360,7 +368,7 @@ function knowledgeTree(r,box){
  }
  panel.onfullscreenchange=()=>setFull(document.fullscreenElement===panel)
  const tools=part('tools')
- const search=element('input','',tools);search.type='search';search.placeholder=t('Find a question or #ID','پرسش یا شمارهٔ گره');search.ariaLabel=search.placeholder
+ const search=element('input','',tools);search.type='search';search.placeholder=t('Question, hypothesis or ID','پرسش، فرضیه یا شناسه');search.ariaLabel=search.placeholder
  button(tools,t('Find','پیدا کن'),find)
  button(tools,'−',()=>scale(zoom/1.6),t('Zoom out','کوچک‌نمایی'))
  const readout=element('output','',tools)
@@ -374,9 +382,9 @@ function knowledgeTree(r,box){
  map.tabIndex=0;map.setAttribute('role','group');map.ariaLabel=t('Tree. Use arrows to navigate, plus or minus to zoom, Enter for details.','با کلیدهای جهت حرکت کنید و با ورود جزئیات را ببینید.')
  const layer=part('layer',map),info=part('info',stage);info.hidden=true;info.setAttribute('role','region');info.ariaLabel=t('Branch details','جزئیات شاخه')
  const legend=part('legend')
- for(const [name,color] of [[t('Open','باز'),'#72f7cb'],[t('Current','فعلی'),'#ffcf80'],[t('Report','گزارش'),'#9ad8ff']])element('span','● '+name,legend).style.color=color
+ for(const [name,color] of [[t('Open','باز'),'#72f7cb'],[t('Current','فعلی'),'#ffcf80'],[t('Report','گزارش'),'#9ad8ff'],[t('Hypothesis','فرضیه'),'#d7b2ff'],[t('Paused / failed','متوقف یا ناموفق'),'#ff9b9b']])element('span','● '+name,legend).style.color=color
  const hint=element('span',t('Drag to pan · Scroll or pinch to zoom','برای حرکت بکشید · برای تغییر اندازه از چرخ یا دو انگشت استفاده کنید'),legend)
- const tone=g=>g===current?'#ffcf80':g.ready?'#72f7cb':g.runIds.length?'#9ad8ff':'#d0bcff'
+ const tone=g=>g.retryRunId||g.runStatus==='FAILED'?'#ff9b9b':g===current?'#ffcf80':g.hypothesis?'#d7b2ff':g.ready?'#72f7cb':g.runIds.length?'#9ad8ff':'#cedae3'
  function draw(){
   frame=0
   const ratio=Math.min(devicePixelRatio||1,2)
@@ -407,7 +415,7 @@ function knowledgeTree(r,box){
     if(!g.el){
      const b=g.el=button(layer,'',()=>{if(!dragged)select(g)},g.question)
      b.className='node'+(g.ready?' ready':'');b.dir=panel.dir;b.style.setProperty('--tone',tone(g))
-     element('b','#'+g.n+' · '+(g===current?t('Current','فعلی'):g.ready?t('Open','باز'):g.runIds.length?t('Report','گزارش'):g.status),b)
+     element('b',g.code+' · '+(g===current?t('Current','فعلی'):g.ready?t('Open','باز'):g.runIds.length?t('Report','گزارش'):g.status),b)
      element('span',g.hypothesis?.statement||g.question,b)
     }
     g.el.style.transform='translate('+(x-96*zoom)+'px,'+(y-42*zoom)+'px) scale('+zoom+')'
@@ -439,9 +447,22 @@ function knowledgeTree(r,box){
  function select(g){
   selected=g;info.replaceChildren();info.hidden=false;info.scrollTop=0
   button(info,'×',()=>{info.hidden=true;map.focus()},t('Close','بستن')).className='x'
-  element('b','#'+g.n+' · '+(g.ready?t('Open question','پرسش باز'):g.status),info).style.color=tone(g)
+  element('b',g.code+' · '+(g.ready?t('Open question','پرسش باز'):g.status),info).style.color=tone(g)
   element('strong',g.question,info)
   function field(label,value){if(value){element('label',label,info);element('div',value,info)}}
+  const total=nodes.reduce((a,v)=>a+v.runIds.length,0)
+  const studied=nodes.filter(v=>v.runIds.length)
+  const overview=element('details','',info);overview.className='overview'
+  element('summary',t('Study summary','خلاصهٔ پژوهش')+' · '+total+t(' cycles',' دور'),overview)
+  element('div',roots[0]?.question,overview)
+  element('div',[studied.length+t(' explored',' بررسی‌شده'),open.length+t(' open',' باز'),nodes.filter(v=>v.hypothesis).length+t(' hypotheses',' فرضیه')].join(' · '),overview)
+  for(const v of studied.slice(-5)){
+   const line=element('p',v.code+' · '+(v.verdict||v.runStatus||v.status),overview)
+   element('div',v.brief||v.question,overview)
+  }
+  if(r.costs)element('div',costLines(r)[1],overview)
+  field(t('Latest finding · pending review','آخرین یافته · نیازمند داوری'),g.brief)
+  if(g.runStatus)field(t('Run status','وضعیت اجرا'),g.runStatus+' · '+(g.sourceCount??0)+t(' sources',' منبع'))
   const h=g.hypothesis
   if(h){
    field(t('Hypothesis','فرضیه'),h.statement);field(t('Prediction','پیش‌بینی'),h.prediction)
@@ -457,7 +478,7 @@ function knowledgeTree(r,box){
   if(g.retryRunId)field(t('Budget pause','توقف به علت سقف مصرف'),t('Retry starts a new paid attempt on this branch. Earlier reports are kept.','تلاش مجدد همین شاخه را از ابتدا با هزینه اجرا می‌کند. گزارش‌های قبلی محفوظ می‌مانند.'))
   if(g.ready)button(info,g.retryRunId?t('Retry branch · 1 cycle','تلاش مجدد · یک دور'):t('Continue here · 1 cycle','ادامه از اینجا · یک دور'),()=>continueTree(g,r)).className='run'
   g.runIds.forEach((id,i)=>{if(id!==r.id)button(info,t('Open report ','نمایش گزارش ')+(i+1),()=>openRun(id))})
-  if(g.parent)button(info,t('Parent','والد')+' #'+g.parent.n,()=>focusNode(g.parent))
+  if(g.parent)button(info,t('Parent','والد')+' '+g.parent.code,()=>focusNode(g.parent))
   if(g.parent?.children.length>1){
    const peers=g.parent.children,i=peers.indexOf(g)
    button(info,t('Sibling ','هم‌رده ')+(i+1)+' / '+peers.length+' ›',()=>focusNode(peers[(i+1)%peers.length]))
@@ -467,7 +488,7 @@ function knowledgeTree(r,box){
  }
  function find(){
   const s=search.value.trim().toLowerCase()
-  const hits=nodes.filter(g=>s.startsWith('#')?s==='#'+g.n:[g.question,g.hypothesis?.statement,g.id,...g.runIds].some(x=>x?.toLowerCase().includes(s)))
+  const hits=nodes.filter(g=>s.startsWith('#')?s==='#'+g.n:[g.code,g.question,g.hypothesis?.statement,g.hypothesis?.prediction,g.hypothesis?.falsifier,g.brief,g.id,...g.runIds].some(x=>x?.toLowerCase().includes(s)))
   if(!hits.length){hint.textContent=t('No matches','نتیجه‌ای نیست');return}
   const i=(hits.indexOf(selected)+1)%hits.length
   hint.textContent=(i+1)+' / '+hits.length;focusNode(hits[i])
