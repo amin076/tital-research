@@ -45,7 +45,9 @@ stage(){
   cp web/market.json "$context/web/"
   cp deploy/v2/Dockerfile "$context/Dockerfile"
   cp src/core.mjs src/market.mjs src/evidence.mjs src/priority.mjs src/feeds.mjs src/sources.mjs "$context/src/"
-  cp src/director/{firestore,model,engine,coverage,fixture,agents,contracts,topics,general,research-store,store,sqlite,cli,science-fixture,parallel-mcp,mcp,session,specialists,live-check,web-api,diagnostics,probe}.mjs "$context/src/director/"
+  cp src/director/{firestore,model,engine,coverage,fixture,agents,contracts,topics,general,research-store,store,sqlite,cli,science-fixture,parallel-mcp,mcp,session,specialists,live-check,web-api,diagnostics,modes,probe}.mjs "$context/src/director/"
+  cp src/director/backtest.py "$context/src/director/"
+  chmod 0644 "$context/src/director/backtest.py"
   chmod 0755 "$context/src" "$context/src/director"
   chmod 0644 "$context/Dockerfile" "$context/src/"*.mjs "$context/src/director/"*.mjs
 }
@@ -143,6 +145,12 @@ case "${1:-}" in
    fi
    next=$(build)
    [[ $next == "$IMAGE"@sha256:* ]]
+   if [[ ${GITHUB_EVENT_NAME:-} == push && $(git log -1 --format=%s) == profiles:* ]]; then
+     # Deploy web research only. No model probes or live research.
+     api_release "$next"
+     publish
+     exit 0
+   fi
    old=$(gc run jobs describe "$job" --region="$R" --format='value(spec.template.spec.template.spec.containers[0].image)')
    [[ $old == "$IMAGE"@sha256:* ]] || { echo 'Cannot verify previous digest'; exit 1; }
    gc run jobs update "$job" --region="$R" --image="$next"

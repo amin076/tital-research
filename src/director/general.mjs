@@ -74,12 +74,12 @@ export async function metered(s,run,usage,adapter,save,role,args,context,BudgetE
  // Reserve before dispatch. Missing usage keeps its reservation, even after a crash.
  // Only the web workspace opts in. This is an estimate for standard Vertex text,
  // independent of any provider credits, search charges or infrastructure billing.
- const guard=s.webModelBudget&&!external&&s.mode==='LIVE'
+ const guard=s.webModelBudget&&!external&&s.mode==='LIVE'&&adapter.profile!=='free'
  const factor=adapter.location==='global'?1:1.1
- const quote=(input,output)=>Math.ceil((input*1.5+output*9)*factor)
+ const quote=(input,output)=>Math.ceil((adapter.model==='gemini-3.1-flash-lite'?input*.25+output*1.5:input*1.5+output*9)*factor)
  const hold=guard?quote(reserved-b.output,b.output):0
  if(guard){
-  if(adapter.model!=='gemini-3.5-flash')throw Error('No web model tariff')
+  if(!['gemini-3.5-flash','gemini-3.1-flash-lite'].includes(adapter.model))throw Error('No web model tariff')
   if((usage.webMicros??0)+hold>s.webModelBudget.daily)throw new BudgetError('daily')
   if((run.webMicros??0)+hold>s.webModelBudget.cycle)throw new BudgetError('task')
  }
@@ -102,7 +102,12 @@ export async function metered(s,run,usage,adapter,save,role,args,context,BudgetE
  usage.calls++;usage.byMethod[role]=(usage.byMethod[role]??0)+1;run.calls++;
  await save(s);
  const labels=!external&&run.id&&run.companyId?{tital_cycle:run.id.toLowerCase(),tital_tree:run.companyId.toLowerCase()}:undefined;
- const result=await adapter.invoke(role,args,structuredClone(context),b.output,labels);
+ let result
+ try{result=await adapter.invoke(role,args,structuredClone(context),b.output,labels)}
+ catch(e){
+  if(adapter.profile&&(e?.status===429||e?.code===429||/\b429\b|RESOURCE_EXHAUSTED|quota exceeded|rate limit/i.test(e?.message??'')))throw new BudgetError('quota')
+  throw e
+ }
  if(!Number.isSafeInteger(result.tokens)||result.tokens<0||(!external&&s.mode==='LIVE'&&!result.tokens))throw Error('Missing usage');
  row.actual=result.tokens;row.input=result.input??null;row.cached=result.cached??null;
  if(guard){

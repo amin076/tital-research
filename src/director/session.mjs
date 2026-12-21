@@ -1,3 +1,4 @@
+import {backtest} from './modes.mjs'
 import {diagnose} from './diagnostics.mjs'
 import {z} from 'zod'
 import {createDirector,norm,addGap} from './model.mjs'
@@ -11,13 +12,15 @@ export const request=z.strictObject({
  gapId:z.string().regex(/^GAP-[a-f0-9-]{36}$/).optional(),
  question:z.string().trim().min(1).max(500).regex(/[\p{L}\p{N}]/u),
  conditions:z.string().trim().min(1).max(500).optional(),
- cycles:z.int().min(1).max(5).default(1)
-})
+ profile:z.enum(['free','economy','deep']).optional(),
+ historyCsv:z.string().min(1).max(11000).optional(),
+ cycles:z.int().min(1).max(20).default(1)
+}).refine(x=>x.cycles<=5||!!x.profile)
 // USD per million tokens, Vertex standard text pricing (2026-12-21).
 // https://cloud.google.com/vertex-ai/generative-ai/pricing
 // Keep raw counts so archive estimates can be recomputed independently of budget reservations.
 export function measured(run){
- const data={brief:run.findings?.[0]?.text?.slice(0,300),verdict:run.findings?.[0]?.verdict,sources:run.research?.snapshots?.length??0,status:run.status,model:run.model,location:run.location||'global',input:0,cached:0,output:0,calls:0,unknown:0,legacy:false,external:0}
+ const data={profile:run.profile,brief:run.findings?.[0]?.text?.slice(0,300),verdict:run.findings?.[0]?.verdict,sources:run.research?.snapshots?.length??0,status:run.status,model:run.model,location:run.location||'global',input:0,cached:0,output:0,calls:0,unknown:0,legacy:false,external:0}
  for(const m of run.meter??[]){
   if(['search','fetch'].includes(m.role)){data.external++;continue}
   data.calls++
@@ -34,7 +37,12 @@ export function measured(run){
  return data
 }
 export function price(d){
- if(!d||d.model!=='gemini-3.5-flash'||d.calls<=d.unknown)return null
+ if(d?.profile==='free')return {rates:[0,0,0],usd:0}
+ if(!d||!['gemini-3.5-flash','gemini-3.1-flash-lite'].includes(d.model)||d.calls<=d.unknown)return null
+ if(d.model==='gemini-3.1-flash-lite'){
+  const rates=d.location==='global'?[.25,.025,1.5]:[.275,.0275,1.65]
+  return {rates,usd:((d.input-d.cached)*rates[0]+d.cached*rates[1]+d.output*rates[2])/1e6}
+ }
  const rates=d.location==='global'?[1.5,0.15,9]:[1.65,0.165,9.9]
  return {rates,usd:((d.input-d.cached)*rates[0]+d.cached*rates[1]+d.output*rates[2])/1e6}
 }
@@ -78,13 +86,16 @@ export function summary(run,company){
  })
  const evidence=(run.research?.snapshots??[]).map(d=>({id:d.id,digest:d.sha256,origin:new URL(d.url).hostname.replace(/^www\./,'')}))
  const {id,status,comparison,findings,pattern,tokens,calls,coverage,reflection,model,errorCode}=run
- return {tree,costs:company?costs(company,run):undefined,diagnostics:diagnose(run),id,status,question:run.context?.question,comparison,findings,pattern,tokens,calls,coverage,reflection,model,errorCode,
+ return {profile:run.profile,progress:run.learning,duplicates:run.duplicates??0,historyTest:run.historyTest,tree,costs:company?costs(company,run):undefined,diagnostics:diagnose(run),id,status,question:run.context?.question,comparison,findings,pattern,tokens,calls,coverage,reflection,model,errorCode,
  sources:(run.research?.snapshots??[]).map(({url,title,publishDate,sha256})=>({url,title,publishDate,sha256})),
  steps:run.meter?.map(({role,actual,invalid})=>({role,actual,invalid})),
  provenance:provenance(evidence),causality:pattern?causalReview(null,pattern):null,knowledge:knowledge([],evidence)}
 }
 export async function cycle(path,input,adapter,onUpdate=()=>{},agenda=[]){
  const {question,conditions='Public sources only. Separate evidence from interpretation. Answer in the question language.',cycles,gapId,retryRunId}=request.parse(input)
+ if(adapter.mode==="LIVE"&&input.profile&&input.profile!==adapter.profile)throw Error('Profile mismatch')
+ const historyTest=input.historyCsv?backtest(input.historyCsv):null
+ const started=Date.now()
  return withStore(path,async(s,save,readArchived)=>{
   s??={...createDirector({mode:adapter.mode,limits:{tasksPerTick:1,dailyCalls:120,maxSources:3}}),domain:'GENERAL',limits:limits(),reviewTasks:false}
   if(s.paused||s.domain!=='GENERAL'||s.mode!==adapter.mode||s.reviewTasks||s.policy.tasksPerTick!==1)throw Error('Workspace unavailable')
@@ -116,17 +127,19 @@ export async function cycle(path,input,adapter,onUpdate=()=>{},agenda=[]){
    else if(!c.gaps[0].failures)c.gaps[0].dueAt=new Date().toISOString()
   }
   await hydrate(c,s.runs,readArchived)
+  if(historyTest)c.historyTest=historyTest
   const reports=[]
   let reason
   for(let i=0;i<cycles;i++){
+   if(i&&Date.now()-started>1350000){reason='TIME_WINDOW';break}
    if(i){
     const prev=reports.at(-1)
-    const available=g=>!g.attempts&&!g.admission
+    const available=g=>!g.attempts&&!g.admission&&!g.runIds.length
     const step=agenda[i-1]
     const gap=step?addGap(s,c,{question:step,origin:'OPERATOR',importance:5,
      reason:'Pre-registered independent test '+(i+1),parentRunId:reports[0].id},Date.now()):
-     c.gaps.find(g=>g.parentRunId===prev.id&&available(g))??c.gaps.find(available)
-    if(!gap)break
+     c.gaps.filter(available).sort((a,b)=>Number(b.parentRunId===prev.id)-Number(a.parentRunId===prev.id)||b.importance-a.importance)[0]
+    if(!gap){reason='NO_OPEN_QUESTIONS';break}
     target=gap
     gap.dueAt=new Date().toISOString()
    }
@@ -135,7 +148,7 @@ export async function cycle(path,input,adapter,onUpdate=()=>{},agenda=[]){
    if((today.calls??0)+3>s.policy.dailyCalls||
       (today.units??0)+s.limits.modelUnits+2*s.limits.searchUnits>s.limits.dailyUnits||
       (today.tokens??0)+12000>s.limits.dailyTokens||
-      (today.webMicros??0)+70000>s.webModelBudget.daily){reason='DAILY_BUDGET';break}
+      (adapter.profile!=='free'&&(today.webMicros??0)+(adapter.profile==='economy'?12000:70000)>s.webModelBudget.daily)){reason='DAILY_BUDGET';break}
    const result=await tick(s,adapter,async state=>{
     const r=state.runs.at(-1)
     if(r?.companyId===c.id)c.tokenLedger[r.id]=measured(r)
@@ -146,6 +159,8 @@ export async function cycle(path,input,adapter,onUpdate=()=>{},agenda=[]){
    const run=s.runs.find(r=>r.companyId===c.id&&r.id===result.runs[0])
    if(!run)break
    reports.push(run)
+   if(run.status==='BUDGET_DEFERRED'){reason=run.errorCode;break}
+   if(adapter.profile&&run.learning?.novelClaims===0&&run.learning?.novelDocuments===0){reason='NO_NEW_EVIDENCE';break}
    if(run.status!=='AWAITING_HUMAN_REVIEW'&&(!agenda.length||run.status==='BUDGET_DEFERRED'))break
   }
   c.active=false

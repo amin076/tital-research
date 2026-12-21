@@ -8,7 +8,7 @@ import {z} from 'zod'
 import {StreamableHTTPServerTransport} from '@modelcontextprotocol/sdk/server/streamableHttp.js'
 import {McpServer} from '@modelcontextprotocol/sdk/server/mcp.js'
 import {request,cycle,summary,hydrate} from './session.mjs'
-import {generalAdapter} from './general.mjs'
+import {webAdapter,backtest} from './modes.mjs'
 import {withStore} from './store.mjs'
 import {recall,propose} from './topics.mjs'
 import {humanReview,status} from './engine.mjs'
@@ -52,7 +52,7 @@ export function api({path,adapter,authenticate=firebaseIdentity,grants}){
  async function launch(input){
   if(busy)throw Error('Busy')
   busy=true;progress={stage:'start'}
-  try{return await cycle(path,input,adapter,p=>{progress=p})}
+  try{return await cycle(path,input,typeof adapter==="function"?adapter(input.profile??"free"):adapter,p=>{progress=p})}
   finally{busy=false;progress=null}
  }
  // A storage outage cannot be recorded in the affected store. Keep a bounded
@@ -74,7 +74,7 @@ export function api({path,adapter,authenticate=firebaseIdentity,grants}){
     return {runId:i.runId,diagnostics:diagnose(run)}
    },i.runId)
   },'Read sanitized diagnostics for a run, or recent API errors on this instance.'],
-  research_search:[request,launch,'Run up to five evidence cycles. Uses model credits.'],
+  research_search:[request,launch,'Up to 20 cycles with explicit profile. Defaults to free. Economy and deep charge Vertex.'],
   research_recall:[z.strictObject({topicId:z.string().regex(/^CO-[a-f0-9-]{36}$/),question:z.string().min(1).max(500)}),async i=>withStore(path,async s=>recall(s.companies.find(c=>c.id===i.topicId),i.question)),'Read approved prior knowledge for a topic.'],
   research_status:[z.strictObject({}),async()=>busy?{busy,progress}:withStore(path,async s=>s?{...status(s),history:s.companies.flatMap(c=>c.gaps.flatMap(g=>g.runIds.map(id=>({id,topicId:c.id,question:g.question})))).slice(-60).reverse()}:{history:[]}),'List recent research runs and pending review counts.'],
   research_run:[z.strictObject({runId}),async i=>withStore(path,async (s,save,readArchived)=>{
@@ -118,7 +118,7 @@ export function api({path,adapter,authenticate=firebaseIdentity,grants}){
  if(req.method==='OPTIONS'){
   res.writeHead(204,{'Access-Control-Allow-Methods':'POST','Access-Control-Allow-Headers':'authorization,content-type,mcp-protocol-version,mcp-session-id'});return res.end()
  }
- if(req.method==='GET'&&req.url==='/health')return send(200,{service:'tital',version:1})
+ if(req.method==='GET'&&req.url==='/health')return send(200,{service:'tital',version:2,profiles:['free','economy','deep'],freeEngine:webAdapter('free').model})
  const token=/^Bearer (\S{1,8192})$/.exec(req.headers.authorization??'')?.[1]
  if(!token)return send(401,{error:'AUTH'})
  let user
@@ -153,7 +153,7 @@ export function api({path,adapter,authenticate=firebaseIdentity,grants}){
    res.once('close',()=>server.close().catch(()=>{}))
    await server.connect(tr);return await tr.handleRequest(req,res,data)
   }
-  const a=new Map([['/api/diagnostics',actions.research_diagnostics],['/api/research',actions.research_search],['/api/status',actions.research_status],['/api/run',actions.research_run],['/api/review',[review,approve]],['/api/hypothesis',[hypothesis,addHypothesis]]]).get(req.url)
+  const a=new Map([['/api/backtest',[z.strictObject({historyCsv:z.string().min(1).max(11000)}),i=>backtest(i.historyCsv)]],['/api/diagnostics',actions.research_diagnostics],['/api/research',actions.research_search],['/api/status',actions.research_status],['/api/run',actions.research_run],['/api/review',[review,approve]],['/api/hypothesis',[hypothesis,addHypothesis]]]).get(req.url)
   if(!a)return send(404,{error:'PATH'})
   const parsed=a[0].safeParse(data)
   if(!parsed.success)return send(400,{error:'INPUT'})
@@ -172,6 +172,7 @@ export function api({path,adapter,authenticate=firebaseIdentity,grants}){
   send(200,await a[1](parsed.data))
  }catch(e){
   if(!user.admin)return send(503,{error:'REQUEST_FAILED'})
+  if(e.code==='HISTORY_INVALID')return send(400,{error:e.code})
   if(e.code==='BRANCH_UNAVAILABLE')return send(409,{error:e.code,diagnostics:{severity:'ERROR',issues:[{stage:'research',code:e.code,advice:'Reopen the latest report and select an open question. Branches inherit the original scope and run one cycle.'}]}})
   const stage=['/api/research','/api/diagnostics','/api/review','/api/status','/api/run','/mcp'].includes(req.url)?req.url:'api'
   send(e instanceof SyntaxError?400:e?.errcode===5?409:503,{error:'REQUEST_FAILED',diagnostics:incident(stage,e)})
@@ -180,6 +181,6 @@ export function api({path,adapter,authenticate=firebaseIdentity,grants}){
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
  process.env.TITAL_PRODUCTION='1'
- const adapter=generalAdapter({...process.env,TITAL_SEARCH_TRANSPORT:'mcp',TITAL_PUBLIC_SEARCH:'1'})
+ const adapter=webAdapter
  api({path:'firestore:web-research',adapter,grants:permissions()}).listen(Number(process.env.PORT??8080),'0.0.0.0')
 }

@@ -16,6 +16,7 @@ export async function parallelTool(role,input,key,transport){
     const tools=(await client.listTools({},options)).tools;
     if(!tools.some(t=>t.name===name))throw Error('Parallel tool unavailable');
     const reply=await client.callTool({name,arguments:args},undefined,options);
+    if(reply.isError&&/429|quota|rate.limit|resource.exhausted/i.test(JSON.stringify(reply.content)))throw Error('Provider HTTP 429')
     if(reply.isError)throw Error('Parallel tool returned an error');
     const data=reply.structuredContent??JSON.parse(reply.content.find(c=>c.type==='text').text);
     if(!Array.isArray(data.results))throw Error('Missing Parallel results');

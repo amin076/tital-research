@@ -87,6 +87,15 @@ dialog.receipt::backdrop{background:#051623a6;backdrop-filter:blur(4px)}
 .kt .overview div{font-size:13px;color:#eef8fa;margin-top:6px}
 .kt textarea{display:block;width:100%;resize:vertical;border-radius:9px;background:#0a202dde;color:#f8ffff;border:1px solid #79b2bf;padding:9px;font:15px/1.45 system-ui;margin-top:5px}
 .kt textarea:focus{outline:2px solid #72f7cb}
+body:not(.admin) .lab,.memory .lab{display:none}
+.lab,.bench{border-radius:18px;padding:16px;background:#eff7f5;color:#163a3a;margin:14px 0;text-align:start;line-height:1.55}
+.lab select,.kt .info select{border:1px solid #61988f;border-radius:12px;background:white;color:#103735;padding:9px;max-width:100%;font:inherit}
+.lab summary{cursor:pointer;font-weight:650}
+.lab textarea{display:block;width:100%;border:1px solid #91b7af;border-radius:10px;padding:10px;background:white;color:#123;margin:10px 0}
+.lab button{background:#096e60;color:white;border-radius:12px;padding:10px}
+.lab p,.bench p{margin:8px 0;font-size:14px}
+.bench{overflow:auto}.bench table{font-size:14px;width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}.bench th,.bench td{padding:7px;text-align:start;border-bottom:1px solid #c6deda}
+.kt .info select{display:block;margin-top:9px}
 </style>
 <header><button class="brand" id="home"><svg viewBox="0 0 32 32" fill="#08796b"><path d="M2 5Q2 2 5 2H30L24 9H2ZM13 12H21V26L13 31ZM2 12H10L2 21Z"/></svg>Tital</button><div><a hidden id="memoryLink" href="#memory"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 5h8l2 3h10v12H2zM2 11h20"/></svg><span id="memoryLabel"></span></a><button id="recent">History</button><button id="lang">فارسی</button></div></header>
 <main><h1>Tital</h1>
@@ -104,8 +113,12 @@ dialog.receipt::backdrop{background:#051623a6;backdrop-filter:blur(4px)}
 <div><button type="button" id="register"></button><button type="button" id="recover"></button></div>
 <button hidden type="button" id="resend"></button><small id="authMsg" role="status"></small></form>
 <div hidden id="session"><span id="identity"></span><button id="lock"></button></div>
-<input id="conditions" maxlength="500" dir="auto">
-<div><label for="rounds" id="roundLabel"></label><select id="rounds"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select><button id="saved" hidden></button></div>
+<section class="lab"><label id="profileLabel" for="profile"></label> <select id="profile"></select>
+<p id="aboutProfile"></p><details><summary id="testTitle"></summary><p id="instructions"></p>
+<textarea id="historyCsv" rows="4" dir="ltr" aria-label="CSV" maxlength="11000" placeholder="date,close"></textarea>
+<button type="button" id="calculate"></button><div id="outputTest" role="status"></div></details></section>
+<input id="conditions"  maxlength="500" dir="auto">
+<div><label for="rounds" id="roundLabel"></label><select id="rounds"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>10</option><option>20</option></select><button id="saved" hidden></button></div>
 <small id="notice"></small></section><div id="status"  role="status"></div><section id="results"></section></main>
 <footer><span>Tital Research</span><button id="privacy">Search &amp; privacy</button></footer>
 <dialog><button id="close" style="float:inline-end">✕</button><h2 id="heading"></h2><div id="list"></div><button id="clear">Clear history</button></dialog>
@@ -137,13 +150,49 @@ function privateLabels(){
  $('recover').textContent=t('Reset password','بازیابی رمز عبور')
  $('resend').textContent=t('Resend verification email','ارسال دوبارهٔ ایمیل تأیید')
  $('recent').textContent=t('Local history','سابقهٔ محلی')
+ $('profileLabel').textContent=t('Research mode','حالت پژوهش')
+ profiles($('profile'))
+ $('profile').onchange=()=>{$('aboutProfile').textContent=explain($('profile').value)}
+ $('profile').onchange()
+ $('testTitle').textContent=t('Historical test · Python','آزمون تاریخی با پایتون')
+ $('instructions').textContent=t('Paste 26–500 ascending daily closes (YYYY-MM-DD,close). Run independently or include in this study. Only results and a data fingerprint are archived with the research.','۲۶ تا ۵۰۰ ردیف به ترتیب صعودی تاریخ میلادی و قیمت پایانی با جداکنندهٔ ویرگول انگلیسی وارد کنید. آزمون جداگانه یا همراه پژوهش اجرا می‌شود. فقط نتایج و اثر انگشت داده‌ها در پژوهش ذخیره می‌شوند.')
+ $('calculate').textContent=t('Test only · no AI calls','فقط آزمون، بدون فراخوانی مدل')
+ $('calculate').onclick=async()=>{
+   const box=$('outputTest')
+   box.textContent=t('Testing…','در حال آزمون…')
+   try{const h=await api('backtest',{historyCsv:$('historyCsv').value.trim()});box.replaceChildren();showTest(h,box)}
+   catch(e){box.textContent=t('Test unavailable. Check dates, positive prices and sign-in.','آزمون در دسترس نیست. تاریخ‌ها، قیمت‌های مثبت و ورود به حساب را بررسی کنید.')}
+ }
  $('roundLabel').textContent=t('Maximum cycles','حداکثر دور پژوهش')
 
  $('conditions').placeholder=t('Optional scope, dates or fixed conditions','دامنه، زمان یا شرایط ثابت پژوهش (اختیاری)')
  for(const id of ['conditions'])$(id).ariaLabel=$(id).placeholder
  $('saved').textContent=t('Research archive','بایگانی پژوهش')
  $('lock').textContent=t('Sign out','خروج از حساب')
- $('notice').textContent=t('Public questions only. Research uses model credits and stores evidence in Firestore. Closing this tab does not stop a running cycle.','فقط پرسش‌های عمومی وارد کنید. پژوهش از اعتبار مدل استفاده می‌کند و شواهد در پایگاه ابری ذخیره می‌شوند. بستن صفحه اجرای جاری را متوقف نمی‌کند.')
+ $('notice').textContent=t('Public questions only. Evidence is saved in Firestore. Closing this tab does not stop a running cycle.','فقط پرسش‌های عمومی وارد کنید. شواهد در پایگاه ابری ذخیره می‌شوند. بستن صفحه اجرای جاری را متوقف نمی‌کند.')
+}
+function profiles(el){
+ el.replaceChildren()
+ for(const [key,label] of [['free',t('Free · no paid model','رایگان · بدون مدل پولی')],['economy',t('Economy · Flash-Lite','اقتصادی · فلش لایت')],['deep',t('Deep · Flash','عمیق · فلش')]]){
+   const opt=element('option',label,el);opt.value=key
+ }
+ el.ariaLabel=t('Research mode','حالت پژوهش')
+}
+function explain(key){
+ return key==='free'?t('Free model budget · Local extractive search unless a dedicated Gemini free tier is configured. Stops on quota. No paid fallback. Cloud infrastructure may cost extra.','استخراج محلی از منابع، مگر اینکه سهمیهٔ رایگان اختصاصی جمینای تنظیم شده باشد. توقف با اتمام سهمیه، بدون انتقال به مدل پولی. زیرساخت ابری ممکن است هزینه داشته باشد.'):
+ (key==='economy'?'Vertex AI · Gemini 3.1 Flash-Lite':'Vertex AI · Gemini 3.5 Flash')+t(' · Paid. Estimated model limits US$0.60 per cycle and US$2 per UTC day. Search and infrastructure separate.',' · پولی. سقف برآورد مدل ۶۰ سنت آمریکا در هر دور و ۲ دلار در روز جهانی. جست‌وجو و زیرساخت جداگانه‌اند.')
+}
+function showTest(h,parent){
+ const b=element('section','',parent);b.className='bench'
+ element('strong',t('Historical test · supplied closes','آزمون تاریخی · قیمت‌های ورودی')+' · '+h.n,b)
+ element('p',h.first+' — '+h.last+' · '+t('20-session change ','تغییر ۲۰ جلسه ')+(h.change*100).toFixed(2)+'% · '+t('Daily volatility ','نوسان روزانه ')+(h.volatility*100).toFixed(2)+'%',b)
+ const table=element('table','',b),head=element('tr','',table)
+ for(const k of [t('Sessions','جلسه'),t('Tests','آزمون'),t('Flat MAE','خطای ثابت'),t('Trend MAE','خطای روند'),t('Inside band','داخل بازه')])element('th',k,head)
+ for(const x of h.results){
+  const row=element('tr','',table)
+  for(const k of [x.horizon,x.n,x.flat.toFixed(3),x.drift.toFixed(3),x.inside+'/'+x.n])element('td',String(k),row)
+ }
+ element('p',t('Lower mean absolute error wins. Unchanged price vs. trailing 20-session log trend. Band ±1 volatility unit around unchanged price, scaled by √sessions. Tests overlap. This does not validate a model forecast.','میانگین خطای مطلق کمتر بهتر است. قیمت ثابت در برابر روند لگاریتمی ۲۰ جلسهٔ گذشته. بازه بر پایهٔ یک انحراف معیار و ریشهٔ تعداد جلسات است. نمونه‌ها هم‌پوشانی دارند. این آزمون پیش‌بینی مدل را تأیید نمی‌کند.'),b)
 }
 privateLabels()
 async function api(action,body,signal){
@@ -152,7 +201,7 @@ async function api(action,body,signal){
  const r=await fetch(endpoint+'/api/'+action,{method:'POST',headers:{Authorization:'Bearer '+code,'Content-Type':'application/json'},redirect:'error',credentials:'omit',body:JSON.stringify(body),signal})
  if(!r.ok){
   const detail=await r.json().catch(()=>null)
-  throw Object.assign(Error(String(r.status)),{diagnostics:detail?.diagnostics})
+  throw Object.assign(Error(String(r.status)),{code:detail?.error,diagnostics:detail?.diagnostics})
  }
  return r.json()
 }
@@ -227,6 +276,7 @@ function costLines(r){
 }
 function branchResult(status,code,count){
  if(status==='BUDGET_DEFERRED'){
+  if(code==='BUDGET_QUOTA')return t('Provider quota exhausted. Wait for renewal, then retry manually. No fallback.','سهمیهٔ سرویس تمام شد. پس از تمدید، دستی تلاش کنید. تغییری در مدل انجام نشد.')
   if(code==='BUDGET_DAILY')return t('Paused at Tital’s daily limit. Retry after 00:00 UTC.','توقف به دلیل سقف روزانهٔ تیتال. پس از نیمه‌شب جهانی دوباره تلاش کنید.')
   if(code==='BUDGET_TASK')return t('Paused at the cycle limit. Retrying costs extra.','توقف به دلیل سقف این دور. تلاش مجدد هزینه دارد.')
   return t('Paused by a Tital budget limit. Open the report for details.','توقف به دلیل سقف مصرف تیتال. جزئیات را در گزارش ببینید.')
@@ -238,13 +288,14 @@ function receipt(reports,budget){
  if(!reports.length||!reports[0].costs)return
  const d=element('dialog','',document.body);d.className='receipt';d.dir=fa?'rtl':'ltr'
  d.setAttribute('aria-label',t('Research costs','هزینهٔ پژوهش'))
- element('h2',t('Vertex AI · Model cost estimate','برآورد هزینهٔ مدل ورتکس'),d)
+ element('h2',t('Model cost estimate','برآورد هزینهٔ مدل'),d)
  const s=reports[0].costs.tree
  element('strong',costLines(reports[0])[1],d)
  if(budget)element('div',t('Tital model allowance left today (UTC): ','باقی‌ماندهٔ سقف مدل تیتال تا نیمه‌شب جهانی — ')+dollars(budget.remaining)+' / '+dollars(budget.daily)+t(' · per cycle ',' · هر دور ')+dollars(budget.cycle),d)
  if(s.missing||s.partial)element('div',t('Incomplete total. Unpriced cycles: ','جمع ناقص است. دورهای بدون قیمت — ')+s.missing+t(' · partially metered: ',' · با مصرف ناقص — ')+s.partial,d)
  for(const r of reports){
   const c=r.costs.cycle
+  if(r.profile)element('p',explain(r.profile),d)
   element('strong',costLines(r)[0],d)
   if(r.tree)element('p',branchResult(r.status,r.errorCode,r.tree.filter(g=>g.parentRunId===r.id).length),d)
   else if(r.status==='BUDGET_DEFERRED')element('p',branchResult(r.status,r.errorCode),d)
@@ -257,10 +308,12 @@ function receipt(reports,budget){
  }
  if(s.legacy)element('div',s.legacy+t(' older cycles assume global rates and no cache discount.',' دور قدیمی با تعرفهٔ جهانی و بدون تخفیف ذخیره‌سازی محاسبه شده‌اند.'),d)
  element('div',t('Recorded token usage × standard rates (21 Dec 2026). This is an estimate before credits, discounts and tax. Search, hosting, storage and network charges are excluded. See Cloud Billing for invoiced charges.','برآورد از مصرف ثبت‌شده و تعرفهٔ استاندارد ۲۱ دسامبر ۲۰۲۶، پیش از اعتبار، تخفیف و مالیات. جست‌وجو، میزبانی، ذخیره‌سازی و شبکه جدا هستند. مبلغ قطعی در صورتحساب گوگل است.'),d)
+ if(reports.some(x=>x.profile!=='free')){
  const labels=element('details','',d)
  element('summary',t('Cloud Billing · usage labels for new runs','برچسب‌های صورتحساب اجراهای جدید'),labels)
- element('div',['tital_tree = '+reports[0].costs.treeId?.toLowerCase(),...reports.map(r=>'tital_cycle = '+r.id.toLowerCase())].join('\n'),labels)
+ element('div',['tital_tree = '+reports[0].costs.treeId?.toLowerCase(),...reports.filter(x=>x.profile!=='free').map(r=>'tital_cycle = '+r.id.toLowerCase())].join('\n'),labels)
  link(d,t('Pricing','تعرفه‌ها'),'https://cloud.google.com/vertex-ai/generative-ai/pricing')
+ }
  element('br','',d)
  element('button',t('Close','بستن'),d).onclick=()=>d.close()
  d.onclose=()=>d.remove();d.showModal()
@@ -316,23 +369,28 @@ async function runResearch(input,id,signal){
   }
   box.remove()
   $('status').textContent=t('Cycles returned · ','دورهای دریافت‌شده · ')+rows.length+' / '+input.cycles+' · '+rows.at(-1).status
+  if(rows.length<input.cycles){
+   const why={NO_NEW_EVIDENCE:t('Stopped. No new documents or claims.','توقف به دلیل نبود سند یا ادعای تازه.'),NO_OPEN_QUESTIONS:t('No open questions remain.','پرسش بازی نمانده است.'),TIME_WINDOW:t('Time limit approached. Continue from a saved branch.','پایان زمان اجرا نزدیک است. از شاخهٔ ذخیره‌شده ادامه دهید.'),DAILY_BUDGET:t('Daily limit reached.','سقف روزانه پر شده است.')}
+   $('status').textContent+=' · '+(why[result.reason]||rows.at(-1).errorCode||result.reason)
+  }
   rows.forEach(showReport)
   receipt(rows,result.modelBudget)
  }catch(e){
   if(seq===id){
+   if(e.code==='HISTORY_INVALID'){bar.remove();stage.textContent=t('Check historical CSV. No research started.','داده‌های تاریخی را بررسی کنید. پژوهش آغاز نشد.');return}
    bar.remove();stage.textContent=t('Response interrupted. Check saved runs before retrying.','پاسخ کامل نرسید. قبل از تکرار اجراهای ذخیره‌شده را بررسی کنید.')
    if(p?.id)element('button',t('Open latest checkpoint','نمایش آخرین وضعیت ذخیره‌شده'),box).onclick=()=>openRun(p.id)
    failed(e)
   }
  }finally{done=true;clearInterval(monitor);clearInterval(tick)}
 }
-async function continueTree(g,r,notice){
+async function continueTree(g,r,notice,profile){
  const estimate=r.costs?costLines(r).join('\n')+'\n':''
  if(role!=='admin')return
- if(!confirm(estimate+t('Run a new paid attempt? Estimated model limits: US$0.60 per cycle, US$2 per UTC day. Other services are separate.','اجرای یک دور پولی جدید؟ سقف برآورد مدل هر دور ۶۰ سنت و هر روز جهانی ۲ دلار آمریکا است. هزینهٔ سایر خدمات جداست.')+'\n\n'+g.question)){notice.textContent=t('Cancelled. No new request sent.','لغو شد. درخواست جدیدی ارسال نشد.');return}
+ if(!confirm(estimate+explain(profile)+'\n\n'+g.question)){notice.textContent=t('Cancelled. No new request sent.','لغو شد. درخواست جدیدی ارسال نشد.');return}
  reset();request=new AbortController()
  document.body.classList.add('active');$('fresh').hidden=false
- return runResearch({retryRunId:g.retryRunId,gapId:g.id,question:g.question,cycles:1},seq,request.signal)
+ return runResearch({profile,retryRunId:g.retryRunId,gapId:g.id,question:g.question,cycles:1},seq,request.signal)
 }
 function hypothesisEditor(parent,runId,after){
  const d=element('details','',parent);d.className='overview'
@@ -426,7 +484,7 @@ function knowledgeTree(r,box){
  function describe(g){
   const here=g.runIds.includes(r.id)
   const id=here?r.id:g.runIds.at(-1)
-  const msg=!id&&g.ready?t('Not started. Choose Continue here and confirm one paid cycle.','شروع نشده. «ادامه از اینجا» را بزنید و یک دور هزینه‌دار را تأیید کنید.'):
+  const msg=!id&&g.ready?t('Not started. Choose Continue here and confirm the selected mode.','شروع نشده. «ادامه از اینجا» را بزنید و حالت اجرا را تأیید کنید.'):
    branchResult(here?r.status:g.runStatus||g.status,here?r.errorCode:null,id?g.children.filter(c=>c.parentRunId===id).length:undefined)
   notice.textContent=(here?t('Current','فعلی'):t('Selected','انتخاب‌شده'))+' · '+g.code+' · '+msg
  }
@@ -502,7 +560,10 @@ function knowledgeTree(r,box){
   button(info,'×',()=>{info.hidden=true;map.focus()},t('Close','بستن')).className='x'
   element('b',g.code+' · '+(g.ready?t('Open question','پرسش باز'):g.status),info).style.color=tone(g)
   describe(g)
-  if(g.ready)button(info,g.retryRunId?t('Retry branch · 1 cycle','تلاش مجدد · یک دور'):t('Continue here · 1 cycle','ادامه از اینجا · یک دور'),()=>continueTree(g,r,notice)).className='run'
+  if(g.ready){
+   const choice=element('select','',info);profiles(choice)
+   button(info,g.retryRunId?t('Retry branch · 1 cycle','تلاش مجدد · یک دور'):t('Continue here · 1 cycle','ادامه از اینجا · یک دور'),()=>continueTree(g,r,notice,choice.value)).className='run'
+  }
   element('strong',g.question,info)
   function field(label,value){if(value){element('label',label,info);element('div',value,info)}}
   const total=nodes.reduce((a,v)=>a+v.runIds.length,0)
@@ -535,7 +596,7 @@ function knowledgeTree(r,box){
    const panel=document.querySelector('.kt')
    if(panel?.reveal){panel.reveal(id);panel.scrollIntoView({block:'center'})}
   })
-  if(g.retryRunId)field(t('Budget pause','توقف به علت سقف مصرف'),t('Retry starts a new paid attempt on this branch. Earlier reports are kept.','تلاش مجدد همین شاخه را از ابتدا با هزینه اجرا می‌کند. گزارش‌های قبلی محفوظ می‌مانند.'))
+  if(g.retryRunId)field(t('Budget pause','توقف به علت سقف مصرف'),t('Retry starts a new attempt in the selected mode. Earlier reports are kept.','تلاش مجدد همین شاخه را در حالت انتخابی اجرا می‌کند. گزارش‌های قبلی محفوظ می‌مانند.'))
 
   g.runIds.forEach((id,i)=>{if(id!==r.id)button(info,t('Open report ','نمایش گزارش ')+(i+1),()=>openRun(id))})
   if(g.parent)button(info,t('Parent','والد')+' '+g.parent.code,()=>focusNode(g.parent))
@@ -620,6 +681,8 @@ function showReport(r,index=0){
  if(!index&&role==='admin'&&r.tree?.length)knowledgeTree(r,box)
  if(role==='admin'&&r.costs)element('button',costLines(r)[0]+' · '+t('Estimated cost details','جزئیات برآورد هزینه'),box).onclick=()=>receipt([r])
  element('small',role==='admin'?[r.model,r.status,r.calls+' '+t('calls','فراخوانی'),r.tokens+' '+t('tokens','توکن')].join(' · '):t('Shared report · Read only','گزارش اشتراکی · فقط مشاهده'),box)
+ if(r.progress)element('p',t('New documents · ','سند تازه · ')+r.progress.novelDocuments+t(' · New claims · ',' · ادعای تازه · ')+r.progress.novelClaims+t(' · Duplicates skipped · ',' · تکراری حذف‌شده · ')+r.duplicates+t(' · Unresolved · ',' · حل‌نشده · ')+(r.progress.unresolved??'—'),box)
+ if(r.historyTest&&!index)showTest(r.historyTest,box)
  if(role==='admin'&&r.id)sharing(box,r.id)
  if(r.status==='NO_EVIDENCE')element('p',t('No relevant evidence found. No claims generated. Try broader search terms.','شاهد مرتبط پیدا نشد. ادعایی تولید نشد. دامنهٔ جست‌وجو را گسترده‌تر کنید.'),box)
  if(r.errorCode)element('p',r.errorCode+' · '+r.steps?.at(-1)?.role,box)
@@ -892,7 +955,7 @@ function render([label,title,url,detail,refs]){
  if(url)link(h,title,url);else h.textContent=title
  element('p',detail,card);for(const c of refs||[])link(element('div','',card),c.role+' · '+c.url,c.url)
 }
-mode.onchange=()=>{route();$('controls').hidden=mode.value!=='deep'||!cloud;if(mode.value==='deep')$('status').textContent=t('One research cycle uses configured model credits. Public questions only.','یک دور پژوهش از اعتبار مدل استفاده می‌کند. فقط پرسش‌های عمومی وارد کنید.')}
+mode.onchange=()=>{route();$('controls').hidden=mode.value!=='deep'||!cloud;if(mode.value==='deep')$('status').textContent=explain($('profile').value)}
 q.oninput=()=>{if(document.body.classList.contains('active'))reset()}
 form.onsubmit=async e=>{
  e.preventDefault();const s=q.value.trim();if(!s){q.focus();return}
@@ -903,7 +966,10 @@ form.onsubmit=async e=>{
  let rows=[],unavailable=[]
  if(mode.value==='deep'&&cloud){
  if(role!=='admin'){$('status').textContent=t('Admin sign-in required to run research.','برای اجرای پژوهش با حساب مدیر وارد شوید.');return}
- const input={question:s,cycles:Number($('rounds').value)}
+ const profile=$('profile').value
+ if(profile!=='free'&&!confirm(explain(profile)+'\n'+$('rounds').value+t(' cycles maximum',' دور حداکثر'))){$('status').textContent=t('Cancelled','لغو شد');return}
+ const input={question:s,profile,cycles:Number($('rounds').value)}
+ if($('historyCsv').value.trim())input.historyCsv=$('historyCsv').value.trim()
  if($('conditions').value.trim())input.conditions=$('conditions').value.trim()
  return runResearch(input,id,signal)
  }

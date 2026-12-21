@@ -1,3 +1,4 @@
+import {validated} from './contracts.mjs';
 import {observe,diagnose,notify,classify,finding} from './diagnostics.mjs';
 import {recall,investigate,checkRatio} from './topics.mjs';
 import {metered} from './general.mjs';
@@ -155,6 +156,10 @@ function reflectionInput(company,gap,run,limit) {
 }
 async function execute(s,company,gap,run,adapter,save,clock) {
   run.diagnosticVersion=1;
+  run.profile=adapter.profile
+  if(company.historyTest)run.historyTest=company.historyTest
+  const digests=new Set()
+  const duplicate=()=>{run.duplicates=(run.duplicates??0)+1}
   run.revision=process.env.K_REVISION??null;
   const {subject,objective,hypothesis}=contextFor(s,company,gap);
   const research=run.research=core.createResearch({subject,objective,asOf:day(clock()),mode:s.mode});
@@ -163,12 +168,19 @@ async function execute(s,company,gap,run,adapter,save,clock) {
   if(general){run.context=context;run.model=adapter.model??'fixture';run.location=adapter.location??null;}
   const call=async(method,...args)=>{
     run.activeStage=method;
+    if(adapter.profile&&method==='extract'){
+      const hash=core.hash(args[1].content.replace(/\s+/gu,' ').trim().toLowerCase())
+      if(digests.has(hash)){duplicate();return []}
+      digests.add(hash)
+    }
     if(!general&&typeof adapter[method]!=='function')throw new Error(`Adapter missing ${method}`);
     const dayKey=day(clock());const usage=s.usage[dayKey]??={calls:0,byMethod:{}};
     if(usage.calls>=s.policy.dailyCalls)throw new BudgetError('daily');
     if(run.calls>=s.policy.callsPerTask)throw new BudgetError('task');
     if(general){
       const payload=method==='extract'?[args[0],{...args[1],content:passages(args[1].content,gap.question)}]:args;
+      const local=adapter.localStep?.(method,payload,context)
+      if(local!==undefined)return validated(method,local)
       return metered(s,run,usage,adapter,save,method,payload,context,BudgetError);
     }
     // Reserve the call durably before invoking any provider. Failed calls count.
@@ -179,9 +191,13 @@ async function execute(s,company,gap,run,adapter,save,clock) {
   const governed=Object.fromEntries(['search','fetch','extract','claims'].map(k=>[k,(...args)=>call(k,...args)]));
   governed.verify=async(claim,ev)=>{
     const evidence=enrich(ev);
+    if(adapter.local||(adapter.profile&&new Set(evidence.map(e=>sourceHost(e.sourceUrl))).size<2)){
+      return {verdict:'INSUFFICIENT',supportIds:[],oppositionIds:[],reason:adapter.local?'Extractive mode requires human verification.':'No independent second host. Seek another source before review.'}
+    }
     const v=await call('verify',claim,evidence);
     if(!general)return v;
     validateVerdict(v,ev);
+    if(adapter.profile&&v.verdict==='INSUFFICIENT')return v;
     const audit=await call('audit',{claim,evidence,verdict:v});
     const cited=[...v.supportIds,...v.oppositionIds];
     const relevant=Array.isArray(audit.relevantIds)&&cited.every(k=>audit.relevantIds.includes(k));
@@ -204,7 +220,19 @@ async function execute(s,company,gap,run,adapter,save,clock) {
       const target=[subject,company.conditions,q.question,hypothesis?.statement,hypothesis?.falsifier].filter(Boolean).join(' ');
       const a=await call('search',{keywords:run.queries.primary,question:target+' Seek original research and reproducible measurements. Approach: '+run.strategy});
       const b=await call('search',{keywords:run.queries.challenge,question:target+' Seek counterexamples, null results, retractions and failed replications.'});
-      return Array.from({length:4},(_,i)=>[a[i],b[i]]).flat().filter(Boolean);
+      const rows=Array.from({length:4},(_,i)=>[a[i],b[i]]).flat().filter(Boolean)
+      if(!adapter.profile)return rows
+      const urls=new Set()
+      const fresh=rows.filter(row=>{
+        const u=new URL(row.url)
+        u.hash=''
+        for(const k of [...u.searchParams.keys()])if(/^(utm_|fbclid$|gclid$)/i.test(k))u.searchParams.delete(k)
+        u.searchParams.sort()
+        if(urls.has(u.href)){duplicate();return false}
+        urls.add(u.href);return true
+      })
+      const seen=new Set(company.recentUrls??[])
+      return fresh.sort((a,b)=>Number(seen.has(a.url))-Number(seen.has(b.url)))
     }});
   }else await core.search(research,{search:(q,rs)=>governed.search({...q,question:`${q.question} ${strategies[run.strategy]}${hypothesis?` Hypothesis: ${hypothesis.statement} Falsifier: ${hypothesis.falsifier}`:''}`},rs)});
   const picked=new Set();const hosts=new Set();
@@ -251,13 +279,18 @@ async function execute(s,company,gap,run,adapter,save,clock) {
     try{const input=reflectionInput(company,gap,run,s.policy.maxReflectionItems);
       if(general){delete input.company;delete input.priorKnowledge;input.comparison=run.comparison;input.pattern=run.pattern;}
       reflectionPayload=await call('reflect',input);}
-    catch(e){if(e instanceof PersistenceError)throw e;observe(run,'reflect',e);run.reflectionError=e instanceof BudgetError?'BUDGET_EXHAUSTED':'REFLECTION_PROVIDER_ERROR';}
+    catch(e){if(e instanceof PersistenceError||adapter.profile&&e instanceof BudgetError)throw e;observe(run,'reflect',e);run.reflectionError=e instanceof BudgetError?'BUDGET_EXHAUSTED':'REFLECTION_PROVIDER_ERROR';}
   }
   // Commit derived memory only after successful verification, with no intermediate
   // checkpoint between derived updates; retrying a lost commit cannot double-count.
   const now=clock();
   if(run.hypothesisAssessment){hypothesis.assessments.push({runId:run.id,asOf:research.asOf,...run.hypothesisAssessment});hypothesis.status=aggregateHypothesis(hypothesis);}
   run.learning=learn(company,run);
+  if(adapter.profile){
+    const latest=research.snapshots.map(d=>d.url)
+    company.recentUrls=[...new Set([...latest,...company.recentUrls??[]])].slice(0,80)
+    run.learning.unresolved=run.findings.filter(f=>f.verdict==='INSUFFICIENT').length
+  }
   if(reflectionPayload){
     try{run.reflection=reflect(s,company,gap,run,reflectionPayload,now);}
     catch{run.reflectionError='REFLECTION_VALIDATION_FAILED';}
@@ -326,7 +359,7 @@ export async function tick(s,adapter,checkpoint,{clock=Date.now,onlyGapId}={}) {
         await save(s);notify(diagnose(run));ran.push(run.id);continue;
       }
       // Do not persist raw provider errors, which can contain credentials or content.
-      run.failure=finding(run.activeStage??'start',classify(error));
+      run.failure=finding(run.activeStage??'start',error.scope==='quota'?'QUOTA':classify(error));
       run.status=error instanceof BudgetError?'BUDGET_DEFERRED':'FAILED';run.errorCode=error instanceof BudgetError?`BUDGET_${error.scope.toUpperCase()}`:'PIPELINE_ERROR';run.finishedAt=iso(clock());
       if(error instanceof BudgetError&&error.scope==='daily'){gap.dueAt=iso(nextDay(clock()));}
       else {gap.failures++;gap.status='FAILED';company.strategies[strategy].failures++;gap.dueAt=iso(clock()+(gap.failures>=s.policy.maxAttempts?s.policy.unresolvedDays*DAY:Math.min(DAY,s.policy.retryMinutes*60000*2**(gap.failures-1))));}
