@@ -61,6 +61,8 @@ body:not(.admin) #conditions,body:not(.admin) #roundLabel,body:not(.admin) #roun
 .kt .info .x{float:inline-end;padding:4px 10px;font-size:17px}
 .kt .info button:not(.x){margin:12px 5px 0 0}
 .kt .info .run{background:var(--mint);color:#052e2c;font-weight:700}
+.kt .feedback{display:flex;align-items:center;gap:8px;padding:7px 12px;border-block:1px solid #315667;background:#103340;color:#fff;max-height:18vh;overflow:auto}
+.kt .feedback span{flex:1;overflow-wrap:anywhere}
 .kt .legend{font-size:12px;color:#d1e4ed;gap:14px}
 .kt .legend span:last-child{margin-inline-start:auto}
 .kt.full,.kt:fullscreen{position:fixed;inset:0;height:100dvh;width:100vw;max-width:none;margin:0;z-index:10000;border-radius:0}
@@ -223,6 +225,15 @@ function costLines(r){
   t('Tree','درخت')+' · '+s.cycles+t(' cycles',' دور')+'   '+dollars(s.missing===s.cycles?null:s.usd)+(partial?' *':'')
  ]
 }
+function branchResult(status,code,count){
+ if(status==='BUDGET_DEFERRED'){
+  if(code==='BUDGET_DAILY')return t('Paused at Tital’s daily limit. Retry after 00:00 UTC.','توقف به دلیل سقف روزانهٔ تیتال. پس از نیمه‌شب جهانی دوباره تلاش کنید.')
+  if(code==='BUDGET_TASK')return t('Paused at the cycle limit. Retrying costs extra.','توقف به دلیل سقف این دور. تلاش مجدد هزینه دارد.')
+  return t('Paused by a Tital budget limit. Open the report for details.','توقف به دلیل سقف مصرف تیتال. جزئیات را در گزارش ببینید.')
+ }
+ if(status==='AWAITING_HUMAN_REVIEW')return t('Report saved here for review. ','گزارش برای بازبینی روی همین گره ذخیره شد. ')+(count?t('Linked branches: ','شاخه‌های مرتبط — ')+count:t('No follow-up was recorded.','پرسش بعدی ثبت نشد.'))
+ return [status,code,count===0?t('No follow-up recorded.','پرسش بعدی ثبت نشد.'):null].filter(Boolean).join(' · ')
+}
 function receipt(reports,budget){
  if(!reports.length||!reports[0].costs)return
  const d=element('dialog','',document.body);d.className='receipt';d.dir=fa?'rtl':'ltr'
@@ -235,7 +246,8 @@ function receipt(reports,budget){
  for(const r of reports){
   const c=r.costs.cycle
   element('strong',costLines(r)[0],d)
-  if(r.status==='BUDGET_DEFERRED')element('div',r.errorCode==='BUDGET_DAILY'?t('Paused by Tital’s daily limit. Retry this branch after the 00:00 UTC reset.','توقف به دلیل سقف روزانهٔ تیتال. پس از نیمه‌شب جهانی شاخه را دوباره امتحان کنید.'):t('Cycle limit reached. A retry starts a new paid attempt.','سقف دور پر شد. تلاش مجدد مشمول هزینه است.'),d)
+  if(r.tree)element('p',branchResult(r.status,r.errorCode,r.tree.filter(g=>g.parentRunId===r.id).length),d)
+  else if(r.status==='BUDGET_DEFERRED')element('p',branchResult(r.status,r.errorCode),d)
   element('div',[r.status,c.model+' · '+c.location,
    t('Model calls','فراخوانی مدل')+' '+c.calls+' · '+t('Search / fetch','جست‌وجو و دریافت')+' '+c.external,
    t('Input','ورودی')+' '+c.input+' · '+t('Cached subset','بخش ذخیره‌شده')+' '+c.cached+' · '+t('Output incl. reasoning','خروجی شامل استدلال')+' '+c.output,
@@ -314,9 +326,10 @@ async function runResearch(input,id,signal){
   }
  }finally{done=true;clearInterval(monitor);clearInterval(tick)}
 }
-async function continueTree(g,r){
+async function continueTree(g,r,notice){
  const estimate=r.costs?costLines(r).join('\n')+'\n':''
- if(role!=='admin'||!confirm(estimate+t('Run a new paid attempt? Estimated model limits: US$0.60 per cycle, US$2 per UTC day. Other services are separate.','اجرای یک دور پولی جدید؟ سقف برآورد مدل هر دور ۶۰ سنت و هر روز جهانی ۲ دلار آمریکا است. هزینهٔ سایر خدمات جداست.')+'\n\n'+g.question))return
+ if(role!=='admin')return
+ if(!confirm(estimate+t('Run a new paid attempt? Estimated model limits: US$0.60 per cycle, US$2 per UTC day. Other services are separate.','اجرای یک دور پولی جدید؟ سقف برآورد مدل هر دور ۶۰ سنت و هر روز جهانی ۲ دلار آمریکا است. هزینهٔ سایر خدمات جداست.')+'\n\n'+g.question)){notice.textContent=t('Cancelled. No new request sent.','لغو شد. درخواست جدیدی ارسال نشد.');return}
  reset();request=new AbortController()
  document.body.classList.add('active');$('fresh').hidden=false
  return runResearch({retryRunId:g.retryRunId,gapId:g.id,question:g.question,cycles:1},seq,request.signal)
@@ -382,6 +395,7 @@ function knowledgeTree(r,box){
  let selected=current,zoom=1,dx=0,dy=0,width=0,height=0,frame,dragged=false
  const bar=part('bar')
  element('strong',t('Knowledge tree','درخت دانش')+' · '+nodes.length,bar)
+ element('span',owners.size+t(' attempts · ',' اجرا · ')+(1+maxX/264)+t(' levels',' سطح'),bar)
  if(r.costs)button(bar,t('Est. cost · ','برآورد هزینه · ')+costLines(r)[1],()=>receipt([r]))
  const full=button(bar,t('Full screen','تمام‌صفحه'),async()=>{
   if(document.fullscreenElement===panel){await document.exitFullscreen();return}
@@ -406,6 +420,17 @@ function knowledgeTree(r,box){
  button(tools,t('Open','باز')+' · '+open.length,()=>{
   if(open.length)focusNode(open[(open.indexOf(selected)+1)%open.length])
  }).disabled=!open.length
+ const feedback=part('feedback'),notice=element('span','',feedback)
+ notice.setAttribute('role','status')
+ button(feedback,t('Details','جزئیات'),()=>focusNode(selected))
+ function describe(g){
+  const here=g.runIds.includes(r.id)
+  const id=here?r.id:g.runIds.at(-1)
+  const msg=!id&&g.ready?t('Not started. Choose Continue here and confirm one paid cycle.','شروع نشده. «ادامه از اینجا» را بزنید و یک دور هزینه‌دار را تأیید کنید.'):
+   branchResult(here?r.status:g.runStatus||g.status,here?r.errorCode:null,id?g.children.filter(c=>c.parentRunId===id).length:undefined)
+  notice.textContent=(here?t('Current','فعلی'):t('Selected','انتخاب‌شده'))+' · '+g.code+' · '+msg
+ }
+ describe(current)
  const stage=part('stage'),map=part('map',stage),canvas=element('canvas','',map),ctx=canvas.getContext('2d')
  map.tabIndex=0;map.setAttribute('role','group');map.ariaLabel=t('Tree. Use arrows to navigate, plus or minus to zoom, Enter for details.','با کلیدهای جهت حرکت کنید و با ورود جزئیات را ببینید.')
  const layer=part('layer',map),info=part('info',stage);info.hidden=true;info.setAttribute('role','region');info.ariaLabel=t('Branch details','جزئیات شاخه')
@@ -476,6 +501,8 @@ function knowledgeTree(r,box){
   selected=g;info.replaceChildren();info.hidden=false;info.scrollTop=0
   button(info,'×',()=>{info.hidden=true;map.focus()},t('Close','بستن')).className='x'
   element('b',g.code+' · '+(g.ready?t('Open question','پرسش باز'):g.status),info).style.color=tone(g)
+  describe(g)
+  if(g.ready)button(info,g.retryRunId?t('Retry branch · 1 cycle','تلاش مجدد · یک دور'):t('Continue here · 1 cycle','ادامه از اینجا · یک دور'),()=>continueTree(g,r,notice)).className='run'
   element('strong',g.question,info)
   function field(label,value){if(value){element('label',label,info);element('div',value,info)}}
   const total=nodes.reduce((a,v)=>a+v.runIds.length,0)
@@ -509,7 +536,7 @@ function knowledgeTree(r,box){
    if(panel?.reveal){panel.reveal(id);panel.scrollIntoView({block:'center'})}
   })
   if(g.retryRunId)field(t('Budget pause','توقف به علت سقف مصرف'),t('Retry starts a new paid attempt on this branch. Earlier reports are kept.','تلاش مجدد همین شاخه را از ابتدا با هزینه اجرا می‌کند. گزارش‌های قبلی محفوظ می‌مانند.'))
-  if(g.ready)button(info,g.retryRunId?t('Retry branch · 1 cycle','تلاش مجدد · یک دور'):t('Continue here · 1 cycle','ادامه از اینجا · یک دور'),()=>continueTree(g,r)).className='run'
+
   g.runIds.forEach((id,i)=>{if(id!==r.id)button(info,t('Open report ','نمایش گزارش ')+(i+1),()=>openRun(id))})
   if(g.parent)button(info,t('Parent','والد')+' '+g.parent.code,()=>focusNode(g.parent))
   if(g.parent?.children.length>1){
