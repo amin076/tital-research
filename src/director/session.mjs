@@ -7,6 +7,7 @@ import {tick} from './engine.mjs'
 import {withStore} from './store.mjs'
 import {provenance,causalReview,knowledge} from './specialists.mjs'
 export const request=z.strictObject({
+ retryRunId:z.string().regex(/^RUN-[a-f0-9-]{36}$/).optional(),
  gapId:z.string().regex(/^GAP-[a-f0-9-]{36}$/).optional(),
  question:z.string().trim().min(1).max(500).regex(/[\p{L}\p{N}]/u),
  conditions:z.string().trim().min(1).max(500).optional(),
@@ -16,7 +17,7 @@ export const request=z.strictObject({
 // https://cloud.google.com/vertex-ai/generative-ai/pricing
 // Keep raw counts so archive estimates can be recomputed independently of budget reservations.
 export function measured(run){
- const data={model:run.model,location:run.location||'global',input:0,cached:0,output:0,calls:0,unknown:0,legacy:false,external:0}
+ const data={status:run.status,model:run.model,location:run.location||'global',input:0,cached:0,output:0,calls:0,unknown:0,legacy:false,external:0}
  for(const m of run.meter??[]){
   if(['search','fetch'].includes(m.role)){data.external++;continue}
   data.calls++
@@ -42,7 +43,7 @@ export async function hydrate(company,runs,readArchived){
  const ledger=company.tokenLedger??={}
  for(const run of runs)if(run.companyId===company.id)ledger[run.id]=measured(run)
  if(!readArchived)return
- const ids=company.gaps.flatMap(g=>g.runIds).filter(id=>!ledger[id]).slice(-60)
+ const ids=company.gaps.flatMap(g=>g.runIds).filter(id=>!ledger[id]?.status).slice(-60)
  // Historical stores held meters in individual reports. Limit concurrent decompression.
  while(ids.length)await Promise.all(ids.splice(0,3).map(async id=>{
   try{
@@ -68,8 +69,10 @@ export function summary(run,company){
  const hypotheses=new Map(company?.hypotheses?.map(h=>[h.id,h]))
  const tree=company?.gaps.map(g=>{
   const h=hypotheses.get(g.hypothesisId)
-  return {id:g.id,question:g.question,reason:g.reason,parentRunId:g.parentRunId,runIds:g.runIds,
-   status:g.admission||g.status,ready:!g.attempts&&!g.admission&&!g.runIds.length,
+  const latest=g.runIds.at(-1)
+  const retryRunId=latest&&!g.admission&&company.tokenLedger?.[latest]?.status==='BUDGET_DEFERRED'?latest:undefined
+  return {retryRunId,id:g.id,question:g.question,reason:g.reason,parentRunId:g.parentRunId,runIds:g.runIds,
+   status:retryRunId?'BUDGET_DEFERRED':g.admission||g.status,ready:!!retryRunId||(!g.attempts&&!g.admission&&!g.runIds.length),
    hypothesis:h&&{statement:h.statement,prediction:h.prediction,falsifier:h.falsifier,status:h.status}}
  })
  const evidence=(run.research?.snapshots??[]).map(d=>({id:d.id,digest:d.sha256,origin:new URL(d.url).hostname.replace(/^www\./,'')}))
@@ -80,19 +83,29 @@ export function summary(run,company){
  provenance:provenance(evidence),causality:pattern?causalReview(null,pattern):null,knowledge:knowledge([],evidence)}
 }
 export async function cycle(path,input,adapter,onUpdate=()=>{}){
- const {question,conditions='Public sources only. Separate evidence from interpretation. Answer in the question language.',cycles,gapId}=request.parse(input)
+ const {question,conditions='Public sources only. Separate evidence from interpretation. Answer in the question language.',cycles,gapId,retryRunId}=request.parse(input)
  return withStore(path,async(s,save,readArchived)=>{
   s??={...createDirector({mode:adapter.mode,limits:{tasksPerTick:1,dailyCalls:120,maxSources:3}}),domain:'GENERAL',limits:limits(),reviewTasks:false}
   if(s.paused||s.domain!=='GENERAL'||s.mode!==adapter.mode||s.reviewTasks||s.policy.tasksPerTick!==1)throw Error('Workspace unavailable')
   if(s.companies.some(c=>c.active)&&!s.webSession)throw Error('Active workspace')
   s.webSession=true
-  // Grow the web tree without increasing call, daily token or per-task allowances.
+  // Migrate only the old web defaults. Keep any custom limits unchanged.
+  if(s.policy.dailyCalls===120)s.policy.dailyCalls=360
+  if(s.limits.dailyTokens===500000)s.limits.dailyTokens=1500000
+  if(s.limits.dailyUnits===1000)s.limits.dailyUnits=3000
+  if(s.limits.taskTokens===180000)s.limits.taskTokens=240000
+  s.webModelBudget??={daily:2000000,cycle:600000}
   if(s.policy.maxGapsPerCompany===40)s.policy.maxGapsPerCompany=5000
   if(s.policy.maxHypothesesPerCompany===20)s.policy.maxHypothesesPerCompany=2500
   for(const c of s.companies)c.active=false
   const owner=gapId&&s.companies.find(c=>c.gaps.some(g=>g.id===gapId))
   let target=owner?.gaps.find(g=>g.id===gapId)
-  if(gapId&&(!target||target.question!==question||target.attempts||target.runIds.length||target.admission||input.conditions||cycles!==1))throw Object.assign(Error('Branch unavailable'),{code:'BRANCH_UNAVAILABLE'})
+  let retry=false
+  if(retryRunId&&target?.runIds.at(-1)===retryRunId){
+   const old=s.runs.find(r=>r.id===retryRunId)??await readArchived?.(retryRunId)
+   retry=old?.status==='BUDGET_DEFERRED'&&old.companyId===owner.id&&old.gapId===gapId
+  }
+  if((retryRunId&&!retry)||(gapId&&(!target||target.question!==question||(!retry&&(target.attempts||target.runIds.length))||target.admission||input.conditions||cycles!==1)))throw Object.assign(Error('Branch unavailable'),{code:'BRANCH_UNAVAILABLE'})
   const prior=owner||s.companies.find(t=>t.conditions===conditions&&norm(t.gaps[0].question)===norm(question))
   const c=prior??addTopic(s,{name:'Q'+(s.companies.length+1)+' '+question.slice(0,125),question,conditions})
   if(prior){
@@ -112,6 +125,12 @@ export async function cycle(path,input,adapter,onUpdate=()=>{}){
     target=gap
     gap.dueAt=new Date().toISOString()
    }
+   const today=s.usage[new Date().toISOString().slice(0,10)]??{}
+   // Don't start a paid plan if even the first searches cannot be admitted.
+   if((today.calls??0)+3>s.policy.dailyCalls||
+      (today.units??0)+s.limits.modelUnits+2*s.limits.searchUnits>s.limits.dailyUnits||
+      (today.tokens??0)+12000>s.limits.dailyTokens||
+      (today.webMicros??0)+70000>s.webModelBudget.daily){reason='DAILY_BUDGET';break}
    const result=await tick(s,adapter,async state=>{
     const r=state.runs.at(-1)
     if(r?.companyId===c.id)c.tokenLedger[r.id]=measured(r)
@@ -126,6 +145,8 @@ export async function cycle(path,input,adapter,onUpdate=()=>{}){
   }
   c.active=false
   await save(s)
-  return {topic:c.id,reason,reports:reports.map(r=>summary(r,c))}
+  const spent=s.usage[new Date().toISOString().slice(0,10)]?.webMicros??0
+  const modelBudget={daily:s.webModelBudget.daily/1e6,cycle:s.webModelBudget.cycle/1e6,remaining:Math.max(0,s.webModelBudget.daily-spent)/1e6}
+  return {topic:c.id,reason,modelBudget,reports:reports.map(r=>summary(r,c))}
  })
 }

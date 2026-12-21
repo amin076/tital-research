@@ -71,6 +71,18 @@ export async function metered(s,run,usage,adapter,save,role,args,context,BudgetE
  const units=external?b[role+'Units']:b.modelUnits;
  // Conservative UTF-8 input allowance, including instructions and framing.
  const reserved=external||s.mode==='FIXTURE'?0:Buffer.byteLength(JSON.stringify({args,context}))+2048+b.output;
+ // Reserve before dispatch. Missing usage keeps its reservation, even after a crash.
+ // Only the web workspace opts in. This is an estimate for standard Vertex text,
+ // independent of any provider credits, search charges or infrastructure billing.
+ const guard=s.webModelBudget&&!external&&s.mode==='LIVE'
+ const factor=adapter.location==='global'?1:1.1
+ const quote=(input,output)=>Math.ceil((input*1.5+output*9)*factor)
+ const hold=guard?quote(reserved-b.output,b.output):0
+ if(guard){
+  if(adapter.model!=='gemini-3.5-flash')throw Error('No web model tariff')
+  if((usage.webMicros??0)+hold>s.webModelBudget.daily)throw new BudgetError('daily')
+  if((run.webMicros??0)+hold>s.webModelBudget.cycle)throw new BudgetError('task')
+ }
  const prices=s.prices;
  const cost=n=>!prices||s.mode==='FIXTURE'?0:external?prices[role+'Micros']:Math.ceil(n*prices.perMillionTokensMicros/1e6);
  const charge=cost(reserved);
@@ -81,6 +93,11 @@ export async function metered(s,run,usage,adapter,save,role,args,context,BudgetE
  run.tokens=(run.tokens??0)+reserved;
  if(prices)usage.micros=(usage.micros??0)+charge;
  const row={role,units,reserved,actual:null,estimatedMicros:prices?charge:null};
+ if(guard){
+  usage.webMicros=(usage.webMicros??0)+hold
+  run.webMicros=(run.webMicros??0)+hold
+  row.webMicros=hold
+ }
  (run.meter??=[]).push(row);
  usage.calls++;usage.byMethod[role]=(usage.byMethod[role]??0)+1;run.calls++;
  await save(s);
@@ -88,12 +105,21 @@ export async function metered(s,run,usage,adapter,save,role,args,context,BudgetE
  const result=await adapter.invoke(role,args,structuredClone(context),b.output,labels);
  if(!Number.isSafeInteger(result.tokens)||result.tokens<0||(!external&&s.mode==='LIVE'&&!result.tokens))throw Error('Missing usage');
  row.actual=result.tokens;row.input=result.input??null;row.cached=result.cached??null;
+ if(guard){
+  const input=Number.isSafeInteger(row.input)&&row.input>=0&&row.input<=row.actual?row.input:0
+  // Ignore cache discounts for budget enforcement.
+  row.webMicros=quote(input,row.actual-input)
+  usage.webMicros+=row.webMicros-hold
+  run.webMicros+=row.webMicros-hold
+ }
  if(prices){
    row.estimatedMicros=cost(row.actual);
    usage.micros+=row.estimatedMicros-charge;
  }
  run.tokens+=row.actual-reserved;usage.tokens+=row.actual-reserved;
  await save(s);
+ if(guard&&usage.webMicros>s.webModelBudget.daily)throw new BudgetError('daily')
+ if(guard&&run.webMicros>s.webModelBudget.cycle)throw new BudgetError('task')
  if(prices&&usage.micros>prices.dailyMicros)throw new BudgetError("daily");
  if(usage.tokens>b.dailyTokens||run.tokens>b.taskTokens)throw new BudgetError(usage.tokens>b.dailyTokens?'daily':'task');
  const {validated,contracts}=await import('./contracts.mjs');

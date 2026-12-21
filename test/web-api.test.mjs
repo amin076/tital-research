@@ -140,3 +140,47 @@ test('Vertex attaches only opaque IDs for attribution and returns cached usage',
  const r=await adapter.invoke('plan',[],{},900,labels)
  assert.equal(r.cached,5)
 })
+
+import {withStore} from '../src/director/store.mjs'
+test('deferred branch retry uses latest durable run only and preserves earlier attempts',async t=>{
+ const dir=await mkdtemp('/tmp/tital-budget-'),path=dir+'/state.json'
+ t.after(()=>rm(dir,{recursive:true,force:true}))
+ const root=(await cycle(path,{question:'Does voltage stay constant?'},scienceFixture)).reports[0]
+ const g=root.tree.find(x=>x.ready)
+ const input={gapId:g.id,question:g.question}
+ await withStore(path,async(s,save)=>{
+  s.policy.dailyCalls=120;s.limits.dailyTokens=500000;s.limits.dailyUnits=1000
+  s.policy.callsPerTask=1
+  await save(s)
+ })
+ const deferred=(await cycle(path,input,scienceFixture)).reports[0]
+ assert.equal(deferred.status,'BUDGET_DEFERRED')
+ assert.equal(deferred.tree.find(x=>x.id===g.id).retryRunId,deferred.id)
+ await withStore(path,async(s,save)=>{
+  assert.deepEqual([s.policy.dailyCalls,s.limits.dailyTokens,s.limits.dailyUnits],[360,1500000,3000])
+  s.policy.callsPerTask=48
+  await save(s)
+ })
+ const retry={...input,retryRunId:deferred.id}
+ const resumed=(await cycle(path,retry,scienceFixture)).reports[0]
+ assert.deepEqual(resumed.tree.find(x=>x.id===g.id).runIds,[deferred.id,resumed.id])
+ await assert.rejects(cycle(path,retry,scienceFixture),/Branch unavailable/)
+})
+import {metered,limits} from '../src/director/general.mjs'
+test('model guard reserves, settles and blocks both limits before calling provider',async()=>{
+ const s={mode:'LIVE',limits:limits(),webModelBudget:{daily:2000000,cycle:600000}}
+ const run={calls:0},usage={calls:0,byMethod:{}}
+ let calls=0
+ const adapter={model:'gemini-3.5-flash',location:'global',invoke:async()=>{
+  calls++;assert.ok(run.webMicros>36000)
+  return {value:{primary:'p',challenge:'c'},input:331,tokens:807}
+ }}
+ const plan=()=>metered(s,run,usage,adapter,async()=>{},'plan',[],{},Error)
+ await plan()
+ assert.equal(usage.webMicros,4781)
+ run.webMicros=599999
+ await assert.rejects(plan,/task/)
+ run.webMicros=0;usage.webMicros=1999999
+ await assert.rejects(plan,/daily/)
+ assert.equal(calls,1)
+})
