@@ -83,6 +83,8 @@ dialog.receipt::backdrop{background:#051623a6;backdrop-filter:blur(4px)}
 .kt .overview summary{cursor:pointer;color:#97fada;font-weight:650}
 .kt .overview p{color:#ffd58a;border-top:1px solid #9ad8ff44;margin:8px 0 3px;padding-top:8px}
 .kt .overview div{font-size:13px;color:#eef8fa;margin-top:6px}
+.kt textarea{display:block;width:100%;resize:vertical;border-radius:9px;background:#0a202dde;color:#f8ffff;border:1px solid #79b2bf;padding:9px;font:15px/1.45 system-ui;margin-top:5px}
+.kt textarea:focus{outline:2px solid #72f7cb}
 </style>
 <header><button class="brand" id="home"><svg viewBox="0 0 32 32" fill="#08796b"><path d="M2 5Q2 2 5 2H30L24 9H2ZM13 12H21V26L13 31ZM2 12H10L2 21Z"/></svg>Tital</button><div><a hidden id="memoryLink" href="#memory"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 5h8l2 3h10v12H2zM2 11h20"/></svg><span id="memoryLabel"></span></a><button id="recent">History</button><button id="lang">فارسی</button></div></header>
 <main><h1>Tital</h1>
@@ -319,6 +321,32 @@ async function continueTree(g,r){
  document.body.classList.add('active');$('fresh').hidden=false
  return runResearch({retryRunId:g.retryRunId,gapId:g.id,question:g.question,cycles:1},seq,request.signal)
 }
+function hypothesisEditor(parent,runId,after){
+ const d=element('details','',parent);d.className='overview'
+ element('summary',t('+ Add hypothesis','افزودن فرضیه'),d)
+ const fields={}
+ for(const [key,en,faText] of [['statement','Hypothesis','فرضیه'],['question','Research question','پرسش پژوهش'],['prediction','Prediction','پیش‌بینی'],['falsifier','What would disprove it?','چه شواهدی آن را رد می‌کند؟']]){
+  const label=element('label',t(en,faText),d)
+  const input=fields[key]=element('textarea','',label);input.maxLength=500;input.rows=2;input.required=true
+ }
+ const note=element('div',t('Save an untested branch. No model call.','ذخیرهٔ شاخهٔ آزموده‌نشده بدون اجرای مدل.'),d)
+ note.setAttribute('role','status')
+ const save=element('button',t('Save branch','ذخیرهٔ شاخه'),d)
+ save.onclick=async()=>{
+  const data={runId}
+  for(const [key,input] of Object.entries(fields)){
+   data[key]=input.value.trim()
+   if(!/[\p{L}\p{N}]/u.test(data[key])){input.focus();note.textContent=t('Complete each field.','همهٔ فیلدها را تکمیل کنید.');return}
+  }
+  save.disabled=true
+  try{
+   const res=await api('hypothesis',data)
+   if(!res.saved){note.textContent=t('Duplicate question or hypothesis, or branch limit reached.','پرسش یا فرضیه تکراری است یا ظرفیت تکمیل شده است.');return}
+   if(d.isConnected)await after(res.gapId)
+  }catch{note.textContent=t('Could not confirm. Reopen this report before retrying.','ذخیره تأیید نشد. پیش از تکرار گزارش را بررسی کنید.')}
+  finally{save.disabled=false}
+ }
+}
 function knowledgeTree(r,box){
  const panel=element('section','',box);panel.className='kt';panel.dir=fa?'rtl':'ltr'
  const part=(name,parent=panel)=>{const el=element('div','',parent);el.className=name;el.dir=panel.dir;return el}
@@ -475,6 +503,11 @@ function knowledgeTree(r,box){
    field(t('Test','آزمون'),r.comparison?.test)
    if(r.costs)button(info,costLines(r)[0],()=>receipt([r]))
   }
+  if(role==='admin'&&g.runIds.length)hypothesisEditor(info,g.runIds.includes(r.id)?r.id:g.runIds.at(-1),async id=>{
+   await openRun(r.id)
+   const panel=document.querySelector('.kt')
+   if(panel?.reveal){panel.reveal(id);panel.scrollIntoView({block:'center'})}
+  })
   if(g.retryRunId)field(t('Budget pause','توقف به علت سقف مصرف'),t('Retry starts a new paid attempt on this branch. Earlier reports are kept.','تلاش مجدد همین شاخه را از ابتدا با هزینه اجرا می‌کند. گزارش‌های قبلی محفوظ می‌مانند.'))
   if(g.ready)button(info,g.retryRunId?t('Retry branch · 1 cycle','تلاش مجدد · یک دور'):t('Continue here · 1 cycle','ادامه از اینجا · یک دور'),()=>continueTree(g,r)).className='run'
   g.runIds.forEach((id,i)=>{if(id!==r.id)button(info,t('Open report ','نمایش گزارش ')+(i+1),()=>openRun(id))})
@@ -546,10 +579,12 @@ function knowledgeTree(r,box){
   const w=map.clientWidth,h=map.clientHeight
   if(!w||!h)return
   const first=!width;dx+=(w-width)/2;dy+=(h-height)/2;width=w;height=h
+  if(first&&!info.hidden){focusNode(selected);return}
   if(first){if(nodes.length<=8&&width>=560&&height>=380)fit();else{dx=width/2-current.x;dy=height/2-current.y;paint()}}
   else paint()
  })
  observer.observe(map)
+ panel.reveal=id=>{const g=nodes.find(v=>v.id===id);if(g)requestAnimationFrame(()=>focusNode(g))}
  panel.dispose=()=>{observer.disconnect();cancelAnimationFrame(frame)}
 }
 function showReport(r,index=0){

@@ -33,6 +33,15 @@ test('private HTTP and MCP share a durable research session',async t=>{
  assert.equal((await guest('run',{runId:reports[1].id})).status,403)
  assert.equal((await (await guest('run',{runId})).json()).tree,undefined)
  for(const route of ['research','review','diagnostics','share','grants'])assert.equal((await guest(route,{})).status,403)
+ const proposal={runId,statement:'Test wire heating',question:'Does wire temperature change?',prediction:'Temperature will rise',falsifier:'No rise with calibrated instruments'}
+ assert.equal((await guest('hypothesis',proposal)).status,403)
+ const saved=await (await post('hypothesis',proposal)).json()
+ assert.equal(saved.saved,true)
+ const branch=(await (await post('run',{runId})).json()).tree.find(g=>g.id===saved.gapId)
+ assert.equal(branch.parentRunId,runId)
+ assert.equal(branch.hypothesis.status,'UNTESTED')
+ assert.equal(branch.ready,true)
+ assert.equal((await (await post('hypothesis',proposal)).json()).saved,false)
  shared=null
  assert.equal((await guest('run',{runId})).status,403)
  assert.equal((await post('diagnostics',{runId},{Authorization:''})).status,401)

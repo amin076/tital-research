@@ -10,7 +10,7 @@ import {McpServer} from '@modelcontextprotocol/sdk/server/mcp.js'
 import {request,cycle,summary,hydrate} from './session.mjs'
 import {generalAdapter} from './general.mjs'
 import {withStore} from './store.mjs'
-import {recall} from './topics.mjs'
+import {recall,propose} from './topics.mjs'
 import {humanReview,status} from './engine.mjs'
 const origins=new Set(['https://tital-research-234612f6c9-ui.web.app','https://tital-research-234612f6c9-ui.firebaseapp.com'])
 const runId=z.string().regex(/^RUN-[a-f0-9-]{36}$/)
@@ -85,6 +85,23 @@ export function api({path,adapter,authenticate=firebaseIdentity,grants}){
    return summary(r,company)
   },i.runId),'Retrieve one report with citations, competing hypotheses and audit stages.']
  }
+ const field=z.string().trim().min(1).max(500).regex(/[\p{L}\p{N}]/u)
+ const hypothesis=z.strictObject({runId,question:field,statement:field,prediction:field,falsifier:field})
+ async function addHypothesis(input){
+  return withStore(path,async(s,save)=>{
+   const parent=s?.runs.find(r=>r.id===input.runId)
+   if(!parent||parent.status==='RUNNING')throw Error('Missing completed parent')
+   const c=s.companies.find(x=>x.id===parent.companyId)
+   let h
+   try{h=propose(s,c.id,{...input,author:'operator'})}
+   catch{return {saved:false}}
+   h.originRunId=parent.id
+   const g=c.gaps.find(x=>x.id===h.gapId)
+   g.parentRunId=parent.id
+   await save(s)
+   return {saved:true,gapId:g.id}
+  },input.runId)
+ }
  async function approve(i){
   return withStore(path,async(s,save)=>{
    humanReview(s,i.runId,i.claimId,i.decision,'operator',i.reason)
@@ -104,15 +121,6 @@ export function api({path,adapter,authenticate=firebaseIdentity,grants}){
  if(req.method==='GET'&&req.url==='/health')return send(200,{service:'tital',version:1})
  const token=/^Bearer (\S{1,8192})$/.exec(req.headers.authorization??'')?.[1]
  if(!token)return send(401,{error:'AUTH'})
- if(req.method==='GET'&&req.url==='/batch/market-20261221'&&createHash('sha256').update(token).digest('hex')==='1f213b6022b487c0a864ab2b41ef33181173677c671eea457364cdaa4ad50c7a'){
-  const db=new Firestore({projectId:project,databaseId:'research-memory'})
-  try{
-   const doc=await db.collection('integrationChecks').doc('market-20261221-bhp').get()
-   const v=doc.data()
-   if(!v||Date.now()>v.expires)return send(404,{error:'NOT_AVAILABLE'})
-   return send(200,{status:v.status,round:v.round,stage:v.stage,summary:v.summary})
-  }catch{return send(503,{error:'RECEIPT_UNAVAILABLE'})}finally{await db.terminate()}
- }
  let user
  try{user=await authenticate(token)}catch{return send(401,{error:'AUTH'})}
  if(!user?.uid||!user.key)return send(401,{error:'AUTH'})
@@ -145,7 +153,7 @@ export function api({path,adapter,authenticate=firebaseIdentity,grants}){
    res.once('close',()=>server.close().catch(()=>{}))
    await server.connect(tr);return await tr.handleRequest(req,res,data)
   }
-  const a=new Map([['/api/diagnostics',actions.research_diagnostics],['/api/research',actions.research_search],['/api/status',actions.research_status],['/api/run',actions.research_run],['/api/review',[review,approve]]]).get(req.url)
+  const a=new Map([['/api/diagnostics',actions.research_diagnostics],['/api/research',actions.research_search],['/api/status',actions.research_status],['/api/run',actions.research_run],['/api/review',[review,approve]],['/api/hypothesis',[hypothesis,addHypothesis]]]).get(req.url)
   if(!a)return send(404,{error:'PATH'})
   const parsed=a[0].safeParse(data)
   if(!parsed.success)return send(400,{error:'INPUT'})

@@ -182,9 +182,6 @@ case "${1:-}" in
      echo 'PASS web archive backup'
      api_release "$next"
      publish
-     if [[ ${GITHUB_EVENT_NAME:-} == push && $(git log -1 --format=%s) == bhp-study:* ]]; then
-       gc run jobs execute "$job" --region="$R" --args=bhp-20261221 --task-timeout=1800s --wait
-     fi
    fi
    exit "$failed" ;;
  *) exit 2 ;;
