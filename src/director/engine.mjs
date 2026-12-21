@@ -440,7 +440,10 @@ export function humanReview(s,runId,claimId,decision,actor,reason,now=Date.now()
     const affected=[];
     for(const gap of company.gaps){
       const derived=gap.parentRunId===runId&&gap.basedOnClaimIds.includes(claimId);
-      const current=gap.id===run.gapId&&gap.runIds.at(-1)===runId;
+      // A failed or deferred refresh adds an attempt but does not replace
+      // the last assessment. Older stores may only have attempt IDs.
+      const latest=gap.runIds.at(-1);
+      const current=gap.id===run.gapId&&(gap.lastCoverage?.runId??latest)===runId;
       if(!derived&&!current)continue;
       const h=company.hypotheses.find(x=>x.id===gap.hypothesisId);
       if(h){
@@ -449,8 +452,10 @@ export function humanReview(s,runId,claimId,decision,actor,reason,now=Date.now()
       }
       gap.reviewTrigger={runId,claimId,at:iso(now)};
       gap.status='CONTESTED';
-      // Preserve provider backoff and operator pause.
-      if(!gap.failures)gap.dueAt=iso(Math.min(Date.parse(gap.dueAt),now));
+      // Daily-budget deferrals can have zero failures. Keep the deadline
+      // of any attempt that has not produced replacement coverage.
+      const outstanding=latest&&gap.lastCoverage?.runId!==latest&&latest!==runId;
+      if(!gap.failures&&!outstanding)gap.dueAt=iso(Math.min(Date.parse(gap.dueAt),now));
       affected.push(gap.id);
     }
     event(s,'REVIEW_FOLLOWUP',{runId,claimId,gapIds:affected},now);

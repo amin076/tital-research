@@ -94,7 +94,8 @@ export function selectTask(s,now,excluded=new Set()) {
   return {company:chosen,gap:gaps[0]};
 }
 export function chooseStrategy(company,gap) {
-  if(gap.hypothesisId||gap.status==='CONTESTED')return 'challenge';
+  // A failed retest changes the status to FAILED but keeps its review trigger.
+  if(gap.hypothesisId||gap.reviewTrigger||gap.status==='CONTESTED')return 'challenge';
   // Explore all three approaches, then prefer observed novelty per attempt. This
   // optimizes information gain, NOT factual accuracy or portfolio returns.
   const stats=company.strategies;
