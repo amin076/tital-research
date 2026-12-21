@@ -15,35 +15,77 @@ function excerpts(question,content){
   .filter(x=>x.score).sort((a,b)=>b.score-a.score).slice(0,2)
   .map(({s})=>({excerpt:s,interpretation:s,strength:'LOW',uncertainty:'Keyword match only. Check original context.'}))
 }
-// Choose a test from the cited observations, never from the wording of a
-// previous template. A proposed test is not a finding or a verification.
-function nextTest(a){
- const prior=a.existingGaps.map(g=>g.question)
- const root=prior[0]||a.question
- const bridge=/\bbridges?\b/i.test(root+' '+a.question)
- const options=[]
- const add=(pattern,question,reason)=>{
-  const f=a.findings.find(f=>pattern.test(f.text)&&f.citations.length)
-  if(f&&!prior.some(p=>similar(p,question)||p===question))
-   options.push({question,reason,importance:4,basedOnClaimIds:[f.claimId]})
+import {execFile} from 'node:child_process'
+// The neural model proposes concepts, never measurements or verdicts.
+async function concepts(findings){
+ const prompts=findings.map(f=>'What are the key words in the following text? '+f.text.slice(0,440))
+ const raw=await new Promise((resolve,reject)=>{
+  const p=execFile('python3',['-I',fileURLToPath(new URL('./backtest.py',import.meta.url)),'--generate'],
+   {timeout:35000,maxBuffer:32000,env:{PATH:process.env.PATH,OPENBLAS_NUM_THREADS:'1'}},
+   (err,out)=>err?reject(Error('Server generator failed')):resolve(out))
+  p.stdin.on('error',()=>{});p.stdin.end(JSON.stringify(prompts))
+ })
+ return JSON.parse(raw).map((s,i)=>[...words(s)].filter(w=>words(findings[i].text).has(w)&&/\p{L}/u.test(w)).slice(0,6))
+}
+export function candidateTests(a,keys=[]){
+ const hypotheses=[],used=new Set()
+ const history=a.existingGaps.map(g=>g.question)
+ const root=a.root||history[0]||a.question
+ const topic=words(root)
+ const rows=a.findings.filter(f=>f.citations.length&&overlap(words(f.text),topic)&&!junk.test(f.text))
+ const data=a.experiment
+ function propose(f,subject,metric,contrast,expected,disproof){
+  if(!f||hypotheses.length>=Math.min(5,a.maxItems))return
+  const generated=keys[a.findings.indexOf(f)]?.filter(w=>!topic.has(w)&&w.length>3).slice(0,2).join(' ')
+  const question=subject+' — '+metric+' vs '+contrast+(generated&&data&&a.initial?' ('+generated+')':'')+'?'
+  if(!cleanQuestion(question)||history.some(q=>similar(question,q))||used.has(subject))return
+  history.push(question);used.add(subject)
+  hypotheses.push({statement:subject+' — '+expected,prediction:expected,falsifier:disproof,question,basedOnClaimIds:[f.claimId]})
  }
- if(bridge){
-  add(/temperature|weather|season|environment|strain/i,'Does temperature compensation reduce false alarms in bridge strain monitoring on held-out healthy events?','Control environmental changes before interpreting an anomaly as damage.')
-  add(/damage|anomal|monitoring/i,'Can bridge monitoring distinguish structural damage from changes in traffic load at a fixed false alarm rate?','Compare independent damage labels against an operational baseline.')
-  add(/sensor|acceleration|strain|vibration/i,'How often does sensor drift mimic bridge damage when neighbouring sensors remain stable?','Separate instrument faults from structural changes.')
-  add(/threshold|alarm|detection/i,'How does a chronological test split change the measured false alarm rate for bridge damage detection?','Prevent leakage between measurements from the same event.')
-  add(/damage|benchmark|experiment/i,'What sensitivity does bridge damage detection achieve on independently labelled controlled damage experiments?','Check whether event labels support the claimed detection performance.')
-  add(/bridge|inspection/i,'Which bridge inspection records independently confirm the location and onset of structural damage?','Require ground truth before estimating warning time.')
- }else{
-  const terms=[...words(root)].filter(x=>/\p{L}/u.test(x)&&a.findings.some(f=>words(f.text).has(x))).slice(0,3)
-  if(terms.length>=2){
-   const topic=terms.join(' and ')
-   add(/measur|sample|observation|experiment|trial/i,'Which independent measurements reproduce the relationship between '+topic+'?','Seek independent observations.')
-   add(/uncertainty|error|variance|confidence interval/i,'How does measurement uncertainty affect the reported relationship between '+topic+'?','Check sensitivity to measurement error.')
-   add(/baseline|control group|benchmark/i,'Does the association between '+topic+' persist against an independent baseline?','Compare with a control.')
+ const anchor=[...topic].filter(x=>/^[\p{L}]{3,}$/u.test(x)&&!['how','detect','before','using','test','explain','compare','evaluate','predict','forecast','estimate','determine','assess','primary','sources','replicate','original','conclusion','about'].includes(x)).slice(0,2).join(' ')
+ if(data&&a.initial&&rows.length){
+  if(data.kind==='benchmark'){
+   const groups=new Set()
+   for(const r of data.results){
+    const k=r.name.split('_')[0]
+    if(groups.has(k))continue
+    groups.add(k)
+    const subject=anchor+' '+r.name.replaceAll('_',' ')
+    propose(rows[groups.size%rows.length],subject,'AUC loss','F1 shift',
+      'On independent trials the absolute AUC loss exceeds the absolute F1 change under '+r.name+'.',
+      'An equal or smaller absolute AUC loss on matched held-out trials refutes the prediction.')
+   }
+  }else if(data.kind==='prices'){
+   for(const [i,strategy] of ['trend continuation','return reversal','unchanged price'].entries()){
+    const rivals=['flat benchmark','momentum','moving forecasts'][i]
+    propose(rows[i%rows.length],anchor+' '+strategy,['momentum error','contrarian forecast accuracy','random walk baseline'][i],rivals,
+     strategy+' has lower mean absolute error than both alternatives at 10 and 20 sessions on new data.',
+     'An equal or higher error than either alternative on either horizon rejects the joint claim.')
+   }
   }
  }
- return {lesson:'Unverified extracts only.',gaps:options.slice(0,Math.min(1,a.maxItems)),hypotheses:[]}
+ if(!hypotheses.length){
+  for(const f of rows){
+   const candidates=keys[a.findings.indexOf(f)]??[]
+   const focus=[...new Set([...candidates,...words(f.text)])].filter(w=>!topic.has(w)&&/^[\p{L}]{4,}$/u.test(w)&&!['results','paper','study','using','also','presents','show','shows','used','through','between','sample','only','based','been','other','than','during','such','were','each','some','their','these','those','into','while','when','they','both','research'].includes(w)).slice(0,2)
+   if(!focus.length||!anchor)continue
+   const term=focus.join(' + ')
+   propose(f,anchor+' · '+term,'incremental predictive value','a matched baseline without '+term,
+     'Including '+term+' reduces held-out error relative to otherwise identical controls.',
+     'Removing '+term+' leaves error unchanged or improves it on the same independent observations.')
+  }
+ }
+ return {lesson:'Proposals require independent testing. Source links identify motivation, not verification.',hypotheses,gaps:[]}
+}
+function nextTest(a){return candidateTests(a)}
+export function valueScore(g,c){
+ const refs=g.basedOnClaimIds??[]
+ const parent=c.tokenLedger?.[g.parentRunId]
+ const uncertainty=parent?.verdict==='INSUFFICIENT'?2:0
+ const novelty=words(g.question)
+ const tested=new Set(c.gaps.filter(x=>x.runIds.length).flatMap(x=>[...words(x.question)]))
+ return Math.round((g.importance+(g.hypothesisId?2:0)+uncertainty+Math.min(2,refs.length)+
+  4*(novelty.size-overlap(novelty,tested))/Math.max(1,novelty.size))*100)/100
 }
 function localStep(role,args,context){
  const [a,b]=args,q=context.question.slice(0,125)
@@ -53,8 +95,8 @@ function localStep(role,args,context){
  case 'extract':return excerpts(context.question,b.content)
  case 'pattern':return {pattern:a.evidence[0].excerpt.slice(0,480),ids:[a.evidence[0].id],confounder:'Extractive search only. No causal inference.'}
  case 'theory':return {statement:a.pattern.pattern,prediction:'An independent measurement reproduces the quoted observation.',falsifier:'A comparable measurement contradicts the observation.',ratio:null}
- case 'alternative':return {rival:null}
- case 'design':return {sameConditions:false,distinct:false,test:'Compare dated observations with the original source under identical conditions.',limitations:'No generative model or independent validation.'}
+ case 'alternative':return {rival:{statement:'The observed association does not generalize beyond the original sample.',prediction:'Independent held-out observations do not improve on the matched baseline.',falsifier:'Reproducible improvement under the same conditions rejects the null.',ratio:null}}
+ case 'design':return {sameConditions:true,distinct:false,test:'Compare both predictions on the same held-out observations.',limitations:'Independent validation required. See numerical comparison when supplied.'}
  case 'claims':return b.filter((e,i)=>!b.slice(0,i).some(other=>sameObservation(other.excerpt,e.excerpt))).slice(0,3).map(e=>({text:e.excerpt.slice(0,480),confidence:'LOW',evidenceIds:[e.id],uncertainty:'Verbatim extract, pending review.'}))
  case 'reflect':return nextTest(a)
  default:throw Error('Unrecognized local step')
@@ -70,8 +112,14 @@ export function webAdapter(profile,env=process.env){
    TITAL_MODEL_BACKEND:'developer',GEMINI_API_KEY:developer?env.TITAL_FREE_GEMINI_KEY:undefined,TITAL_GEMINI_MODEL:model}:
    {...env,TITAL_MODEL_BACKEND:'vertex',TITAL_GEMINI_MODEL:model,TITAL_PUBLIC_SEARCH:'1',TITAL_SEARCH_TRANSPORT:'mcp'})
  const local=free&&!developer
- return {...base,profile,local,model:local?'local-extractive':model,
-   localStep:local?localStep:profile==='economy'?(role,args,ctx)=>['plan','extract'].includes(role)?localStep(role,args,ctx):undefined:undefined,
+ const neural=local&&env.TITAL_LOCAL_GENERATOR==='flan-t5-small'
+ return {...base,profile,local,neural,model:neural?'flan-t5-small':local?'local-extractive':model,location:neural?'server-cpu':base.location,
+   localStep:neural?async(role,args,ctx)=>{
+    if(role!=='reflect')return localStep(role,args,ctx)
+    const keys=await concepts(args[0].findings)
+    ctx.generatedTerms=keys
+    return candidateTests(args[0],keys)
+   }:local?localStep:profile==='economy'?(role,args,ctx)=>['plan','extract'].includes(role)?localStep(role,args,ctx):undefined:undefined,
    invoke(role,...args){
     if(local&&!['search','fetch'].includes(role))throw Error('No model in local mode')
     return base.invoke(role,...args)
@@ -97,6 +145,7 @@ function sameObservation(a,b){
 }
 function similar(a,b){
  const x=words(a),y=words(b)
+ if(a.includes(' — ')&&b.includes(' — ')&&a.split(' — ')[0]!==b.split(' — ')[0])return false
  return overlap(x,y)>=Math.max(2,.8*Math.max(x.size,y.size))
 }
 export function cleanQuestion(q){
@@ -140,7 +189,7 @@ export function newEvidence(company,run){
 // One isolated, untrusted device response per round. A finding can only
 // quote server-held evidence. Model interpretations never count as proof.
 export function withNano(base,ask){
- if(!base.local||base.profile!=='free')throw Error('Device mode unavailable')
+ if(base.neural||!base.local||base.profile!=='free')throw Error('Device mode unavailable')
  let answer,row
  return {...base,model:'gemini-nano',location:'device',nano:true,
  async localStep(role,args,ctx){

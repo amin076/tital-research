@@ -158,7 +158,7 @@ function privateLabels(){
  }
  $('profile').onchange()
  $('testTitle').textContent=t('Historical test · Python','آزمون تاریخی با پایتون')
- $('instructions').textContent=t('Paste 26–500 ascending daily closes (YYYY-MM-DD,close). Run independently or include in this study. Only results and a data fingerprint are archived with the research.','۲۶ تا ۵۰۰ ردیف به ترتیب صعودی تاریخ میلادی و قیمت پایانی با جداکنندهٔ ویرگول انگلیسی وارد کنید. آزمون جداگانه یا همراه پژوهش اجرا می‌شود. فقط نتایج و اثر انگشت داده‌ها در پژوهش ذخیره می‌شوند.')
+ $('instructions').textContent=t('Paste date,close (26–500 trading sessions) or condition,auc,f1 (baseline plus at least two conditions). Only results and a fingerprint are archived.','قیمت روزانه برای ۲۶ تا ۵۰۰ جلسه یا جدول معیارها با یک ردیف مبنا و حداقل دو وضعیت دیگر وارد کنید. فقط نتیجه و اثر انگشت داده ذخیره می‌شود.')
  $('calculate').textContent=t('Test only · no AI calls','فقط آزمون، بدون فراخوانی مدل')
  $('calculate').onclick=async()=>{
    const box=$('outputTest')
@@ -183,21 +183,38 @@ function profiles(el){
  el.ariaLabel=t('Research mode','حالت پژوهش')
 }
 function explain(key){
+ if(key==='free'&&freeEngine==='flan-t5-small')return t('FLAN-T5 Small · Server CPU · Source-grounded terms and test proposals. No paid API fallback. Hosting may cost extra.','مدل فلن روی سرور · استخراج مفاهیم و پیشنهاد آزمون با استناد به متن، بدون انتقال به مدل پولی. زیرساخت ممکن است هزینه داشته باشد.')
  if(key==='free'&&(!freeEngine||freeEngine==='local-extractive'))return t('Gemini Nano on compatible desktop Chrome · Keep this tab open. Text extraction only with permission if unavailable. No paid fallback. Infrastructure may cost extra.','جمینای نانو در کروم سازگار روی رایانه. صفحه را باز نگه دارید. در صورت نبود مدل، استخراج متن فقط با تأیید شما انجام می‌شود. بدون جایگزین پولی. زیرساخت ممکن است هزینه داشته باشد.')
  return key==='free'?t('Free model budget · Local extractive search unless a dedicated Gemini free tier is configured. Stops on quota. No paid fallback. Cloud infrastructure may cost extra.','استخراج محلی از منابع، مگر اینکه سهمیهٔ رایگان اختصاصی جمینای تنظیم شده باشد. توقف با اتمام سهمیه، بدون انتقال به مدل پولی. زیرساخت ابری ممکن است هزینه داشته باشد.'):
  (key==='economy'?'Vertex AI · Gemini 3.1 Flash-Lite':'Vertex AI · Gemini 3.5 Flash')+t(' · Paid. Estimated model limits US$0.60 per cycle and US$2 per UTC day. Search and infrastructure separate.',' · پولی. سقف برآورد مدل ۶۰ سنت آمریکا در هر دور و ۲ دلار در روز جهانی. جست‌وجو و زیرساخت جداگانه‌اند.')
 }
 function showTest(h,parent){
  const b=element('section','',parent);b.className='bench'
+ if(h.kind==='benchmark'){
+  element('strong',t('Python · Detector robustness','پایتون · پایداری تشخیص'),b)
+  element('p','Baseline · AUC '+h.baseline[0].toFixed(4)+' · F1 '+h.baseline[1].toFixed(4),b)
+  const table=element('table','',b)
+  for(const row of [['Condition','AUC','F1','AUC loss','F1 loss'],...h.results.map(x=>[x.name,...[x.auc,x.f1,x.aucLoss,x.f1Loss].map(n=>n.toFixed(4))])]){
+   const tr=element('tr','',table)
+   for(const v of row)element('td',v,tr)
+  }
+  element('p',t('Larger absolute AUC than F1 change · ','تعداد موارد با تغییر مطلق بیشتر معیار تفکیک · ')+h.results.filter(x=>Math.abs(x.aucLoss)>Math.abs(x.f1Loss)).length+' / '+h.results.length,b)
+  element('p',t('Largest AUC loss · ','بیشترین کاهش معیار تفکیک · ')+h.results[0].name+t(' · Reanalysis of supplied summaries only. No raw event labels or lead-time estimate.',' · بازتحلیل جدول خلاصه. برچسب رویداد و برآورد زمان هشدار در دسترس نیست.'),b)
+  return
+ }
  element('strong',t('Historical test · supplied closes','آزمون تاریخی · قیمت‌های ورودی')+' · '+h.n,b)
  element('p',h.first+' — '+h.last+' · '+t('20-session change ','تغییر ۲۰ جلسه ')+(h.change*100).toFixed(2)+'% · '+t('Daily volatility ','نوسان روزانه ')+(h.volatility*100).toFixed(2)+'%',b)
  const table=element('table','',b),head=element('tr','',table)
- for(const k of [t('Sessions','جلسه'),t('Tests','آزمون'),t('Flat MAE','خطای ثابت'),t('Trend MAE','خطای روند'),t('Inside band','داخل بازه')])element('th',k,head)
+ for(const k of [t('Sessions','جلسه'),t('Tests','آزمون'),t('Flat MAE','خطای ثابت'),t('Trend MAE','خطای روند'),t('Reversal MAE','خطای برگشت'),t('Non-overlap','غیرهمپوشان'),t('Inside band','داخل بازه')])element('th',k,head)
  for(const x of h.results){
   const row=element('tr','',table)
-  for(const k of [x.horizon,x.n,x.flat.toFixed(3),x.drift.toFixed(3),x.inside+'/'+x.n])element('td',String(k),row)
+  for(const k of [x.horizon,x.n,x.flat.toFixed(3),x.drift.toFixed(3),x.reversal?.toFixed(3)??'—',x.nonOverlap??'—',x.inside+'/'+x.n])element('td',String(k),row)
  }
- element('p',t('Lower mean absolute error wins. Unchanged price vs. trailing 20-session log trend. Band ±1 volatility unit around unchanged price, scaled by √sessions. Tests overlap. This does not validate a model forecast.','میانگین خطای مطلق کمتر بهتر است. قیمت ثابت در برابر روند لگاریتمی ۲۰ جلسهٔ گذشته. بازه بر پایهٔ یک انحراف معیار و ریشهٔ تعداد جلسات است. نمونه‌ها هم‌پوشانی دارند. این آزمون پیش‌بینی مدل را تأیید نمی‌کند.'),b)
+ if(h.results[0]?.reversal!=null)for(const x of h.results.filter(x=>x.horizon>=10)){
+  const best=['flat','drift','reversal'].sort((a,b)=>x[a]-x[b])[0]
+  element('p',x.horizon+t(' sessions · lowest sample error · ',' جلسه · کمترین خطای نمونه · ')+best+t(' · non-overlap MAE (flat / trend / reversal) · ',' · خطای غیرهمپوشان · ')+[x.flatBlocked,x.driftBlocked,x.reversalBlocked].map(n=>n.toFixed(3)).join(' / '),b)
+ }
+ element('p',t('Lower mean absolute error wins. Unchanged price vs. continuation or reversal of the trailing 20-session log trend. Band ±1 volatility unit around unchanged price, scaled by √sessions. Tests overlap. This does not validate a model forecast.','میانگین خطای مطلق کمتر بهتر است. قیمت ثابت در برابر روند لگاریتمی ۲۰ جلسهٔ گذشته. بازه بر پایهٔ یک انحراف معیار و ریشهٔ تعداد جلسات است. نمونه‌ها هم‌پوشانی دارند. این آزمون پیش‌بینی مدل را تأیید نمی‌کند.'),b)
 }
 privateLabels()
 async function api(action,body,signal){
@@ -325,6 +342,7 @@ function receipt(reports,budget){
  d.onclose=()=>d.remove();d.showModal()
 }
 async function prepareDevice(input,stage,signal){
+ if(input.profile==='free'&&!freeEngine)freeEngine=(await (await fetch(endpoint+'/health',{signal})).json()).freeEngine
  if(input.profile!=='free'||(freeEngine&&freeEngine!=='local-extractive'))return
  const options={expectedOutputs:[{type:'text',languages:['en']}]}
  try{
@@ -639,6 +657,7 @@ function knowledgeTree(r,box){
   }
   element('strong',g.question,info)
   function field(label,value){if(value){element('label',label,info);element('div',value,info)}}
+  if(g.value!=null)field(t('Exploration priority · heuristic','اولویت تقریبی بررسی'),String(g.value))
   const total=nodes.reduce((a,v)=>a+v.runIds.length,0)
   const studied=nodes.filter(v=>v.runIds.length)
   const overview=element('details','',info);overview.className='overview'
@@ -752,6 +771,14 @@ function showReport(r,index=0){
  const box=$('results')
  element('h2',r.question,box)
  if(!index&&role==='admin'&&r.tree?.length)knowledgeTree(r,box)
+ if(r.progress?.checked!=null){
+  const p=r.progress,card=element('section','',box);card.className='bench'
+  element('strong',t('Evidence review · ','ارزیابی شواهد · ')+r.model,card)
+  element('p',[t('New source hosts ','دامنه‌های تازه ')+p.newHosts,t('Hypotheses added ','فرضیه‌های تازه ')+p.hypotheses,t('Reviewed by verifier ','داوری ماشینی با نتیجهٔ مشخص ')+p.checked,t('Unresolved ','حل‌نشده ')+p.unresolved].join(' · '),card)
+  if(p.generatedTerms)element('p',t('Server model · retained source terms · ','واژه‌های مستند مدل سرور · ')+p.generatedTerms.flat().join(' · '),card)
+  if(p.generatorError)element('p',t('Generation failed. No paid fallback.','تولید فرضیه ناموفق بود. جایگزین پولی اجرا نشد.'),card)
+  if(p.retested)element('small',t('Same experiment reused. No independent replication.','همان آزمایش قبلی. تکرار مستقل انجام نشد.'),card)
+ }
  if(r.model==='gemini-nano')element('p',t('On-device responses · ','پاسخ‌های دستگاه · ')+r.deviceCalls+t(' · Check original sources before relying on hypotheses.',' · پیش از اتکا به فرضیه‌ها منابع اصلی را بررسی کنید.'),box)
  if(r.progress?.freshEvidence!=null)element('p',t('Fresh excerpts · ','شواهد تازه · ')+r.progress.freshEvidence+t(' · Questions filtered · ',' · پرسش‌های کنارگذاشته‌شده · ')+r.progress.filtered,box)
  if(r.model==='local-extractive')element('p',t('Extracts only. No Gemini analysis or independent validation.','فقط استخراج متن انجام شده است. تحلیل جمینای و اعتبارسنجی مستقل انجام نشده است.'),box)

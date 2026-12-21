@@ -254,6 +254,19 @@ async function execute(s,company,gap,run,adapter,save,clock) {
   if(general){
     const ev=enrich(research.evidence);
     await investigate(call,company,gap,hypothesis,ev,run);
+    const h=run.historyTest
+    if(adapter.local&&!hypothesis&&h?.kind){
+      const bench=h.kind==='benchmark'
+      const target=bench?h.results[0].name:'10 and 20 sessions'
+      const primary=bench?'The '+target+' perturbation affects discrimination more than F1.':'Trend continuation outperforms the unchanged-price baseline.'
+      const rival=bench?'F1 changes at least as much as discrimination.':'Holding the last price is at least as accurate as extrapolating its trend.'
+      const measure=bench?'absolute AUC change > absolute F1 change':'trend MAE < flat MAE'
+      const opposite=bench?'absolute AUC change <= absolute F1 change':'flat MAE <= trend MAE'
+      run.comparison={primary:{statement:primary,prediction:measure,falsifier:opposite,ratio:null},
+        rival:{statement:rival,prediction:opposite,falsifier:measure,ratio:null},state:'TESTABLE',
+        test:'Compare on the same observations for '+target+'. See Python results.',
+        limitations:'Exploratory comparison selected after seeing data. Requires independent replication.'}
+    }
     if(gap.measurement)run.measurement=structuredClone(gap.measurement);
     for(const key of ['primary','rival']){
       const candidate=run.comparison[key];
@@ -282,6 +295,11 @@ async function execute(s,company,gap,run,adapter,save,clock) {
   let reflectionPayload=null;
   if(fresh&&s.policy.maxReflectionItems>0&&(general||typeof adapter.reflect==='function')){
     try{const input=reflectionInput(company,gap,run,s.policy.maxReflectionItems);
+      if(adapter.profile){
+        input.root=company.gaps[0].question
+        input.initial=gap.id===company.gaps[0].id
+        input.experiment=company.historyTest
+      }
       if(general){delete input.company;delete input.priorKnowledge;input.comparison=run.comparison;input.pattern=run.pattern;}
       reflectionPayload=await call('reflect',input)
       if(adapter.profile){
@@ -315,6 +333,18 @@ async function execute(s,company,gap,run,adapter,save,clock) {
     if(follow)run.followupId=follow.id;
   }
   if(adapter.profile)run.learning.filtered=run.filtered??0
+  if(adapter.profile){
+    run.learning.generatedTerms=context.generatedTerms
+    run.learning.hypotheses=run.reflection?.hypotheses??0
+    run.learning.newHosts=[...new Set(run.findings.flatMap(f=>f.citations.map(c=>sourceHost(c.url))))].filter(host=>host&&!(company.examinedHosts??[]).includes(host))
+    company.examinedHosts=[...(company.examinedHosts??[]),...run.learning.newHosts].slice(-500)
+    run.learning.newHosts=run.learning.newHosts.length
+    run.learning.distinctHosts=new Set(run.findings.flatMap(f=>f.citations.map(c=>sourceHost(c.url)))).size
+    run.learning.checked=run.findings.filter(f=>['SUPPORTED','CONTRADICTED','MIXED'].includes(f.verdict)).length
+    run.learning.retested=!!run.historyTest&&company.lastExperiment===run.historyTest.digest
+    if(run.historyTest)company.lastExperiment=run.historyTest.digest
+    if(adapter.neural&&run.reflectionError)run.learning.generatorError=run.reflectionError
+  }
   run.coverage=coverage(run.findings);
   if(general&&run.coverage.status==='PROVISIONAL'&&(run.comparison.state!=='TESTABLE'||
       !['SUPPORTED','CONTRADICTED'].includes(run.comparison.primaryReview.verdict)||

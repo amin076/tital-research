@@ -137,7 +137,8 @@ test('device analysis follows only direct descendants for five rounds, then stop
  await assert.rejects(cycle(path,branch,adapter),{code:'BRANCH_UNAVAILABLE'})
  const again=await cycle(path,{...branch,refreshRunId:reports[0].id},adapter)
  assert.equal(again.reason,'BRANCH_COMPLETE')
- assert.equal(again.reports.length,1)
+ assert.equal(again.reports.length,2)
+ assert.equal(again.reports[1].tree.find(g=>g.runIds.includes(again.reports[1].id)).parentRunId,reports.at(-1).id)
 })
 test('authenticated device channel isolates prompts and accepts a single scoped reply',async t=>{
  const app=api({path:await workspace(t),adapter:offline(),authenticate:async token=>({uid:'test',key:'owner',admin:token==='owner'})})
@@ -189,8 +190,8 @@ test('legacy replication node can generate a cited bridge test and continue beyo
  }
  const {reports}=await cycle(path,{profile:'free',question,cycles:3},base)
  assert.equal(reports.length,3,JSON.stringify(reports.map(r=>[r.status,r.progress])))
- assert.match(reports[1].question,/traffic load/)
- assert.match(reports[2].question,/sensor drift/)
+ assert.match(reports[1].question,/bridge/i)
+ assert.notEqual(reports[1].question,reports[2].question)
  assert.equal(reports[2].costs.tree.usd,0)
 })
 test('equivalent bridge abstracts are counted once',()=>{
@@ -198,4 +199,23 @@ test('equivalent bridge abstracts are counted once',()=>{
  const b=a.replace('presents','presented').replace('Bridge','Bridge (SHB)')
  const result=webAdapter('free',{}).localStep('claims',['bridge',[a,b].map((excerpt,id)=>({id,excerpt}))],{question:'bridge'})
  assert.equal(result.length,1)
+})
+test('both experimental formats produce several siblings and separate numerical comparisons',async t=>{
+ for(const benchmark of [true,false]){
+  const path=await workspace(t)
+  const adapter=offline()
+  const historyCsv=benchmark?'condition,auc,f1\nbaseline,0.95,0.96\ndrift,0.62,0.94\nnoise,0.83,0.93\nmissing,0.93,0.94':csv
+  const question='What determines current at fixed voltage?'
+  const {reports:[root]}=await cycle(path,{question,historyCsv,profile:'free'},adapter)
+  const open=root.tree.filter(g=>g.ready&&g.hypothesis)
+  assert.equal(open.length,3,JSON.stringify(root.progress))
+  assert.ok(open.every(g=>g.parentRunId===root.id&&g.value>0))
+  assert.equal(root.progress.checked,0)
+  if(benchmark)assert.equal(root.historyTest.results[0].name,'drift')
+  else assert.ok(root.historyTest.results[0].reversal>0)
+  const {reports}=await cycle(path,{profile:'free',question:open[0].question,gapId:open[0].id,cycles:4},adapter)
+  assert.ok(reports.length)
+  assert.ok(reports.at(-1).tree.filter(g=>[open[1].id,open[2].id].includes(g.id)).every(g=>!g.runIds.length))
+ }
+ assert.throws(()=>backtest('condition,auc,f1\nbaseline,1,1\na,0,1\nb,NaN,0'))
 })

@@ -1,4 +1,4 @@
-import {backtest,cleanQuestion} from './modes.mjs'
+import {backtest,cleanQuestion,valueScore} from './modes.mjs'
 import {diagnose} from './diagnostics.mjs'
 import {z} from 'zod'
 import {createDirector,norm,addGap} from './model.mjs'
@@ -82,7 +82,7 @@ export function summary(run,company){
   const latest=g.runIds.at(-1)
   const retryRunId=latest&&!g.admission&&company.tokenLedger?.[latest]?.status==='BUDGET_DEFERRED'?latest:undefined
   const m=company.tokenLedger?.[latest]
-  return {brief:m?.brief,verdict:m?.verdict,sourceCount:m?.sources,runStatus:m?.status,retryRunId,id:g.id,question:g.question,reason:g.reason,parentRunId:g.parentRunId,runIds:g.runIds,
+  return {value:g.runIds.length?undefined:valueScore(g,company),brief:m?.brief,verdict:m?.verdict,sourceCount:m?.sources,runStatus:m?.status,retryRunId,id:g.id,question:g.question,reason:g.reason,parentRunId:g.parentRunId,runIds:g.runIds,
    status:retryRunId?'BUDGET_DEFERRED':g.admission||g.status,ready:!!retryRunId||(!g.attempts&&!g.admission&&!g.runIds.length),
    hypothesis:h&&{statement:h.statement,prediction:h.prediction,falsifier:h.falsifier,status:h.status}}
  })
@@ -104,6 +104,7 @@ export async function cycle(path,input,adapter,onUpdate=()=>{},agenda=[]){
   if(s.companies.some(c=>c.active)&&!s.webSession)throw Error('Active workspace')
   s.webSession=true
   // Migrate only the old web defaults. Keep any custom limits unchanged.
+  if(adapter.profile&&s.policy.maxReflectionItems===3)s.policy.maxReflectionItems=5
   if(s.policy.dailyCalls===120)s.policy.dailyCalls=360
   if(s.limits.dailyTokens===500000)s.limits.dailyTokens=1500000
   if(s.limits.dailyUnits===1000)s.limits.dailyUnits=3000
@@ -134,17 +135,20 @@ export async function cycle(path,input,adapter,onUpdate=()=>{},agenda=[]){
   await hydrate(c,s.runs,readArchived)
   if(historyTest)c.historyTest=historyTest
   const reports=[]
+  const subtree=new Set(target?.runIds??[])
   let reason
   for(let i=0;i<cycles;i++){
    if(i&&Date.now()-started>1350000){reason='TIME_WINDOW';break}
    if(i){
     const prev=reports.at(-1)
+    // The selected node owns all of its descendants, including untested siblings.
+    if(gapId)for(const child of c.gaps)if(subtree.has(child.parentRunId))for(const id of child.runIds)subtree.add(id)
     const available=g=>!g.attempts&&!g.admission&&!g.runIds.length&&
-      (!adapter.profile||cleanQuestion(g.question))&&(!gapId||g.parentRunId===prev.id)
+      (!adapter.profile||cleanQuestion(g.question))&&(!gapId||subtree.has(g.parentRunId))
     const step=agenda[i-1]
     const gap=step?addGap(s,c,{question:step,origin:'OPERATOR',importance:5,
      reason:'Pre-registered independent test '+(i+1),parentRunId:reports[0].id},Date.now()):
-     c.gaps.filter(available).sort((a,b)=>Number(b.parentRunId===prev.id)-Number(a.parentRunId===prev.id)||b.importance-a.importance)[0]
+     c.gaps.filter(available).map(g=>({g,score:valueScore(g,c)})).sort((a,b)=>b.score-a.score)[0]?.g
     if(!gap){reason=gapId?'BRANCH_COMPLETE':'NO_OPEN_QUESTIONS';break}
     target=gap
     gap.dueAt=new Date().toISOString()
@@ -164,7 +168,7 @@ export async function cycle(path,input,adapter,onUpdate=()=>{},agenda=[]){
    reason=result.reason
    const run=s.runs.find(r=>r.companyId===c.id&&r.id===result.runs[0])
    if(!run)break
-   reports.push(run)
+   reports.push(run);subtree.add(run.id)
    if(run.status==='BUDGET_DEFERRED'){reason=run.errorCode;break}
    if(adapter.profile&&(run.learning?.freshEvidence===0||run.status==='NO_EVIDENCE')){reason='NO_NEW_EVIDENCE';break}
    if(run.status!=='AWAITING_HUMAN_REVIEW'&&(!agenda.length||run.status==='BUDGET_DEFERRED'))break
