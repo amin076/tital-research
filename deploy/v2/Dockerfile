@@ -10,6 +10,6 @@ COPY src/director/firestore.mjs src/director/model.mjs src/director/engine.mjs s
 RUN chmod 0755 /app/web /app /app/src /app/src/director && chmod 0644 /app/package.json /app/package-lock.json /app/web/market.json /app/src/*.mjs /app/src/director/*.mjs /app/src/director/*.py
 USER node
 RUN node --input-type=module -e "if (process.getuid() === 0) throw Error('unexpected root'); await import('./src/director/firestore.mjs')"
-RUN python3 -I -c "import csv, datetime, statistics, hashlib, json" && node -e "import('./src/director/modes.mjs').then(m=>m.backtest(Array.from({length:27},(_,i)=>'2024-01-'+String(i+1).padStart(2,'0')+',10').join('\\n')))"
+RUN node -e "import('./src/director/modes.mjs').then(m=>m.backtest(Array.from({length:27},(_,i)=>'2024-01-'+String(i+1).padStart(2,'0')+',10').join('\\n')))"
 ENTRYPOINT ["node","src/director/firestore.mjs"]
 CMD ["tick"]

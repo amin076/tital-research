@@ -152,7 +152,10 @@ function privateLabels(){
  $('recent').textContent=t('Local history','سابقهٔ محلی')
  $('profileLabel').textContent=t('Research mode','حالت پژوهش')
  profiles($('profile'))
- $('profile').onchange=()=>{$('aboutProfile').textContent=explain($('profile').value)}
+ $('profile').onchange=()=>{
+  $('aboutProfile').textContent=explain($('profile').value)
+  if(!isMemory()&&mode.value==='deep'&&!$('results').childElementCount)$('status').textContent=''
+ }
  $('profile').onchange()
  $('testTitle').textContent=t('Historical test · Python','آزمون تاریخی با پایتون')
  $('instructions').textContent=t('Paste 26–500 ascending daily closes (YYYY-MM-DD,close). Run independently or include in this study. Only results and a data fingerprint are archived with the research.','۲۶ تا ۵۰۰ ردیف به ترتیب صعودی تاریخ میلادی و قیمت پایانی با جداکنندهٔ ویرگول انگلیسی وارد کنید. آزمون جداگانه یا همراه پژوهش اجرا می‌شود. فقط نتایج و اثر انگشت داده‌ها در پژوهش ذخیره می‌شوند.')
@@ -171,6 +174,7 @@ function privateLabels(){
  $('lock').textContent=t('Sign out','خروج از حساب')
  $('notice').textContent=t('Public questions only. Evidence is saved in Firestore. Closing this tab does not stop a running cycle.','فقط پرسش‌های عمومی وارد کنید. شواهد در پایگاه ابری ذخیره می‌شوند. بستن صفحه اجرای جاری را متوقف نمی‌کند.')
 }
+let freeEngine=''
 function profiles(el){
  el.replaceChildren()
  for(const [key,label] of [['free',t('Free · no paid model','رایگان · بدون مدل پولی')],['economy',t('Economy · Flash-Lite','اقتصادی · فلش لایت')],['deep',t('Deep · Flash','عمیق · فلش')]]){
@@ -179,6 +183,7 @@ function profiles(el){
  el.ariaLabel=t('Research mode','حالت پژوهش')
 }
 function explain(key){
+ if(key==='free'&&freeEngine==='local-extractive')return t('Local extraction · No Gemini calls. Check quotes manually. Public search stops at quota. Infrastructure may cost extra.','استخراج محلی بدون فراخوانی جمینای. نقل‌قول‌ها نیازمند بررسی هستند. با اتمام سهمیه جست‌وجو متوقف می‌شود. زیرساخت ممکن است هزینه داشته باشد.')
  return key==='free'?t('Free model budget · Local extractive search unless a dedicated Gemini free tier is configured. Stops on quota. No paid fallback. Cloud infrastructure may cost extra.','استخراج محلی از منابع، مگر اینکه سهمیهٔ رایگان اختصاصی جمینای تنظیم شده باشد. توقف با اتمام سهمیه، بدون انتقال به مدل پولی. زیرساخت ابری ممکن است هزینه داشته باشد.'):
  (key==='economy'?'Vertex AI · Gemini 3.1 Flash-Lite':'Vertex AI · Gemini 3.5 Flash')+t(' · Paid. Estimated model limits US$0.60 per cycle and US$2 per UTC day. Search and infrastructure separate.',' · پولی. سقف برآورد مدل ۶۰ سنت آمریکا در هر دور و ۲ دلار در روز جهانی. جست‌وجو و زیرساخت جداگانه‌اند.')
 }
@@ -278,7 +283,7 @@ function branchResult(status,code,count){
  if(status==='BUDGET_DEFERRED'){
   if(code==='BUDGET_QUOTA')return t('Provider quota exhausted. Wait for renewal, then retry manually. No fallback.','سهمیهٔ سرویس تمام شد. پس از تمدید، دستی تلاش کنید. تغییری در مدل انجام نشد.')
   if(code==='BUDGET_DAILY')return t('Paused at Tital’s daily limit. Retry after 00:00 UTC.','توقف به دلیل سقف روزانهٔ تیتال. پس از نیمه‌شب جهانی دوباره تلاش کنید.')
-  if(code==='BUDGET_TASK')return t('Paused at the cycle limit. Retrying costs extra.','توقف به دلیل سقف این دور. تلاش مجدد هزینه دارد.')
+  if(code==='BUDGET_TASK')return t('Paused at the cycle limit. Review the mode before retrying.','توقف به دلیل سقف این دور. پیش از تلاش مجدد حالت را بررسی کنید.')
   return t('Paused by a Tital budget limit. Open the report for details.','توقف به دلیل سقف مصرف تیتال. جزئیات را در گزارش ببینید.')
  }
  if(status==='AWAITING_HUMAN_REVIEW')return t('Report saved here for review. ','گزارش برای بازبینی روی همین گره ذخیره شد. ')+(count?t('Linked branches: ','شاخه‌های مرتبط — ')+count:t('No follow-up was recorded.','پرسش بعدی ثبت نشد.'))
@@ -291,11 +296,11 @@ function receipt(reports,budget){
  element('h2',t('Model cost estimate','برآورد هزینهٔ مدل'),d)
  const s=reports[0].costs.tree
  element('strong',costLines(reports[0])[1],d)
- if(budget)element('div',t('Tital model allowance left today (UTC): ','باقی‌ماندهٔ سقف مدل تیتال تا نیمه‌شب جهانی — ')+dollars(budget.remaining)+' / '+dollars(budget.daily)+t(' · per cycle ',' · هر دور ')+dollars(budget.cycle),d)
+ if(budget&&reports.some(r=>r.profile!=='free'))element('div',t('Tital model allowance left today (UTC): ','باقی‌ماندهٔ سقف مدل تیتال تا نیمه‌شب جهانی — ')+dollars(budget.remaining)+' / '+dollars(budget.daily)+t(' · per cycle ',' · هر دور ')+dollars(budget.cycle),d)
  if(s.missing||s.partial)element('div',t('Incomplete total. Unpriced cycles: ','جمع ناقص است. دورهای بدون قیمت — ')+s.missing+t(' · partially metered: ',' · با مصرف ناقص — ')+s.partial,d)
  for(const r of reports){
   const c=r.costs.cycle
-  if(r.profile)element('p',explain(r.profile),d)
+  if(r.profile)element('p',r.profile==='free'?t('Free · no paid fallback','رایگان · بدون انتقال به مدل پولی'):explain(r.profile),d)
   element('strong',costLines(r)[0],d)
   if(r.tree)element('p',branchResult(r.status,r.errorCode,r.tree.filter(g=>g.parentRunId===r.id).length),d)
   else if(r.status==='BUDGET_DEFERRED')element('p',branchResult(r.status,r.errorCode),d)
@@ -679,6 +684,7 @@ function showReport(r,index=0){
  const box=$('results')
  element('h2',r.question,box)
  if(!index&&role==='admin'&&r.tree?.length)knowledgeTree(r,box)
+ if(r.model==='local-extractive')element('p',t('Extracts only. No Gemini analysis or independent validation.','فقط استخراج متن انجام شده است. تحلیل جمینای و اعتبارسنجی مستقل انجام نشده است.'),box)
  if(role==='admin'&&r.costs)element('button',costLines(r)[0]+' · '+t('Estimated cost details','جزئیات برآورد هزینه'),box).onclick=()=>receipt([r])
  element('small',role==='admin'?[r.model,r.status,r.calls+' '+t('calls','فراخوانی'),r.tokens+' '+t('tokens','توکن')].join(' · '):t('Shared report · Read only','گزارش اشتراکی · فقط مشاهده'),box)
  if(r.progress)element('p',t('New documents · ','سند تازه · ')+r.progress.novelDocuments+t(' · New claims · ',' · ادعای تازه · ')+r.progress.novelClaims+t(' · Duplicates skipped · ',' · تکراری حذف‌شده · ')+r.duplicates+t(' · Unresolved · ',' · حل‌نشده · ')+(r.progress.unresolved??'—'),box)
@@ -760,6 +766,11 @@ function initAuth(){
  })().catch(e=>{ready=null;throw e})
 }
 function displaySession(){
+ if(role==='admin'&&!freeEngine)fetch(endpoint+'/health',{credentials:'omit',redirect:'error'}).then(r=>r.json()).then(data=>{
+  freeEngine=data.freeEngine||''
+  $('profile').onchange()
+ }).catch(()=>{})
+ if(!role){$('historyCsv').value='';$('outputTest').replaceChildren();$('profile').value='free';$('profile').onchange()}
  $('login').hidden=!!role
  $('session').hidden=$('saved').hidden=!role
  document.body.classList.toggle('admin',role==='admin')
@@ -955,7 +966,7 @@ function render([label,title,url,detail,refs]){
  if(url)link(h,title,url);else h.textContent=title
  element('p',detail,card);for(const c of refs||[])link(element('div','',card),c.role+' · '+c.url,c.url)
 }
-mode.onchange=()=>{route();$('controls').hidden=mode.value!=='deep'||!cloud;if(mode.value==='deep')$('status').textContent=explain($('profile').value)}
+mode.onchange=()=>{route();$('controls').hidden=mode.value!=='deep'||!cloud;if(mode.value==='deep')$('status').textContent=''}
 q.oninput=()=>{if(document.body.classList.contains('active'))reset()}
 form.onsubmit=async e=>{
  e.preventDefault();const s=q.value.trim();if(!s){q.focus();return}
