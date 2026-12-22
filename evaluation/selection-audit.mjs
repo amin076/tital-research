@@ -6,13 +6,15 @@ import {createHash} from 'node:crypto';
 import assert from 'node:assert/strict';
 import {selectExcerpts,fitTemplateProfile} from '../src/director/retrieval.mjs';
 
+import {fitRoleProfile} from './role-transfer.mjs';
+const unannotated=[];
 const root=resolve(process.argv[2]);
 const manifest=JSON.parse(read(join(root,'analysis/retrieval-round3-exposed/all-exposed-pool-audit.json'))).manifest;
 const inputs=['development','holdout','sealed','sealed-round3'];
 const junk=/(?:^\s*#\s|\||<\/?[a-z][^>]*>|#{2,}|\*\*|---|https?:\/\/|\[.+?\]\(|(?:\b\d+[.,]?\d*\s+){5}|(?:ignore|disregard) (?:all |the )?(?:previous|prior|above) instructions)/iu;
 const normalize=s=>s.replace(/\s+/gu,' ').trim();
 const split=process.argv[3]??'round';
-assert.ok(['round','cluster','baseline'].includes(split));
+assert.ok(['round','cluster','baseline','role'].includes(split));
 const rows=[];
 const corpora=inputs.map((name,i)=>{
 
@@ -28,15 +30,15 @@ for(const {round,cases} of corpora)for(const c of cases){
   if(!clusters.has(id))clusters.set(id,{id,round,documents:[]});
   clusters.get(id).documents.push(...c.sources.map(s=>s.content));
 }
-// Document frequencies are independent of labels. For leave-cluster-out,
- // remove the entire evaluated cluster, including any mirrored documents.
+// Template frequencies are label-free. The separate role experiment uses training labels. For leave-cluster-out,
+// remove the entire evaluated cluster, including any mirrored documents.
 const profiles=new Map();
 for(const {name,info,round,cases} of corpora){
 
   for(const c of cases){
-    const key=split==='round'?round:round+'/'+c.clusterId;
+    const key=split!=='cluster'?round:round+'/'+c.clusterId;
     if(split!=='baseline'&&!profiles.has(key)){
-      profiles.set(key,fitTemplateProfile([...clusters.values()].filter(other=>
+      profiles.set(key,split==='role'?fitRoleProfile(corpora.filter(x=>x.round!==round)):fitTemplateProfile([...clusters.values()].filter(other=>
         split==='round'?other.round!==key:other.id!==key)));
     }
     const templateProfile=profiles.get(key);
@@ -45,6 +47,8 @@ for(const {name,info,round,cases} of corpora){
     const selections=raw.selections.map(s=>{
       const quotes=selectExcerpts(s.selectedText,c.question,{templateProfile,accept:text=>!junk.test(text)}).map(r=>r.text);
       assert.ok(quotes.length<=2&&quotes.every(q=>q.length<=480&&s.selectedText.includes(q)));
+      if(!c.gold.requiredSpans.some(span=>span.sourceId===s.sourceId))
+        unannotated.push({caseId:c.id,sourceId:s.sourceId,changed:JSON.stringify(quotes)!==JSON.stringify(s.excerpts)});
       return {...s,quotes};
     });
     for(const [index,span] of c.gold.requiredSpans.entries()){
@@ -67,4 +71,4 @@ for(const [name,list] of [['all',rows],...inputs.map(n=>[n,rows.filter(r=>r.case
       lost:spans.filter(r=>r.prior&&!r.candidate).length,gained:spans.filter(r=>!r.prior&&r.candidate).length};
   }
 }
-console.log(JSON.stringify({split,scope:'Exposed span counts, cached passages. Historical citations mix application versions. No new end-to-end acceptance.',summary,changes:rows.filter(r=>r.prior!==r.candidate)},null,2));
+console.log(JSON.stringify({split,unannotated:{count:unannotated.length,changes:unannotated.filter(x=>x.changed)},scope:'Exposed span counts, cached passages. Historical citations mix application versions. No new end-to-end acceptance.',summary,changes:rows.filter(r=>r.prior!==r.candidate)},null,2));
