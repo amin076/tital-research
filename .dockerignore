@@ -45,3 +45,4 @@
 !src/director/protocol.mjs
 !src/director/research-controls.mjs
 !src/director/backtest.py
+!src/director/science-cycle.mjs

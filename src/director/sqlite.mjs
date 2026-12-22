@@ -55,7 +55,10 @@ export async function withDatabase(file, fn, runId) {
         throw error;
       }
     }
-    return await fn(state,save);
+    return await fn(state,save,async id=>{
+      const row=db.prepare("SELECT data FROM history WHERE id=?").get(id);
+      return row?JSON.parse(row.data):undefined;
+    });
   } finally {
     try { db?.close(); } finally { guard.close(); }
   }

@@ -157,3 +157,20 @@ export async function backfillWeb(env=process.env){
   return {count}
  }finally{await db.terminate()}
 }
+
+// Worker has objectCreator only. A fresh object name per attempt avoids
+// claiming success for an existing object that this identity cannot inspect.
+export function scienceUpload(bucket,auth=storageAuth,request=fetch){
+  if(typeof bucket!=='string'||!/^[a-z0-9][a-z0-9-]{2,62}$/.test(bucket))throw Error('Invalid science bucket');
+  return async(name,bytes)=>{
+    if(!Buffer.isBuffer(bytes)||!/^science-lab\/science-lab-[a-z0-9-]{1,48}\/[a-f0-9-]{36}-[a-f0-9]{64}\.json\.gz$/.test(name)||
+      !name.endsWith('-'+digest(bytes)+'.json.gz'))throw Error('Invalid science object');
+    const token=await auth.getAccessToken();
+    if(!token)throw Error('Missing storage identity');
+    const url='https://storage.googleapis.com/upload/storage/v1/b/'+bucket+'/o?uploadType=media&ifGenerationMatch=0&name='+encodeURIComponent(name);
+    const response=await request(url,{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/gzip'},
+      body:bytes,redirect:'error',signal:AbortSignal.timeout(25000)});
+    if(!response.ok)throw Error('Science archive not acknowledged: '+response.status);
+    return response.json();
+  };
+}

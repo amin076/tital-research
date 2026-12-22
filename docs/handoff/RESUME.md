@@ -1,5 +1,9 @@
 # Start here — 22 December 2026
 
+## Integrated synthetic worker after a55d61b
+The ten role contracts and two retrieval tools remain. New science-cycle.mjs joins the bounded director, review-gated memory, supervisor and registered fixed circuit experiment. Firestore science-lab-synthetic + immutable full GCS archive, pending retry before new research, verified restore to empty local store only. Local JSON/SQLite tests passed including lost acknowledgement and pause. Check Actions for emulator and Terraform results. Optional infrastructure defaults off and timer paused. No deployment, paid execution, new independent round or real cloud validation. Production worker default stays separate. Failures and acceptance gates unchanged.
+
+
 ## 23 December 2026 — shared response gain development
 After 8f342ef, V3 optionally preregisters sharedGainError in (0,1). nextObservation reports a separate UNVERIFIED gainSensitivity interval per registered hypothesis, intersected over conforming development readings only. One response gain relative to the fixed reference, no per-reading refit. No change to acceptance, nominal scores, proposals or blocked memory.
 Replayed 7 ratios x 7 generating powers x 2 shifts with 1% tolerance. The oracle power was supplied as a custom candidate and the gain bound matched the known 3% shift. Nominal scoring excludes it in all 98, diagnostic includes it in all 98. This checks arithmetic, not discovery. Opposite shifts conflict. 103 focused tests passed, stress JSON unchanged. Next vary independently specified bounds, use multiple settings and track false compatibility, especially near aliases. Keep 007 blocked without scoped approval. No round 5.
