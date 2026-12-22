@@ -120,15 +120,28 @@ export function registerProtocol(company,input,actor,now=Date.now()) {
 }
 function proposeObservation(protocol) {
   if(protocol.attempts.length>=protocol.spec.maximumAttempts||protocol.cost>=protocol.spec.maximumCost)return {status:'BUDGET_EXHAUSTED'};
-  const measured=new Set(protocol.attempts.filter(x=>x.conformance==='MATCHES_REGISTERED_METADATA').map(x=>x.receipt.observationId));
+  const matching=protocol.attempts.filter(x=>x.conformance==='MATCHES_REGISTERED_METADATA');
+  const measured=new Set(matching.map(x=>x.receipt.observationId));
+  // Never use evaluation outcomes to adapt the hypothesis set. Only
+  // development observations with an explicit input can constrain planning.
+  const basis=matching.filter(x=>x.receipt.partition==='development'&&x.receipt.inputData.length);
+  const remaining=protocol.spec.hypotheses.filter(h=>basis.every(attempt=>
+    attempt.consistency.some(row=>row.hypothesisId===h.id&&row.result==='CONSISTENT')));
+  const planning={
+    compatibleHypothesisIds:remaining.map(h=>h.id),
+    developmentAttemptIds:basis.map(x=>x.id),
+    scientificStatus:'UNVERIFIED'
+  };
+  if(!remaining.length)return {status:'REVIEW_CONFLICTING_PREDICTIONS',...planning};
+  if(remaining.length===1)return {status:'REVIEW_SINGLE_REMAINING_HYPOTHESIS',...planning};
   const candidates=protocol.spec.observations.filter(x=>!measured.has(x.id)&&x.cost+protocol.cost<=protocol.spec.maximumCost).map(observation=>{
     let separatedPairs=0;
-    protocol.spec.hypotheses.forEach((a,i)=>{for(const b of protocol.spec.hypotheses.slice(i+1))if(Math.abs(a.predictions[observation.id]-b.predictions[observation.id])>2*observation.tolerance)separatedPairs++;});
+    remaining.forEach((a,i)=>{for(const b of remaining.slice(i+1))if(Math.abs(a.predictions[observation.id]-b.predictions[observation.id])>2*observation.tolerance)separatedPairs++;});
     return {observationId:observation.id,separatedPairs,cost:observation.cost,score:separatedPairs/observation.cost};
   }).sort((a,b)=>b.score-a.score||a.observationId.localeCompare(b.observationId));
-  if(!candidates.length)return {status:'NO_ADMISSIBLE_OBSERVATION'};
-  if(!candidates[0].separatedPairs)return {status:'NEEDS_DISCRIMINATING_OBSERVATION',candidates};
-  return {status:'PROPOSED',...candidates[0],conditions:protocol.spec.conditions,protocolSHA256:protocol.sha256,
+  if(!candidates.length)return {status:'NO_ADMISSIBLE_OBSERVATION',...planning};
+  if(!candidates[0].separatedPairs)return {status:'NEEDS_DISCRIMINATING_OBSERVATION',...planning,candidates};
+  return {status:'PROPOSED',...planning,...candidates[0],conditions:protocol.spec.conditions,protocolSHA256:protocol.sha256,
     scope:'Separation of registered numerical predictions per declared cost; no learned probability or expected information gain is claimed.'};
 }
 export function nextObservation(company,protocolId) {

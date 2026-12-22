@@ -114,3 +114,62 @@ test('empty reads and rejected registration do not create or alter protocol stat
  const malformed={protocols:{schemaVersion:2,records:[],events:[]}};
  assert.throws(()=>protocolStatus(malformed));assert.equal(malformed.protocols.schemaVersion,2);
 });
+
+function rivalStudy(){
+  const c={},input=spec();
+  input.observations.push({id:'repeat',metric:'flow',unit:'L/s',cost:1,tolerance:.05});
+  input.hypotheses=[
+    {id:'a',statement:'Delayed saturation',predictions:{high:4,repeat:4,low:1}},
+    {id:'b',statement:'Offset response',predictions:{high:4,repeat:4,low:2}},
+    {id:'c',statement:'Early saturation',predictions:{high:2,repeat:2,low:1.5}}
+  ];
+  input.observations.find(x=>x.id==='low').cost=3;
+  const p=registerProtocol(c,input,'operator',T);
+  const dev=patch=>execution(p,{partition:'development',inputData:p.spec.partitions.development,...patch});
+  return {c,p,dev};
+}
+
+test('development observations redirect a fixed budget to the remaining contrast after restart',()=>{
+  const {c,p,dev}=rivalStudy();
+  assert.equal(nextObservation(c,p.id).observationId,'repeat');
+  recordExecution(c,dev({}),'operator',T);
+  const restored=JSON.parse(JSON.stringify(c));
+  const plan=nextObservation(restored,p.id);
+  assert.deepEqual(plan.compatibleHypothesisIds,['a','b']);
+  assert.equal(plan.observationId,'low');
+  assert.equal(plan.separatedPairs,1);
+  assert.equal(plan.score,1/3);
+  assert.deepEqual(protocolStatus(restored)[0].next,plan);
+  recordExecution(restored,dev({id:'second',observationId:'low',cost:3,result:{metric:'flow',unit:'L/s',value:2}}),'operator',T+1);
+  const stop=nextObservation(restored,p.id);
+  assert.equal(stop.status,'REVIEW_SINGLE_REMAINING_HYPOTHESIS');
+  assert.deepEqual(stop.compatibleHypothesisIds,['b']);
+  assert.equal(stop.scientificStatus,'UNVERIFIED');
+  assert.equal(protocolStatus(restored)[0].cost,5);
+});
+
+test('incompatible observations request review without discarding either receipt',()=>{
+  const {c,p,dev}=rivalStudy();
+  recordExecution(c,dev({}),'operator',T);
+  recordExecution(c,dev({id:'contrary',result:{metric:'flow',unit:'L/s',value:2}}),'operator',T+1);
+  const plan=nextObservation(c,p.id);
+  assert.equal(plan.status,'REVIEW_CONFLICTING_PREDICTIONS');
+  assert.deepEqual(plan.developmentAttemptIds,['attempt1','contrary']);
+  assert.equal(plan.scientificStatus,'UNVERIFIED');
+  assert.equal(validateProtocols(c).attempts,2);
+});
+
+test('held-out values, nonconforming and input-free attempts cannot prune hypotheses',()=>{
+  const plans=[];
+  for(const value of [2,4,99]){
+    const {c,p,dev}=rivalStudy();
+    recordExecution(c,execution(p,{result:{metric:'flow',unit:'L/s',value}}),'operator',T);
+    recordExecution(c,dev({id:'bad',methodId:'substitute'}),'operator',T+1);
+    recordExecution(c,dev({id:'empty',inputData:[]}),'operator',T+2);
+    plans.push(nextObservation(c,p.id));
+  }
+  assert.deepEqual(plans[0],plans[1]);
+  assert.deepEqual(plans[1],plans[2]);
+  assert.deepEqual(plans[0].compatibleHypothesisIds,['a','b','c']);
+  assert.deepEqual(plans[0].developmentAttemptIds,[]);
+});
