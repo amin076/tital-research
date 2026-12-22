@@ -1,4 +1,9 @@
 # Start here — 22 December 2026
+
+## Development after e6cd1b1
+Exposed diagnostic replay (same corrected input, unchanged predicates) improved from 32 to 34 of 36. Scenario 012 now survives restart on both stores. A lesson can inherit the exact current reviewed shared group of an approved dependency alongside other context, without granting independence. Scenario 007 still fails twice. Byte-identical reports remain dependent for counting, with unresolved origin. Query-ranked warnings now expose the grouped references for review. Do not relabel or auto-approve. Preserve all frozen failures.
+Opt-in RATIO_SCALE_V3 retains V2 challenge and reuse rules, adds fixed affine and saturating alternatives and up to two preregistered extra exponents (defaults 0.5 and -2). No outcomes used for fitting. Synthetic development only, no scientific acceptance. Targeted tests 92 passed. Local broad run 335 passed, 9 failed, 2 skipped with incomplete dependencies. Check Actions for full environment. Next test noisy generalization and separate document identity from reviewed origin without changing frozen scorer. Round 5 remains paused.
+
 User chose repairs and development tests only after round 4. No fifth acceptance attempt, no separate author or delegation for now. Keep draft PR 5 on work/evidence-retention-evaluation-20261222 isolated. No paid calls, live data, deployment or merge.
 
 Read all eight handoff documents and current scientific-engine, capabilities, general-director and scaling docs. Verify current head and CI. Source of truth is GitHub. Use Library /Tital-research/Tital-Recovery-05.zip for prior synthetic inputs and baseline, and Tital-Recovery-06.zip for 2,903 private development and validation artifacts plus SHA256SUMS. Recovery 06 SHA256 f60b40b272afdddf64c7fc1213bc98aa10aac46195f795e7f5489b5b28cea1fa. Do not repeat the 1,000-record review or 186 analyses.

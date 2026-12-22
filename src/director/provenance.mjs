@@ -289,6 +289,22 @@ const basisMeaning = basis => ({schemaVersion:1,sourceRefs:basis.sourceRefs,grou
   sufficientIndependentEvidence:basis.sufficientIndependentEvidence,reviewedSharedOrigin:basis.reviewedSharedOrigin,
   reviewedEffectiveSourceGroupCount:basis.reviewedEffectiveSourceGroupCount});
 
+/** Explain duplicate groups without asserting a reviewed common origin. */
+export function lineageReviewGroups(company,refs) {
+  validateProvenance(company);
+  const value=registry(company);
+  const citations=refs.map(ref=>{
+    const {source,version}=versionOf(value,ref);
+    return {url:source.url,sha256:version.sha256,sourceRef:ref};
+  });
+  const assessment=sourceIndependence(company,citations);
+  return assessment.groups.filter(group=>group.sourceIds.length>1).map(group=>({
+    sourceRefs:clone(group.sourceRefs),reasons:[...new Set(group.reasons)],
+    origin:sourceLineageBasis(company,group.sourceRefs).reviewedSharedOrigin?'REVIEWED_SHARED':'UNRESOLVED',
+    independentCorroboration:false
+  }));
+}
+
 /** Immutable interpretation snapshot. Equivalent review receipts do not change its meaning. */
 export function sourceLineageBasis(company,refs) {
   validateProvenance(company);

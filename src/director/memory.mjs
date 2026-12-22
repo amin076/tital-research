@@ -1,5 +1,5 @@
 import {createHash} from 'node:crypto';
-import {observeSource,sourceNotice,sourceVersionStatus,validateProvenance,canonicalSourceUrl,provenanceReferenceKey,reviewSourceLineage,sourceLineageBasis,validateSourceLineageBasis} from './provenance.mjs';
+import {lineageReviewGroups,observeSource,sourceNotice,sourceVersionStatus,validateProvenance,canonicalSourceUrl,provenanceReferenceKey,reviewSourceLineage,sourceLineageBasis,validateSourceLineageBasis} from './provenance.mjs';
 
 const clone = value => structuredClone(value);
 const digest = value => createHash('sha256').update(value).digest('hex');
@@ -42,13 +42,31 @@ function sourceProblems(company,refs) {
   }
   return reasons;
 }
-function lineageProblems(company,refs,basis,{initialResolution=false}={}) {
+// A lesson may inherit an already reviewed origin alongside unrelated citations.
+// Never infer independence or extend the parent's review to additional copies.
+function inheritedGroups(company,refs,current,parents) {
+  if(current.groups.length<2||!parents.length)return false;
+  return current.groups.filter(group=>group.length>1).every(group=>{
+    const subset=refs.filter(ref=>group.includes(ref.sourceId));
+    const groupBasis=sourceLineageBasis(company,subset);
+    if(!groupBasis.reviewedSharedOrigin)return false;
+    return parents.some(({nodeId,version})=>{
+      const parent=nodeOf(stateOf(company),nodeId);
+      if(parent.currentVersion!==version||statusOf(parent)!=='APPROVED')return false;
+      const basis=storedLineageBasis(parent,version);
+      return basis?.reviewedSharedOrigin&&basis.sourceRefs.length===subset.length&&
+        basis.fingerprint===groupBasis.fingerprint;
+    });
+  });
+}
+function lineageProblems(company,refs,basis,{initialResolution=false,parents=[]}={}) {
   if(new Set(refs.map(ref=>ref.sourceId)).size<2)return [];
   const current=sourceLineageBasis(company,refs),reasons=[];
   if(!basis)reasons.push('SOURCE_LINEAGE_BASIS_NOT_RECORDED');
   else if(basis.fingerprint!==current.fingerprint&&!initialResolution)reasons.push('SOURCE_LINEAGE_BASIS_CHANGED');
   if(current.groups.length<new Set(refs.map(ref=>ref.sourceId)).size&&!current.sufficientIndependentEvidence&&
-    !(current.reviewedSharedOrigin&&(basis?.reviewedSharedOrigin||initialResolution)))reasons.push('SOURCE_LINEAGE_UNRESOLVED');
+    !(current.reviewedSharedOrigin&&(basis?.reviewedSharedOrigin||initialResolution))&&
+    !inheritedGroups(company,refs,current,parents))reasons.push('SOURCE_LINEAGE_UNRESOLVED');
   return reasons;
 }
 function storedLineageBasis(node,version=node.currentVersion) {
@@ -274,7 +292,7 @@ function recordDraft(company,input,now) {
   const origin={runId:input.runId??null,claimId:input.claimId??null,legacy:false};
   for(const field of ['runId','claimId'])if(origin[field]!=null)origin[field]=text(origin[field],field,200);
   const lineageBasis=sourceLineageBasis(company,sourceRefs);
-  const reasons=[...sourceProblems(company,sourceRefs),...lineageProblems(company,sourceRefs,lineageBasis)];
+  const reasons=[...sourceProblems(company,sourceRefs),...lineageProblems(company,sourceRefs,lineageBasis,{parents:kind==='lesson'?dependencies:[]})];
   for(const ref of dependencies){const parent=nodeOf(memory,ref.nodeId);if(parent.currentVersion!==ref.version||statusOf(parent)==='NEEDS_REVIEW'||statusOf(parent)==='REJECTED')reasons.push('DEPENDENCY_REQUIRES_REVIEW:'+dependencyKey(ref));}
   if(!sourceRefs.length)reasons.push('NO_VERSIONED_SOURCE_EVIDENCE');
   const specification=hypothesisSpec(input.hypothesisSpec,kind);
@@ -357,7 +375,7 @@ function readiness(company,node,version=node.currentVersion,seen=new Set(),cache
   if(node.currentVersion!==version)reasons.push('MEMORY_VERSION_SUPERSEDED');
   if(!record.sourceRefs.length)reasons.push('NO_VERSIONED_SOURCE_EVIDENCE');
   reasons.push(...sourceProblems(company,record.sourceRefs));
-  reasons.push(...lineageProblems(company,record.sourceRefs,storedLineageBasis(node,version),{initialResolution:allowInitialResolution&&firstLineageResolution(node)}));
+  reasons.push(...lineageProblems(company,record.sourceRefs,storedLineageBasis(node,version),{parents:node.kind==='lesson'?record.dependsOn:[],initialResolution:allowInitialResolution&&firstLineageResolution(node)}));
   reasons.push(...conflictingObservations(company,node,record));
   reasons.push(...scopeProblems(company,node,version,reviewScope));
   for(const ref of record.dependsOn){
@@ -471,6 +489,15 @@ export function recallMemory(company,question,{limit=5}={}) {
   }
   candidates.sort((a,b)=>b.score-a.score||a.nodeId.localeCompare(b.nodeId));
   const claims=candidates.filter(x=>x.kind==='claim').slice(0,limit), lessons=candidates.filter(x=>x.kind==='lesson').slice(0,limit);
-  const avoid=memoryStatus(company).pendingReview.filter(x=>x.status==='NEEDS_REVIEW').slice(-limit).map(x=>({...x,policy:'DO_NOT_REUSE_AS_ESTABLISHED_KNOWLEDGE'}));
+  // Surface relevant blocked evidence for repair, even behind newer unrelated
+  // records. Preserve the existing warning channel and never promote a match.
+  const avoid=memoryStatus(company).pendingReview.filter(x=>x.status==='NEEDS_REVIEW')
+    .reverse().map(row=>({row,score:[...new Set(row.text.normalize('NFKC').toLowerCase()
+      .match(/[\p{L}\p{N}]+/gu)??[])].filter(term=>terms.has(term)).length}))
+    .sort((a,b)=>b.score-a.score).slice(0,limit).map(({row})=>({
+      ...row,policy:'DO_NOT_REUSE_AS_ESTABLISHED_KNOWLEDGE',
+      ...(row.reasons.includes('SOURCE_LINEAGE_UNRESOLVED')?
+        {lineageReview:lineageReviewGroups(company,row.sourceRefs)}:{})
+    }));
   return {claims,lessons,avoid,scope:'Reviewed versioned memory with active dependencies; not a calibrated truth estimate'};
 }

@@ -109,3 +109,33 @@ test('a single survivor gets a prospective challenge only at an affordable novel
   assert.equal(fresh.conformance,'MATCHES_REGISTERED_METADATA');
   assert.equal(nextObservation(c,p.id).status,'REVIEW_CONFLICTING_PREDICTIONS');
 });
+
+test('V3 discriminates preregistered shapes and rejects an unmodelled response',()=>{
+  for(const [powers,value,id] of [[undefined,12*Math.sqrt(2),'power-0.5'],[undefined,3,'power--2'],
+    [undefined,16,'saturating'],[undefined,18,'affine'],[[3,-0.75],96,'power-3'],
+    [[3,-0.75],12/2**0.75,'power--0.75'],[undefined,96,null]]){
+    const d=input();
+    d.scaling.kind='RATIO_SCALE_V3';
+    if(powers)d.scaling.powers=powers;
+    const c={},draft=proposeScaling(d),p=registerProtocol(c,draft.protocol,'operator');
+    assert.equal(draft.next.separatedPairs,28);
+    assert.equal(recordExecution(c,receipt(p,value),'operator').scientificStatus,'UNVERIFIED');
+    const saved=JSON.parse(JSON.stringify(c));
+    assert.equal(validateProtocols(saved).attempts,1);
+    assert.deepEqual(nextObservation(saved,p.id).compatibleHypothesisIds,id?[id]:[]);
+  }
+});
+test('V3 refuses duplicate, nonfinite, excessive or retroactively changed powers',()=>{
+  const d=input();
+  d.scaling.powers=[3];
+  assert.throws(()=>proposeScaling(d));
+  d.scaling.kind='RATIO_SCALE_V3';
+  for(const powers of [[1],[3,3],[Infinity],[13],[3,4,5]]){
+    d.scaling.powers=powers;
+    assert.throws(()=>proposeScaling(d));
+  }
+  d.scaling.powers=[3];
+  const {protocol}=proposeScaling(d);
+  protocol.scaling.powers=[4];
+  assert.throws(()=>registerProtocol({},protocol,'operator'),/Predictions differ/);
+});

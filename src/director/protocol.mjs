@@ -7,7 +7,8 @@ const member=z.strictObject({id:key,clusterId:key,sha256:sha,availableAt:z.iso.d
 // Predictions are conditional on a positive ratio scale and a fixed reference.
 // Only the registered development datum is available to this generator.
 const scalingBasis=z.strictObject({
-  kind:z.enum(['RATIO_SCALE_V1','RATIO_SCALE_V2']),inputMetric:key,inputUnit:key,
+  kind:z.enum(['RATIO_SCALE_V1','RATIO_SCALE_V2','RATIO_SCALE_V3']),
+  powers:z.array(z.number().min(-12).max(12)).max(2).optional(),inputMetric:key,inputUnit:key,
   reference:z.strictObject({memberId:key,x:z.number().positive(),y:z.number().positive()}),
   levels:z.array(z.strictObject({observationId:key,x:z.number().positive()})).min(1).max(20)
 });
@@ -59,13 +60,28 @@ function scalingHypotheses(spec) {
   if(byId.size!==levels.length||byId.size!==spec.observations.length||
      spec.observations.some(o=>!byId.has(o.id)))
     throw Error('Scaling levels must match observation IDs exactly');
-  return [['constant',0],['proportional',1],['inverse',-1],['quadratic',2]].map(([id,power])=>{
+  const extended=spec.scaling.kind==='RATIO_SCALE_V3';
+  if(!extended&&spec.scaling.powers!==undefined)throw Error('Custom powers require V3');
+  const models=[['constant',0],['proportional',1],['inverse',-1],['quadratic',2]];
+  if(extended){
+    const powers=spec.scaling.powers??[0.5,-2];
+    for(const power of powers){
+      if(models.some(row=>row[1]===power))throw Error('Duplicate scaling power');
+      models.push(['power-'+power,power]);
+    }
+    // Fixed dimensionless shape parameters. No outcome fitting.
+    models.push(['saturating',null,r=>2*(r/(1+r)),'2r/(1+r)'],
+      ['affine',null,r=>(1+r)/2,'(1+r)/2']);
+  }
+  return models.map(([id,power,shape,formula])=>{
     const predictions=Object.fromEntries(spec.observations.map(o=>{
       const ratio=byId.get(o.id)/reference.x;
-      const y=reference.y*ratio**power;
+      if(extended&&(!Number.isFinite(ratio)||ratio<=0))throw Error('Invalid scaling ratio');
+      const y=reference.y*(shape?shape(ratio):ratio**power);
       if(!Number.isFinite(y)||y<=0)throw Error('Scaling prediction outside numeric range');
       return [o.id,y];
     }));
+    if(shape)return {id,statement:first.metric+' response ratio = '+formula+', where r is the input/reference ratio.',predictions};
     return {id,statement:first.metric+' varies with '+inputMetric+' ('+inputUnit+') to power '+power+' relative to the registered reference.',predictions};
   });
 }
@@ -78,7 +94,7 @@ export function proposeScaling(input) {
   const next=proposeObservation({spec:protocol,sha256:hash(protocol),cost:0,attempts:[]});
   return {protocol,next,scientificStatus:'UNVERIFIED',
     falsifier:'A comparable response outside the registered absolute tolerance conflicts with that prediction.',
-    limitations:'Four fixed power laws on positive ratio scales. Treat the reference as fixed. No uncertainty propagation or causal inference.'};
+    limitations:design.scaling.kind==='RATIO_SCALE_V3'?'Registered powers and fixed affine and saturation shapes only. No uncertainty propagation or causal inference.':'Four fixed power laws on positive ratio scales. Treat the reference as fixed. No uncertainty propagation or causal inference.'};
 }
 
 function validateSpecification(spec) {
@@ -120,7 +136,7 @@ function assessExecution(protocol,receipt,used) {
   if(receipt.fittedOnIds.some(id=>Date.parse(training.get(id)?.availableAt)>Date.parse(spec.asOf)))issues.push('FUTURE_FIT_INFORMATION');
   if(spec.scaling){
     const ref=spec.scaling.reference.memberId;
-    if(spec.scaling.kind==='RATIO_SCALE_V2'&&receipt.inputData.some(x=>
+    if(spec.scaling.kind!=='RATIO_SCALE_V1'&&receipt.inputData.some(x=>
       used.has('cluster:'+x.clusterId)||used.has('content:'+x.sha256)))issues.push('SCALING_REUSED_INPUT');
     const calibration=spec.partitions.development.find(x=>x.id===ref);
     const level=spec.scaling.levels.find(x=>x.observationId===receipt.observationId);
@@ -191,7 +207,7 @@ export function registerProtocol(company,input,actor,now=Date.now()) {
 // This is a prospective challenge for review, never automatic confirmation.
 function scalingChallenge(protocol, measured, survivor) {
   const {spec}=protocol;
-  if(spec.scaling?.kind!=='RATIO_SCALE_V2')return null;
+  if(!spec.scaling||spec.scaling.kind==='RATIO_SCALE_V1')return null;
   const used=new Set();
   for(const attempt of protocol.attempts)markInputs(used,attempt);
   const calibration=spec.partitions.development.find(x=>x.id===spec.scaling.reference.memberId);

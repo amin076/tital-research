@@ -22,3 +22,46 @@ for(const kind of ['CORRECTION','RETRACTION']) test(`intermediary ${kind} queues
  applySourceNotice(restored,{sourceId:bridge.sourceId,version:bridge.version,kind,actor:'Amin',reason:'Intermediary is invalid'},1600);
  assert.equal(JSON.stringify(restored),before);
 });
+
+function reports(contents){
+  const c={knowledge:[],hypotheses:[],lessons:[]};
+  const snapshots=contents.map((content,i)=>({id:'s'+i,url:'https://s'+i+'.example/report',content,
+    publishDate:'2026-01-01',sha256:createHash('sha256').update(content).digest('hex')}));
+  return [c,...observeRunSources(c,{id:'run1',research:{snapshots}},1000).sources];
+}
+const approve=(c,r)=>reviewMemory(c,{nodeId:r.nodeId,expectedVersion:r.version,decision:'APPROVE',
+  actor:'Amin',reason:'Checked current accounts'},1400);
+
+test('identical reports stay discoverable for lineage repair without corroboration',()=>{
+  const [c,a,b]=reports(['Seven pulses.','Seven pulses.']);
+  const claim=recordMemory(c,{kind:'claim',text:'Pulse counts agree.',verdict:'SUPPORTED',sourceRefs:[a,b]},1200);
+  assert.throws(()=>approve(c,claim),/SOURCE_LINEAGE_UNRESOLVED/);
+  recordMemory(c,{kind:'lesson',text:'Later comparison.',dependsOn:[claim.nodeId]},1500);
+  const saved=JSON.parse(JSON.stringify(c)),result=recallMemory(saved,'Pulse',{limit:1});
+  assert.deepEqual(saved,c);
+  assert.equal(result.claims.length+result.lessons.length,0);
+  assert.equal(result.avoid[0].nodeId,claim.nodeId);
+  const [group]=result.avoid[0].lineageReview;
+  assert.equal(group.origin,'UNRESOLVED');
+  assert.equal(group.independentCorroboration,false);
+  assert.deepEqual(group.reasons,['IDENTICAL_CONTENT']);
+  assert.equal(group.sourceRefs.length,2);
+});
+
+test('a reviewed parent covers only its own group and loses authority on correction',()=>{
+  const [c,a,b,d,e]=reports(['First account.','Second account.','Context.','Context.']);
+  applyLineageReview(c,{sourceIds:[a.sourceId,b.sourceId],expectedVersions:[a,b],
+    relation:'SHARED_ORIGIN',originId:'series',actor:'Amin',reason:'One acquisition'},1100);
+  const parent=recordMemory(c,{kind:'claim',text:'Two accounts.',verdict:'SUPPORTED',sourceRefs:[a,b]},1200);
+  approve(c,parent);
+  const lesson=recordMemory(c,{kind:'lesson',text:'Keep context.',sourceRefs:[d],dependsOn:[parent.nodeId]},1400);
+  approve(c,lesson);
+  const bad=recordMemory(c,{kind:'lesson',text:'Extra copy.',sourceRefs:[d,e],dependsOn:[parent.nodeId]},1400);
+  assert.throws(()=>approve(c,bad),/SOURCE_LINEAGE_UNRESOLVED/);
+  const saved=JSON.parse(JSON.stringify(c));
+  const [row]=recallMemory(saved,'context').lessons;
+  assert.equal(row.nodeId,lesson.nodeId);
+  assert.equal(row.sufficientIndependentEvidence,false);
+  applySourceNotice(saved,{sourceId:b.sourceId,version:b.version,kind:'CORRECTION',actor:'Amin',reason:'Changed'},1500);
+  assert.equal(recallMemory(saved,'context').lessons.length,0);
+});
