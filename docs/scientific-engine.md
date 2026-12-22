@@ -72,6 +72,10 @@ Enabling a manager stores intent; it does not create a new background process. T
 
 ## Protocol boundaries
 
+The planner ranks unmeasured contrasts among hypotheses consistent with every conforming development attempt that identifies input data. It returns the development attempt IDs and compatible hypothesis IDs for audit. A single remaining prediction or a conflict among all predictions requires review. These states do not confirm or refute a scientific explanation. Evaluation values never constrain the set. Successful observation IDs still count as measured and all recorded attempts consume budget. Re-register a new protocol for different assumptions or corrected inputs.
+
+Selection experiments can pass a fitted template profile to selectExcerpts. Build it only from trusted, independent prior clusters. The default local adapter does not fit or load one. Exposed replay showed no benefit across rounds.
+
 The protocol registry rejects overlapping development/evaluation IDs, clusters and exact artifact hashes. Execution receipts check method identity, implementation hash, conditions, metric/unit, data version/partition, future information and fitting outside development. Attempts, including failed ones, consume their recorded budget. Restored receipts, derived assessments, event histories and accumulated costs are revalidated before reads or writes.
 
 The implementation can detect mismatched registered metadata. It cannot infer that an externally supplied implementation hash truthfully describes the claimed method, or that a measurement is scientifically valid. Such results remain `UNVERIFIED`, including when the numerical prediction agrees.
