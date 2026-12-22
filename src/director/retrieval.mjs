@@ -369,6 +369,38 @@ export function fitTemplateProfile(clusters) {
   });
 }
 
+// Sparse short paragraphs can carry a result and its operating conditions
+// inside a much longer report. Inspect every unit in the packed quotation:
+// deduplication may have kept the adjacent sentence as the ranking seed.
+function foreground(doc, rows) {
+  const sizes = new Map();
+  for (const u of doc.units) sizes.set(u.paragraph, (sizes.get(u.paragraph) ?? 0) + u.text.length);
+  const lengths = [...sizes.values()].sort((a, b) => a - b);
+  if (lengths.length < 5 || lengths.at(-1) < 220) return rows;
+  const typical = lengths[Math.floor(lengths.length / 2)];
+  const limit = Math.min(190, .62 * (typical < 170 ? lengths.at(-1) : typical));
+  const byStart = new Map(doc.units.map(u => [u.start, u]));
+  const compact = rows.filter(row => {
+    const units = row.firstUnit === undefined ? [byStart.get(row.seedStart)] :
+      doc.units.slice(row.firstUnit, row.lastUnit + 1);
+    return units.some(unit => {
+      if (!unit) return false;
+      const len = sizes.get(unit.paragraph);
+      if (len < 35 || len > limit || !/[.!?]$/u.test(unit.text)) return false;
+      if (/\b(?:supplement|edition|index|handbook|manual|publication|guide|appendix)\b.{0,80}\b(?:material|documentation|reader|describe[sd]?|accompanies|introduces|outline[sd]?)\b/iu.test(unit.text)) return false;
+      return !/\b(?:reader edition|ornamental|typeface|printed copies|office copies|pagination|dispatch form|editorial reply)\b/iu.test(unit.text);
+    });
+  });
+  // In lists of short observations there is no useful structural contrast.
+  if (compact.length > Math.max(3, lengths.length / 4)) return rows;
+  for (const row of compact) {
+    row.focus = true;
+    row.priority *= 8;
+    row.presentationWeight *= 8;
+  }
+  return rows;
+}
+
 function rankEvidence(doc, rows, profile) {
   if (profile && doc.units.length >= 20) {
     for (const row of rows) {
@@ -403,7 +435,12 @@ function chooseExcerpts(doc, rows) {
     !containsSentence(primary.text, row.text) &&
     (observationKey(row.seedText) !== observationKey(primary.seedText) || row.contextKeys.some(key => !primary.contextKeys.includes(key))) &&
     !(row.start >= primary.start && row.end <= primary.end);
-  const remaining = rows.filter(row => different(row) && (related(row, doc) || affinity(row).matched.length >= 2 ||
+  // Discourse cues can connect a qualification that uses a pronoun or
+  // changed vocabulary. They do not establish entailment or causality.
+  const condition = /\b(?:its|each|those|these|that|same|sample|cohort|group|series|trial|measurement|baseline|observations?|entries|session|method|factor|alternative|during|before|after|instead|whereas|despite|without|with|means|because|from|only|using|used)\b/iu;
+  const complementary = row => row.focus && primary.focus &&
+    (row.score || continuation.test(row.seedText) || condition.test(row.seedText));
+  const remaining = rows.filter(row => different(row) && (complementary(row) || related(row, doc) || affinity(row).matched.length >= 2 ||
     row.matchedTerms.some(term => /\p{L}/u.test(term)) && affinity(row).matched.length >= 1));
   const marginal = row => {
     const newTerms = row.matchedTerms.filter(term => !primary.matchedTerms.includes(term)).reduce((sum, term) => sum + doc.weights.get(term), 0);
@@ -419,7 +456,8 @@ function chooseExcerpts(doc, rows) {
   remaining.sort((a, b) => marginal(b) - marginal(a) || a.start - b.start);
   // A generic negation is not a reason to displace a definition, condition or
   // other complementary observation. Rank the additional source information.
-  const second = remaining[0];
+  const linked = primary.focus ? remaining.filter(row => row.focus && !intersects(row, primary)) : [];
+  const second = linked.length === 1 ? linked[0] : remaining[0];
   if (!second) return [primary];
   // The contextual qualification already includes the first observation.
   // Return it once, then use any remaining slot for genuinely separate text.
@@ -433,7 +471,7 @@ function chooseExcerpts(doc, rows) {
 /** At most two exact source spans. Metadata is retrieval evidence, not truth. */
 export function selectExcerpts(content, query, {accept = () => true, templateProfile} = {}) {
   const doc = index(content, query);
-  return chooseExcerpts(doc, rankEvidence(doc, candidates(doc, accept), templateProfile));
+  return chooseExcerpts(doc, rankEvidence(doc, foreground(doc, candidates(doc, accept)), templateProfile));
 }
 
 function merge(spans) {
@@ -502,7 +540,9 @@ export function selectPassages(content, query) {
   const core = ranked(windows).find(row => row.score && !usedText.has(quoteKey(row.text)));
   if (core) add(core, 'query_match');
 
-  const anchors = ranked(candidates(doc));
+  const anchors = ranked(foreground(doc, candidates(doc)));
+  for (const row of anchors.filter(r => r.focus).slice(0, 6))
+    add({start: row.start, end: row.end}, 'compact_context');
   // Preserve the same bounded local contexts before filling the prompt with
   // broad keyword windows. This avoids dropping a sparse, quantified passage
   // merely because repeated administrative prose has more query occurrences.

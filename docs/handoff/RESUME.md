@@ -1,3 +1,6 @@
+# Cross-round retrieval development
+Supersedes prior status. Current selector uses document-relative paragraph contrast in both passage and quote selection. See evaluation/scientific-results/transfer/development.json for all eight screens, failures and two actual free-profile runs on the exposed 216. Variant 8 preferred over 7 to guard unrelated complements. No previously retained annotated spans lost in screen 8. Qualification on the two most recent exposed collections reached 90.91% and 93.18%. Actual behavioral replay of prior sets passed 72/72 store executions. This is not acceptance. Check full GitHub CI and freeze after reasoning changes before opening round 4. Local registry unavailable. Used upstream colinhacks/zod tag v4.4.3 sources transformed by Node 24.24 for offline diagnostics. GitHub Actions uses npm ci.
+
 # Start here — 22 December 2026
 Repository amin076/tital-research, branch work/evidence-retention-evaluation-20261222, draft PR 5. Read all eight handoff documents, docs/scientific-engine.md, docs/general-director.md and docs/scientific-capabilities.json. Verify live head and workflows. Use GitHub for current code, Recovery 05 for original exposed datasets and receipts. Do not overwrite the newer branch with the archive. No main merge, deployment, paid calls or non-synthetic experiments.
 
