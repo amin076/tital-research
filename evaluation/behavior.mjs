@@ -54,15 +54,20 @@ export async function runScenario(scenario,{repo,out,storage='json'}={}){
   const operation=p.eventId??event.id;
   switch(event.type){
    case 'OBSERVE_SOURCE':{
+    if(Object.hasOwn(aliases.sources,p.sourceId))
+      assertion(source(p.sourceId).url===app.canonicalSourceUrl(p.url),'Source alias changed URL');
     const snapshot={id:'DOC-'+operation,url:p.url,content:p.content,publishDate:p.publishDate,sha256:hash(p.content),...(p.originId?{origin:{kind:'study',id:p.originId}}:{})};
     const result=app.observeRunSources(company,{id:'RUN-'+operation,research:{snapshots:[snapshot]}},now);
     const ref=result.sources[0];if(aliases.sources[p.sourceId])assertion(aliases.sources[p.sourceId]===ref.sourceId,'Source alias changed URL');
     aliases.sources[p.sourceId]=ref.sourceId;return result;
    }
    case 'RECORD_CLAIM':case 'RECORD_LESSON':{
+    const kind=event.type==='RECORD_CLAIM'?'claim':'lesson';
+    if(Object.hasOwn(aliases.nodes,p.nodeId))
+      assertion(node(p.nodeId).kind===kind,'Memory alias changed logical identity');
     const sourceRefs=(p.sources??[]).map(alias=>{const s=source(alias);return {sourceId:s.id,version:s.latestVersion};});
     const dependsOn=(p.dependsOn??[]).map(alias=>{const n=node(alias);return {nodeId:n.id,version:n.currentVersion};});
-    const result=app.recordMemory(company,{kind:event.type==='RECORD_CLAIM'?'claim':'lesson',key:p.nodeId,text:p.text,
+    const result=app.recordMemory(company,{kind,key:p.nodeId,text:p.text,
      ...(p.verdict?{verdict:p.verdict}:{}),sourceRefs,dependsOn,eventId:operation},now);
     if(aliases.nodes[p.nodeId])assertion(aliases.nodes[p.nodeId]===result.nodeId,'Memory alias changed logical identity');
     aliases.nodes[p.nodeId]=result.nodeId;return result;

@@ -120,6 +120,17 @@ function unitsOf(content) {
   };
   const lines = [...content.matchAll(/[^\r\n]*(?:\r\n|[\r\n]|$)/gu)];
   const numbered = indexedHeadings(lines);
+  // A repeated numbered question on a line of its own is a navigation
+  // prompt. Keep the answer as prose and start a new section each time.
+  const prompts = new Map();
+  for (const [i, m] of lines.entries()) {
+    const line = m[0].trim();
+    if (line.length > 100 || !/\d/u.test(line) || !line.endsWith('?')) continue;
+    const pattern = line.replace(/\d+/gu, '#');
+    if (!prompts.has(pattern)) prompts.set(pattern, []);
+    prompts.get(pattern).push(i);
+  }
+  const recurring = new Set([...prompts.values()].filter(group => group.length >= 3).flat());
   for (const [lineIndex, match] of lines.entries()) {
     if (!match[0]) continue;
     const raw = match[0].replace(/[\r\n]+$/u, '');
@@ -131,9 +142,24 @@ function unitsOf(content) {
     }
     const fenceMatch = /^(?:`{3,}|~{3,})/u.exec(line);
     if (fenceMatch) { flush(); group++; fence = fence ? null : fenceMatch[0][0]; continue; }
+    // Isolate prose cells, retaining original offsets. Never stitch columns
+    // into a statement, interpret bare numbers, or include fenced rows.
+    if (!fence && line.startsWith('|') && line.endsWith('|')) {
+      flush(); group++; section++; currentHeading = topicHeading = null;
+      if (!/\b(?:ignore|disregard)\b.{0,60}\binstructions\b|<[^>]+>|```/iu.test(line)) {
+        for (const cell of line.matchAll(/\|([^|]+)(?=\|)/gu)) {
+          const value = cell[1].trim();
+          if (value.length < 32 || !/[.!?]$/u.test(value) || !/\p{L}/u.test(value)) continue;
+          start = span.start + cell.index + 1 + cell[1].indexOf(value);
+          end = start + value.length;
+          flush(); group++; section++;
+        }
+      }
+      continue;
+    }
     if (fence || /^(?:\||<\/?[a-z]|https?:\/\/|[-=_]{3,}$)/iu.test(line)) { flush(); group++; continue; }
     const following = lines.slice(lineIndex + 1, lineIndex + 4).map(next => next[0].trim()).find(Boolean) ?? '';
-    const h = heading(line, following, numbered.has(lineIndex));
+    const h = recurring.has(lineIndex) ? {text: line, offset: 0} : heading(line, following, numbered.has(lineIndex));
     if (h) {
       flush(); section++;
       currentHeading = {start: span.start + h.offset, end: span.end, text: h.text, group, preserve: !!h.preserve};
@@ -380,21 +406,31 @@ function foreground(doc, rows) {
   const typical = lengths[Math.floor(lengths.length / 2)];
   const limit = Math.min(190, .62 * (typical < 170 ? lengths.at(-1) : typical));
   const byStart = new Map(doc.units.map(u => [u.start, u]));
+  const closing = new Set(doc.units.filter(u =>
+    /^(?:end of |copyright |all rights reserved|printed by |published by )/iu.test(u.text)).map(u => u.paragraph));
   const compact = rows.filter(row => {
     const units = row.firstUnit === undefined ? [byStart.get(row.seedStart)] :
       doc.units.slice(row.firstUnit, row.lastUnit + 1);
     return units.some(unit => {
-      if (!unit) return false;
+      if (!unit || closing.has(unit.paragraph)) return false;
       const len = sizes.get(unit.paragraph);
-      if (len < 35 || len > limit || !/[.!?]$/u.test(unit.text)) return false;
+      if (len < 35 || len > limit || !/[.!?](?:\s*\([^()]{1,90}\))?$/u.test(unit.text)) return false;
       if (/\b(?:supplement|edition|index|handbook|manual|publication|guide|appendix)\b.{0,80}\b(?:material|documentation|reader|describe[sd]?|accompanies|introduces|outline[sd]?)\b/iu.test(unit.text)) return false;
       return !/\b(?:reader edition|ornamental|typeface|printed copies|office copies|pagination|dispatch form|editorial reply)\b/iu.test(unit.text);
     });
   });
   // In lists of short observations there is no useful structural contrast.
   if (compact.length > Math.max(3, lengths.length / 4)) return rows;
+  const title = doc.describe({start: 0, end: Math.min(180, doc.content.split('\n',1)[0].length)});
+  const topical = title.text.length < 180 && !/[.!?]$/u.test(title.text.trim()) && title.matchedTerms.some(term => /\p{L}/u.test(term) && term.length >= 4);
   for (const row of compact) {
     row.focus = true;
+    const empirical = numericalInformation(row.text) || /\b(?:before|after|from|compared|during|means|without|defined|each|every|same|only|independently|assigned|measured|collected|obtained|interval|observed)\b/iu.test(row.text);
+    // A title can supply the subject of an otherwise elliptical measurement.
+    // Exclude layout metadata. The quote still requires human review.
+    const layout = /\b(?:printed form|form[- ]design|page number|office cop(?:y|ies)|file name|typesetting|pagination|index heading)\b/iu;
+    if (topical && empirical && !row.score && !layout.test(row.text)) row.indirect = true;
+    if (row.indirect) row.priority = 1;
     row.priority *= 8;
     row.presentationWeight *= 8;
   }
@@ -415,7 +451,7 @@ function rankEvidence(doc, rows, profile) {
 }
 
 function chooseExcerpts(doc, rows) {
-  if (!rows.length || !rows[0].score) return [];
+  if (!rows.length || (!rows[0].score && !rows[0].indirect)) return [];
   const primary = rows[0];
   // The selected observation supplies lexical anchors for a complementary
   // definition or condition that uses its concrete details instead of the
@@ -438,7 +474,7 @@ function chooseExcerpts(doc, rows) {
   // Discourse cues can connect a qualification that uses a pronoun or
   // changed vocabulary. They do not establish entailment or causality.
   const condition = /\b(?:its|each|those|these|that|same|sample|cohort|group|series|trial|measurement|baseline|observations?|entries|session|method|factor|alternative|during|before|after|instead|whereas|despite|without|with|means|because|from|only|using|used)\b/iu;
-  const complementary = row => row.focus && primary.focus &&
+  const complementary = row => row.indirect || row.focus && primary.focus &&
     (row.score || continuation.test(row.seedText) || condition.test(row.seedText));
   const remaining = rows.filter(row => different(row) && (complementary(row) || related(row, doc) || affinity(row).matched.length >= 2 ||
     row.matchedTerms.some(term => /\p{L}/u.test(term)) && affinity(row).matched.length >= 1));

@@ -31,3 +31,21 @@ test('behavior checkpoint equality keeps scientific state while allowing equival
  const result=await runScenario(scenario,{repo:resolve('.'),out,storage:'sqlite'});
  assert.equal(result.passed,true,JSON.stringify(result.predicates));
 });
+
+test('invalid alias changes cannot append source or memory records before rejection',async t=>{
+  const out=await mkdtemp(join(tmpdir(),'tital-alias-'));
+  t.after(()=>rm(out,{recursive:true,force:true}));
+  const payload={sourceId:'main',url:'https://a.example/data',publishDate:'2025-01-01',content:'Stable measurement under fixed load.'};
+  const scenario={id:'alias-integrity',family:'source_revision',clusterId:'alias',events:[
+    {id:'a',type:'OBSERVE_SOURCE',payload},
+    {id:'b',type:'RECORD_CLAIM',payload:{nodeId:'n',sources:['main'],text:payload.content,verdict:'SUPPORTED'},checkpoint:'original'},
+    {id:'c',type:'OBSERVE_SOURCE',payload:{...payload,url:'https://b.example/data'},expectError:true},
+    {id:'d',type:'RECORD_LESSON',payload:{nodeId:'n',text:'Different node kind.',sources:['main']},expectError:true},
+    {id:'e',type:'RESTART',payload:{}}
+  ],expected:{requiredStatePredicates:[{kind:'STATE_EQUIVALENT_TO_CHECKPOINT',checkpoint:'original',projection:'all'}],forbiddenStatePredicates:[]}};
+  for(const storage of ['json','sqlite']){
+    const result=await runScenario(scenario,{repo:resolve('.'),out,storage});
+    assert.deepEqual(result.events.slice(2,4).map(e=>e.atomicOnError),[true,true]);
+    assert.equal(result.passed,true);
+  }
+});
