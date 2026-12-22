@@ -59,14 +59,20 @@ function inheritedGroups(company,refs,current,parents) {
     });
   });
 }
-function lineageProblems(company,refs,basis,{initialResolution=false,parents=[]}={}) {
+function lineageProblems(company,refs,basis,{initialResolution=false,parents=[],reviewScope}={}) {
   if(new Set(refs.map(ref=>ref.sourceId)).size<2)return [];
   const current=sourceLineageBasis(company,refs),reasons=[];
   if(!basis)reasons.push('SOURCE_LINEAGE_BASIS_NOT_RECORDED');
   else if(basis.fingerprint!==current.fingerprint&&!initialResolution)reasons.push('SOURCE_LINEAGE_BASIS_CHANGED');
   if(current.groups.length<new Set(refs.map(ref=>ref.sourceId)).size&&!current.sufficientIndependentEvidence&&
     !(current.reviewedSharedOrigin&&(basis?.reviewedSharedOrigin||initialResolution))&&
-    !inheritedGroups(company,refs,current,parents))reasons.push('SOURCE_LINEAGE_UNRESOLVED');
+    !inheritedGroups(company,refs,current,parents)){
+    // Reporting the same document at multiple URLs requires explicit narrow
+    // approval. No scientific review, inferred origin or extra vote follows.
+    const groups=reviewScope==='SOURCE_PROVENANCE'&&basis?.fingerprint===current.fingerprint&&
+      !current.reviewedRelations.length?lineageReviewGroups(company,refs):[];
+    if(!groups.length||!groups.every(group=>group.exactCopies))reasons.push('SOURCE_LINEAGE_UNRESOLVED');
+  }
   return reasons;
 }
 function storedLineageBasis(node,version=node.currentVersion) {
@@ -375,7 +381,7 @@ function readiness(company,node,version=node.currentVersion,seen=new Set(),cache
   if(node.currentVersion!==version)reasons.push('MEMORY_VERSION_SUPERSEDED');
   if(!record.sourceRefs.length)reasons.push('NO_VERSIONED_SOURCE_EVIDENCE');
   reasons.push(...sourceProblems(company,record.sourceRefs));
-  reasons.push(...lineageProblems(company,record.sourceRefs,storedLineageBasis(node,version),{parents:node.kind==='lesson'?record.dependsOn:[],initialResolution:allowInitialResolution&&firstLineageResolution(node)}));
+  reasons.push(...lineageProblems(company,record.sourceRefs,storedLineageBasis(node,version),{reviewScope,parents:node.kind==='lesson'?record.dependsOn:[],initialResolution:allowInitialResolution&&firstLineageResolution(node)}));
   reasons.push(...conflictingObservations(company,node,record));
   reasons.push(...scopeProblems(company,node,version,reviewScope));
   for(const ref of record.dependsOn){

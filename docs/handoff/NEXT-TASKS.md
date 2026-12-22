@@ -1,4 +1,10 @@
 # Development queue after round 4
+
+## Development after ea741d9
+Both Actions workflows passed on ea741d9. Check the new head separately. Targeted local tests 93/93. Exact copies can now be reviewed explicitly under SOURCE_PROVENANCE with unchanged basis, no lineage reviews and no conflict. Descendants retain the restriction. No default scope promotion. Exposed diagnostic remains 34/36 because 007 has no scoped review and expects unknown instead of dependent content. Preserve both failures.
+Run node scripts/scaling-development.mjs with one of --extended, --interior, --third, --stress. Two attempts with and without the additional interior option yielded 288 correct unique, 36 wrong unique and 108 conflicts in 432 planner cases. With three attempts and interior setting, 288 correct unique and 144 conflicts, 1152 measurements vs first-listed 1242 with 36 wrong unique. The added point was selected after inspecting failures. Stress adds 216 small departures. Wrong unique by strength 0.01/0.05/0.10/0.15/0.20/0.30 was 36/36/24/12/0/0 out of 36 each. Results unverified. The script emits individual planner failures. No acceptance change or new round.
+
+Next prioritize identifiability under finite tolerances and correlated calibration errors. Keep scope safeguards on every downstream use. Historical queue follows.
 Follow the latest user direction. Repairs and development tests only. No delegate, no fifth round at present.
 
 1. Preserve the negative independent decision and all original predicates. Investigate the distinction between textual duplication and reviewed common origin. Scenario 007 uses identical bytes while expecting unknown lineage, 012 combines a reviewed shared pair with an unreviewed third source. Design explicit attribution-only handling without claiming independent support. Keep stale version rejection and source identity checks.

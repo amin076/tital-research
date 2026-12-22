@@ -301,6 +301,8 @@ export function lineageReviewGroups(company,refs) {
   return assessment.groups.filter(group=>group.sourceIds.length>1).map(group=>({
     sourceRefs:clone(group.sourceRefs),reasons:[...new Set(group.reasons)],
     origin:sourceLineageBasis(company,group.sourceRefs).reviewedSharedOrigin?'REVIEWED_SHARED':'UNRESOLVED',
+    exactCopies:assessment.status==='DEPENDENT'&&group.sourceRefs.length===group.sourceIds.length&&
+      new Set(group.sourceRefs.map(ref=>versionOf(value,ref).version.sha256)).size===1,
     independentCorroboration:false
   }));
 }
