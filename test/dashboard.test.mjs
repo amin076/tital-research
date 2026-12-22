@@ -15,3 +15,20 @@ test('dashboard displays saved data, switches issuer, then fetches analysis',asy
  nodes.tabs.children[2].onclick();assert.match(nodes.name.textContent,/Woodside/i);
  live=true;await nodes.reload.onclick();assert.equal(nodes.question.textContent,'Test');assert.equal(nodes.check.textContent,'Verify');assert.ok(nodes.review.children.some(n=>n.textContent?.includes('Signed residual 350')));assert.equal(nodes.program.hidden,false);
 });
+
+test('BHP follow-up exposes the filing, overlap warning and open question',()=>{
+ const s=structuredClone(snapshot);
+ s.program=advance(s,null,Date.now());
+ s.program=advance(s,s.program,Date.now()+300000);
+ s.program=advance(s,s.program,Date.now()+600000);
+ const el=()=>({children:[],style:{},append(x){this.children.push(x)},replaceChildren(){this.children=[]},setAttribute(){}});
+ const nodes={};
+ const document={documentElement:{dataset:{revision:'1234567890'}},createElement:el,getElementById:id=>nodes[id]??=el()};
+ const script=readFileSync('web/market.html','utf8').split('<script>')[1].split('</script>')[0];
+ vm.runInNewContext(script.replace('__SNAPSHOT__',()=>JSON.stringify(s)),{document,setInterval(){},AbortSignal,fetch:async()=>new Response('',{status:403})});
+ nodes.tabs.children.find(x=>x.textContent==='BHP').onclick();
+ const lines=nodes.review.children.flatMap(x=>[x,...x.children]);
+ assert.ok(lines.some(x=>x.href?.endsWith('/000119312525185641/d941636d20f.htm')));
+ assert.ok(lines.some(x=>x.textContent?.includes('Samarco is included')));
+ assert.ok(lines.some(x=>x.textContent?.includes('Note 4')));
+});

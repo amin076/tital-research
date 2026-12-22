@@ -29,7 +29,46 @@ export function extraFacts(c,raw){
  return {accn:c.accn,cik:c.cik,years:[earlier,...years],series};
 }
 const needs={cash:['taxBack','writeDown'],derivative:['derivative'],cost:['other','income','sales','costs'],finance:['netFinance','pretax','income'],input:['raw','sales'],wages:['wages','sales'],direction:['income','sales'],margin:['income','sales']};
-function compute(job,c,review,pack){
+// Manually transcribed from BHP 20-F, consolidated income statement and
+// Note 29, Group share including related impairments and expenses (USD m).
+// https://www.sec.gov/Archives/edgar/data/811809/000119312525185641/d941636d20f.htm
+// These are signed line items, not the 100% investee results or cash flows.
+const equityNote={
+ ticker:'BHP',cik:'0000811809',accn:'0001193125-25-185641',filed:'2025-08-22',
+ periods:[['2023-07-01','2024-06-30'],['2024-07-01','2025-06-30']],
+ equity:[-2656,153],samarco:[-3032,-245]
+};
+function applicableNote(c,now){
+ const n=equityNote;
+ // Only a filing date is stored. Allow the next UTC day, not a partial day.
+ return c.ticker===n.ticker&&c.cik===n.cik&&c.accn===n.accn&&c.filed===n.filed&&
+  now>=Date.parse(n.filed)+86400000&&c.years.length===2&&
+  n.periods.every(([a,b],i)=>c.years[i].start===a&&c.years[i].end===b)?n:null;
+}
+function checkOperatingBridge(c,s,note,evidence,review){
+ const periods=note.periods.map(pair=>pair[1]);
+ const residuals=note.equity.map((value,i)=>{
+  const j=i+1;
+  return s.income[j]-(s.sales[j]+s.other[j]-s.costs[j]+value);
+ });
+ for(const [label,values] of [['Equity-accounted result incl. related charges',note.equity],
+   ['Samarco component',note.samarco],['Operating residual',residuals]]){
+  evidence.push({tag:'20-F Note 29 check · '+label,periods,values:[...values]});
+ }
+ const trace={accn:note.accn,independent:false,residuals};
+ const agrees=key=>{
+  const rows=review.evidence?.filter(e=>e.tag===fields[key]);
+  return rows?.length===1&&rows[0].values?.length===2&&rows[0].values.every((v,i)=>v===s[key][i+1]);
+ };
+ if(review.external?.reconciliation==='CONFLICT'||!agrees('income')||!agrees('costs')||
+    residuals.some(x=>x!==0)||c.years.some((y,i)=>y.values[0]!==s.sales[i+1])){
+  return {...trace,status:'CONFLICT'};
+ }
+ const samarcoChange=note.samarco[1]-note.samarco[0];
+ return {...trace,status:'RECONCILED',equityChange:note.equity[1]-note.equity[0],
+  samarcoChange,operatingChangeExSamarco:s.income[2]-s.income[1]-samarcoChange};
+}
+function compute(job,c,review,pack,note){
  const {series:s,years}=pack;
  const keys=needs[job.kind];
  const first=['margin','input'].includes(job.kind)?0:1;
@@ -57,11 +96,24 @@ function compute(job,c,review,pack){
  }
  case 'cost':{
   const gap=d('income')-d('sales')+d('costs')-d('other');
+  if(note){
+   const bridge=checkOperatingBridge(c,s,note,evidence,review);
+   if(bridge.status==='CONFLICT')return {...block('Compare both years of revenue and operating inputs with the original filing.'),
+    finding:'Operating figures conflict with the filing reconciliation. Attribution suspended.',bridge};
+   const finding='Operating profit change '+fmt(d('income'))+'. The equity-accounted line changed by '+fmt(bridge.equityChange)+
+    ', closing the gap in both years. The Samarco component changed by '+fmt(bridge.samarcoChange)+
+    '. Excluding that movement, the change would be '+fmt(bridge.operatingChangeExSamarco)+
+    ' USD million. Same issuer, arithmetic sensitivity only. Recurring savings remain unverified.';
+   return {...result(finding,'Does the operating profit movement carry through to pretax earnings after net finance income?',
+    {kind:'finance',checkSamarco:true}),bridge};
+  }
   return result('Operating profit change '+fmt(d('income'))+'. Other income changed by '+fmt(d('other'))+'. Revenue, expenses and other income leave '+fmt(gap)+' unassigned. Joint venture attribution is unverified.', 'Does the operating profit movement carry through to pretax earnings after net finance income?',{kind:'finance'});
  }
  case 'finance':{
   const residual=d('pretax')-d('income')-d('netFinance');
-  return result('Net finance result changed by '+fmt(d('netFinance'))+'. Pretax change '+fmt(d('pretax'))+'. Unreconciled movement '+fmt(residual)+'.','Which exceptional charges explain the operating residual in the equity-accounted investments note?');
+  const next=job.checkSamarco?'Which Samarco items in Note 4 explain the movement, and which have independent corroboration?':
+   'Which exceptional charges explain the operating residual in the equity-accounted investments note?';
+  return result('Net finance result changed by '+fmt(d('netFinance'))+'. Pretax change '+fmt(d('pretax'))+'. Unreconciled movement '+fmt(residual)+'.',next);
  }
  case 'input':{
   const a=ratio('raw',0),b=ratio('raw',1),v=ratio('raw',2);
@@ -111,7 +163,12 @@ function investigate(job,snap,c,r){
 export function advance(snap,previous,now){
  const roots=snap.reviews??[];
  if(!roots.length)return null;
- const key=digest([snap.companies,roots.map(({audit,external,...r})=>[r,external?.reconciliation,external?.reported,audit?.management]),snap.extra]);
+ const inputs=[snap.companies,roots.map(({audit,external,...r})=>[r,external?.reconciliation,external?.reported,audit?.management]),snap.extra];
+ // Only invalidate a saved queue when the reviewed input actually applies.
+ const note=roots.some(r=>r.plan==='cost'&&r.ticker===equityNote.ticker&&r.accn===equityNote.accn)&&
+  snap.companies.some(c=>applicableNote(c,now))?equityNote:null;
+ if(note)inputs.push(note);
+ const key=digest(inputs);
  const state=previous?.key===key?structuredClone(previous):{key,queue:[],runs:[],blocked:[]};
  if(previous?.key!==key){
   for(const r of roots){
@@ -137,7 +194,7 @@ export function advance(snap,previous,now){
   state.queue=rest.map(x=>({...x,wait:x.wait+1}));
   const c=snap.companies.find(x=>x.ticker===job.ticker);
   const r=roots.find(x=>x.ticker===job.ticker);
-  const {child,...out}=['monthly','reconcile'].includes(job.kind)?investigate(job,snap,c,r):compute(job,c,r,snap.extra[job.ticker]);
+  const {child,...out}=['monthly','reconcile'].includes(job.kind)?investigate(job,snap,c,r):compute(job,c,r,snap.extra[job.ticker],applicableNote(c,now));
   state.last=new Date(now).toISOString();
   state.runs.push({...job,...out,at:state.last,rank:state.runs.length+1});
   if(child&&job.depth<2)state.queue.push({...job,...child,question:out.next,parent:job.id,id:job.ticker+'-2',wait:0,depth:2});

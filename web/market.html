@@ -173,6 +173,12 @@ function render(){
    line(panel,'p',step.finding);
    const notes=line(panel,'details','');
    line(notes,'summary','Review evidence · '+step.at);
+   if(selected==='BHP'&&step.bridge?.accn==='0001193125-25-185641'&&step.bridge.accn===c.accn){
+    const filing=line(notes,'a','BHP FY2025 Form 20-F · Note 29 ↗');
+    filing.href='https://www.sec.gov/Archives/edgar/data/811809/000119312525185641/d941636d20f.htm';
+    filing.target='_blank';filing.rel='noopener noreferrer';
+    line(notes,'small','Manually transcribed amounts in USD millions. Samarco is included in the equity-accounted total. This check does not increase independent support.');
+   }
    for(const e of step.evidence)line(notes,'p',e.tag+' · '+(e.periods||[]).map((p,i)=>p+' = '+(e.values?.[i]??'missing')).join(' / '));
    if(!step.child&&step.state!=='FOLLOW_UP')line(panel,'small','Open question · '+step.next);
   }
