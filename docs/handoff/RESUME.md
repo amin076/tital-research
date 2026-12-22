@@ -1,3 +1,6 @@
+# Round 4 FAILED — now exposed
+Freeze 1cebba1126a9fd69715986f54ea49e936d3e2f4f, implementation 450b14962ae84bb786debe8e5048b624b463231c. Read evaluation/scientific-results/round4/decision.json. 69/77 gates passed, 8 failed. Do not rerun as independent. 72/72 cases executed. Qualification 29.55% to 71.97%, long 15.28% to 61.11%, opposing 18.18% to 63.64%, support 58.80% to 83.33%. Behavior 18/36 passed. Exact versions, source identity and unresolved lineage need diagnostic review. Keep thresholds. Future acceptance requires separate fresh author. No deployment.
+
 # Round 4 frozen before paired evaluation
 Candidate 450b14962ae84bb786debe8e5048b624b463231c. 375/375 GitHub tests in job 157507875424. Freeze at evaluation/scientific-results/round4. Only identity hashing of the sealed data at freeze, using prior author's commitment. One paired run only. Check for existing results before taking any action. The local Node 24.24 diagnostic build of Zod 4.4.3 reproduced the original baseline development per-question support and qualification scores.
 
