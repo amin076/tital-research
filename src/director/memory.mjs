@@ -419,8 +419,12 @@ export function reviewMemory(company,input,now=Date.now()) {
 
 export function applySourceNotice(company,input,now=Date.now()) {
   return transact(company,draft=>{
+    const before=lineageSignatures(draft);
     const notice=sourceNotice(draft,input,now);
-    const affected=stateOf(draft).nodes.filter(node=>versionOf(node).sourceRefs.some(ref=>ref.sourceId===notice.sourceId&&ref.version===notice.version)).map(x=>x.id);
+    const after=lineageSignatures(draft);
+    const affected=stateOf(draft).nodes.filter(node=>
+      versionOf(node).sourceRefs.some(ref=>ref.sourceId===notice.sourceId&&ref.version===notice.version)||
+      (before.has(node.id)&&before.get(node.id)!==after.get(node.id))).map(x=>x.id);
     return {notice,invalidatedNodeIds:invalidate(draft,affected,'SOURCE_NOTICE:'+notice.eventId,now)};
   },now);
 }

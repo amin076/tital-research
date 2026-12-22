@@ -218,6 +218,9 @@ function lineageComponents(value,{reviewedOnly=false}={}) {
   }
   for(const review of effectiveReviews(value).values()){
     if(review.relation!=='SHARED_ORIGIN'||!review.sourceRefs.every(ref=>sourceById(value,ref.sourceId).latestVersion===ref.version))continue;
+    // Inactive intermediaries can still warn of dependence, but cannot certify
+    // a current reviewed provenance path. Preserve the historical review.
+    if(reviewedOnly&&!review.sourceRefs.every(ref=>sourceVersionStatus({provenance:value},ref).active))continue;
     for(const ref of review.sourceRefs.slice(1))join(review.sourceRefs[0].sourceId,ref.sourceId);
   }
   return new Map(value.sources.map(source=>[source.id,find(source.id)]));

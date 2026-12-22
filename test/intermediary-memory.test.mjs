@@ -1,0 +1,24 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
+import {observeRunSources,recordMemory,reviewMemory,applyLineageReview,applySourceNotice,memoryEligibility,recallMemory} from '../src/director/memory.mjs';
+for(const kind of ['CORRECTION','RETRACTION']) test(`intermediary ${kind} queues dependent knowledge for review`,()=>{
+ const c={knowledge:[],hypotheses:[],lessons:[]};
+ const snapshots=['a','b','bridge'].map(id=>({id,url:`https://${id}.example/report`,content:`Original acquisition record ${id}.`,publishDate:'2026-01-01',sha256:createHash('sha256').update(`Original acquisition record ${id}.`).digest('hex')}));
+ const [a,b,bridge]=observeRunSources(c,{id:'run1',research:{snapshots}},1000).sources;
+ for(const refs of [[a,bridge],[bridge,b]]) applyLineageReview(c,{sourceIds:refs.map(r=>r.sourceId),expectedVersions:refs,relation:'SHARED_ORIGIN',originId:'one-study',actor:'Amin',reason:'Checked original records'},1100);
+ const claim=recordMemory(c,{kind:'claim',text:'The acquisition accounts share one origin.',verdict:'SUPPORTED',sourceRefs:[a,b]},1200);
+ const approve=r=>reviewMemory(c,{nodeId:r.nodeId,expectedVersion:r.version,decision:'APPROVE',reviewScope:'SOURCE_PROVENANCE',actor:'Amin',reason:'Checked attribution'},1300);
+ approve(claim);
+ const lesson=recordMemory(c,{kind:'lesson',text:'Treat the acquisition accounts as one origin.',dependsOn:[claim.nodeId]},1400);approve(lesson);
+ const history=structuredClone(c.scientificMemory.nodes.find(n=>n.id===claim.nodeId).versions[0]);
+ const result=applySourceNotice(c,{sourceId:bridge.sourceId,version:bridge.version,kind,actor:'Amin',reason:'Intermediary is invalid'},1500);
+ assert.deepEqual(new Set(result.invalidatedNodeIds),new Set([claim.nodeId,lesson.nodeId]));
+ const restored=JSON.parse(JSON.stringify(c));
+ for(const r of [claim,lesson]) assert.equal(memoryEligibility(restored,r.nodeId).eligible,false);
+ assert.equal(recallMemory(restored,'acquisition').claims.length,0);
+ assert.deepEqual(restored.scientificMemory.nodes.find(n=>n.id===claim.nodeId).versions[0],history);
+ const before=JSON.stringify(restored);
+ applySourceNotice(restored,{sourceId:bridge.sourceId,version:bridge.version,kind,actor:'Amin',reason:'Intermediary is invalid'},1600);
+ assert.equal(JSON.stringify(restored),before);
+});
