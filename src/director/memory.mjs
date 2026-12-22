@@ -405,7 +405,7 @@ export function reviewMemory(company,input,now=Date.now()) {
     const priorApproval=node.reviews.findLast(review=>review.version===input.expectedVersion&&review.decision==='APPROVE');
     const previousScope=scopeDetails(draft,node,input.expectedVersion).effectiveReviewScope;
     node.reviews.push({eventId,...data,at:at(now),...(input.decision==='APPROVE'?{lineageBasis:sourceLineageBasis(draft,versionOf(node).sourceRefs)}:{})});
-    memory.events.push({type:'REVIEWED',nodeId:node.id,version:node.currentVersion,eventId,decision:input.decision,at:at(now)});bind(draft,node);
+    memory.events.push({type:'REVIEWED',nodeId:node.id,version:input.expectedVersion,eventId,decision:input.decision,at:at(now)});bind(draft,node);
     const historical=input.expectedVersion!==node.currentVersion;
     if(input.decision==='REJECT'){
       if(historical)invalidate(draft,[node.id],'HISTORICAL_OBSERVATION_REJECTED:'+eventId,now);
