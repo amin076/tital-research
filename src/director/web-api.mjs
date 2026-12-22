@@ -7,7 +7,8 @@ import {pathToFileURL} from 'node:url'
 import {z} from 'zod'
 import {StreamableHTTPServerTransport} from '@modelcontextprotocol/sdk/server/streamableHttp.js'
 import {McpServer} from '@modelcontextprotocol/sdk/server/mcp.js'
-import {request,cycle,summary,hydrate} from './session.mjs'
+import {request,cycle,summary,hydrate,continuation,continueTopic} from './session.mjs'
+import {scientificActions,mutatingScientificTools} from './research-controls.mjs'
 import {webAdapter,backtest,withNano} from './modes.mjs'
 import {withStore} from './store.mjs'
 import {recall,propose} from './topics.mjs'
@@ -18,6 +19,7 @@ const review=z.strictObject({runId,claimId:z.string().regex(/^CL-[a-f0-9-]{36}$/
 const project='tital-research-234612f6c9'
 const keys=createRemoteJWKSet(new URL('https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com'))
 const emailKey=email=>createHash('sha256').update(email.trim().toLowerCase()).digest('hex')
+const reviewerActor=user=>'operator:'+createHash('sha256').update(user.uid).digest('hex').slice(0,32)
 const adminKey='b21a760a43ec69e83027b47e8c7883697e001a0a4a2073e803e56a61f824e369'
 export async function firebaseIdentity(token,keySet=keys){
  const {payload:c}=await jwtVerify(token,keySet,{
@@ -74,6 +76,14 @@ export function api({path,adapter,authenticate=firebaseIdentity,grants}){
   }
   finally{busy=false;progress=null}
  }
+ async function continueManaged(input){
+  if(busy)throw Error('Busy')
+  busy=true;progress={stage:'resume'}
+  try{
+   const instance=typeof adapter==='function'?adapter(input.profile??'free'):adapter
+   return await continueTopic(path,input,instance,p=>{progress=p})
+  }finally{busy=false;progress=null}
+ }
  // A storage outage cannot be recorded in the affected store. Keep a bounded
  // instance-local feed and emit the same sanitized events to Cloud Logging.
  const recent=[]
@@ -85,6 +95,8 @@ export function api({path,adapter,authenticate=firebaseIdentity,grants}){
    return report
  }
  const actions={
+  ...scientificActions(path),
+  research_continue:[continuation,continueManaged,'Resume an enabled topic manager from its saved queue, with up to 20 bounded cycles and unchanged conditions.'],
   research_diagnostics:[z.strictObject({runId:runId.optional()}),async i=>{
    if(!i.runId)return {recent,scope:'current instance'}
    return withStore(path,async s=>{
@@ -121,9 +133,10 @@ export function api({path,adapter,authenticate=firebaseIdentity,grants}){
    return {saved:true,gapId:g.id}
   },input.runId)
  }
- async function approve(i){
+ async function approve(i,identity){
+  if(!identity?.actor)throw Error('Authenticated operator required');
   return withStore(path,async(s,save)=>{
-   humanReview(s,i.runId,i.claimId,i.decision,'operator',i.reason)
+   humanReview(s,i.runId,i.claimId,i.decision,identity.actor,i.reason)
    await save(s);return {saved:true}
   },i.runId)
  }
@@ -171,8 +184,8 @@ export function api({path,adapter,authenticate=firebaseIdentity,grants}){
   if(req.url==='/mcp'){
    const server=new McpServer({name:'tital-research',version:'1.1.0'})
    for(const [name,[schema,fn,description]] of Object.entries(actions)){
-    server.registerTool(name,{description,inputSchema:schema,annotations:{readOnlyHint:name!=='research_search'}},async input=>{
-     try{return {content:[{type:'text',text:JSON.stringify(await fn(input))}]}}
+    server.registerTool(name,{description,inputSchema:schema,annotations:{readOnlyHint:name!=='research_search'&&!mutatingScientificTools.has(name)}},async input=>{
+     try{return {content:[{type:'text',text:JSON.stringify(await fn(input,{actor:reviewerActor(user)}))}]}}
      catch(e){return {isError:true,content:[{type:'text',text:JSON.stringify(incident('mcp/'+name,e))}]}}
     })
    }
@@ -180,7 +193,7 @@ export function api({path,adapter,authenticate=firebaseIdentity,grants}){
    res.once('close',()=>server.close().catch(()=>{}))
    await server.connect(tr);return await tr.handleRequest(req,res,data)
   }
-  const a=new Map([['/api/backtest',[z.strictObject({historyCsv:z.string().min(1).max(11000)}),i=>backtest(i.historyCsv)]],['/api/diagnostics',actions.research_diagnostics],['/api/research',actions.research_search],['/api/status',actions.research_status],['/api/run',actions.research_run],['/api/review',[review,approve]],['/api/hypothesis',[hypothesis,addHypothesis]]]).get(req.url)
+  const a=new Map([...Object.entries(actions).filter(([name])=>name!=='research_search').map(([name,value])=>['/api/'+name.replace(/^research_/,''),value]),['/api/backtest',[z.strictObject({historyCsv:z.string().min(1).max(11000)}),i=>backtest(i.historyCsv)]],['/api/diagnostics',actions.research_diagnostics],['/api/research',actions.research_search],['/api/status',actions.research_status],['/api/run',actions.research_run],['/api/review',[review,approve]],['/api/hypothesis',[hypothesis,addHypothesis]]]).get(req.url)
   if(!a)return send(404,{error:'PATH'})
   const parsed=a[0].safeParse(data)
   if(!parsed.success)return send(400,{error:'INPUT'})
@@ -196,7 +209,7 @@ export function api({path,adapter,authenticate=firebaseIdentity,grants}){
    const {id,question,status,findings,pattern,comparison,sources}=await a[1](parsed.data)
    return send(200,{id,question,status,findings,pattern,comparison,sources})
   }
-  send(200,await a[1](parsed.data))
+  send(200,await a[1](parsed.data,{actor:reviewerActor(user)}))
  }catch(e){
   if(!user.admin)return send(503,{error:'REQUEST_FAILED'})
   if(e.code==='QUESTION_QUALITY'||e.code==='HISTORY_INVALID')return send(400,{error:e.code})

@@ -1,0 +1,179 @@
+{
+  "passed": 349,
+  "failed": 0,
+  "skipped": 4,
+  "total": 353,
+  "command": "node --test --test-reporter=spec test/*.test.mjs",
+  "node": "v24.24.0",
+  "exitCode": 0,
+  "sourceSHA256": "ac87716b754ffd971b2e4c0ab2edbd7a0f63e01c23cadc3bafff91f0b8949b38",
+  "stdoutSHA256": "221486211f0ce2bcc7f9188e941bbb5a1106db076e78ab2f427e69386bf88db2",
+  "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "testBundleSHA256": "adc8f1f46a051999b861c62e55a7394be1e1689c6ab0106c2efa9455f6669fe1",
+  "testFiles": [
+    {
+      "path": "test/audit-cloud.test.mjs",
+      "sha256": "c4e214d363960b80adc5b710ef17eea307e6254ca704f93468916cdc8d0630d7"
+    },
+    {
+      "path": "test/audit.test.mjs",
+      "sha256": "4393197f557e8fee2e7ee635ec02c44d2a3d5278c1337c88aafc853953f155e7"
+    },
+    {
+      "path": "test/backup.test.mjs",
+      "sha256": "55c6249a91de5dadb483b9f1779056982fcf1a9aeb43bf964eaa5a5a661cb0b6"
+    },
+    {
+      "path": "test/behavior-runner.test.mjs",
+      "sha256": "f74d50d69f6c87223b26878c86376685012e165688ba29cdd4cd80c74fcd96d7"
+    },
+    {
+      "path": "test/cloud.test.mjs",
+      "sha256": "9c5731804f9069d5e2e97b061b4bb8d39e4501017fadc5bbbd47f365fc2accc0"
+    },
+    {
+      "path": "test/continuous.test.mjs",
+      "sha256": "652a5df1cba555c601c950cb390be3c4e7c9402c115ec9fb218508ede9cb3385"
+    },
+    {
+      "path": "test/core.test.mjs",
+      "sha256": "9160f36c301feac298e365b6548516a3c01d7fd6fe1e1ba06b73ed7dffff2fdb"
+    },
+    {
+      "path": "test/coverage.test.mjs",
+      "sha256": "3a849d4b9eb1b1c91badfe75daa5115a1b5178510c489790aea92186b5acc6b3"
+    },
+    {
+      "path": "test/crosscheck.test.mjs",
+      "sha256": "b3cd5502e0d64027bbc015a41edb86e1ecc7f2897f38e219e7795229ac87c712"
+    },
+    {
+      "path": "test/dashboard.test.mjs",
+      "sha256": "a4ec912980fd5e3ba9d77b17cd5e39dbb31a0d28b60cfaf32d3cf78f7658dcac"
+    },
+    {
+      "path": "test/delivery.test.mjs",
+      "sha256": "3a121e93faf936c977f444b1873872b88ed88bc0277a770be1c8ac4486e92d2f"
+    },
+    {
+      "path": "test/diagnostics.test.mjs",
+      "sha256": "c61af80b67a56da2e2ba04c47da539dbd1eed268a4671de7e795bf0a07297723"
+    },
+    {
+      "path": "test/director-api.test.mjs",
+      "sha256": "741549c13950742dd7d4729c3c5afeaeaadf5fee3a6faaaa797bfc235be2082a"
+    },
+    {
+      "path": "test/director.test.mjs",
+      "sha256": "a8e23d9619e8bbd14cabe99cbdbeeb8cc39e3e492b85d8d1f294b2d80e7a25f6"
+    },
+    {
+      "path": "test/document-identity.test.mjs",
+      "sha256": "22ee2ae51887b40c397872f560188c76bca9cf820539f3067b014386535c1c32"
+    },
+    {
+      "path": "test/evaluation.test.mjs",
+      "sha256": "1dfaa9faa061490c490b5096b78d9b1feef0942a757bbc6273293885c59ced06"
+    },
+    {
+      "path": "test/evidence-novelty.test.mjs",
+      "sha256": "27f1a99fa5e397f78cd23caac76c379268f7e967be554ae1dd1834898cc65bda"
+    },
+    {
+      "path": "test/evidence.test.mjs",
+      "sha256": "4c848743fe7ec58ce5f05d43ef4c3d043530ec031af1e26628f3ead8c193ccb4"
+    },
+    {
+      "path": "test/feeds.test.mjs",
+      "sha256": "62e7b327c352c92395683fdd007f85257720a18662e67642e44ef64a6c36c33e"
+    },
+    {
+      "path": "test/firestore.test.mjs",
+      "sha256": "c66bfd44b0d482bcdb5f1105b9f97ee98d3f32e39546163e06bc1b3dd5129724"
+    },
+    {
+      "path": "test/general-cloud.test.mjs",
+      "sha256": "497699b8d97f9bb0d65f65771f65676148b62c7e3ac0fbcc42e7f908948aa562"
+    },
+    {
+      "path": "test/general-director.test.mjs",
+      "sha256": "27d1aa43be033288d06a4e0d06c94a070d269ea32cec1b718619674f53cb0e6c"
+    },
+    {
+      "path": "test/guidance.test.mjs",
+      "sha256": "dd0eaa04b93ae5823bec90c727163b57c351fb6ae7addec80680e4b87892eb11"
+    },
+    {
+      "path": "test/local-claim-retention.test.mjs",
+      "sha256": "51e57d95ae9ce732d3e7f235f58588e7340085197b6e0d5eb2a7dc22fe1f0096"
+    },
+    {
+      "path": "test/market.test.mjs",
+      "sha256": "740c00db02c3ddef9fc3f250e1aeb59ea6107ca64b9457846bb0844e13f4926d"
+    },
+    {
+      "path": "test/mcp-general.test.mjs",
+      "sha256": "337b972d08bfc587cb013dc560313e7dd065c0dea838807e92d8196b51c23bf0"
+    },
+    {
+      "path": "test/memory.test.mjs",
+      "sha256": "e75d5f02ca372dde11680df6128339105d124a642d20dacb90f2a247056a8269"
+    },
+    {
+      "path": "test/packaging.test.mjs",
+      "sha256": "6a9b4d793e011ace368e81ffc2143ace6578fbc9bdc1ad533c1fd68c465830f2"
+    },
+    {
+      "path": "test/pause-authority.test.mjs",
+      "sha256": "3c23775ba9ed1efd6dcbb9310d04f0854d35722ee83ffc7711d9b9a8ec559d1c"
+    },
+    {
+      "path": "test/priority.test.mjs",
+      "sha256": "f027ead9ac886f12060d0c710fc740109d97b2ec8917c6ac42cecb2b166b6f9a"
+    },
+    {
+      "path": "test/profiles.test.mjs",
+      "sha256": "6537e33159b539b9af0b33bbcd86a25e868bf00f2c9510ece1904ffce62e9b54"
+    },
+    {
+      "path": "test/protocol.test.mjs",
+      "sha256": "6e5c2b6a8d48e755c1257d455b6410bc20041ea37a3cc77be46f7e03baedbaf1"
+    },
+    {
+      "path": "test/provenance.test.mjs",
+      "sha256": "8e546a81a22e14a3e9b615e3c5c4e67b8f553d33c98ccc2c336ca6bab662238f"
+    },
+    {
+      "path": "test/retrieval.test.mjs",
+      "sha256": "1115ab3ab274d95ab9799e49d00391cd66e58879bc3a4bac62b3b2546c9ea515"
+    },
+    {
+      "path": "test/scientific-api.test.mjs",
+      "sha256": "ad2a04ed55a38b293b9b835770020de88b9dd11734a17f66326508de9ed9ed4a"
+    },
+    {
+      "path": "test/scientific-comparison.test.mjs",
+      "sha256": "88b3dd3c89dcee888cfa07ee106ed75c7b13cbd21fccb57bdfabdfb8c229dcb1"
+    },
+    {
+      "path": "test/scientific-engine.test.mjs",
+      "sha256": "d2e73498a01cbe0e986efa45f5511fb7ddc2788b103ee089e4f1bcdb4162af21"
+    },
+    {
+      "path": "test/scientific-settings.test.mjs",
+      "sha256": "236708133bdc4083e31ea6f7c4999bfce5b38c16db9145cfe869d40bd27c6274"
+    },
+    {
+      "path": "test/search.test.mjs",
+      "sha256": "f91de1469f648f036f042904224c5446723d97379124aa5dd474b6ff5afadfc6"
+    },
+    {
+      "path": "test/supervisor.test.mjs",
+      "sha256": "4e1db81e8260fff10ca8bef54b9a8c0d1f567048f8fd09873f56a5eb3ab89813"
+    },
+    {
+      "path": "test/web-api.test.mjs",
+      "sha256": "23553b6d0d252b93d72e60c50e93edccc0928c40901c142ec6060a3ceb7f3744"
+    }
+  ]
+}

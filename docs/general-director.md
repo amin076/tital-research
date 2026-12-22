@@ -107,8 +107,13 @@ mocked. No cloud credentials or paid calls are needed.
 ## MCP and release
 
 Run `node src/director/mcp.mjs DB` over stdio with one trusted database path.
-The default tools are research_status, research_questions, research_recall and
-research_run. Enabling TITAL_MCP_EDIT=1 permits research_topic and
+The default tools are research_status, research_questions, research_recall,
+research_run, research_memory and research_next_observation. Run reports preserve
+historical approvals and separately expose current memory validity. The two
+scientific inspection tools are read-only; scoped approval and lineage mutations
+use authenticated HTTP MCP/REST or the explicit-operator CLI. See the
+[scientific-engine guide](scientific-engine.md) for version and scope semantics.
+Enabling TITAL_MCP_EDIT=1 permits research_topic and
 research_hypothesis. TITAL_MCP_EXECUTE=1 permits research_tick and can spend
 money on a live store. Leave both off for untrusted clients. Human approval
 and budget changes remain outside the model's tool list.

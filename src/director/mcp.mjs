@@ -7,6 +7,9 @@ import {status,tick} from './engine.mjs';
 import {addTopic,propose,topic,recall} from './topics.mjs';
 import {generalAdapter} from './general.mjs';
 import {scienceFixture} from './science-fixture.mjs';
+import {validateState} from './model.mjs';
+import {summary} from './session.mjs';
+import {scientificActions} from './research-controls.mjs';
 
 export function directorServer(path,{edit=false,execute=false}={}){
   if(!path)throw Error('A single configured research database is required');
@@ -17,6 +20,7 @@ export function directorServer(path,{edit=false,execute=false}={}){
       try{
         const value=await withStore(path,async(s,save)=>{
           if(s?.domain!=='GENERAL')throw Error('Wrong store');
+          validateState(s);
           const result=await fn(s,input,save);
           if(!readOnlyHint&&name!=='research_tick')await save(s);
           return result;
@@ -31,9 +35,20 @@ export function directorServer(path,{edit=false,execute=false}={}){
   tool('research_run','Read one run and citations without raw snapshots',{runId:z.string().regex(/^RUN-[a-f0-9-]+$/)},(s,i)=>{
     const r=s.runs.find(x=>x.id===i.runId);
     if(!r)throw Error('Unknown run');
-    const {id,status,comparison,findings,pattern,tokens,calls}=r;
+    const company=s.companies.find(c=>c.id===r.companyId);
+    const {id,status,comparison,findings,pattern,tokens,calls}=summary(r,company);
     return {id,status,comparison,findings,pattern,tokens,calls};
   });
+  // Reuse the validated read actions without a nested store lock. Scientific
+  // writes remain on the authenticated HTTP transport or explicit CLI path.
+  const scientific=scientificActions(path);
+  for(const name of ['research_memory','research_next_observation']){
+    const [inputSchema,action,description]=scientific[name];
+    server.registerTool(name,{description,inputSchema,annotations:{readOnlyHint:true}},async input=>{
+      try{return {content:[{type:'text',text:JSON.stringify(await action(input))}]};}
+      catch{return {isError:true,content:[{type:'text',text:'Request failed. Check store, permissions, input and task state.'}]};}
+    });
+  }
   if(edit){
     tool('research_topic','Add a topic to the scheduler',{name:text.max(160),question:text,conditions:text},(s,i)=>addTopic(s,i),false);
     tool('research_hypothesis','Queue a test of an externally proposed hypothesis',{topicId,statement:text,prediction:text,falsifier:text,question:text},(s,i)=>propose(s,i.topicId,{...i,author:'MCP client'}),false);

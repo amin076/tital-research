@@ -1,5 +1,5 @@
 import {qualityGate,newEvidence} from './modes.mjs'
-import {validated} from './contracts.mjs';
+import {validated,validatedLocal} from './contracts.mjs';
 import {observe,diagnose,notify,classify,finding} from './diagnostics.mjs';
 import {recall,investigate,checkRatio} from './topics.mjs';
 import {metered} from './general.mjs';
@@ -8,6 +8,10 @@ import * as core from '../core.mjs';
 import {isIP} from 'node:net';
 import {DAY,id,iso,norm,textField,event,validateState,selectTask,priority,chooseStrategy,addGap} from './model.mjs';
 import {passages} from './retrieval.mjs';
+import {observeRunSources,rememberRun,reviewMemory,memoryStatus} from './memory.mjs';
+import {sourceIndependence} from './provenance.mjs';
+import {prepareAutonomy,synchronizeCorrections,recordOutcome,supervisorStatus} from './supervisor.mjs';
+import {protocolStatus} from './protocol.mjs';
 export {passages} from './retrieval.mjs';
 const POLICY_ACTOR='director-policy-v1 (automated; not human)';
 const supported='SUPPORTED';
@@ -52,6 +56,7 @@ function summarize(s) {
     const citations=[...new Set([...c.evidenceIds,...v.supportIds,...v.oppositionIds])].map(k=>{
       const e=ev.find(x=>x.id===k), d=s.snapshots.find(x=>x.id===e.snapshotId);
       return {evidenceId:k,url:d.url,sha256:d.sha256,publishDate:d.publishDate,excerpt:e.excerpt,
+        ...(d.sourceRef?{sourceRef:d.sourceRef}:{}),
         role:v.oppositionIds.includes(k)?'OPPOSITION':v.supportIds.includes(k)?'SUPPORT':'PROPOSED'};
     });
     return {claimId:c.id,text:c.text,confidence:c.confidence,uncertainty:c.uncertainty,verdict:v.verdict,reason:v.reason,
@@ -70,6 +75,7 @@ function hostStats(company,host){
   return company.sources[host];
 }
 function refresh(entry) {
+    if(entry.memoryReviewRequired){entry.status='NEEDS_REVIEW';return;}
     const active=entry.observations.filter(x=>x.humanStatus!=='REJECTED');
     if(!active.length){entry.status='REJECTED';return;}
     const seen=new Set(active.map(x=>x.verdict));
@@ -138,7 +144,7 @@ function reflectionInput(company,gap,run,limit) {
   return {company:{name:company.name,ticker:company.ticker,market:company.market},question:gap.question,asOf:run.research.asOf,maxItems:limit,
     findings:run.findings.map(f=>({claimId:f.claimId,text:f.text,verdict:f.verdict,reason:f.reason,uncertainty:f.uncertainty,citations:f.citations.map(c=>({url:c.url,excerpt:c.excerpt.slice(0,1000),role:c.role,publishDate:c.publishDate}))})),
     existingGaps:company.gaps.slice(-40).map(g=>({question:g.question,status:g.status})),existingHypotheses:company.hypotheses.slice(-20).map(h=>({statement:h.statement,status:h.status})),
-    priorKnowledge:company.knowledge.filter(k=>k.status!=='REJECTED').slice(-20).map(k=>({text:k.text,status:k.status}))};
+    priorKnowledge:company.knowledge.filter(k=>!k.memoryReviewRequired&&k.status!=='REJECTED').slice(-20).map(k=>({text:k.text,status:k.status}))};
 }
 async function execute(s,company,gap,run,adapter,save,clock) {
   run.diagnosticVersion=1;
@@ -155,7 +161,10 @@ async function execute(s,company,gap,run,adapter,save,clock) {
   const call=async(method,...args)=>{
     run.activeStage=method;
     if(adapter.profile&&method==='extract'){
-      const hash=core.hash(args[1].content.replace(/\s+/gu,' ').trim().toLowerCase())
+      // This identity is transient within one run. Scientific units, symbols
+      // and identifiers are case-sensitive; stored exact snapshot hashes keep
+      // their separate provenance/novelty meaning and are never a skip list.
+      const hash='EXACT_NFC_WS_V1:'+core.hash(args[1].content.normalize('NFC').replace(/\s+/gu,' ').trim())
       if(digests.has(hash)){duplicate();return []}
       digests.add(hash)
     }
@@ -167,7 +176,7 @@ async function execute(s,company,gap,run,adapter,save,clock) {
       const payload=method==='extract'?[args[0],{...args[1],content:passages(args[1].content,gap.question)}]:args;
       const local=await adapter.localStep?.(method,payload,context)
       if(method==='pattern'&&adapter.nano)run.deviceCalls=1
-      if(local!==undefined)return validated(method,local)
+      if(local!==undefined)return adapter.local?validatedLocal(method,local):validated(method,local)
       return metered(s,run,usage,adapter,save,method,payload,context,BudgetError);
     }
     // Reserve the call durably before invoking any provider. Failed calls count.
@@ -178,8 +187,14 @@ async function execute(s,company,gap,run,adapter,save,clock) {
   const governed=Object.fromEntries(['search','fetch','extract','claims'].map(k=>[k,(...args)=>call(k,...args)]));
   governed.verify=async(claim,ev)=>{
     const evidence=enrich(ev);
-    if(adapter.local||(adapter.profile&&new Set(evidence.map(e=>sourceHost(e.sourceUrl))).size<2)){
+    const lineage=general?sourceIndependence(company,evidence):null;
+    if(adapter.local||(adapter.profile&&new Set(evidence.map(e=>sourceHost(e.sourceUrl))).size<2&&!lineage?.sufficientIndependentEvidence)){
       return {verdict:'INSUFFICIENT',supportIds:[],oppositionIds:[],reason:adapter.nano?'Unverified device analysis. Check the source manually.':adapter.local?'Extractive mode requires human verification.':'No independent second host. Seek another source before review.'}
+    }
+    if(general){
+      (run.lineageChecks??=[]).push({claim:claim.text,...lineage});
+      if(lineage.status==='DEPENDENT'||lineage.status==='NEEDS_REVIEW'||s.scientificControls?.requireReviewedLineage&&!lineage.sufficientIndependentEvidence)
+        return {verdict:'INSUFFICIENT',supportIds:[],oppositionIds:[],reason:'Source lineage unresolved: '+lineage.reason};
     }
     const v=await call('verify',claim,evidence);
     if(!general)return v;
@@ -190,7 +205,7 @@ async function execute(s,company,gap,run,adapter,save,clock) {
     const relevant=Array.isArray(audit.relevantIds)&&cited.every(k=>audit.relevantIds.includes(k));
     const sources=evidence.filter(e=>cited.includes(e.id));
     const diverse=coverage([{claimId:claim.id,verdict:'SUPPORTED',citations:sources.map(e=>({role:'SUPPORT',url:e.sourceUrl,sha256:e.sourceHash,excerpt:e.excerpt}))}]).status==='PROVISIONAL';
-    const pass=!(run.comparison?.state==='NEEDS_REVIEW'&&claim.id)&&relevant&&audit.consistent===true&&audit.independent===true&&diverse;
+    const pass=!(run.comparison?.state==='NEEDS_REVIEW'&&claim.id)&&relevant&&audit.consistent===true&&audit.independent===true&&(lineage?.sufficientIndependentEvidence||diverse);
     (run.audits??=[]).push({claim:claim.text,verdict:v,audit,pass});
     if(!pass)return {verdict:'INSUFFICIENT',supportIds:[],oppositionIds:[],reason:'Citation, consistency or independence check unresolved: '+textField(audit.reason,'reason')};
     return v;
@@ -228,6 +243,17 @@ async function execute(s,company,gap,run,adapter,save,clock) {
   for(const row of research.sources.filter(eligibleSource))if(picked.size<s.policy.maxSources)picked.add(row.id);
   autoGate(research,'sources',r=>picked.has(r.id),'Eligible HTTPS discovery record; bounded source selection, not endorsement');await save(s);
   await core.extract(research,governed,{
+    onSnapshot:general?async snapshot=>{
+      // A source correction must survive even when no excerpt is extracted.
+      // Persist the validated snapshot and invalidate memory before reuse.
+      const change=observeRunSources(company,{id:run.id,research:{snapshots:[snapshot]}},clock());
+      const ref=change.sources[0];snapshot.sourceRef={sourceId:ref.sourceId,version:ref.version};
+      (run.fetchedSnapshots??=[]).push(snapshot);
+      (run.sourceRevisions??=[]).push(change);
+      context.memory=recall(company,gap.question);
+      synchronizeCorrections(s,company,clock());
+      await save(s);
+    }:undefined,
     onProposalError:general?(e,source)=>observe(run,'extract',e,source.id):undefined,
     onSourceError:(e,source)=>{
       if(e instanceof BudgetError||e instanceof PersistenceError)return false;
@@ -300,6 +326,7 @@ async function execute(s,company,gap,run,adapter,save,clock) {
   run.learning=learn(company,run);
   if(adapter.profile){
     company.observedExcerpts=progress.history
+    company.observedExcerptVersion=progress.historyVersion
     run.learning.freshEvidence=progress.accepted.length
     const latest=research.snapshots.map(d=>d.url)
     company.recentUrls=[...new Set([...latest,...company.recentUrls??[]])].slice(0,80)
@@ -311,6 +338,10 @@ async function execute(s,company,gap,run,adapter,save,clock) {
   }
   if(general&&run.reflection&&typeof reflectionPayload.lesson==='string'&&reflectionPayload.lesson.trim()){
     company.lessons.push({text:reflectionPayload.lesson.trim().slice(0,500),runId:run.id,status:'PENDING'});
+  }
+  if(general){
+    run.memoryUpdate=rememberRun(company,run,now);
+    synchronizeCorrections(s,company,now);
   }
   if(general&&run.pattern&&run.reflection&&run.comparison.primaryReview.verdict==='INSUFFICIENT'){
     const q=run.comparison.test;
@@ -331,6 +362,10 @@ async function execute(s,company,gap,run,adapter,save,clock) {
     if(adapter.neural&&run.reflectionError)run.learning.generatorError=run.reflectionError
   }
   run.coverage=coverage(run.findings);
+  if(general){
+    run.sourceLineage=sourceIndependence(company,run.findings.flatMap(f=>f.citations));
+    if(s.scientificControls?.requireReviewedLineage&&!run.sourceLineage.sufficientIndependentEvidence&&run.coverage.status==='PROVISIONAL')run.coverage.status='PARTIAL';
+  }
   if(general&&run.coverage.status==='PROVISIONAL'&&(run.comparison.state!=='TESTABLE'||
       !['SUPPORTED','CONTRADICTED'].includes(run.comparison.primaryReview.verdict)||
       !['SUPPORTED','CONTRADICTED'].includes(run.comparison.rivalReview?.verdict)||
@@ -343,6 +378,7 @@ async function execute(s,company,gap,run,adapter,save,clock) {
   delete gap.reviewTrigger;
   gap.failures=0;gap.dueAt=iso(now+(gap.status==='PROVISIONAL'?s.policy.refreshDays:s.policy.unresolvedDays)*DAY);
   run.status='AWAITING_HUMAN_REVIEW';run.finishedAt=iso(now);event(s,'TASK_RESEARCHED',{runId:run.id,gapId:gap.id,status:gap.status},now);
+  if(general)recordOutcome(s,company,run,now);
   await save(s);
 }
 export async function tick(s,adapter,checkpoint,{clock=Date.now,onlyGapId}={}) {
@@ -351,12 +387,14 @@ export async function tick(s,adapter,checkpoint,{clock=Date.now,onlyGapId}={}) {
   if(!adapter||adapter.mode!==s.mode)throw new Error('Explicit matching adapter mode required');
   if(typeof checkpoint!=='function')throw new Error('Durable checkpoint callback required');
   const save=async state=>{try{await checkpoint(state);}catch(e){throw new PersistenceError(e);}};
+  if(s.domain==='GENERAL')prepareAutonomy(s,clock());
   // After a crash, an in-flight provider request may already have been charged.
   // Archive the incomplete attempt, retain its reserved calls, retry only later.
   for(const run of s.runs.filter(r=>r.status==='RUNNING')){
     const company=s.companies.find(c=>c.id===run.companyId),gap=company?.gaps.find(g=>g.id===run.gapId);
     run.status='INTERRUPTED';run.finishedAt=iso(clock());if(gap){gap.failures++;gap.status='FAILED';gap.dueAt=iso(clock()+s.policy.retryMinutes*60000);}
     if(company)company.strategies[run.strategy].failures++;
+    if(company&&s.domain==='GENERAL')recordOutcome(s,company,run,clock());
     notify(diagnose(run));event(s,'TASK_INTERRUPTED',{runId:run.id},clock());await save(s);
   }
   const ran=[],excluded=new Set(onlyGapId?s.companies.flatMap(c=>c.gaps.filter(g=>g.id!==onlyGapId).map(g=>g.id)):[]);let reason='TICK_LIMIT';
@@ -383,6 +421,7 @@ export async function tick(s,adapter,checkpoint,{clock=Date.now,onlyGapId}={}) {
         run.status='NO_EVIDENCE';run.finishedAt=iso(clock());
         gap.dueAt=iso(clock()+s.policy.unresolvedDays*DAY);
         event(s,'NO_EVIDENCE',{runId:run.id,gapId:gap.id},clock());
+        recordOutcome(s,company,run,clock());
         await save(s);notify(diagnose(run));ran.push(run.id);continue;
       }
       // Do not persist raw provider errors, which can contain credentials or content.
@@ -390,7 +429,9 @@ export async function tick(s,adapter,checkpoint,{clock=Date.now,onlyGapId}={}) {
       run.status=error instanceof BudgetError?'BUDGET_DEFERRED':'FAILED';run.errorCode=error instanceof BudgetError?`BUDGET_${error.scope.toUpperCase()}`:'PIPELINE_ERROR';run.finishedAt=iso(clock());
       if(error instanceof BudgetError&&error.scope==='daily'){gap.dueAt=iso(nextDay(clock()));}
       else {gap.failures++;gap.status='FAILED';company.strategies[strategy].failures++;gap.dueAt=iso(clock()+(gap.failures>=s.policy.maxAttempts?s.policy.unresolvedDays*DAY:Math.min(DAY,s.policy.retryMinutes*60000*2**(gap.failures-1))));}
-      event(s,'TASK_DEFERRED',{runId:run.id,code:run.errorCode},clock());await save(s);
+      event(s,'TASK_DEFERRED',{runId:run.id,code:run.errorCode},clock());
+      if(s.domain==='GENERAL')recordOutcome(s,company,run,clock());
+      await save(s);
       if(error instanceof BudgetError&&error.scope==='daily'){notify(diagnose(run));ran.push(run.id);reason='DAILY_BUDGET';break;}
     }
     notify(diagnose(run));
@@ -403,9 +444,15 @@ export function humanReview(s,runId,claimId,decision,actor,reason,now=Date.now()
   const finding=run.findings.find(f=>f.claimId===claimId);if(!finding||finding.humanStatus!=='PENDING')throw new Error('Claim not awaiting review');
   actor=textField(actor,'human reviewer',100);reason=textField(reason,'review reason');
   if(actor.toLowerCase().includes('director-policy'))throw new Error('Human reviewer required');
+  const company=s.companies.find(c=>c.id===run.companyId);
+  if(s.domain==='GENERAL'&&finding.memoryNodeId){
+    // Validate the core approval rule before applying either review ledger.
+    if(decision==='APPROVE'&&finding.verdict!=='SUPPORTED')throw Error('Cannot approve non-supported claim; revise or collect more evidence');
+    if(decision==='APPROVE'&&s.scientificControls?.requireReviewedLineage&&!sourceIndependence(company,finding.citations).sufficientIndependentEvidence)throw Error('Reviewed source independence required');
+    reviewMemory(company,{nodeId:finding.memoryNodeId,expectedVersion:finding.memoryVersion,decision,actor,reason,eventId:'finding-review:'+runId+':'+claimId+':'+decision},now);
+  }
   core.review(run.research,claimId,decision,actor,reason);finding.humanStatus=decision==='APPROVE'?'APPROVED':'REJECTED';finding.humanReview={actor,reason,at:iso(now)};
   if(run.findings.every(f=>f.humanStatus!=='PENDING')){core.continueGate(run.research);core.report(run.research);run.status='REVIEWED';}
-  const company=s.companies.find(c=>c.id===run.companyId);
   if(s.domain==='GENERAL'){
     const stats=company.strategies[run.strategy];
     const k=decision==='APPROVE'?'approved':'rejected';
@@ -446,6 +493,7 @@ export function status(s,now=Date.now()){
   validateState(s);
   return {...(s.domain==="GENERAL"?{domain:s.domain,limits:s.limits,prices:s.prices??null,reviewTasks:s.reviewTasks??false,consumption:s.usage[day(now)]??{}}:{}),mode:s.mode,paused:s.paused,usageToday:s.usage[day(now)]?.calls??0,dailyCallLimit:s.policy.dailyCalls,runs:s.runs.length+(s.archivedRuns??0),archivedRuns:s.archivedRuns??0,storageLimit:s.policy.maxRuns,
     companies:s.companies.map(c=>({id:c.id,company:c.conditions?c.name:`${c.market}:${c.ticker}`,name:c.name,active:c.active,knowledge:c.knowledge.length,documents:c.documentHashes.length,
+      scientificMemory:memoryStatus(c),supervisor:supervisorStatus(c),protocols:protocolStatus(c),
       gaps:c.gaps.reduce((a,g)=>(a[g.status]=(a[g.status]??0)+1,a),{}),pendingTasks:c.gaps.filter(g=>g.admission==='PENDING').length,due:c.active?c.gaps.filter(g=>!['PENDING','REJECTED'].includes(g.admission)&&Date.parse(g.dueAt)<=now).length:0,hypotheses:c.hypotheses.map(h=>({id:h.id,statement:h.statement,status:h.status})),strategies:c.strategies})),
     pendingHumanClaims:(s.archivedPending??0)+s.runs.reduce((n,r)=>n+(r.status==='AWAITING_HUMAN_REVIEW'?(r.findings??[]).filter(f=>f.humanStatus==='PENDING').length:0),0)};
 }

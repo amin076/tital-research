@@ -6,7 +6,7 @@ import {join,dirname} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {spawnSync} from 'node:child_process';
 
-test('allowlisted runtime staging can import its retrieval dependencies in isolation', async t => {
+test('allowlisted runtime staging imports retrieval and scientific control dependencies in isolation', async t => {
   const target = await mkdtemp(join(tmpdir(),'tital-stage-import-'));
   t.after(() => rm(target,{recursive:true,force:true}));
   const script = await readFile('scripts/release.sh','utf8');
@@ -20,7 +20,7 @@ test('allowlisted runtime staging can import its retrieval dependencies in isola
   const dependencies = dirname(dirname(fileURLToPath(import.meta.resolve('zod/package.json'))));
   await symlink(dependencies,join(target,'node_modules'),'dir');
   const imported = spawnSync(process.execPath,['--input-type=module','-e',
-    "await import('./src/director/firestore.mjs'); await import('./src/director/modes.mjs');"],
+    "await import('./src/director/firestore.mjs'); await import('./src/director/modes.mjs'); await import('./src/director/web-api.mjs'); await import('./src/director/research-controls.mjs');"],
     {cwd:target,encoding:'utf8',timeout:15000,env:{PATH:process.env.PATH}});
   assert.equal(imported.status,0,imported.stderr);
 });

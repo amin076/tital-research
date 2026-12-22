@@ -1,5 +1,7 @@
 # Tital evidence-retention evaluation
 
+The [scientific-engine development checkpoint](../docs/scientific-engine-results-2026-12-22.md) records the later structural controls, two failed fresh acceptance attempts and current engineering receipts. The initial round described below remains preserved; its aggregate gate is not the acceptance outcome for the newer scientific engine.
+
 This benchmark executes Tital's **actual free/local profile** with synthetic source packets. The application still plans its two searches, chooses sources, trims documents, extracts quotes, proposes findings, performs its conservative local verification, saves checkpoints and creates a report. Only search and document-fetch I/O are replaced with fixed synthetic packets.
 
 The benchmark measures **retention of source text**, not scientific correctness. A quote can be faithfully copied from a false, dependent, superseded or irrelevant source. Exact source anchoring does not establish entailment, independent replication, causality, correct calculations or truth.

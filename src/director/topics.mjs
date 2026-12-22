@@ -1,4 +1,5 @@
 import {event,id,iso,norm,addGap,textField,STRATEGIES,validateState} from './model.mjs';
+import {recallMemory,reviewMemory,migrateMemory} from './memory.mjs';
 
 // Keep the original storage keys so the same scheduler, SQLite history and
 // reviewer can operate on a topic without a second queue or a database fork.
@@ -31,17 +32,20 @@ export function propose(s,topicId,input,now=Date.now()){
   h.gapId=g.id;c.hypotheses.push(h);event(s,'HYPOTHESIS_ADDED',{topicId,hypothesisId:h.id,author:h.author},now);return h;
 }
 export function recall(c,question){
-  const words=new Set(norm(question).split(' '));
-  const rank=t=>[...new Set(norm(t).split(' '))].filter(x=>words.has(x)).length;
-  const claims=c.knowledge.filter(k=>k.status==='PROVISIONAL'&&k.observations.some(o=>o.humanStatus==='APPROVED'&&o.verdict==='SUPPORTED'))
-    .map(k=>({text:k.text,score:rank(k.text),source:k.observations.findLast(o=>o.humanStatus==='APPROVED'&&o.verdict==='SUPPORTED').runId}))
-    .filter(k=>k.score).sort((a,b)=>b.score-a.score).slice(0,5);
-  const lessons=c.lessons.filter(l=>l.status==='APPROVED').slice(-5).map(({text,runId})=>({text,runId}));
-  return {claims,lessons,avoid:c.lessons.filter(l=>l.status==='CORRECTION').slice(-3)};
+  if(!c)throw Error('Unknown research topic');
+  // Legacy approval without a versioned dependency history cannot enter the
+  // next planner prompt before the first source has been fetched.
+  if(!c.scientificMemory)migrateMemory(c);
+  const result=recallMemory(c,question);
+  result.avoid=[...(c.lessons??[]).filter(l=>l.status==='CORRECTION').slice(-3),...result.avoid];
+  return result;
 }
 export function reviewLesson(s,topicId,runId,decision,actor,reason,now=Date.now()){
-  const l=topic(s,topicId).lessons.find(x=>x.runId===runId&&x.status==='PENDING');
+  const c=topic(s,topicId);
+  if(!c.scientificMemory)migrateMemory(c,now);
+  const l=c.lessons.find(x=>x.runId===runId&&x.status==='PENDING');
   if(!l||!['APPROVE','REJECT'].includes(decision))throw Error('Invalid lesson review');
+  if(l.memoryNodeId)reviewMemory(c,{nodeId:l.memoryNodeId,expectedVersion:l.memoryVersion,decision,actor,reason,eventId:'lesson-review:'+runId+':'+decision},now);
   l.review={actor:textField(actor,'actor',100),reason:textField(reason,'reason'),at:iso(now)};
   l.status=decision==='APPROVE'?'APPROVED':'REJECTED';
   event(s,'LESSON_REVIEW',{topicId,runId,decision,...l.review},now);return l;
@@ -102,7 +106,7 @@ export function checkRatio(measurement,comparison,key){
 export function decideTask(s,topicId,gapId,decision,actor,reason,now=Date.now()){
   const g=topic(s,topicId).gaps.find(g=>g.id===gapId);
   if(g?.admission!=='PENDING'||!['APPROVE','REJECT'].includes(decision))throw Error('Task not pending or invalid decision');
-  g.admissionReview={actor:textField(actor,'operator',100),reason:textField(reason,'reason'),at:iso(now)};
+  g.admissionReview={decision,actor:textField(actor,'operator',100),reason:textField(reason,'reason'),at:iso(now)};
   g.admission=decision==='APPROVE'?'APPROVED':'REJECTED';
   event(s,'TASK_REVIEW',{topicId,gapId,decision,...g.admissionReview},now);
   return g;

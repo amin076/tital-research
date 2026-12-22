@@ -194,11 +194,15 @@ test('legacy replication node can generate a cited bridge test and continue beyo
  assert.notEqual(reports[1].question,reports[2].question)
  assert.equal(reports[2].costs.tree.usd,0)
 })
-test('equivalent bridge abstracts are counted once',()=>{
+test('distinct verbatim bridge abstracts remain separate local findings',()=>{
  const a='This paper presents the results of a large scale Structural Health Monitoring application on the Sydney Harbour Bridge in Australia.'
  const b=a.replace('presents','presented').replace('Bridge','Bridge (SHB)')
  const result=webAdapter('free',{}).localStep('claims',['bridge',[a,b].map((excerpt,id)=>({id,excerpt}))],{question:'bridge'})
- assert.equal(result.length,1)
+ // Novelty screening may recognize related observations, but the local quote
+ // ledger must not merge differently worded evidence or discard its citations.
+ assert.equal(result.length,2)
+ assert.deepEqual(result.map(row=>row.text),[a,b])
+ assert.deepEqual(result.map(row=>row.evidenceIds),[[0],[1]])
 })
 test('both experimental formats produce several siblings and separate numerical comparisons',async t=>{
  for(const benchmark of [true,false]){

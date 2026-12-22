@@ -66,7 +66,7 @@ test('registered ratio vetoes inverted reviewer before memory and final approval
  assert.equal(r.comparison.primaryCheck.expected,'SUPPORTED');
  assert.equal(r.findings[0].verdict,'INSUFFICIENT');
 });
-test('SQLite persists a reviewed lesson, then retracts it on rejection and retests',async()=>{
+test('SQLite blocks unsupported lessons, persists rejection feedback and retests',async()=>{
  const {s,c}=setup();const dir=await mkdtemp(join(tmpdir(),'tital-'));
  const db=join(dir,'state.sqlite');
  try{
@@ -74,11 +74,11 @@ test('SQLite persists a reviewed lesson, then retracts it on rejection and retes
  const r=s.runs[0];
  await withStore(db,async(x,save)=>{
    assert.equal(recall(x.companies[0],'current').lessons.length,0);
-   reviewLesson(x,c.id,r.id,'APPROVE','reviewer','Useful',now);
+   assert.throws(()=>reviewLesson(x,c.id,r.id,'APPROVE','reviewer','Useful',now),/not review-ready/);
    await save(x);
  });
  await withStore(db,async(x,save)=>{
-   assert.equal(recall(x.companies[0],'current').lessons.length,1);
+   assert.equal(recall(x.companies[0],'current').lessons.length,0);
    humanReview(x,r.id,r.findings[0].claimId,'REJECT','human','Recheck voltage',now);
    await tick(x,scienceFixture,save,{clock:()=>now});
    const m=x.runs.at(-1).context.memory;assert.equal(m.lessons.length,0);assert.equal(m.avoid[0].text,'Recheck voltage');

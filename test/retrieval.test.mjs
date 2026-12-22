@@ -156,6 +156,226 @@ test('equal predicted and measured values retain their different source roles', 
   assert.ok(rows.some(row => row.excerpt === measurement));
 });
 
+test('evidence equality preserves pressure-unit case and compatibility-sensitive identifiers', () => {
+  for (const [question, first, second] of [
+    ['What pressure threshold was reported?',
+      'The pressure threshold was reported as 7 mPa for the detector.',
+      'The pressure threshold was reported as 7 MPa for the detector.'],
+    ['Which speed parameter was labeled in the diagram?',
+      'The speed parameter was labeled v₂ in the original diagram.',
+      'The speed parameter was labeled v2 in the original diagram.']
+  ]) {
+    const content = `First instrument\n${first}\n\nSecond instrument\n${second}`;
+    const rows = webAdapter('free', {}).localStep('extract', [{}, {content}], {question});
+    assert.equal(rows.length, 2);
+    assert.ok(rows.some(row => row.excerpt === first));
+    assert.ok(rows.some(row => row.excerpt === second));
+    assert.ok(rows.every(row => content.includes(row.excerpt) && row.excerpt.length <= EXCERPT_BUDGET));
+  }
+});
+
+test('written measurement quantities outrank a document introduction and an edition date', () => {
+  const question = 'What endurance was measured for the storage cells?';
+  const core = 'The storage cells retained usable current for seventy hours during the test.';
+  const scope = 'The test kept every cell in a dry enclosure at a fixed temperature.';
+  const content = 'Storage-cell endurance documentation\n\nPrepared for the 2024 public edition.\n\n' +
+    'This guide introduces the storage-cell endurance report and its terminology.\n\n' +
+    'Measurement record\n' + core + '\n\n' +
+    'Filing description\nOne portion of the extensive storage-cell audit record concerns the placement of paper tabs in the cabinet.\n\n' +
+    'Experimental conditions\n' + scope;
+  const rows = webAdapter('free', {}).localStep('extract', [{}, {content}], {question});
+  assert.equal(rows.length, 2);
+  assert.ok(rows.some(row => row.excerpt.includes(core)));
+  assert.ok(rows.some(row => row.excerpt.includes(scope)));
+  assert.ok(rows.every(row => content.includes(row.excerpt) && row.strength === 'LOW'));
+});
+
+test('a numerical result remains eligible when it is explicitly reported in a caption', () => {
+  const question = 'How many detector pulses were counted?';
+  const core = 'The caption reports that the detector counted twenty-seven pulses in one second.';
+  const scope = 'Each detector pulse came from the same fixed-amplitude input during that interval.';
+  const content = `Figure caption\n${core}\n\nInput conditions\n${scope}\n\nPublication layout\n` +
+    'The editor moved the caption to the next page and enlarged the typeface for the public reading.';
+  const rows = webAdapter('free', {}).localStep('extract', [{}, {content}], {question});
+  assert.equal(rows.length, 2);
+  assert.ok(rows.some(row => row.excerpt === core));
+  assert.ok(rows.some(row => row.excerpt === scope));
+});
+
+test('repeated numbered headings remain layout after sections are omitted from a bounded passage', () => {
+  const question = 'What humidity and illumination conditions were used?';
+  const humidity = 'Humidity stayed at 45 percent throughout the chamber run.';
+  const illumination = 'Illumination was held at 220 lux during every exposure.';
+  const content = `Notebook section 7.\n${humidity}\n\nNotebook section 19.\n${illumination}\n\n` +
+    'Notebook section 48.\nThe technician returned the equipment after the chamber run.';
+  const rows = webAdapter('free', {}).localStep('extract', [{}, {content}], {question});
+  assert.equal(rows.length, 2);
+  assert.ok(rows.some(row => row.excerpt === humidity));
+  assert.ok(rows.some(row => row.excerpt === illumination));
+  assert.ok(rows.every(row => !row.excerpt.includes('Notebook section')));
+});
+
+test('monotonic numerical condition labels stay with observations rather than becoming layout', () => {
+  for (const label of ['Pressure kPa', 'Applied load newtons', 'Pressure']) {
+    for (const values of [[1, 2, 3], [10, 25, 40]]) {
+      const blocks = values.map((value, i) => `${label} ${value}\n` +
+        `The chamber produced a ${i === 1 ? 'unstable' : 'stable'} observation with the control setting unchanged.`);
+      const content = blocks.join('\n\n');
+      assert.ok(content.length <= EXCERPT_BUDGET);
+      const selected = selectPassages(content, `How did the chamber observations differ by ${label}?`);
+      const rows = webAdapter('free', {}).localStep('extract', [{}, {content: selected.text}], {
+        question: `How did the chamber observations differ by ${label}?`
+      });
+      // The two-slot bound need not retain three conditions. Every selected
+      // observation must keep its own condition, including repeated bodies.
+      assert.equal(rows.length, 2, `${label}: ${values.join(', ')}`);
+      assert.ok(rows.every(row => blocks.includes(row.excerpt)));
+      assert.notEqual(rows[0].excerpt, rows[1].excerpt);
+      assert.ok(rows.every(row => content.includes(row.excerpt) && row.excerpt.length <= EXCERPT_BUDGET && row.strength === 'LOW'));
+      assert.ok(selected.audit.verbatim && selected.text.length <= PASSAGE_BUDGET);
+    }
+  }
+});
+
+test('related Markdown and capitalized condition headings remain with already-matching bodies', () => {
+  for (const {headings, body, question} of [
+    {headings: ['## Clamped mounting', '## Floating mounting'],
+      body: 'The strain sensor showed a drift of 0.6 units during the observation interval.',
+      question: 'What drift did the strain sensor show under each mounting condition?'},
+    {headings: ['CLAMPED MOUNTING', 'FLOATING MOUNTING'],
+      body: 'The strain sensor showed a drift of 0.6 units during the observation interval.',
+      question: 'What drift did the strain sensor show under each mounting condition?'},
+    {headings: ['## Applied pressure 7 mPa', '## Applied pressure 7 MPa'],
+      body: 'The chamber produced a stable observation with the control setting unchanged.',
+      question: 'What pressure condition accompanied the chamber observation?'}
+  ]) {
+    const content = headings.map(title => `${title}\n${body}`).join('\n\n');
+    const rows = webAdapter('free', {}).localStep('extract', [{}, {content}], {question});
+    const expected = headings.map(title => `${title.replace(/^#+\s/u, '')}\n${body}`);
+    assert.equal(rows.length, 2);
+    assert.ok(expected.every(quote => rows.some(row => row.excerpt === quote)));
+    assert.ok(rows.every(row => content.includes(row.excerpt) && row.excerpt.length <= EXCERPT_BUDGET && row.strength === 'LOW'));
+    for (const row of selectExcerpts(content, question)) {
+      assert.equal(content.slice(row.start, row.end), row.text);
+      assert.ok(row.headingSpan && row.contextKeys.length > 1);
+    }
+  }
+});
+
+test('an ambiguous numbered block cannot displace the preceding experimental condition through packing', () => {
+  const question = 'Does the resonator pulse count establish stability across temperature and vibration together?';
+  const core = 'The resonator recorded 42 pulses during the temperature checks and the vibration checks.';
+  const scope = 'The temperature checks used a fixed mount, and the vibration checks kept the bath at one setting.';
+  const limitation = 'No resonator observation combined temperature changes with vibration.';
+  const administrative = 'The resonator pulse-count record was delivered by a courier with the paperwork from the other office. ' +
+    'The cover and page margins were adjusted to accommodate the delivery address, the return instructions, and the list of folder locations used when the material is requested again.';
+  const content = `Bench observation\n${core}\n\nApparatus coverage\n${scope}\n\n${limitation}\n\nBundle annotation 17\n${administrative}`;
+  const rows = webAdapter('free', {}).localStep('extract', [{}, {content}], {question});
+  assert.ok(rows.length <= 2);
+  assert.ok([core, scope, limitation].every(text => rows.some(row => row.excerpt.includes(text))));
+  assert.ok(rows.every(row => !row.excerpt.includes(administrative) && content.includes(row.excerpt) && row.excerpt.length <= EXCERPT_BUDGET));
+});
+
+test('an affirmative definition survives repetitive negative administrative prose in a long record', () => {
+  const question = 'Does a ready status establish calibration of the balance?';
+  const core = 'The balance status panel reported 31 trays as ready after the startup sequence.';
+  const definition = 'Ready means that a tray identifier has arrived at the controller and that the loading gate is closed.';
+  const filing = Array.from({length: 90}, (_, i) => `File note ${i + 1}\n` +
+    'The balance paperwork was not rearranged when the office changed its filing hours. ' +
+    'The internal checklist concerned the placement of folders and the removal of temporary labels from the cabinet. ' +
+    'It was used only to check that the courier had returned the paper bundle.').join('\n\n');
+  const content = `Commissioning record\n${core}\n\n${filing}\n\nStatus definition\n${definition}`;
+  assert.ok(content.length > PASSAGE_BUDGET);
+  const selection = selectPassages(content, question);
+  const rows = webAdapter('free', {}).localStep('extract', [{}, {content: selection.text}], {question});
+  assert.ok(selection.text.length <= PASSAGE_BUDGET && selection.audit.verbatim);
+  assert.equal(rows.length, 2);
+  assert.ok(rows.some(row => row.excerpt.includes(core)));
+  assert.ok(rows.some(row => row.excerpt.includes(definition)));
+  assert.ok(rows.every(row => content.includes(row.excerpt) && row.excerpt.length <= EXCERPT_BUDGET && row.strength === 'LOW'));
+});
+
+test('distinctive words from the observation retain an affirmative condition without repeated question terms', () => {
+  const question = 'What response did the optical displacement monitor record?';
+  const core = 'The optical displacement monitor recorded a linear response during twelve slow load ramps.';
+  const condition = 'The slow load ramps used a clamped support and a single upward movement of the actuator.';
+  const filing = Array.from({length: 90}, (_, i) => `Notebook leaf ${i + 1}\n` +
+    'The optical displacement monitor response paperwork was indexed by the records office. ' +
+    'The courier delivered a duplicate envelope for the office cabinet, and a clerk checked the order of its pages. ' +
+    'The page labels were retained when the bundle was transferred to storage.').join('\n\n');
+  const content = `Bench observation\n${core}\n\n${filing}\n\nApparatus conditions\n${condition}`;
+  const selection = selectPassages(content, question);
+  const rows = webAdapter('free', {}).localStep('extract', [{}, {content: selection.text}], {question});
+  assert.ok(content.length > PASSAGE_BUDGET && selection.text.length <= PASSAGE_BUDGET);
+  assert.equal(rows.length, 2);
+  assert.ok(rows.some(row => row.excerpt.includes(core)));
+  assert.ok(rows.some(row => row.excerpt.includes(condition)));
+  assert.ok(rows.every(row => content.includes(row.excerpt) && row.excerpt.length <= EXCERPT_BUDGET));
+});
+
+test('complementary observations can answer disjoint terms of the same question', () => {
+  const question = 'What humidity and illumination conditions were used?';
+  const humidity = 'Humidity stayed at 45 percent throughout the chamber run.';
+  const illumination = 'Illumination was held at 220 lux during every exposure.';
+  const content = `Chamber setting\n${humidity}\n\nOptical setting\n${illumination}`;
+  const rows = webAdapter('free', {}).localStep('extract', [{}, {content}], {question});
+  assert.equal(rows.length, 2);
+  assert.ok(rows.some(row => row.excerpt === humidity));
+  assert.ok(rows.some(row => row.excerpt === illumination));
+});
+
+test('a numeric-only question does not make an unrelated section eligible for the spare slot', () => {
+  const question = '2024';
+  const core = 'The logger calibration was recorded in 2024.';
+  const content = `Instrument history\n${core}\n\nCourier schedule\nThe courier stored the forms beside the front desk.`;
+  const rows = webAdapter('free', {}).localStep('extract', [{}, {content}], {question});
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].excerpt, core);
+});
+
+test('consecutive section labels do not turn numbering into an observation or swallow isolated measurements', () => {
+  const question = 'What humidity and illumination conditions were used?';
+  const humidity = 'Humidity stayed at 45 percent throughout the chamber run.';
+  const illumination = 'Illumination was held at 220 lux during every exposure.';
+  const content = `Record leaf 1\n${humidity}\n\nRecord leaf 2\n${illumination}\n\n` +
+    'Record leaf 3\nThe technician returned the equipment after the chamber run.';
+  const rows = webAdapter('free', {}).localStep('extract', [{}, {content}], {question});
+  assert.equal(rows.length, 2);
+  assert.ok(rows.some(row => row.excerpt === humidity));
+  assert.ok(rows.some(row => row.excerpt === illumination));
+  const isolated = 'Peak voltage 12\n\nThe bench retained this reading for the next inspection.';
+  const measurement = selectExcerpts(isolated, 'What peak voltage was recorded?');
+  assert.ok(measurement.some(row => row.text.includes('Peak voltage 12')));
+});
+
+test('a literal observation inside a longer repeat does not consume the slot for a changed value', () => {
+  const question = 'What balance baseline offset was recorded?';
+  const core = 'The balance baseline offset was 7 milligrams in the initial run.';
+  const copy = `Reprinted in a dispatch enclosure: ${core}`;
+  const revision = 'The balance baseline offset was revised to 2 milligrams after the tare adjustment.';
+  const padding = 'The cabinet schedule lists the current courier route and the office opening hours. '.repeat(15);
+  const content = `Initial measurement\n${core}\n\nOffice correspondence\n${padding}\n\n` +
+    `Dispatch enclosure\n${copy}\n\nOffice correspondence\n${padding}\n\nLater measurement\n${revision}`;
+  const rows = webAdapter('free', {}).localStep('extract', [{}, {content}], {question});
+  assert.equal(rows.length, 2);
+  assert.ok(rows.some(row => row.excerpt === core));
+  assert.ok(rows.some(row => row.excerpt === revision));
+  assert.ok(rows.every(row => content.includes(row.excerpt)));
+});
+
+test('ranking repeated numerical templates never merges changed numbers or signs', () => {
+  const question = 'What sensor response offset was measured?';
+  const content = [
+    'The sensor response offset was -4 units during the inspection.',
+    'The sensor response offset was +6 units during the inspection.',
+    'The sensor response offset was 0 units during the inspection.'
+  ].join('\n\n');
+  const rows = webAdapter('free', {}).localStep('extract', [{}, {content}], {question});
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].excerpt, content);
+  assert.equal(rows[0].interpretation, content);
+});
+
 test('nearby explicit headings can anchor a caveat without a generated prefix', () => {
   const content = '## Canopy cooling\nOnly one neighborhood was sampled during one season.';
   const rows = extract(content);

@@ -2,6 +2,14 @@
 
 The existing research director now accepts general scientific topics. Start with the [general director guide](docs/general-director.md). New CLI databases use the general workflow and no financial data adapters. The financial pilot, historical examples, and cloud deployment remain separate. Live general research has been tested with mocked providers only.
 
+## Scientific memory and corrective research
+
+The general director now connects immutable source revisions, source-origin review, versioned knowledge dependencies, bounded corrective scheduling and registered experimental protocols. Source changes remove affected knowledge from trusted recall while preserving its history. Exact quoted findings retain their citations and scientific unit distinctions. Pause, rejected tasks, review requirements and budgets remain authoritative after restoration.
+
+See the [scientific-engine guide](docs/scientific-engine.md) for the existing web panel, REST/MCP/CLI controls and reproduction commands, and the [15-package capability matrix](docs/scientific-capabilities.json) for implemented controls versus unmeasured scientific claims. Source-retention evaluation and state-transition tests are separate; neither establishes scientific truth or real-world research quality. Enabling the manager stores a setting and requires the existing worker or an explicit continuation cycle to execute work.
+
+The [dated development checkpoint](docs/scientific-engine-results-2026-12-22.md) preserves both failed fresh retrieval attempts and the latest functional/behavior receipts. Retrieval acceptance is still blocked; this draft does not enable deployment or paid calls.
+
 ## Legacy financial pilot
 
 An evidence-governed research prototype extracted from the design and selected code of [Tital](https://github.com/amin076/tital). First application: fundamental financial research. The original film-production repository is not modified.
@@ -95,9 +103,9 @@ Repeat review and step until `COMPLETE`. Use `REJECT` with a reason when appropr
 npm run live -- report output/bhp.json output/bhp-report.md
 ```
 
-One operator/process must control each state file; there is no concurrent-writer locking. The as-of date filters source publication dates, not historical versions. Historical evaluation requires a versioned point-in-time dataset. The full-text snapshots are stored locally; check licensing and retention obligations. `output/` and `vendor/` are git-ignored. Model configuration comes from the pinned upstream model constant, not the ChatGPT model used to author code.
+One operator/process must control each legacy standalone financial state file; that path has no concurrent-writer locking. The general director's stores have their own locking and transaction controls. The legacy as-of date filters source publication dates, not historical versions. Historical evaluation requires a versioned point-in-time dataset. The full-text snapshots are stored locally; check licensing and retention obligations. `output/` and `vendor/` are git-ignored. Model configuration comes from the pinned upstream model constant, not the ChatGPT model used to author code.
 
-## Acceptance and limits
+## Legacy financial pilot: acceptance and limits
 
 - Exact HTTPS URL and content snapshot are required before evidence is created.
 - A SHA-256 digest is calculated over retrieved text and checked during the final audit. This is integrity checking, not signature verification or proof of publication time.

@@ -39,4 +39,9 @@
 !src/director/diagnostics.mjs
 !src/director/modes.mjs
 !src/director/retrieval.mjs
+!src/director/provenance.mjs
+!src/director/memory.mjs
+!src/director/supervisor.mjs
+!src/director/protocol.mjs
+!src/director/research-controls.mjs
 !src/director/backtest.py

@@ -1,0 +1,75 @@
+import {z} from 'zod';
+import {withStore} from './store.mjs';
+import {event,validateState} from './model.mjs';
+import {memoryStatus,recordMemory,reviewMemory,applySourceNotice,applyLineageReview} from './memory.mjs';
+import {sourceVersionStatus,sourceIndependence,sourceLineageBasis} from './provenance.mjs';
+import {configureAutonomy,planNext,synchronizeCorrections,supervisorStatus} from './supervisor.mjs';
+import {protocolInput,executionInput,registerProtocol,recordExecution,nextObservation,protocolStatus} from './protocol.mjs';
+
+const topicId=z.string().regex(/^CO-[a-f0-9-]{36}$/), sourceId=z.string().regex(/^SOURCE-[a-f0-9]{32}$/), nodeId=z.string().regex(/^MEMORY-[a-f0-9]{32}$/);
+const version=z.int().positive(), reason=z.string().trim().min(1).max(2000), eventId=z.string().trim().min(1).max(160);
+const sourceRef=z.strictObject({sourceId,version}), dependency=z.strictObject({nodeId,version});
+const hypothesisSpec=z.strictObject({prediction:z.string().trim().min(1).max(5000),falsifier:z.string().trim().min(1).max(5000),question:z.string().trim().min(1).max(5000)});
+const actor=identity=>{if(!identity?.actor)throw Error('Explicit authenticated operator required');return identity.actor;};
+export const mutatingScientificTools=new Set(['research_source_notice','research_lineage_review','research_memory_review','research_memory_revision','research_autonomy','research_plan_next','research_register_protocol','research_record_execution','research_continue']);
+
+export function scientificActions(path){
+ const access=(write,fn)=>async(input,identity)=>withStore(path,async(state,save)=>{
+  validateState(state);
+  const company=state?.companies.find(c=>c.id===input.topicId);
+  if(!company||state.domain!=='GENERAL')throw Error('Unknown research topic');
+  const result=await fn(state,company,input,identity);
+  if(write)await save(state);
+  return result;
+ });
+ return {
+  research_memory:[z.strictObject({topicId,includeHistory:z.boolean().default(false)}),access(false,(_,company,input)=>({
+   memory:memoryStatus(company),supervisor:supervisorStatus(company),protocols:protocolStatus(company),
+   sources:(company.provenance?.sources??[]).map(s=>({id:s.id,url:s.url,currentVersion:s.latestVersion,status:sourceVersionStatus(company,{sourceId:s.id,version:s.latestVersion}),versions:s.versions})),
+   ...(input.includeHistory?{history:company.scientificMemory,provenance:company.provenance}:{}),
+  })),'Inspect current validity, immutable memory/source versions and pending corrections.'],
+  research_source_notice:[z.strictObject({topicId,sourceId,version,kind:z.enum(['CORRECTION','RETRACTION']),reason,eventId}),access(true,(s,c,i,who)=>{
+   const result=applySourceNotice(c,{...i,actor:actor(who)});
+   synchronizeCorrections(s,c);event(s,'SOURCE_NOTICE_RECORDED',{topicId:c.id,sourceId:i.sourceId,version:i.version,kind:i.kind,actor:who.actor},Date.now());
+   return {result,memory:memoryStatus(c),supervisor:supervisorStatus(c)};
+  }),'Record an operator-identified source correction/retraction and quarantine dependent memory; not proof of the opposite claim.'],
+  research_lineage_review:[z.strictObject({topicId,sourceIds:z.array(sourceId).min(2).max(20),expectedVersions:z.record(sourceId,version),relation:z.enum(['SHARED_ORIGIN','INDEPENDENT']),originId:z.string().min(1).max(2000).optional(),reason,eventId}),access(true,(s,c,i,who)=>{
+   const result=applyLineageReview(c,{...i,actor:actor(who)});
+   synchronizeCorrections(s,c);return {result,memory:memoryStatus(c),supervisor:supervisorStatus(c)};
+  }),'Review source lineage against exact current versions; newly discovered dependency invalidates affected corroboration.'],
+  research_memory_review:[z.strictObject({topicId,nodeId,expectedVersion:version,decision:z.enum(['APPROVE','REJECT']),reviewScope:z.enum(['SCIENTIFIC_CLAIM','SOURCE_PROVENANCE']).optional(),reason,eventId}),access(true,(s,c,i,who)=>{
+   if(i.decision==='APPROVE'){
+    const node=c.scientificMemory?.nodes.find(n=>n.id===i.nodeId),record=node?.versions.find(v=>v.version===i.expectedVersion);
+    if(i.reviewScope==='SOURCE_PROVENANCE'){
+     if(!['claim','lesson'].includes(node?.kind)||!record?.sourceRefs.length)throw Error('Source-provenance review requires a cited claim or lesson version');
+     const basis=sourceLineageBasis(c,record.sourceRefs);
+     const active=record.sourceRefs.every(ref=>sourceVersionStatus(c,ref).active);
+     if(!active||!(record.sourceRefs.length===1||basis.reviewedSharedOrigin||basis.sufficientIndependentEvidence))
+      throw Error('Source-provenance review requires active sources with an explicitly reviewed basis');
+     // The core still checks version/basis changes and quarantine. This scope
+     // records an attributed source account, never independent corroboration.
+    }else if(s.scientificControls?.requireReviewedLineage&&node?.kind==='claim'&&record){
+     const citations=record.sourceRefs.map(ref=>({...sourceVersionStatus(c,ref),sourceRef:ref}));
+     if(!sourceIndependence(c,citations).sufficientIndependentEvidence)throw Error('Current reviewed independent source lineage required');
+    }
+   }
+   const result=reviewMemory(c,{...i,actor:actor(who)});synchronizeCorrections(s,c);return {result,memory:memoryStatus(c)};
+  }),'Review the exact memory version. Default scientific-claim approval requires reviewed independence. Explicit SOURCE_PROVENANCE records an attributed or reviewed shared-origin account without certifying independent corroboration. Stale sources, dependencies and approvals remain blocked.'],
+  research_memory_revision:[z.strictObject({topicId,nodeId,expectedVersion:version,text:z.string().trim().min(1).max(5000),verdict:z.enum(['SUPPORTED','CONTRADICTED','MIXED','INSUFFICIENT','UNTESTED']),sourceRefs:z.array(sourceRef).max(64),dependsOn:z.array(dependency).max(64),hypothesisSpec:hypothesisSpec.optional(),reason,eventId}),access(true,(s,c,i,who)=>{
+   const reviewer=actor(who), node=c.scientificMemory?.nodes.find(n=>n.id===i.nodeId);
+   if(!node)throw Error('Unknown memory node');
+   const replay=c.scientificMemory.operations.find(o=>o.eventId===i.eventId);
+   const previous=node.versions.find(v=>v.version===i.expectedVersion);
+   if(!previous||node.currentVersion!==i.expectedVersion&&(!replay||replay.nodeId!==node.id||![i.expectedVersion,i.expectedVersion+1].includes(replay.version)))throw Error('Stale memory revision');
+   const result=recordMemory(c,{kind:node.kind,key:node.key,text:i.text,verdict:i.verdict,sourceRefs:i.sourceRefs,dependsOn:i.dependsOn,
+    hypothesisSpec:i.hypothesisSpec??previous.hypothesisSpec,eventId:i.eventId});
+   if(!result.replayed)event(s,'MEMORY_REVISION_PROPOSED',{topicId:c.id,nodeId:node.id,version:result.version,actor:reviewer,reason:i.reason},Date.now());
+   synchronizeCorrections(s,c);return {result,memory:memoryStatus(c)};
+  }),'Propose a replacement memory version with explicit current evidence. This does not approve it or delete old history.'],
+  research_autonomy:[z.strictObject({topicId,enabled:z.boolean().optional(),paused:z.boolean().optional(),maxUnproductiveRuns:z.int().min(1).max(20).optional(),maxCorrectionTasks:z.int().min(1).max(100).optional()}),access(true,(s,c,{topicId:_,...settings},who)=>configureAutonomy(s,c,settings,actor(who))),'Configure bounded autonomous task selection, correction handling and stagnation cooldown.'],
+  research_plan_next:[z.strictObject({topicId}),access(true,(s,c)=>planNext(s,c)),'Persist corrective work and explain the next bounded action without making a provider call.'],
+  research_register_protocol:[z.strictObject({topicId,protocol:protocolInput}),access(true,(_,c,i,who)=>registerProtocol(c,i.protocol,actor(who))),'Register immutable conditions, methods, partitions, prediction contrasts and budgets before experiment outcomes.'],
+  research_record_execution:[z.strictObject({topicId,execution:executionInput}),access(true,(_,c,i,who)=>recordExecution(c,i.execution,actor(who))),'Record an execution receipt and check registered metadata separately from scientific validity; does not run arbitrary code.'],
+  research_next_observation:[z.strictObject({topicId,protocolId:z.string().min(1).max(100)}),access(false,(_,c,i)=>nextObservation(c,i.protocolId)),'Choose among registered observations by numerical prediction separation per declared cost; no truth probability is claimed.']
+ };
+}

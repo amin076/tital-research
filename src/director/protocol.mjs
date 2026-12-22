@@ -1,0 +1,159 @@
+import {createHash} from 'node:crypto';
+import {isDeepStrictEqual} from 'node:util';
+import {z} from 'zod';
+
+const text=z.string().trim().min(1).max(500), key=text.max(100), sha=z.string().regex(/^[a-f0-9]{64}$/);
+const member=z.strictObject({id:key,clusterId:key,sha256:sha,availableAt:z.iso.datetime()});
+export const protocolInput=z.strictObject({
+  id:key,question:text,conditions:text,asOf:z.iso.datetime(),method:z.strictObject({id:key,implementationSHA256:sha}),
+  observations:z.array(z.strictObject({id:key,metric:key,unit:key,cost:z.number().positive(),tolerance:z.number().nonnegative()})).min(1).max(20),
+  hypotheses:z.array(z.strictObject({id:key,statement:text,predictions:z.record(key,z.number())})).min(2).max(8),
+  partitions:z.strictObject({development:z.array(member).max(10000),evaluation:z.array(member).max(10000)}),
+  maximumAttempts:z.int().min(1).max(1000),maximumCost:z.number().positive()
+});
+export const executionInput=z.strictObject({
+  id:key,protocolId:key,protocolSHA256:sha,observationId:key,methodId:key,implementationSHA256:sha,
+  conditions:text,partition:z.enum(['development','evaluation']),exitCode:z.int(),cost:z.number().nonnegative(),
+  inputData:z.array(z.strictObject({id:key,clusterId:key,sha256:sha,availableAt:z.iso.datetime()})).max(10000),
+  result:z.strictObject({metric:key,unit:key,value:z.number()}).nullable(),
+  fittedOnIds:z.array(key).max(10000).default([])
+});
+const hash=value=>createHash('sha256').update(JSON.stringify(value)).digest('hex');
+const unique=values=>new Set(values).size===values.length;
+const stamp=now=>{if(!Number.isFinite(now))throw Error('Invalid protocol clock');return new Date(now).toISOString();};
+const scope='Checks registered metadata and numerical agreement. Does not establish implementation fidelity, measurement validity, independence, causality or truth.';
+const conformanceSchema=z.enum(['NEEDS_REVIEW','MATCHES_REGISTERED_METADATA']);
+const attemptSchema=z.strictObject({
+  id:key,sha256:sha,receipt:executionInput,at:z.iso.datetime(),actor:text,conformance:conformanceSchema,issues:z.array(key),
+  consistency:z.array(z.strictObject({hypothesisId:key,result:z.enum(['CONSISTENT','INCONSISTENT'])})),
+  scientificStatus:z.literal('UNVERIFIED'),scope:z.literal(scope)
+});
+const registeredSchema=z.strictObject({id:key,sha256:sha,spec:protocolInput,registeredAt:z.iso.datetime(),actor:text,attempts:z.array(attemptSchema),cost:z.number().nonnegative()});
+const registeredEvent=z.strictObject({type:z.literal('PROTOCOL_REGISTERED'),id:key,sha256:sha,actor:text,at:z.iso.datetime()});
+const executionEvent=z.strictObject({type:z.literal('EXECUTION_RECORDED'),protocolId:key,executionId:key,at:z.iso.datetime(),conformance:conformanceSchema});
+const ledgerSchema=z.strictObject({schemaVersion:z.literal(1),records:z.array(registeredSchema),events:z.array(z.discriminatedUnion('type',[registeredEvent,executionEvent]))});
+const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+function ledger(company) {
+  if(!company||typeof company!=='object'||Array.isArray(company))throw Error('Invalid protocol topic');
+  return company.protocols??{schemaVersion:1,records:[],events:[]};
+}
+function validateSpecification(spec) {
+  const observations=new Set(spec.observations.map(x=>x.id));
+  if(!unique(spec.observations.map(x=>x.id))||!unique(spec.hypotheses.map(x=>x.id)))throw Error('Duplicate protocol identity');
+  for(const h of spec.hypotheses) if(Object.keys(h.predictions).length!==observations.size||Object.keys(h.predictions).some(k=>!observations.has(k)))throw Error('Every hypothesis needs one registered prediction for each observation');
+  const dev=spec.partitions.development, held=spec.partitions.evaluation;
+  if(!unique([...dev,...held].map(x=>x.id)))throw Error('Partition identity overlap');
+  const clusters=new Set(dev.map(x=>x.clusterId));
+  if(held.some(x=>clusters.has(x.clusterId)))throw Error('Dependent clusters cross partitions');
+  const hashes=new Set(dev.map(x=>x.sha256));
+  if(held.some(x=>hashes.has(x.sha256)))throw Error('Identical artifact content crosses development/evaluation partitions');
+}
+function assessExecution(protocol,receipt) {
+  const spec=protocol.spec, observation=spec.observations.find(x=>x.id===receipt.observationId), issues=[];
+  if(receipt.protocolSHA256!==protocol.sha256)issues.push('PROTOCOL_CHANGED');
+  if(receipt.methodId!==spec.method.id||receipt.implementationSHA256!==spec.method.implementationSHA256)issues.push('METHOD_MISMATCH');
+  if(receipt.conditions!==spec.conditions)issues.push('CONDITIONS_CHANGED');
+  if(receipt.exitCode!==0)issues.push('EXECUTION_FAILED');
+  if(!observation)issues.push('UNREGISTERED_OBSERVATION');
+  if(!receipt.result)issues.push('NO_RESULT');
+  else if(observation&&(receipt.result.metric!==observation.metric||receipt.result.unit!==observation.unit))issues.push('METRIC_OR_UNIT_MISMATCH');
+  if(!unique(receipt.inputData.map(x=>x.id)))issues.push('DUPLICATE_INPUT');
+  const partition=new Map(spec.partitions[receipt.partition].map(x=>[x.id,x]));
+  if(receipt.inputData.some(x=>partition.get(x.id)?.clusterId!==x.clusterId))issues.push('UNREGISTERED_OR_WRONG_PARTITION_INPUT');
+  if(receipt.inputData.some(x=>partition.get(x.id)?.sha256!==x.sha256||partition.get(x.id)?.availableAt!==x.availableAt))issues.push('INPUT_VERSION_OR_AVAILABILITY_CHANGED');
+  if(receipt.inputData.some(x=>Date.parse(x.availableAt)>Date.parse(spec.asOf)))issues.push('FUTURE_INFORMATION');
+  const training=new Map(spec.partitions.development.map(x=>[x.id,x]));
+  if(receipt.fittedOnIds.some(id=>!training.has(id)))issues.push('FIT_OUTSIDE_DEVELOPMENT');
+  if(receipt.fittedOnIds.some(id=>Date.parse(training.get(id)?.availableAt)>Date.parse(spec.asOf)))issues.push('FUTURE_FIT_INFORMATION');
+  const conformance=issues.length?'NEEDS_REVIEW':'MATCHES_REGISTERED_METADATA';
+  const consistency=conformance==='MATCHES_REGISTERED_METADATA'?spec.hypotheses.map(h=>({hypothesisId:h.id,
+    result:Math.abs(receipt.result.value-h.predictions[observation.id])<=observation.tolerance?'CONSISTENT':'INCONSISTENT'})):[];
+  return {conformance,issues,consistency,scientificStatus:'UNVERIFIED',scope};
+}
+function eventKey(event) {
+  return event.type==='PROTOCOL_REGISTERED'?JSON.stringify([event.type,event.id]):JSON.stringify([event.type,event.protocolId,event.executionId]);
+}
+/** Persisted derived fields are audited against immutable inputs before reuse. */
+export function validateProtocols(company) {
+  const state=ledgerSchema.parse(ledger(company));
+  if(!isDeepStrictEqual(state,ledger(company)))throw Error('Stored protocol ledger requires canonical fields');
+  const ids=new Set(), expectedEvents=new Map();let attempts=0;
+  for(const protocol of state.records) {
+    if(ids.has(protocol.id)||protocol.id!==protocol.spec.id)throw Error('Invalid or duplicate stored protocol ID');
+    ids.add(protocol.id);validateSpecification(protocol.spec);
+    if(hash(protocol.spec)!==protocol.sha256)throw Error('Stored protocol identity changed');
+    const registered={type:'PROTOCOL_REGISTERED',id:protocol.id,sha256:protocol.sha256,actor:protocol.actor,at:protocol.registeredAt};
+    expectedEvents.set(eventKey(registered),registered);
+    const attemptIds=new Set();let cost=0;
+    for(const attempt of protocol.attempts) {
+      if(attemptIds.has(attempt.id)||attempt.id!==attempt.receipt.id||attempt.receipt.protocolId!==protocol.id)throw Error('Invalid or duplicate stored execution ID');
+      attemptIds.add(attempt.id);attempts++;
+      if(hash(attempt.receipt)!==attempt.sha256)throw Error('Stored execution receipt identity changed');
+      const expected=assessExecution(protocol,attempt.receipt);
+      for(const field of ['conformance','issues','consistency','scientificStatus','scope'])if(!same(attempt[field],expected[field]))throw Error('Stored execution assessment changed: '+field);
+      cost+=attempt.receipt.cost;
+      const recorded={type:'EXECUTION_RECORDED',protocolId:protocol.id,executionId:attempt.id,at:attempt.at,conformance:attempt.conformance};
+      expectedEvents.set(eventKey(recorded),recorded);
+    }
+    if(!Number.isFinite(cost)||cost!==protocol.cost)throw Error('Stored experiment cost ledger mismatch');
+    if(protocol.attempts.length>protocol.spec.maximumAttempts||cost>protocol.spec.maximumCost)throw Error('Stored experiment budget exceeded');
+  }
+  const seen=new Set();
+  for(const event of state.events) {
+    const key=eventKey(event),expected=expectedEvents.get(key);
+    if(seen.has(key)||!expected||!same(event,expected))throw Error('Invalid stored protocol event history');
+    seen.add(key);
+  }
+  if(seen.size!==expectedEvents.size)throw Error('Incomplete stored protocol event history');
+  return {valid:true,protocols:state.records.length,attempts};
+}
+export function registerProtocol(company,input,actor,now=Date.now()) {
+  validateProtocols(company);
+  const spec=protocolInput.parse(input), operator=text.parse(actor), at=stamp(now);
+  validateSpecification(spec);
+  const old=ledger(company).records.find(x=>x.id===spec.id), fingerprint=hash(spec);
+  if(old) {if(old.sha256===fingerprint)return structuredClone(old);throw Error('Registered protocol is immutable; create a new version identifier');}
+  const row={id:spec.id,sha256:fingerprint,spec:structuredClone(spec),registeredAt:at,actor:operator,attempts:[],cost:0};
+  const state=structuredClone(ledger(company));state.records.push(row);state.events.push({type:'PROTOCOL_REGISTERED',id:row.id,sha256:fingerprint,actor:operator,at});
+  validateProtocols({protocols:state});company.protocols=state;
+  return structuredClone(row);
+}
+function proposeObservation(protocol) {
+  if(protocol.attempts.length>=protocol.spec.maximumAttempts||protocol.cost>=protocol.spec.maximumCost)return {status:'BUDGET_EXHAUSTED'};
+  const measured=new Set(protocol.attempts.filter(x=>x.conformance==='MATCHES_REGISTERED_METADATA').map(x=>x.receipt.observationId));
+  const candidates=protocol.spec.observations.filter(x=>!measured.has(x.id)&&x.cost+protocol.cost<=protocol.spec.maximumCost).map(observation=>{
+    let separatedPairs=0;
+    protocol.spec.hypotheses.forEach((a,i)=>{for(const b of protocol.spec.hypotheses.slice(i+1))if(Math.abs(a.predictions[observation.id]-b.predictions[observation.id])>2*observation.tolerance)separatedPairs++;});
+    return {observationId:observation.id,separatedPairs,cost:observation.cost,score:separatedPairs/observation.cost};
+  }).sort((a,b)=>b.score-a.score||a.observationId.localeCompare(b.observationId));
+  if(!candidates.length)return {status:'NO_ADMISSIBLE_OBSERVATION'};
+  if(!candidates[0].separatedPairs)return {status:'NEEDS_DISCRIMINATING_OBSERVATION',candidates};
+  return {status:'PROPOSED',...candidates[0],conditions:protocol.spec.conditions,protocolSHA256:protocol.sha256,
+    scope:'Separation of registered numerical predictions per declared cost; no learned probability or expected information gain is claimed.'};
+}
+export function nextObservation(company,protocolId) {
+  validateProtocols(company);
+  const protocol=ledger(company).records.find(x=>x.id===key.parse(protocolId));
+  if(!protocol)throw Error('Unknown protocol');
+  return proposeObservation(protocol);
+}
+export function recordExecution(company,input,actor,now=Date.now()) {
+  validateProtocols(company);
+  const receipt=executionInput.parse(input), operator=text.parse(actor), at=stamp(now);
+  const state=structuredClone(ledger(company)), protocol=state.records.find(x=>x.id===receipt.protocolId);
+  if(!protocol)throw Error('Unknown protocol');
+  const fingerprint=hash(receipt), previous=protocol.attempts.find(x=>x.id===receipt.id);
+  if(previous) {if(previous.sha256===fingerprint)return structuredClone(previous);throw Error('Conflicting execution replay');}
+  if(protocol.attempts.length>=protocol.spec.maximumAttempts||protocol.cost+receipt.cost>protocol.spec.maximumCost)throw Error('Registered experiment budget exceeded');
+  const assessment=assessExecution(protocol,receipt);
+  const row={id:receipt.id,sha256:fingerprint,receipt:structuredClone(receipt),at,actor:operator,...assessment};
+  protocol.attempts.push(row);protocol.cost+=receipt.cost;
+  state.events.push({type:'EXECUTION_RECORDED',protocolId:protocol.id,executionId:row.id,at,conformance:row.conformance});
+  validateProtocols({protocols:state});company.protocols=state;
+  return structuredClone(row);
+}
+export function protocolStatus(company) {
+  validateProtocols(company);
+  return ledger(company).records.map(p=>({id:p.id,sha256:p.sha256,registeredAt:p.registeredAt,attempts:p.attempts.length,cost:p.cost,
+    failures:p.attempts.filter(x=>x.receipt.exitCode!==0).length,needsReview:p.attempts.filter(x=>x.issues.length).length,next:proposeObservation(p)}));
+}

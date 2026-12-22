@@ -28,7 +28,10 @@ function wordForm(word) {
 }
 const tokens = text => new Set((text.normalize('NFKC').toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [])
   .filter(word => word.length > 1 && !stopWords.has(word)).map(wordForm));
-const canonical = text => text.normalize('NFKC').toLowerCase().replace(/\s+/gu, ' ').trim();
+const layoutKey = text => text.normalize('NFKC').toLowerCase().replace(/\s+/gu, ' ').trim();
+// Evidence equality preserves case and compatibility distinctions: mPa and
+// MPa, or a subscript and an ordinary digit, must never become one quotation.
+const quoteKey = text => text.normalize('NFC').replace(/\s+/gu, ' ').trim();
 const signals = text => Object.keys(cues).filter(key => cues[key].test(text));
 const intersects = (a, b) => a.start < b.end && b.start < a.end;
 
@@ -38,19 +41,65 @@ function trimSpan(content, start, end) {
   return {start, end};
 }
 
-function heading(line, following = '') {
+const locationLabel = /\b(?:chapter|section|paragraph|passage|page|appendix|folio|leaf)$/iu;
+const numberedLabel = line => /^([\p{L}\p{M}][\p{L}\p{M}\s—–-]{1,100})\s+(\d{1,4})[.)]?$/u.exec(line);
+function numericContext(text) {
+  const label = numberedLabel(text);
+  return /\d/u.test(text) && !(label && locationLabel.test(label[1].trim())) &&
+    !(/^\d+(?:\.\d+)*[.)]?\s/u.test(text) && structuralHeading.test(text));
+}
+
+function heading(line, following = '', numbered = false) {
   const markdown = /^(#{1,6})\s+(.+?)\s*#*$/u.exec(line);
-  if (markdown) return {text: markdown[2], offset: markdown[1].length + 1};
+  if (markdown) return {text: markdown[2], offset: markdown[1].length + 1, preserve: numericContext(markdown[2])};
+  if (numbered) return {text: line, offset: 0};
+  // Ambiguous numeric labels are section boundaries, but their source text is
+  // required context for the following observation, not discarded navigation.
+  if (numberedLabel(line) && line.split(/\s+/u).length <= 12 && following.length >= 40 && /[.!?؟]$/u.test(following)) {
+    return {text: line, offset: 0, preserve: true};
+  }
   if (line.length > 160 || /[.!?؟]$/u.test(line)) return null;
   if (structuralHeading.test(line) || /^\d+(?:\.\d+)*[.)]?\s+\p{L}/u.test(line) ||
-      (line.length > 3 && /\p{Lu}/u.test(line) && line === line.toUpperCase())) return {text: line, offset: 0};
+      (line.length > 3 && /\p{Lu}/u.test(line) && line === line.toUpperCase())) return {text: line, offset: 0, preserve: numericContext(line)};
   // A short unpunctuated title preceding another block is context, not an
   // observation. Lower-case wrapped prose and isolated one-line sources stay
   // eligible; numerical statements are not classified as plain titles.
   if ((line.length <= 120 && line.split(/\s+/u).length <= 14 && /^\p{Lu}/u.test(line) &&
        !/[\d,;:]$/u.test(line) && !/\d/u.test(line) && /^[\p{Lu}#]/u.test(following)) ||
-      /^(?:issued|published|updated|date|version)\s*:?\s*\d/iu.test(line)) return {text: line, offset: 0};
+      /^(?:issued|published|updated|date|version)\s*:?\s*\d/iu.test(line)) return {text: line, offset: 0, preserve: numericContext(line)};
   return null;
+}
+
+function indexedHeadings(lines) {
+  const candidates = [];
+  for (const [index, match] of lines.entries()) {
+    const line = match[0].trim();
+    const number = numberedLabel(line);
+    if (!number || line.split(/\s+/u).length > 12) continue;
+    // Increasing numbers alone do not establish layout: a repeated label can
+    // encode a measured condition. Only explicit document-location labels are
+    // eligible; unknown numeric labels become preserved context boundaries.
+    if (!locationLabel.test(number[1].trim())) continue;
+    const next = lines.slice(index + 1, index + 4).map(row => row[0].trim()).find(Boolean) ?? '';
+    if (next.length >= 40 && /[.!?؟]$/u.test(next)) candidates.push({index, label: layoutKey(number[1]), number: Number(number[2])});
+  }
+  // Consecutive numbering across prose sections is a layout cue. Isolated
+  // unpunctuated measurements and nonsequential values remain source content.
+  const consecutive = candidates.slice(1).filter((row, i) => row.number === candidates[i].number + 1).length;
+  const selected = new Set(candidates.length >= 3 && candidates[0].number <= 1 && consecutive >= .8 * (candidates.length - 1) ?
+    candidates.map(row => row.index) : []);
+  // A bounded passage can omit intervening sections. Repeated labels with
+  // increasing ordinals remain layout even when numbering has gaps.
+  const labels = new Map();
+  for (const row of candidates) {
+    if (!labels.has(row.label)) labels.set(row.label, []);
+    labels.get(row.label).push(row);
+  }
+  for (const rows of labels.values()) if (rows.length >= 3 &&
+    rows.slice(1).filter((row, i) => row.number > rows[i].number).length >= .8 * (rows.length - 1)) {
+    for (const row of rows) selected.add(row.index);
+  }
+  return selected;
 }
 
 // Blank lines, headings, tables/code and the existing passage separator are
@@ -70,6 +119,7 @@ function unitsOf(content) {
     paragraph++;
   };
   const lines = [...content.matchAll(/[^\r\n]*(?:\r\n|[\r\n]|$)/gu)];
+  const numbered = indexedHeadings(lines);
   for (const [lineIndex, match] of lines.entries()) {
     if (!match[0]) continue;
     const raw = match[0].replace(/[\r\n]+$/u, '');
@@ -83,10 +133,10 @@ function unitsOf(content) {
     if (fenceMatch) { flush(); group++; fence = fence ? null : fenceMatch[0][0]; continue; }
     if (fence || /^(?:\||<\/?[a-z]|https?:\/\/|[-=_]{3,}$)/iu.test(line)) { flush(); group++; continue; }
     const following = lines.slice(lineIndex + 1, lineIndex + 4).map(next => next[0].trim()).find(Boolean) ?? '';
-    const h = heading(line, following);
+    const h = heading(line, following, numbered.has(lineIndex));
     if (h) {
       flush(); section++;
-      currentHeading = {start: span.start + h.offset, end: span.end, text: h.text, group};
+      currentHeading = {start: span.start + h.offset, end: span.end, text: h.text, group, preserve: !!h.preserve};
       if (!structuralHeading.test(h.text)) topicHeading = currentHeading;
       continue;
     }
@@ -102,8 +152,14 @@ function index(content, query) {
   const terms = [...tokens(query)].slice(0, 40);
   const units = unitsOf(content);
   const counts = new Map(terms.map(term => [term, 0]));
+  const repetitions = new Map(), templates = new Map(), vocabulary = new Map();
   for (const unit of units) {
     unit.terms = tokens(unit.text);
+    const key = observationKey(unit.text);
+    repetitions.set(key, (repetitions.get(key) ?? 0) + 1);
+    const template = numericTemplate(key);
+    templates.set(template, (templates.get(template) ?? 0) + 1);
+    for (const term of unit.terms) vocabulary.set(term, (vocabulary.get(term) ?? 0) + 1);
     for (const term of terms) if (unit.terms.has(term)) counts.set(term, counts.get(term) + 1);
   }
   const weights = new Map(terms.map(term => [term, 1 + Math.log((units.length + 1) / (counts.get(term) + 1))]));
@@ -113,8 +169,11 @@ function index(content, query) {
     const matchedTerms = terms.filter(term => found.has(term));
     return {...span, text, matchedTerms, score: matchedTerms.reduce((sum, term) => sum + weights.get(term), 0)};
   };
-  for (const unit of units) Object.assign(unit, describe(unit));
-  return {content, terms, units, weights, describe};
+  for (const unit of units) {
+    const key = observationKey(unit.text), templateCount = templates.get(numericTemplate(key));
+    Object.assign(unit, describe(unit), {repetitions: Math.max(repetitions.get(key), templateCount)});
+  }
+  return {content, terms, units, weights, counts, vocabulary, describe};
 }
 
 function wordEnd(content, start, end) {
@@ -147,21 +206,48 @@ function fragments(content, unit, limit) {
 // Only explicit presentational labels are ignored for repetition detection.
 // Unknown labels (including prediction/measurement roles) remain distinct.
 function observationKey(text) {
-  const value = canonical(text), colon = value.indexOf(':');
+  const value = quoteKey(text), colon = value.indexOf(':');
   if (colon > 0 && colon <= 100 && value.length - colon > 40) {
     const prefix = value.slice(0, colon);
-    if (/^(?:summary|quotation|quote|excerpt|quoted (?:text|result)|copied text|reproduced text|reprinted text)$/u.test(prefix)) return value.slice(colon + 1).trim();
+    if (/^(?:summary|quotation|quote|excerpt|quoted (?:text|result)|copied text|reproduced text|reprinted text)$/iu.test(prefix)) return value.slice(colon + 1).trim();
   }
   return value;
 }
 function containsSentence(whole, part) {
-  const text = canonical(whole), quote = canonical(part), at = text.indexOf(quote);
+  const text = quoteKey(whole), quote = quoteKey(part), at = text.indexOf(quote);
   return at >= 0 && (at === 0 || /[.!?؟]\s$/u.test(text.slice(0, at))) &&
     (at + quote.length === text.length || /[.!?؟]$/u.test(quote));
 }
-const hasQuantity = text => /(?<![\p{L}\p{N}_-])[-+]?\d+(?:[.,]\d+)?(?![\p{L}\p{N}_])/u.test(text);
+const cardinal = '(?:zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|million|billion)';
+const quantityPattern = new RegExp('(?<![\\p{L}\\p{N}_])[-+]?\\d+(?:[.,:]\\d+)?(?![\\p{L}\\p{N}_])|\\b' + cardinal + '(?:[ -]+(?:and[ -]+)?' + cardinal + ')*\\b', 'giu');
+const ordinalPrefix = /\b(?:page|chapter|section|paragraph|passage|point|item|entry|figure|table|appendix|folio|version|edition|batch|leaf)\s+(?:number\s+)?$/iu;
+const measurementLanguage = /\b(?:report(?:s|ed)|record(?:s|ed)|measur(?:e|es|ed)|observ(?:e|es|ed)|averag(?:e|es|ed)|median|mean|count(?:s|ed)|total(?:s|ed)?|var(?:y|ies|ied)|yield(?:s|ed)?|result(?:s|ed)?|fell|rose|increase(?:s|d)?|decrease(?:s|d)?|match(?:es|ed)?|retain(?:s|ed)?|respond(?:s|ed)?|detect(?:s|ed)?|receiv(?:e|es|ed)|classifi(?:ed|es)|mark(?:s|ed)?|contain(?:s|ed)?|produce(?:s|d)?|range(?:s|d)?|offset|score(?:s|d)?|rate|ratio|fraction|agreed)\b/iu;
+const measurementUnit = /(?:%|\b(?:percent|hertz|kilohertz|megahertz|(?:nano|micro|milli)?seconds?|minutes?|hours?|days?|degrees?|celsius|kelvin|(?:kilo|milli|micro)?grams?|(?:kilo|centi|milli|micro)?met(?:er|re)s?|(?:milli)?lit(?:er|re)s?|volts?|amperes?|pascals?|joules?|watts?|ohms?|lux|Hz|kHz|MHz|kg|mg|mm|cm|km)\b)/iu;
+const concreteIdentifier = /\b(?:[\p{L}]{1,12}[-_]?\d[\p{L}\p{N}_-]*|\d+[\p{L}][\p{L}\p{N}_-]*)\b/u;
+function numericalInformation(text) {
+  const numbers = [...text.matchAll(quantityPattern)].filter(match => !ordinalPrefix.test(text.slice(Math.max(0, match.index - 35), match.index)));
+  const measured = numbers.some(match => measurementLanguage.test(text.slice(Math.max(0, match.index - 45), match.index + match[0].length + 20)) ||
+    measurementUnit.test(text.slice(Math.max(0, match.index - 15), match.index + match[0].length + 35)));
+  if (numbers.length > 1 || measured) return 2;
+  return concreteIdentifier.test(text) ? 1 : 0;
+}
+const presentationTerms = /\b(?:editor(?:ial)?|publisher|reader|caption|illustration|typeface|typograph(?:y|ic|ical)|typesetting|font|decorative|ornamental|designer|artwork|layout|margin|printing|spine|booklet|courier|paperwork|cover|page|envelope)\b/giu;
+const documentIntroduction = /\b(?:document|article|paper|report|edition|guide|commentary|essay|dialogue|conversation|exchange|chapter|note|summary|companion)\b[^.;!?]{0,60}\b(?:introduc(?:e|es|ed)|accompan(?:y|ies|ied)|outlin(?:e|es|ed))\b/iu;
+const documentNavigation = /\b(?:document|article|paper|report|edition|guide|commentary|essay|chapter|note)\b[^.;!?]{0,40}\b(?:describ(?:e|es|ed)|explain(?:s|ed)?|discuss(?:es|ed)?)\b[^.;!?]{0,80}\b(?:pages?|captions?|illustrations?|layout|readers?|publication)\b/iu;
+function presentationWeight(text, numerical) {
+  // This distinguishes explicit publication/navigation prose from the domain
+  // account. Numerical results and concrete identifiers remain eligible even
+  // when reported in a caption; this is only a ranking cue, never validation.
+  if (numerical) return 1;
+  const terms = new Set([...text.matchAll(presentationTerms)].map(match => match[0].toLowerCase()));
+  return documentIntroduction.test(text) || documentNavigation.test(text) || terms.size >= 2 ? .25 : 1;
+}
+// Ranking-only repetition includes changed numerical identifiers. Exact quote
+// identity retains every number, sign and source-role label; no templates are
+// used to merge measurements or to suppress a source version.
+const numericTemplate = text => text.replace(/\d+(?:[.,]\d+)?/gu, '#');
 
-function packedContext(doc, index, accept) {
+function packedContext(doc, index, accept, contextStart) {
   const seed = doc.units[index];
   let left = index, right = index;
   const included = new Set([observationKey(seed.text)]);
@@ -169,7 +255,7 @@ function packedContext(doc, index, accept) {
     const choices = [right + 1, left - 1].filter(i => {
       const unit = doc.units[i];
       if (!unit || unit.group !== seed.group || unit.section !== seed.section || included.has(observationKey(unit.text))) return false;
-      const start = Math.min(unit.start, doc.units[left].start), end = Math.max(unit.end, doc.units[right].end);
+      const start = Math.min(unit.start, doc.units[left].start, contextStart ?? seed.start), end = Math.max(unit.end, doc.units[right].end);
       return end - start <= EXCERPT_BUDGET && accept(doc.content.slice(start, end));
     });
     if (!choices.length) break;
@@ -187,30 +273,47 @@ function candidates(doc, accept = () => true) {
   for (const [i, unit] of doc.units.entries()) {
     for (const part of fragments(doc.content, unit, EXCERPT_BUDGET)) {
       let span = part, context = null;
+      // Reserve room for a related heading before adding neighboring prose.
+      // Its relevance does not disappear when the body already matches the
+      // question. Unknown numeric labels are retained even without a match.
+      const h = [unit.heading, unit.topicHeading].find(candidate => candidate &&
+        candidate.group === unit.group && part.end - candidate.start <= EXCERPT_BUDGET &&
+        (candidate.preserve || doc.describe(candidate).score) &&
+        accept(doc.content.slice(candidate.start, part.end)));
       if (!part.partialSentence && accept(unit.text)) {
-        span = packedContext(doc, i, accept);
+        span = packedContext(doc, i, accept, h?.start);
         if (span.start !== part.start || span.end !== part.end) context = 'contiguous_neighborhood';
       }
-      // A short explicit topic heading may supply context without inventing a
-      // title prefix. The selected heading/body range is still one substring.
-      const h = [unit.heading, unit.topicHeading].find(candidate => candidate &&
-        candidate.group === unit.group && unit.end - candidate.start <= EXCERPT_BUDGET && doc.describe(candidate).score);
-      if (!doc.describe(span).score && h && h.group === unit.group && span.end - h.start <= EXCERPT_BUDGET) {
+      // The heading/body range remains one original substring. The accept
+      // predicate also checks intervening structural markup or instructions.
+      if (h && span.end - h.start <= EXCERPT_BUDGET) {
         span = {...span, start: h.start}; context = 'heading';
       }
       const row = doc.describe(span);
       row.signals = signals(row.text);
       if (unit.heading && row.score) row.signals = [...new Set([...row.signals, ...signals(unit.heading.text)])];
-      if (!row.score || row.text.length < 10 || !accept(row.text)) continue;
+      if (row.text.length < 10 || !accept(row.text)) continue;
       const seed = doc.describe(part);
-      // A directly relevant numerical statement receives one matched-term's
-      // weight. It is an information-selection cue, not a reliability score.
-      const quantityWeight = seed.score && hasQuantity(seed.text) ? seed.score / seed.matchedTerms.length : 0;
-      row.priority = seed.score + .25 * Math.max(0, row.score - seed.score) + quantityWeight;
+      // Quantities written in words and concrete source identifiers carry
+      // information too. Section numbering alone gets no numerical bonus.
+      const numerical = numericalInformation(seed.text);
+      const quantityWeight = seed.score ? numerical * seed.score / seed.matchedTerms.length : 0;
+      row.repetitions = unit.repetitions;
+      // Binary lexical-length normalization prevents a long sentence from
+      // winning merely by mentioning the topic alongside unrelated details.
+      row.lexicalLength = Math.sqrt(Math.max(1, tokens(seed.text).size));
+      row.repetitionFactor = 1 + Math.log(unit.repetitions);
+      row.presentationWeight = presentationWeight(seed.text, numerical);
+      row.priority = (seed.score + .25 * Math.max(0, row.score - seed.score) + quantityWeight) /
+        (row.lexicalLength * row.repetitionFactor) * row.presentationWeight;
       row.seedStart = part.start; row.seedEnd = part.end; row.seedText = seed.text;
       row.contextKeys = part.partialSentence ? [observationKey(seed.text)] :
         doc.units.slice(span.firstUnit ?? i, (span.lastUnit ?? i) + 1).map(sentence => observationKey(sentence.text));
-      const key = canonical(row.text);
+      if (context === 'heading') {
+        row.contextKeys.push(observationKey(h.text));
+        row.headingSpan = {start: h.start, end: h.end};
+      }
+      const key = quoteKey(row.text);
       if (!unique.has(key) || unique.get(key).priority < row.priority) unique.set(key, {...row, context, partialSentence: part.partialSentence});
     }
   }
@@ -221,30 +324,56 @@ function ranked(rows) {
   return [...rows].sort((a, b) => (b.priority ?? b.score) - (a.priority ?? a.score) || a.start - b.start || a.end - b.end);
 }
 
-function related(row, primary, terms) {
-  if ((row.priority ?? row.score) < (primary.priority ?? primary.score) / 3) return false;
-  // A shared year/number alone cannot attach an unrelated warning to a topic.
-  const lexical = terms.filter(term => /\p{L}/u.test(term));
-  return !lexical.length || row.matchedTerms.some(term => lexical.includes(term) && primary.matchedTerms.includes(term));
+function related(row, doc) {
+  // Complementary excerpts may address different parts of the question. A
+  // shared year is insufficient; a lone common word is also weak evidence of
+  // relevance when the document contains several distinct query concepts.
+  if (!row.score) return false;
+  const lexical = doc.terms.filter(term => /\p{L}/u.test(term) && doc.counts.get(term));
+  const matched = row.matchedTerms.filter(term => lexical.includes(term));
+  return !lexical.length || matched.length >= Math.min(2, lexical.length) ||
+    matched.some(term => doc.counts.get(term) <= doc.units.length / 2);
 }
-const relevantQualification = (row, primary, terms) => row.signals.length > 0 && related(row, primary, terms);
+const relevantQualification = (row, doc) => row.signals.length > 0 && related(row, doc);
 
 function chooseExcerpts(doc, rows) {
-  if (!rows.length) return [];
+  if (!rows.length || !rows[0].score) return [];
   const primary = rows[0];
-  const different = row => row !== primary && canonical(row.text) !== canonical(primary.text) &&
+  // The selected observation supplies lexical anchors for a complementary
+  // definition or condition that uses its concrete details instead of the
+  // wording of the question. These are source words, not generated synonyms.
+  const sourceTerms = [...tokens(primary.seedText)].filter(term => !doc.terms.includes(term) &&
+    /\p{L}/u.test(term) && doc.vocabulary.get(term) > 1 && doc.vocabulary.get(term) <= doc.units.length / 2);
+  const frequencies = sourceTerms.map(term => doc.vocabulary.get(term)).sort((a, b) => a - b);
+  const median = frequencies[Math.floor((frequencies.length - 1) / 2)] ?? 0;
+  // A bridge must occur outside the seed. Among those terms, common document
+  // labels are weak anchors; use the more distinctive half by unit frequency.
+  const details = sourceTerms.filter(term => doc.vocabulary.get(term) <= median);
+  const affinity = row => {
+    const words = tokens(row.seedText), matched = details.filter(term => words.has(term));
+    return {matched, score: matched.reduce((sum, term) => sum + 1 + Math.log((doc.units.length + 1) / (doc.vocabulary.get(term) + 1)), 0)};
+  };
+  const different = row => row !== primary && quoteKey(row.text) !== quoteKey(primary.text) &&
     !containsSentence(primary.text, row.text) &&
     (observationKey(row.seedText) !== observationKey(primary.seedText) || row.contextKeys.some(key => !primary.contextKeys.includes(key))) &&
     !(row.start >= primary.start && row.end <= primary.end);
-  const remaining = rows.filter(row => different(row) && related(row, primary, doc.terms));
+  const remaining = rows.filter(row => different(row) && (related(row, doc) || affinity(row).matched.length >= 2 ||
+    row.matchedTerms.some(term => /\p{L}/u.test(term)) && affinity(row).matched.length >= 1));
   const marginal = row => {
     const newTerms = row.matchedTerms.filter(term => !primary.matchedTerms.includes(term)).reduce((sum, term) => sum + doc.weights.get(term), 0);
     const overlap = Math.max(0, Math.min(row.end, primary.end) - Math.max(row.start, primary.start));
-    return (row.priority + newTerms) * (1 - overlap / row.text.length);
+    // A source may reproduce the entire earlier observation inside a longer
+    // presentation label. Discount the already selected characters without
+    // stripping unknown role labels or merging different measurements.
+    const copied = row.seedText !== primary.seedText && row.seedText.includes(primary.seedText) ?
+      primary.seedText.length / row.seedText.length : 0;
+    return (row.priority + row.presentationWeight * (.25 * newTerms + affinity(row).score) /
+      (row.lexicalLength * row.repetitionFactor)) * (1 - overlap / row.text.length) * (1 - copied);
   };
   remaining.sort((a, b) => marginal(b) - marginal(a) || a.start - b.start);
-  const qualified = remaining.filter(row => relevantQualification(row, primary, doc.terms));
-  const second = qualified[0] ?? remaining[0];
+  // A generic negation is not a reason to displace a definition, condition or
+  // other complementary observation. Rank the additional source information.
+  const second = remaining[0];
   if (!second) return [primary];
   // The contextual qualification already includes the first observation.
   // Return it once, then use any remaining slot for genuinely separate text.
@@ -321,10 +450,10 @@ export function selectPassages(content, query) {
   const add = (span, reason) => {
     const next = merge([...selected, span]);
     if (serializedLength(next) > PASSAGE_BUDGET || serializedLength(next) === serializedLength(selected)) return false;
-    selected = next; reasons.push({...span, reason}); usedText.add(canonical(content.slice(span.start, span.end))); return true;
+    selected = next; reasons.push({...span, reason}); usedText.add(quoteKey(content.slice(span.start, span.end))); return true;
   };
   add(windows[0], 'opening_context');
-  const core = ranked(windows).find(row => row.score && !usedText.has(canonical(row.text)));
+  const core = ranked(windows).find(row => row.score && !usedText.has(quoteKey(row.text)));
   if (core) add(core, 'query_match');
 
   const anchors = ranked(candidates(doc));
@@ -336,7 +465,7 @@ export function selectPassages(content, query) {
   }
   const primary = anchors[0];
   if (primary) {
-    const qualifications = anchors.filter(row => relevantQualification(row, primary, doc.terms));
+    const qualifications = anchors.filter(row => relevantQualification(row, doc));
     for (const kind of Object.keys(cues)) {
       if (qualifications.some(row => row.signals.includes(kind) && selected.some(span => row.start >= span.start && row.end <= span.end))) continue;
       const row = qualifications.find(row => row.signals.includes(kind));
@@ -353,7 +482,7 @@ export function selectPassages(content, query) {
       return score(b) - score(a) || a.start - b.start;
     });
     const row = remaining.shift();
-    if (!usedText.has(canonical(row.text))) add(row, 'query_coverage');
+    if (!usedText.has(quoteKey(row.text))) add(row, 'query_coverage');
   }
   return report(doc, selected, reasons);
 }

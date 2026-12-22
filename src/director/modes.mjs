@@ -100,7 +100,19 @@ function localStep(role,args,context){
  case 'theory':return {statement:a.pattern.pattern,prediction:'An independent measurement reproduces the quoted observation.',falsifier:'A comparable measurement contradicts the observation.',ratio:null}
  case 'alternative':return {rival:{statement:'The observed association does not generalize beyond the original sample.',prediction:'Independent held-out observations do not improve on the matched baseline.',falsifier:'Reproducible improvement under the same conditions rejects the null.',ratio:null}}
  case 'design':return {sameConditions:true,distinct:false,test:'Compare both predictions on the same held-out observations.',limitations:'Independent validation required. See numerical comparison when supplied.'}
- case 'claims':return b.filter((e,i)=>!b.slice(0,i).some(other=>sameObservation(other.excerpt,e.excerpt))).slice(0,3).map(e=>({text:e.excerpt.slice(0,480),confidence:'LOW',evidenceIds:[e.id],uncertainty:'Verbatim extract, pending review.'}))
+ case 'claims':{
+  // Keep the bounded extractor's distinct observations and qualifications.
+  // Whitespace-equivalent quotations share a claim, but every source citation
+  // remains attached. Case and punctuation can distinguish units and values.
+  const claims=new Map()
+  for(const e of b){
+   const key=e.excerpt.normalize('NFC').replace(/\s+/gu,' ').trim()
+   const existing=claims.get(key)
+   if(existing){if(!existing.evidenceIds.includes(e.id))existing.evidenceIds.push(e.id)}
+   else claims.set(key,{text:e.excerpt.slice(0,480),confidence:'LOW',evidenceIds:[e.id],uncertainty:'Verbatim extract, pending review.'})
+  }
+  return [...claims.values()].slice(0,8)
+ }
  case 'reflect':return nextTest(a)
  default:throw Error('Unrecognized local step')
  }
@@ -136,16 +148,6 @@ function words(s){
  return new Set((s.normalize('NFKC').toLowerCase().match(/[\p{L}\p{N}]+/gu)??[]).filter(w=>w.length>1&&!boring.has(w)))
 }
 function overlap(a,b){return [...a].filter(w=>b.has(w)).length}
-function expandOnly(s){
- return s.replace(/\(([A-Z]{2,6})\)/g,(match,abbr,index)=>{
-  const prefix=s.slice(0,index).trim().split(/\s+/).slice(-abbr.length)
-  return prefix.map(w=>w[0]).join('').toUpperCase()===abbr?'':match
- })
-}
-function sameObservation(a,b){
- const canonical=s=>expandOnly(s).toLowerCase().replace(/\bpresent(?:s|ed)\b/g,'present').replace(/[^\p{L}\p{N}.$%+-]+/gu,' ').trim()
- return canonical(a)===canonical(b)
-}
 function similar(a,b){
  const x=words(a),y=words(b)
  if(a.includes(' — ')&&b.includes(' — ')&&a.split(' — ')[0]!==b.split(' — ')[0])return false
@@ -169,8 +171,11 @@ export function qualityGate(company,run){
  }
 }
 export function newEvidence(company,run){
- const seen=new Set(company.observedExcerpts??[])
- const fingerprint=x=>x.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}.$%+-]+/gu,' ').trim()
+ // Novelty controls continuation, so a lexical resemblance must not suppress
+ // changed units, negation, conditions, operators or scientific identifiers.
+ // Legacy fingerprints erased these distinctions and cannot be authoritative.
+ const fingerprint=x=>x.normalize('NFC').replace(/\s+/gu,' ').trim()
+ const seen=new Set(company.observedExcerptVersion===2?(company.observedExcerpts??[]).map(fingerprint):[])
  const previous=new Set(company.knowledge.map(k=>fingerprint(k.text)))
  const accepted=[]
  const scope=words(run.context.question+' '+company.gaps[0].question)
@@ -178,15 +183,14 @@ export function newEvidence(company,run){
   for(const cite of f.citations){
    const x=cite.excerpt
    if(junk.test(x)||x.length<24||overlap(scope,words(x))<1)continue
-   const key=fingerprint(expandOnly(x))
-   if(seen.has(key)||[...seen].some(v=>sameObservation(v,key))||previous.has(key)||accepted.some(v=>similar(v,key)||sameObservation(v,x)))continue
+   const key=fingerprint(x)
+   if(seen.has(key)||previous.has(key))continue
    if(!['SUPPORTED','MIXED','CONTRADICTED'].includes(f.verdict)&&
      (overlap(words(f.text),words(x))<2||words(x).size<4))continue
-   if([...seen].some(v=>similar(v,key)&&v.match(/[-+]?\d+(?:\.\d+)?/g)?.join()===key.match(/[-+]?\d+(?:\.\d+)?/g)?.join()))continue
    seen.add(key);accepted.push(key)
   }
  }
- return {accepted,history:[...seen].slice(-240)}
+ return {accepted,history:[...seen].slice(-240),historyVersion:2}
 }
 
 // One isolated, untrusted device response per round. A finding can only

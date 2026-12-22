@@ -767,6 +767,39 @@ function knowledgeTree(r,box){
  panel.reveal=id=>{const g=nodes.find(v=>v.id===id);if(g)requestAnimationFrame(()=>focusNode(g))}
  panel.dispose=()=>{observer.disconnect();cancelAnimationFrame(frame)}
 }
+function showScientificControls(r,box){
+ if(!r.scientificMemory||role!=='admin'||!r.topicId)return
+ const panel=element('section','',box);panel.className='bench'
+ element('strong',t('Research memory and manager','حافظه و مدیر پژوهش'),panel)
+ const m=r.scientificMemory,s=r.supervisor||{}
+ element('p',t('Memory records: ','رکوردهای حافظه: ')+m.nodes+t(' · Versions: ',' · نسخه‌ها: ')+m.versions+t(' · Need renewed review: ',' · نیازمند بازبینی تازه: ')+(m.counts?.NEEDS_REVIEW??0),panel)
+ element('p',s.paused?t('Manager paused','مدیر متوقف شده است'):s.enabled?t('Manager enabled; execution needs a worker or a requested cycle.','مدیر فعال است؛ اجرا به پردازشگر یا درخواست یک دور نیاز دارد.'):t('Manager is in manual mode','مدیر در حالت دستی است'),panel)
+ if(s.nextWakeAt)element('p',t('Next eligible wake: ','زمان مجاز ادامه: ')+new Date(s.nextWakeAt).toLocaleString(),panel)
+ const act=async(action,body)=>{try{const out=await api(action,{topicId:r.topicId,...body});await openRun(r.id);return out}catch(e){failed(e)}}
+ element('button',s.enabled&&!s.paused?t('Pause manager','توقف مدیر'):t('Enable manager','فعال‌کردن مدیر'),panel).onclick=()=>act('autonomy',{enabled:true,paused:!!s.enabled&&!s.paused})
+ element('button',t('Explain next task','نمایش کار بعدی'),panel).onclick=async()=>{
+  try{const next=await api('plan_next',{topicId:r.topicId});element('p',next.question||({PAUSED:t('Paused','متوقف'),MANUAL:t('Manual mode','حالت دستی'),WAIT_BUDGET:t('Budget exhausted','بودجه پایان یافته است'),WAIT_NEW_EVIDENCE:t('Waiting for new evidence','در انتظار شواهد تازه'),WAIT_DUE_TASK:t('No task is due yet','هنوز زمان اجرای کار بعدی نرسیده است')}[next.action]||next.action),panel)}catch(e){failed(e)}
+ }
+ if(s.enabled&&!s.paused)element('button',t('Run one free cycle','اجرای یک دور رایگان'),panel).onclick=()=>act('continue',{cycles:1,profile:'free'})
+ const detail=element('details','',panel);element('summary',t('Current reviews and source versions','بازبینی‌های جاری و نسخه‌های منابع'),detail)
+ for(const node of m.pendingReview??[]){
+  const row=element('div','',detail);element('p',node.text,row)
+  element('small',t('Version ','نسخهٔ ')+node.version+t(' · Source references: ',' · ارجاع‌های منبع: ')+node.sourceRefs.length,row)
+ }
+ element('button',t('Read complete memory history','خواندن تاریخچهٔ کامل حافظه'),detail).onclick=async()=>{
+  try{const history=await api('memory',{topicId:r.topicId,includeHistory:true});const pre=element('pre',JSON.stringify(history,null,2),detail);pre.dir='ltr';pre.style.whiteSpace='pre-wrap'}catch(e){failed(e)}
+ }
+}
+function showMemoryValidity(f,card){
+ const validity=f.currentValidity
+ if(!validity)return
+ if(validity.eligible&&(validity.effectiveReviewScope||validity.reviewScope)==='SOURCE_PROVENANCE'){
+  element('p',t('Reviewed as an attributed source account. This review does not establish independent scientific corroboration.','این مورد به‌عنوان گزارشِ منتسب به منبع بازبینی شده است. این بازبینی، تأیید مستقل علمی به شمار نمی‌آید.'),card)
+  if(validity.reviewedEffectiveSourceGroupCount===1)element('small',t('The reviewed sources share one origin.','منابع بازبینی‌شده یک منشأ مشترک دارند.'),card)
+  return
+ }
+ element('p',validity.eligible?t('This exact memory version is approved for current reuse.','تأیید همین نسخهٔ حافظه برای استفادهٔ فعلی معتبر است.'):f.humanStatus==='APPROVED'?t('Historical approval remains recorded. Current evidence or dependencies require a new review.','تأیید قبلی در تاریخچه باقی است؛ شواهد یا وابستگی‌های فعلی به بازبینی تازه نیاز دارند.'):t('This finding is not currently approved for reuse as established knowledge.','این نتیجه هنوز برای استفاده به‌عنوان دانش تأییدشده مجاز نیست.'),card)
+}
 function showReport(r,index=0){
  const box=$('results')
  element('h2',r.question,box)
@@ -790,6 +823,7 @@ function showReport(r,index=0){
  if(r.status==='NO_EVIDENCE')element('p',t('No relevant evidence found. No claims generated. Try broader search terms.','شاهد مرتبط پیدا نشد. ادعایی تولید نشد. دامنهٔ جست‌وجو را گسترده‌تر کنید.'),box)
  if(r.errorCode)element('p',r.errorCode+' · '+r.steps?.at(-1)?.role,box)
  showDiagnostics(r.diagnostics,box)
+ if(!index)showScientificControls(r,box)
  if(r.pattern)render([t('Pattern','الگو'),r.pattern.pattern,null,r.pattern.confounder])
  const c=r.comparison
  if(c){
@@ -802,6 +836,7 @@ function showReport(r,index=0){
  for(const f of r.findings||[]){
  render([f.verdict+' · '+f.humanStatus,f.text,null,f.reason])
  const card=box.lastElementChild
+ showMemoryValidity(f,card)
  for(const a of f.citations){
  const d=element('details','',card);element('summary',a.role+' · '+a.publishDate,d);element('p',a.excerpt,d);link(d,a.url,a.url)
  }

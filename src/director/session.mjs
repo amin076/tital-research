@@ -7,6 +7,10 @@ import {limits} from './general.mjs'
 import {tick} from './engine.mjs'
 import {withStore} from './store.mjs'
 import {provenance,causalReview,knowledge} from './specialists.mjs'
+import {memoryStatus,memoryEligibility} from './memory.mjs'
+import {sourceIndependence} from './provenance.mjs'
+import {supervisorStatus,planNext} from './supervisor.mjs'
+import {protocolStatus} from './protocol.mjs'
 export const request=z.strictObject({
  refreshRunId:z.string().regex(/^RUN-[a-f0-9-]{36}$/).optional(),
  deviceSession:z.string().uuid().optional(),
@@ -87,8 +91,12 @@ export function summary(run,company){
    hypothesis:h&&{statement:h.statement,prediction:h.prediction,falsifier:h.falsifier,status:h.status}}
  })
  const evidence=(run.research?.snapshots??[]).map(d=>({id:d.id,digest:d.sha256,origin:new URL(d.url).hostname.replace(/^www\./,'')}))
- const {id,status,comparison,findings,pattern,tokens,calls,coverage,reflection,model,errorCode}=run
- return {deviceCalls:run.deviceCalls??0,profile:run.profile,progress:run.learning,duplicates:run.duplicates??0,historyTest:run.historyTest,tree,costs:company?costs(company,run):undefined,diagnostics:diagnose(run),id,status,question:run.context?.question,comparison,findings,pattern,tokens,calls,coverage,reflection,model,errorCode,
+ const {id,status,comparison,pattern,tokens,calls,coverage,reflection,model,errorCode}=run
+ const findings=(run.findings??[]).map(f=>({...f,currentValidity:company&&f.memoryNodeId?
+  {...memoryEligibility(company,f.memoryNodeId,f.memoryVersion),observedVersion:f.memoryVersion,lineage:sourceIndependence(company,f.citations)}:
+  {eligible:false,status:'LEGACY_UNVERIFIED',reasons:['NO_VERSIONED_CURRENT_REVIEW']}}))
+ return {topicId:company?.id,deviceCalls:run.deviceCalls??0,profile:run.profile,progress:run.learning,duplicates:run.duplicates??0,historyTest:run.historyTest,tree,costs:company?costs(company,run):undefined,diagnostics:diagnose(run),id,status,question:run.context?.question,comparison,findings,pattern,tokens,calls,coverage,reflection,model,errorCode,
+ scientificMemory:company?memoryStatus(company):undefined,sourceLineage:run.sourceLineage??null,supervisor:company?supervisorStatus(company):undefined,protocols:company?protocolStatus(company):[],supervision:run.supervision??null,
  sources:(run.research?.snapshots??[]).map(({url,title,publishDate,sha256})=>({url,title,publishDate,sha256})),
  steps:run.meter?.map(({role,actual,invalid})=>({role,actual,invalid})),
  provenance:provenance(evidence),causality:pattern?causalReview(null,pattern):null,knowledge:knowledge([],evidence)}
@@ -100,6 +108,7 @@ export async function cycle(path,input,adapter,onUpdate=()=>{},agenda=[]){
  const started=Date.now()
  return withStore(path,async(s,save,readArchived)=>{
   s??={...createDirector({mode:adapter.mode,limits:{tasksPerTick:1,dailyCalls:120,maxSources:3}}),domain:'GENERAL',limits:limits(),reviewTasks:false}
+  s.scientificControls??={schemaVersion:1,requireReviewedLineage:true}
   if(s.paused||s.domain!=='GENERAL'||s.mode!==adapter.mode||s.reviewTasks||s.policy.tasksPerTick!==1)throw Error('Workspace unavailable')
   if(s.companies.some(c=>c.active)&&!s.webSession)throw Error('Active workspace')
   s.webSession=true
@@ -143,7 +152,7 @@ export async function cycle(path,input,adapter,onUpdate=()=>{},agenda=[]){
     const prev=reports.at(-1)
     // The selected node owns all of its descendants, including untested siblings.
     if(gapId)for(const child of c.gaps)if(subtree.has(child.parentRunId))for(const id of child.runIds)subtree.add(id)
-    const available=g=>!g.attempts&&!g.admission&&!g.runIds.length&&
+    const available=g=>g.origin!=='MEMORY_CORRECTION'&&!g.attempts&&!g.admission&&!g.runIds.length&&
       (!adapter.profile||cleanQuestion(g.question))&&(!gapId||subtree.has(g.parentRunId))
     const step=agenda[i-1]
     const gap=step?addGap(s,c,{question:step,origin:'OPERATOR',importance:5,
@@ -164,7 +173,7 @@ export async function cycle(path,input,adapter,onUpdate=()=>{},agenda=[]){
     if(r?.companyId===c.id)c.tokenLedger[r.id]=measured(r)
     await save(state)
     if(r)await onUpdate({startGapId:gapId,gapId:r.gapId,id:r.id,round:i+1,stage:r.meter?.at(-1)?.role??'start',calls:r.calls})
-   },{onlyGapId:target?.id})
+   },{onlyGapId:target?.id??c.gaps[0].id})
    reason=result.reason
    const run=s.runs.find(r=>r.companyId===c.id&&r.id===result.runs[0])
    if(!run)break
@@ -173,10 +182,38 @@ export async function cycle(path,input,adapter,onUpdate=()=>{},agenda=[]){
    if(adapter.profile&&(run.learning?.freshEvidence===0||run.status==='NO_EVIDENCE')){reason='NO_NEW_EVIDENCE';break}
    if(run.status!=='AWAITING_HUMAN_REVIEW'&&(!agenda.length||run.status==='BUDGET_DEFERRED'))break
   }
-  c.active=false
+  c.active=!!c.autonomy?.enabled&&!c.autonomy?.paused
   await save(s)
   const spent=s.usage[new Date().toISOString().slice(0,10)]?.webMicros??0
   const modelBudget={daily:s.webModelBudget.daily/1e6,cycle:s.webModelBudget.cycle/1e6,remaining:Math.max(0,s.webModelBudget.daily-spent)/1e6}
   return {topic:c.id,reason,modelBudget,reports:reports.map(r=>summary(r,c))}
+ })
+}
+
+export const continuation=z.strictObject({topicId:z.string().regex(/^CO-[a-f0-9-]{36}$/),cycles:z.int().min(1).max(20).default(1),profile:z.enum(['free','economy','deep']).default('free')})
+/** Resume the persisted manager's queue without replacing the original scope. */
+export async function continueTopic(path,input,adapter,onUpdate=()=>{}){
+ const {topicId,cycles,profile}=continuation.parse(input)
+ if(adapter.profile&&adapter.profile!==profile)throw Error('Profile mismatch')
+ return withStore(path,async(s,save,readArchived)=>{
+  const c=s?.companies.find(x=>x.id===topicId)
+  if(!c||s.domain!=='GENERAL'||s.mode!==adapter.mode)throw Error('Unknown research topic or mode')
+  s.scientificControls??={schemaVersion:1,requireReviewedLineage:true}
+  await hydrate(c,s.runs,readArchived)
+  const reports=[];let next=planNext(s,c)
+  for(let index=0;index<cycles&&['RESEARCH','RECHECK_MEMORY'].includes(next.action);index++){
+   c.active=true
+   const outcome=await tick(s,adapter,async state=>{
+    for(const run of state.runs)if(run.companyId===c.id)c.tokenLedger[run.id]=measured(run)
+    await save(state)
+    await onUpdate({topicId,round:index+1,action:next.action,gapId:next.gapId})
+   },{onlyGapId:next.gapId})
+   const run=s.runs.find(r=>r.id===outcome.runs[0]);if(!run)break
+   reports.push(run)
+   next=planNext(s,c)
+   if(['FAILED','INTERRUPTED','BUDGET_DEFERRED'].includes(run.status))break
+  }
+  await save(s)
+  return {topic:topicId,next,supervisor:supervisorStatus(c),reports:reports.map(r=>summary(r,c))}
  })
 }

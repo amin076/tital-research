@@ -1,0 +1,472 @@
+import {createHash} from 'node:crypto';
+import {observeSource,sourceNotice,sourceVersionStatus,validateProvenance,canonicalSourceUrl,provenanceReferenceKey,reviewSourceLineage,sourceLineageBasis,validateSourceLineageBasis} from './provenance.mjs';
+
+const clone = value => structuredClone(value);
+const digest = value => createHash('sha256').update(value).digest('hex');
+const text = (value,label,max=5000) => {
+  if(typeof value!=='string'||!value.trim()||value.trim().length>max)throw Error('Invalid '+label);
+  return value.trim();
+};
+const at = now => {if(typeof now!=='number'||!Number.isFinite(now))throw Error('Invalid memory time');return new Date(now).toISOString();};
+const claimKey = value => value.normalize('NFC').trim().replace(/\s+/gu,' ');
+const kinds = new Set(['claim','hypothesis','lesson']);
+const statuses = new Set(['PENDING','NEEDS_REVIEW']);
+const verdicts = new Set(['SUPPORTED','CONTRADICTED','MIXED','INSUFFICIENT','UNTESTED']);
+const reviewScopes = new Set(['SCIENTIFIC_CLAIM','SOURCE_PROVENANCE']);
+const empty = () => ({schemaVersion:1,nodes:[],operations:[],events:[],migration:null});
+const stateOf = company => company.scientificMemory??empty();
+const nodeOf = (memory,id) => {const node=memory.nodes.find(x=>x.id===id);if(!node)throw Error('Unknown memory node');return node;};
+const versionOf = (node,version=node.currentVersion) => {const row=node.versions.find(x=>x.version===version);if(!row)throw Error('Unknown memory version');return row;};
+const statusOf = (node,version=node.currentVersion) => {
+  const record=versionOf(node,version), review=node.reviews.findLast(x=>x.version===version);
+  return review?(review.decision==='APPROVE'?'APPROVED':'REJECTED'):record.status;
+};
+const memoryId = (kind,key) => 'MEMORY-'+digest(kind+':'+key).slice(0,32);
+const uniqueRefs = rows => [...new Map(rows.map(x=>[provenanceReferenceKey(x),{sourceId:x.sourceId,version:x.version}])).values()].sort((a,b)=>provenanceReferenceKey(a).localeCompare(provenanceReferenceKey(b)));
+const dependencyKey = row => `${row.nodeId}@${row.version}`;
+const hypothesisFields = ['prediction','falsifier','question'];
+function hypothesisSpec(value,kind) {
+  if(value===undefined)return undefined;
+  if(kind!=='hypothesis'||!value||typeof value!=='object'||Array.isArray(value)||Object.keys(value).some(key=>!hypothesisFields.includes(key)))throw Error('Invalid hypothesis specification');
+  const entries=hypothesisFields.filter(key=>Object.hasOwn(value,key)).map(key=>[key,text(value[key],'hypothesis '+key)]);
+  return entries.length?Object.fromEntries(entries):undefined;
+}
+const scientificContent = record => ({text:record.text,verdict:record.verdict,sourceRefs:record.sourceRefs,dependsOn:record.dependsOn,
+  ...(record.hypothesisSpec?{hypothesisSpec:record.hypothesisSpec}:{})});
+
+function sourceProblems(company,refs) {
+  const reasons=[];
+  for(const ref of refs){
+    const source=sourceVersionStatus(company,ref);
+    reasons.push(...source.reasons.map(reason=>reason+':'+provenanceReferenceKey(ref)));
+  }
+  return reasons;
+}
+function lineageProblems(company,refs,basis,{initialResolution=false}={}) {
+  if(new Set(refs.map(ref=>ref.sourceId)).size<2)return [];
+  const current=sourceLineageBasis(company,refs),reasons=[];
+  if(!basis)reasons.push('SOURCE_LINEAGE_BASIS_NOT_RECORDED');
+  else if(basis.fingerprint!==current.fingerprint&&!initialResolution)reasons.push('SOURCE_LINEAGE_BASIS_CHANGED');
+  if(current.groups.length<new Set(refs.map(ref=>ref.sourceId)).size&&!current.sufficientIndependentEvidence&&
+    !(current.reviewedSharedOrigin&&(basis?.reviewedSharedOrigin||initialResolution)))reasons.push('SOURCE_LINEAGE_UNRESOLVED');
+  return reasons;
+}
+function storedLineageBasis(node,version=node.currentVersion) {
+  return node.reviews.findLast(review=>review.version===version&&review.decision==='APPROVE')?.lineageBasis??versionOf(node,version).lineageBasis??null;
+}
+function firstLineageResolution(node) {
+  const record=versionOf(node),basis=record.lineageBasis;
+  return statusOf(node)==='PENDING'&&record.status==='PENDING'&&!record.reasons.length&&
+    !node.reviews.some(review=>review.version===node.currentVersion)&&basis&&
+    !basis.reviewedRelations.length&&basis.groups.length===new Set(record.sourceRefs.map(ref=>ref.sourceId)).size;
+}
+// Scope follows exact historical dependency versions. An attributed account
+// cannot acquire scientific authority by passing through an unscoped lesson.
+// Keep the restriction after a rejection; rejection is not a wider approval.
+function scopeDetails(company,node,version=node.currentVersion,cache=new Map()) {
+  const key=node.id+'@'+version;if(cache.has(key))return cache.get(key);
+  const approval=node.reviews.findLast(review=>review.version===version&&review.decision==='APPROVE');
+  const restricted=versionOf(node,version).dependsOn.filter(ref=>
+    scopeDetails(company,nodeOf(stateOf(company),ref.nodeId),ref.version,cache).effectiveReviewScope==='SOURCE_PROVENANCE');
+  const result={effectiveReviewScope:approval?.reviewScope==='SOURCE_PROVENANCE'||restricted.length?'SOURCE_PROVENANCE':'SCIENTIFIC_CLAIM',
+    scopeRestrictedDependencies:clone(restricted)};
+  cache.set(key,result);return result;
+}
+function scopeProblems(company,node,version,reviewScope,cache=new Map()) {
+  if(reviewScope==='SOURCE_PROVENANCE')return [];
+  return scopeDetails(company,node,version,cache).scopeRestrictedDependencies.map(ref=>
+    'DEPENDENCY_REVIEW_SCOPE_REQUIRED:SOURCE_PROVENANCE:'+dependencyKey(ref));
+}
+function lineageDetails(company,node,version=node.currentVersion) {
+  const record=versionOf(node,version),lineageBasis=storedLineageBasis(node,version),currentLineageBasis=sourceLineageBasis(company,record.sourceRefs);
+  return {lineageBasis:clone(lineageBasis),currentLineageBasis,
+    lineageBasisMatchesCurrent:new Set(record.sourceRefs.map(ref=>ref.sourceId)).size<2||lineageBasis?.fingerprint===currentLineageBasis.fingerprint,
+    initialLineageResolutionAvailable:version===node.currentVersion&&!!firstLineageResolution(node),
+    effectiveSourceGroupCount:currentLineageBasis.groups.length,reviewedEffectiveSourceGroupCount:currentLineageBasis.reviewedEffectiveSourceGroupCount,
+    sufficientIndependentEvidence:currentLineageBasis.sufficientIndependentEvidence,
+    reviewScope:node.reviews.findLast(review=>review.version===version)?.reviewScope??null,...scopeDetails(company,node,version)};
+}
+function conflictingObservations(company,node,record) {
+  if(node.kind!=='claim'||record.verdict!=='SUPPORTED')return [];
+  const conflict=node.versions.some(previous=>['CONTRADICTED','MIXED'].includes(previous.verdict)&&previous.sourceRefs.length&&
+    statusOf(node,previous.version)!=='REJECTED'&&sourceProblems(company,previous.sourceRefs).length===0);
+  return conflict?['CONFLICTING_ACTIVE_OBSERVATIONS']:[];
+}
+function bindingRows(company,node) {
+  const rows=node.kind==='claim'?company.knowledge:node.kind==='hypothesis'?company.hypotheses:company.lessons;
+  return (rows??[]).filter(row=>row.memoryNodeId===node.id || (node.kind==='claim'?claimKey(row.text??'')===node.key:
+    node.kind==='hypothesis'?row.id===node.key:(row.id??`${row.runId}:${claimKey(row.text??'')}`)===node.key));
+}
+function bind(company,node) {
+  const current=versionOf(node), status=statusOf(node);
+  for(const row of bindingRows(company,node)){
+    row.memoryNodeId=node.id;row.memoryVersion=node.currentVersion;
+    row.memoryReviewRequired=status==='NEEDS_REVIEW';
+    row.memoryReviewReasons=status==='NEEDS_REVIEW'?[...current.reasons]:[];
+    if(status==='NEEDS_REVIEW')row.status='NEEDS_REVIEW';
+    else if(status==='REJECTED')row.status='REJECTED';
+    else if(status==='APPROVED'&&row.status==='NEEDS_REVIEW')row.status=node.kind==='claim'?'PROVISIONAL':node.kind==='lesson'?'APPROVED':'UNTESTED';
+  }
+}
+function appendVersion(memory,node,data,now,eventType='RECORDED') {
+  const version={...clone(data),version:node.currentVersion+1,createdAt:at(now)};
+  node.versions.push(version);node.currentVersion=version.version;
+  memory.events.push({type:eventType,nodeId:node.id,version:version.version,at:version.createdAt,reasons:[...version.reasons]});
+  return version;
+}
+
+/** Check every persisted historical edge; malformed or cyclic history is rejected. */
+export function validateMemory(company) {
+  validateProvenance(company);
+  const memory=stateOf(company);
+  if(memory.schemaVersion!==1||!['nodes','operations','events'].every(k=>Array.isArray(memory[k])))throw Error('Invalid scientific memory');
+  const ids=new Set(), reviewIds=new Set();
+  for(const node of memory.nodes){
+    if(!kinds.has(node.kind)||node.id!==memoryId(node.kind,text(node.key,'memory key'))||ids.has(node.id)||!Array.isArray(node.versions)||!node.versions.length||node.currentVersion!==node.versions.length||!Array.isArray(node.reviews))throw Error('Invalid memory node history');
+    ids.add(node.id);
+    for(const [i,v] of node.versions.entries()){
+      if(v.version!==i+1||!statuses.has(v.status)||!verdicts.has(v.verdict)||!Array.isArray(v.sourceRefs)||!Array.isArray(v.dependsOn)||!Array.isArray(v.reasons)||!Number.isFinite(Date.parse(v.createdAt)))throw Error('Invalid memory version');
+      text(v.text,'memory text');
+      const spec=hypothesisSpec(v.hypothesisSpec,node.kind);
+      if(v.hypothesisSpec!==undefined&&JSON.stringify(spec)!==JSON.stringify(v.hypothesisSpec))throw Error('Invalid stored hypothesis specification');
+      if(!v.origin||typeof v.origin!=='object'||typeof v.origin.legacy!=='boolean')throw Error('Invalid memory origin');
+      for(const field of ['runId','claimId'])if(v.origin[field]!=null)text(v.origin[field],'stored '+field,200);
+      if(!v.reasons.every(x=>typeof x==='string'&&x.length>0&&x.length<=2500))throw Error('Invalid memory reason');
+      if(new Set(v.sourceRefs.map(provenanceReferenceKey)).size!==v.sourceRefs.length||new Set(v.dependsOn.map(dependencyKey)).size!==v.dependsOn.length)throw Error('Duplicate memory dependency');
+      v.sourceRefs.forEach(ref=>sourceVersionStatus(company,ref));
+      if(v.lineageBasis!==undefined)validateSourceLineageBasis(company,v.lineageBasis,v.sourceRefs);
+    }
+    const reviews=new Set();
+    for(const review of node.reviews){
+      text(review.eventId,'stored review ID',500);
+      if(reviews.has(review.eventId)||reviewIds.has(review.eventId)||!['APPROVE','REJECT'].includes(review.decision)||!Number.isInteger(review.version)||review.version<1||!Number.isFinite(Date.parse(review.at)))throw Error('Invalid memory review');
+      reviews.add(review.eventId);reviewIds.add(review.eventId);versionOf(node,review.version);text(review.actor,'review actor',100);text(review.reason,'review reason',2000);
+      if(/director-policy|automated|language model/iu.test(review.actor))throw Error('Invalid automated memory approval');
+      if(review.reviewScope!==undefined&&!reviewScopes.has(review.reviewScope))throw Error('Invalid memory review scope');
+      if(review.lineageBasis!==undefined){if(review.decision!=='APPROVE')throw Error('Unexpected rejected-review lineage basis');validateSourceLineageBasis(company,review.lineageBasis,versionOf(node,review.version).sourceRefs);}
+    }
+  }
+  const done=new Set(), visiting=new Set();
+  function visit(node,version){
+    const key=node.id+'@'+version;
+    if(visiting.has(key))throw Error('Cyclic memory history');
+    if(done.has(key))return;
+    visiting.add(key);
+    for(const ref of versionOf(node,version).dependsOn){
+      if(!Number.isInteger(ref.version)||ref.version<1)throw Error('Missing historical dependency version');
+      const parent=nodeOf(memory,ref.nodeId);versionOf(parent,ref.version);visit(parent,ref.version);
+    }
+    visiting.delete(key);done.add(key);
+  }
+  for(const node of memory.nodes)for(const version of node.versions)visit(node,version.version);
+  const operations=new Set();
+  for(const op of memory.operations){
+    text(op.eventId,'stored memory event ID',500);
+    if(operations.has(op.eventId)||!/^[a-f0-9]{64}$/u.test(op.fingerprint)||!Number.isInteger(op.version)||op.version<1||!Number.isFinite(Date.parse(op.at)))throw Error('Invalid memory operation ledger');
+    operations.add(op.eventId);const node=nodeOf(memory,op.nodeId), version=versionOf(node,op.version);
+    const origin=op.origin??version.origin;
+    if(!origin||typeof origin!=='object'||Array.isArray(origin)||typeof origin.legacy!=='boolean'||Object.keys(origin).some(key=>!['runId','claimId','legacy'].includes(key)))throw Error('Invalid observation origin');
+    for(const field of ['runId','claimId'])if(origin[field]!=null)text(origin[field],'observation '+field,200);
+    const expected=digest(JSON.stringify({kind:node.kind,key:node.key,text:version.text,verdict:version.verdict,sourceRefs:version.sourceRefs,dependsOn:version.dependsOn,origin,
+      ...(version.hypothesisSpec?{hypothesisSpec:version.hypothesisSpec}:{})}));
+    if(expected!==op.fingerprint)throw Error('Stored memory operation does not match its version');
+    if(op.lineageBasisFingerprint!==undefined&&op.lineageBasisFingerprint!==version.lineageBasis?.fingerprint)throw Error('Stored memory lineage basis does not match its operation');
+  }
+  return {valid:true,nodes:memory.nodes.length,versions:memory.nodes.reduce((n,x)=>n+x.versions.length,0)};
+}
+
+function migrateDraft(company,now) {
+  if(company.scientificMemory){
+    const missing=stateOf(company).nodes.filter(node=>new Set(versionOf(node).sourceRefs.map(ref=>ref.sourceId)).size>1&&!storedLineageBasis(node)).map(node=>node.id);
+    if(missing.length)invalidate(company,missing,'SOURCE_LINEAGE_BASIS_NOT_RECORDED',now);
+    const cache=new Map(),scopeMismatch=stateOf(company).nodes.filter(node=>statusOf(node)==='APPROVED'&&
+      scopeProblems(company,node,node.currentVersion,node.reviews.findLast(review=>review.version===node.currentVersion)?.reviewScope,cache).length).map(node=>node.id);
+    if(scopeMismatch.length)invalidate(company,scopeMismatch,'DEPENDENCY_REVIEW_SCOPE_REQUIRED:SOURCE_PROVENANCE',now);
+    return;
+  }
+  const memory=company.scientificMemory=empty();
+  for(const kind of kinds){
+    const rows=kind==='claim'?company.knowledge:kind==='hypothesis'?company.hypotheses:company.lessons;
+    for(const row of rows??[]){
+      const value=kind==='hypothesis'?row.statement:row.text;
+      if(typeof value!=='string'||!value.trim())continue;
+      const key=kind==='claim'?claimKey(value):kind==='hypothesis'?row.id:(row.id??`${row.runId}:${claimKey(value)}`);
+      if(typeof key!=='string'||!key.trim())continue;
+      const id=memoryId(kind,key);if(memory.nodes.some(x=>x.id===id))continue;
+      const node={id,kind,key,currentVersion:0,versions:[],reviews:[]};memory.nodes.push(node);
+      appendVersion(memory,node,{text:text(value,'legacy memory text'),verdict:kind==='hypothesis'?'UNTESTED':'INSUFFICIENT',status:'NEEDS_REVIEW',
+        sourceRefs:[],dependsOn:[],origin:{runId:row.runId??row.originRunId??null,claimId:null,legacy:true},reasons:['LEGACY_DEPENDENCIES_REQUIRE_REVIEW'],previousStatus:row.status??null},now,'LEGACY_MIGRATED');
+      bind(company,node);
+    }
+  }
+  memory.migration={at:at(now),legacyNodes:memory.nodes.length,policy:'Preserve old records; old approval without versioned provenance is not automatically trusted.'};
+}
+
+function transact(company,fn,now) {
+  if(!company||typeof company!=='object'||Array.isArray(company))throw Error('Invalid memory topic');
+  validateMemory(company);at(now);
+  const draft=clone(company);migrateDraft(draft,now);
+  const result=fn(draft);
+  validateMemory(draft);
+  // Keep existing arrays/objects alive: the director holds references to gaps,
+  // hypotheses and knowledge while a run is in progress.
+  company.provenance=draft.provenance??company.provenance;
+  company.scientificMemory=draft.scientificMemory;
+  for(const field of ['knowledge','hypotheses','lessons']){
+    const rows=company[field]??[], next=draft[field]??[];
+    for(let i=0;i<rows.length;i++)for(const key of ['memoryNodeId','memoryVersion','memoryReviewRequired','memoryReviewReasons']){
+      if(Object.hasOwn(next[i]??{},key))rows[i][key]=clone(next[i][key]);
+    }
+    for(let i=0;i<rows.length;i++)if(next[i]?.status!==rows[i].status&&next[i]?.memoryNodeId)rows[i].status=next[i].status;
+  }
+  return result;
+}
+
+export function migrateMemory(company,now=Date.now()) {return transact(company,draft=>({migrated:!company.scientificMemory,...clone(draft.scientificMemory.migration)}),now);}
+
+function invalidate(company,initial,reason,now) {
+  const memory=stateOf(company), queue=[...new Set(initial)], seen=new Set();
+  while(queue.length){
+    const id=queue.shift();if(seen.has(id))continue;seen.add(id);
+    const node=nodeOf(memory,id), current=versionOf(node);
+    for(const child of memory.nodes)if(versionOf(child).dependsOn.some(ref=>ref.nodeId===id))queue.push(child.id);
+    if(statusOf(node)==='REJECTED')continue;
+    if(current.status==='NEEDS_REVIEW'&&current.reasons.includes(reason)&&!node.reviews.some(x=>x.version===node.currentVersion))continue;
+    const {version,createdAt,...copy}=current;
+    appendVersion(memory,node,{...copy,status:'NEEDS_REVIEW',reasons:[...new Set([...copy.reasons,reason])]},now,'INVALIDATED');bind(company,node);
+  }
+  return [...seen];
+}
+function observeDraft(company,run,now) {
+  if(!run||typeof run.id!=='string'||!Array.isArray(run.research?.snapshots))throw Error('Run snapshots required');
+  const sources=[], invalidated=new Set();
+  for(const snapshot of run.research.snapshots){
+    const priorLineage=lineageSignatures(company);
+    const receipt=observeSource(company,snapshot,{runId:run.id,origin:snapshot.origin??null},now);sources.push(receipt);
+    if(receipt.changed){
+      const affected=stateOf(company).nodes.filter(node=>versionOf(node).sourceRefs.some(ref=>ref.sourceId===receipt.sourceId&&ref.version!==receipt.version)).map(x=>x.id);
+      const reason='SOURCE_VERSION_CHANGED:'+receipt.sourceId+'@'+receipt.version;
+      invalidate(company,affected,reason,now).forEach(id=>invalidated.add(id));
+    }
+    const newLineage=lineageSignatures(company);
+    const affected=[...newLineage].filter(([nodeId,basis])=>priorLineage.has(nodeId)&&priorLineage.get(nodeId)!==basis&&!invalidated.has(nodeId)).map(([id])=>id);
+    if(affected.length)invalidate(company,affected,'SOURCE_LINEAGE_DISCOVERED:'+receipt.sourceId+'@'+receipt.version,now).forEach(id=>invalidated.add(id));
+  }
+  return {sources,invalidatedNodeIds:[...invalidated]};
+}
+export function observeRunSources(company,run,now=Date.now()) {return transact(company,draft=>observeDraft(draft,run,now),now);}
+
+function recordDraft(company,input,now) {
+  if(!input||!kinds.has(input.kind))throw Error('Invalid memory kind');
+  const memory=stateOf(company), kind=input.kind, value=text(input.text,'memory text'),key=text(input.key??claimKey(value),'memory key');
+  const verdict=input.verdict??(kind==='hypothesis'?'UNTESTED':'INSUFFICIENT');if(!verdicts.has(verdict))throw Error('Invalid memory verdict');
+  if(!Array.isArray(input.sourceRefs??[])||!Array.isArray(input.dependsOn??[]))throw Error('Invalid memory references');
+  const dependsOn=(input.dependsOn??[]).map(ref=>{
+    const node=nodeOf(memory,text(typeof ref==='string'?ref:ref.nodeId,'dependency ID',100));
+    const version=typeof ref==='string'?node.currentVersion:ref.version??node.currentVersion;
+    versionOf(node,version);return {nodeId:node.id,version};
+  });
+  const own=(input.sourceRefs??[]).map(ref=>{sourceVersionStatus(company,ref);return {sourceId:ref.sourceId,version:ref.version};});
+  const sourceRefs=uniqueRefs([...own,...dependsOn.flatMap(ref=>versionOf(nodeOf(memory,ref.nodeId),ref.version).sourceRefs)]);
+  const dependencies=[...new Map(dependsOn.map(ref=>[dependencyKey(ref),ref])).values()].sort((a,b)=>dependencyKey(a).localeCompare(dependencyKey(b)));
+  const nodeId=memoryId(kind,key);
+  if(dependencies.some(ref=>ref.nodeId===nodeId))throw Error('Memory cannot depend on itself');
+  const origin={runId:input.runId??null,claimId:input.claimId??null,legacy:false};
+  for(const field of ['runId','claimId'])if(origin[field]!=null)origin[field]=text(origin[field],field,200);
+  const lineageBasis=sourceLineageBasis(company,sourceRefs);
+  const reasons=[...sourceProblems(company,sourceRefs),...lineageProblems(company,sourceRefs,lineageBasis)];
+  for(const ref of dependencies){const parent=nodeOf(memory,ref.nodeId);if(parent.currentVersion!==ref.version||statusOf(parent)==='NEEDS_REVIEW'||statusOf(parent)==='REJECTED')reasons.push('DEPENDENCY_REQUIRES_REVIEW:'+dependencyKey(ref));}
+  if(!sourceRefs.length)reasons.push('NO_VERSIONED_SOURCE_EVIDENCE');
+  const specification=hypothesisSpec(input.hypothesisSpec,kind);
+  const data={text:value,verdict,sourceRefs,dependsOn:dependencies,origin,...(specification?{hypothesisSpec:specification}:{})};
+  const fingerprint=digest(JSON.stringify({kind,key,...data}));
+  const eventId=text(input.eventId??'memory:'+fingerprint,'memory event ID',500);
+  const prior=memory.operations.find(x=>x.eventId===eventId);
+  if(prior){
+    if(prior.fingerprint!==fingerprint)throw Error('Memory event reused with different content');
+    const node=nodeOf(memory,prior.nodeId);bind(company,node);
+    return {nodeId:node.id,version:prior.version,currentVersion:node.currentVersion,status:statusOf(node),replayed:true};
+  }
+  let node=memory.nodes.find(x=>x.id===nodeId);
+  if(!node){node={id:nodeId,kind,key,currentVersion:0,versions:[],reviews:[]};memory.nodes.push(node);}
+  // A new run is an additional observation, not a new scientific assessment.
+  // Keep every observation's origin while preserving the immutable version,
+  // review state and dependent versions when the scientific content is equal.
+  if(node.currentVersion&&JSON.stringify(scientificContent(versionOf(node)))===JSON.stringify(scientificContent(data))){
+    memory.operations.push({eventId,fingerprint,nodeId,version:node.currentVersion,origin,at:at(now),
+      ...(versionOf(node).lineageBasis?{lineageBasisFingerprint:versionOf(node).lineageBasis.fingerprint}:{})});
+    memory.events.push({type:'OBSERVED_AGAIN',nodeId,version:node.currentVersion,eventId,at:at(now)});bind(company,node);
+    return {nodeId,version:node.currentVersion,currentVersion:node.currentVersion,status:statusOf(node),replayed:false,equivalent:true};
+  }
+  reasons.push(...conflictingObservations(company,node,data));
+  const previousVersion=node.currentVersion;
+  const version=appendVersion(memory,node,{...data,lineageBasis,status:reasons.length?'NEEDS_REVIEW':'PENDING',reasons},now);
+  memory.operations.push({eventId,fingerprint,nodeId,version:version.version,origin,at:at(now),lineageBasisFingerprint:lineageBasis.fingerprint});bind(company,node);
+  if(previousVersion)invalidate(company,memory.nodes.filter(child=>child.id!==node.id&&versionOf(child).dependsOn.some(ref=>ref.nodeId===node.id&&ref.version!==node.currentVersion)).map(child=>child.id),'DEPENDENCY_VERSION_CHANGED:'+node.id+'@'+version.version,now);
+  return {nodeId,version:version.version,currentVersion:node.currentVersion,status:statusOf(node),replayed:false};
+}
+export function recordMemory(company,input,now=Date.now()) {return transact(company,draft=>recordDraft(draft,input,now),now);}
+
+/** Record the real run; model/legacy approval fields never grant memory approval. */
+export function rememberRun(company,run,now=Date.now()) {
+  const receipt=transact(company,draft=>{
+    const observed=observeDraft(draft,run,now), memory=stateOf(draft), findings=[];
+    for(const finding of run.findings??[]){
+      if(!Array.isArray(finding.citations)||!finding.citations.length)throw Error('Finding requires cited source versions');
+      const sourceRefs=finding.citations.map(citation=>{
+        const url=canonicalSourceUrl(citation.url), source=draft.provenance.sources.find(x=>x.url===url);
+        const observation=observed.sources.find(ref=>ref.sourceId===source?.id&&source.versions[ref.version-1].sha256===citation.sha256);
+        if(!observation)throw Error('Finding citation does not match this run snapshot');
+        return {sourceId:observation.sourceId,version:observation.version};
+      });
+      const stored=recordDraft(draft,{kind:'claim',key:claimKey(finding.text),text:finding.text,verdict:finding.verdict,sourceRefs,runId:run.id,claimId:finding.claimId,eventId:`finding:${run.id}:${finding.claimId}`},now);
+      findings.push({claimId:finding.claimId,...stored,sourceRefs});
+    }
+    const byClaimId=id=>{
+      const observation=memory.operations.findLast(op=>(op.origin??versionOf(nodeOf(memory,op.nodeId),op.version).origin).claimId===id);
+      const found=observation?nodeOf(memory,observation.nodeId):memory.nodes.filter(x=>x.kind==='claim').findLast(x=>x.versions.some(v=>v.origin.claimId===id));
+      if(!found)throw Error('Derived memory references an unknown claim');return {nodeId:found.id,version:found.currentVersion};
+    };
+    const derived=[];
+    for(const h of draft.hypotheses??[]){
+      if(h.originRunId!==run.id&&!h.memoryNodeId)continue;
+      const dependsOn=(h.basedOnClaimIds??[]).map(byClaimId);
+      const specification=Object.fromEntries(hypothesisFields.filter(key=>h[key]!==undefined).map(key=>[key,h[key]]));
+      derived.push(recordDraft(draft,{kind:'hypothesis',key:h.id,text:h.statement,verdict:'UNTESTED',dependsOn,runId:h.originRunId??run.id,hypothesisSpec:specification},now));
+    }
+    for(const lesson of draft.lessons??[]){
+      if(lesson.runId!==run.id||lesson.status==='CORRECTION')continue;
+      const ids=lesson.basedOnClaimIds??findings.map(x=>x.claimId);
+      derived.push(recordDraft(draft,{kind:'lesson',key:lesson.id??`${lesson.runId}:${claimKey(lesson.text)}`,text:lesson.text,dependsOn:ids.map(byClaimId),runId:run.id},now));
+    }
+    return {...observed,findings,derived};
+  },now);
+  for(const row of receipt.findings){
+    const finding=run.findings.find(x=>x.claimId===row.claimId);finding.memoryNodeId=row.nodeId;finding.memoryVersion=row.version;
+    finding.citations.forEach((citation,i)=>{citation.sourceRef=clone(row.sourceRefs[i]);});
+  }
+  return receipt;
+}
+
+function readiness(company,node,version=node.currentVersion,seen=new Set(),cache=new Map(),options={}) {
+  const {allowInitialResolution=false}=options;
+  const reviewScope=Object.hasOwn(options,'reviewScope')?options.reviewScope:node.reviews.findLast(review=>review.version===version)?.reviewScope;
+  const key=node.id+'@'+version;if(seen.has(key))return ['CYCLIC_CURRENT_DEPENDENCY'];
+  if(cache.has(key))return cache.get(key);
+  const next=new Set(seen).add(key), memory=stateOf(company), record=versionOf(node,version), reasons=[];
+  if(node.currentVersion!==version)reasons.push('MEMORY_VERSION_SUPERSEDED');
+  if(!record.sourceRefs.length)reasons.push('NO_VERSIONED_SOURCE_EVIDENCE');
+  reasons.push(...sourceProblems(company,record.sourceRefs));
+  reasons.push(...lineageProblems(company,record.sourceRefs,storedLineageBasis(node,version),{initialResolution:allowInitialResolution&&firstLineageResolution(node)}));
+  reasons.push(...conflictingObservations(company,node,record));
+  reasons.push(...scopeProblems(company,node,version,reviewScope));
+  for(const ref of record.dependsOn){
+    const parent=nodeOf(memory,ref.nodeId);
+    if(parent.currentVersion!==ref.version)reasons.push('DEPENDENCY_VERSION_SUPERSEDED:'+dependencyKey(ref));
+    if(statusOf(parent,ref.version)!=='APPROVED')reasons.push('DEPENDENCY_NOT_APPROVED:'+dependencyKey(ref));
+    reasons.push(...readiness(company,parent,ref.version,next,cache));
+  }
+  if(node.kind==='claim'&&record.verdict!=='SUPPORTED')reasons.push('CLAIM_NOT_SUPPORTED');
+  if(node.kind==='lesson'&&!record.dependsOn.length)reasons.push('LESSON_WITHOUT_REVIEWED_BASIS');
+  const result=[...new Set(reasons)];cache.set(key,result);return result;
+}
+function eligibility(company,node,version,cache=new Map()) {
+  const selected=version??node.currentVersion;
+  const reasons=[...readiness(company,node,selected,new Set(),cache)];
+  const historicalStatus=statusOf(node,selected),status=historicalStatus==='APPROVED'&&reasons.some(reason=>/^(?:SOURCE_LINEAGE_BASIS_|DEPENDENCY_REVIEW_SCOPE_REQUIRED:)/u.test(reason))?'NEEDS_REVIEW':historicalStatus;
+  if(status!=='APPROVED')reasons.unshift(status==='NEEDS_REVIEW'?'MEMORY_REQUIRES_REVIEW':status==='REJECTED'?'MEMORY_REJECTED':'MEMORY_NOT_APPROVED');
+  return {eligible:reasons.length===0,status,currentVersion:node.currentVersion,reasons,...lineageDetails(company,node,selected)};
+}
+export function memoryEligibility(company,nodeId,version) {
+  validateMemory(company);return eligibility(company,nodeOf(stateOf(company),nodeId),version);
+}
+
+export function reviewMemory(company,input,now=Date.now()) {
+  return transact(company,draft=>{
+    const memory=stateOf(draft), node=nodeOf(memory,text(input.nodeId,'memory node ID',100));
+    if(!['APPROVE','REJECT'].includes(input.decision))throw Error('Invalid memory review decision');
+    const actor=text(input.actor,'memory reviewer',100),reason=text(input.reason,'memory review reason',2000);
+    if(input.reviewScope!==undefined&&!reviewScopes.has(input.reviewScope))throw Error('Invalid memory review scope');
+    if(/director-policy|automated|language model/iu.test(actor))throw Error('Explicit operator review required');
+    if(!Number.isInteger(input.expectedVersion)||input.expectedVersion<1)throw Error('Invalid memory review version');
+    versionOf(node,input.expectedVersion);
+    if(input.decision==='APPROVE'&&input.expectedVersion!==node.currentVersion)throw Error('Stale memory approval; read current version');
+    const data={version:input.expectedVersion,decision:input.decision,actor,reason,...(input.reviewScope!==undefined?{reviewScope:input.reviewScope}:{})};
+    const eventId=text(input.eventId??'review:'+digest(JSON.stringify({nodeId:node.id,...data})),'review event ID',500);
+    const prior=node.reviews.find(x=>x.eventId===eventId);
+    if(prior){
+      const {eventId:_,at:__,lineageBasis:___,...old}=prior;if(JSON.stringify(data)!==JSON.stringify(old))throw Error('Memory review event reused');
+      if(input.decision==='APPROVE'&&node.reviews.findLast(x=>x.version===input.expectedVersion)?.eventId!==eventId)throw Error('Memory review has been superseded');
+      return {nodeId:node.id,version:node.currentVersion,reviewedVersion:input.expectedVersion,status:statusOf(node),historical:input.expectedVersion!==node.currentVersion,replayed:true};
+    }
+    if(input.decision==='APPROVE'){
+      const reasons=readiness(draft,node,node.currentVersion,new Set(),new Map(),{allowInitialResolution:true,reviewScope:input.reviewScope});if(reasons.length)throw Error('Memory not review-ready: '+reasons.join(', '));
+    }
+    const priorApproval=node.reviews.findLast(review=>review.version===input.expectedVersion&&review.decision==='APPROVE');
+    const previousScope=scopeDetails(draft,node,input.expectedVersion).effectiveReviewScope;
+    node.reviews.push({eventId,...data,at:at(now),...(input.decision==='APPROVE'?{lineageBasis:sourceLineageBasis(draft,versionOf(node).sourceRefs)}:{})});
+    memory.events.push({type:'REVIEWED',nodeId:node.id,version:node.currentVersion,eventId,decision:input.decision,at:at(now)});bind(draft,node);
+    const historical=input.expectedVersion!==node.currentVersion;
+    if(input.decision==='REJECT'){
+      if(historical)invalidate(draft,[node.id],'HISTORICAL_OBSERVATION_REJECTED:'+eventId,now);
+      else invalidate(draft,memory.nodes.filter(x=>versionOf(x).dependsOn.some(ref=>ref.nodeId===node.id)).map(x=>x.id),'DEPENDENCY_REJECTED:'+node.id,now);
+    }else if(priorApproval&&previousScope!==scopeDetails(draft,node).effectiveReviewScope){
+      invalidate(draft,memory.nodes.filter(x=>versionOf(x).dependsOn.some(ref=>ref.nodeId===node.id)).map(x=>x.id),'DEPENDENCY_REVIEW_SCOPE_CHANGED:'+node.id+'@'+node.currentVersion,now);
+    }
+    return {nodeId:node.id,version:node.currentVersion,reviewedVersion:input.expectedVersion,status:statusOf(node),historical,replayed:false};
+  },now);
+}
+
+export function applySourceNotice(company,input,now=Date.now()) {
+  return transact(company,draft=>{
+    const notice=sourceNotice(draft,input,now);
+    const affected=stateOf(draft).nodes.filter(node=>versionOf(node).sourceRefs.some(ref=>ref.sourceId===notice.sourceId&&ref.version===notice.version)).map(x=>x.id);
+    return {notice,invalidatedNodeIds:invalidate(draft,affected,'SOURCE_NOTICE:'+notice.eventId,now)};
+  },now);
+}
+
+function lineageSignatures(company) {
+  return new Map(stateOf(company).nodes.filter(node=>new Set(versionOf(node).sourceRefs.map(ref=>ref.sourceId)).size>1)
+    .map(node=>[node.id,sourceLineageBasis(company,versionOf(node).sourceRefs).fingerprint]));
+}
+
+/** Revisions in either direction quarantine prior interpretations; no lineage review approves memory. */
+export function applyLineageReview(company,input,now=Date.now()) {
+  return transact(company,draft=>{
+    const before=lineageSignatures(draft);
+    const unresolvedBefore=new Set(stateOf(draft).nodes.filter(node=>firstLineageResolution(node)&&
+      !sourceLineageBasis(draft,versionOf(node).sourceRefs).reviewedRelations.length).map(node=>node.id));
+    const review=reviewSourceLineage(draft,input,now);
+    if(review.replayed)return {review,invalidatedNodeIds:[]};
+    const after=lineageSignatures(draft);
+    const affected=stateOf(draft).nodes.filter(node=>before.has(node.id)&&before.get(node.id)!==after.get(node.id)&&!unresolvedBefore.has(node.id)).map(node=>node.id);
+    return {review,invalidatedNodeIds:invalidate(draft,affected,'SOURCE_LINEAGE_REVIEW:'+review.eventId,now)};
+  },now);
+}
+
+export function memoryStatus(company) {
+  const validation=validateMemory(company), memory=stateOf(company), counts={PENDING:0,APPROVED:0,REJECTED:0,NEEDS_REVIEW:0}, pendingReview=[], cache=new Map();
+  for(const node of memory.nodes){
+    const current=versionOf(node), outcome=eligibility(company,node,undefined,cache);counts[outcome.status]++;
+    if(!outcome.eligible&&outcome.status!=='REJECTED')pendingReview.push({nodeId:node.id,kind:node.kind,text:current.text,version:node.currentVersion,
+      status:outcome.status,reasons:[...new Set([...current.reasons,...outcome.reasons])],sourceRefs:clone(current.sourceRefs),dependsOn:clone(current.dependsOn),
+      reviewScope:outcome.reviewScope,effectiveReviewScope:outcome.effectiveReviewScope,scopeRestrictedDependencies:outcome.scopeRestrictedDependencies});
+  }
+  return {...validation,counts,pendingReview,sourceVersions:validateProvenance(company).versions};
+}
+
+export function recallMemory(company,question,{limit=5}={}) {
+  validateMemory(company);text(question,'memory query',5000);
+  if(!Number.isInteger(limit)||limit<1||limit>20)throw Error('Invalid recall limit');
+  const terms=new Set(question.normalize('NFKC').toLowerCase().match(/[\p{L}\p{N}]+/gu)??[]);
+  const candidates=[], cache=new Map();
+  for(const node of stateOf(company).nodes){
+    if(node.kind==='hypothesis'||!eligibility(company,node,undefined,cache).eligible)continue;
+    const current=versionOf(node), score=[...new Set(current.text.normalize('NFKC').toLowerCase().match(/[\p{L}\p{N}]+/gu)??[])].filter(x=>terms.has(x)).length;
+    if(score)candidates.push({nodeId:node.id,version:node.currentVersion,kind:node.kind,text:current.text,score,source:current.origin.runId,runId:current.origin.runId,sourceRefs:clone(current.sourceRefs),reasons:['CURRENT_OPERATOR_REVIEWED_MEMORY'],...lineageDetails(company,node)});
+  }
+  candidates.sort((a,b)=>b.score-a.score||a.nodeId.localeCompare(b.nodeId));
+  const claims=candidates.filter(x=>x.kind==='claim').slice(0,limit), lessons=candidates.filter(x=>x.kind==='lesson').slice(0,limit);
+  const avoid=memoryStatus(company).pendingReview.filter(x=>x.status==='NEEDS_REVIEW').slice(-limit).map(x=>({...x,policy:'DO_NOT_REUSE_AS_ESTABLISHED_KNOWLEDGE'}));
+  return {claims,lessons,avoid,scope:'Reviewed versioned memory with active dependencies; not a calibrated truth estimate'};
+}
