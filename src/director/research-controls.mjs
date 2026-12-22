@@ -4,7 +4,7 @@ import {event,validateState} from './model.mjs';
 import {memoryStatus,recordMemory,reviewMemory,applySourceNotice,applyLineageReview} from './memory.mjs';
 import {sourceVersionStatus,sourceIndependence,sourceLineageBasis} from './provenance.mjs';
 import {configureAutonomy,planNext,synchronizeCorrections,supervisorStatus} from './supervisor.mjs';
-import {protocolInput,executionInput,registerProtocol,recordExecution,nextObservation,protocolStatus} from './protocol.mjs';
+import {scalingInput,proposeScaling,protocolInput,executionInput,registerProtocol,recordExecution,nextObservation,protocolStatus} from './protocol.mjs';
 
 const topicId=z.string().regex(/^CO-[a-f0-9-]{36}$/), sourceId=z.string().regex(/^SOURCE-[a-f0-9]{32}$/), nodeId=z.string().regex(/^MEMORY-[a-f0-9]{32}$/);
 const version=z.int().positive(), reason=z.string().trim().min(1).max(2000), eventId=z.string().trim().min(1).max(160);
@@ -68,6 +68,10 @@ export function scientificActions(path){
   }),'Propose a replacement memory version with explicit current evidence. This does not approve it or delete old history.'],
   research_autonomy:[z.strictObject({topicId,enabled:z.boolean().optional(),paused:z.boolean().optional(),maxUnproductiveRuns:z.int().min(1).max(20).optional(),maxCorrectionTasks:z.int().min(1).max(100).optional()}),access(true,(s,c,{topicId:_,...settings},who)=>configureAutonomy(s,c,settings,actor(who))),'Configure bounded autonomous task selection, correction handling and stagnation cooldown.'],
   research_plan_next:[z.strictObject({topicId}),access(true,(s,c)=>planNext(s,c)),'Persist corrective work and explain the next bounded action without making a provider call.'],
+  research_propose_scaling:[z.strictObject({topicId,design:scalingInput}),access(false,(_,c,i)=>{
+   if(i.design.conditions!==c.conditions)throw Error('Use the fixed topic conditions');
+   return proposeScaling(i.design);
+  }),'Draft four competing power laws and a discriminating measurement from a development reference. No registration or approval.'],
   research_register_protocol:[z.strictObject({topicId,protocol:protocolInput}),access(true,(_,c,i,who)=>registerProtocol(c,i.protocol,actor(who))),'Register immutable conditions, methods, partitions, prediction contrasts and budgets before experiment outcomes.'],
   research_record_execution:[z.strictObject({topicId,execution:executionInput}),access(true,(_,c,i,who)=>recordExecution(c,i.execution,actor(who))),'Record an execution receipt and check registered metadata separately from scientific validity; does not run arbitrary code.'],
   research_next_observation:[z.strictObject({topicId,protocolId:z.string().min(1).max(100)}),access(false,(_,c,i)=>nextObservation(c,i.protocolId)),'Choose among registered observations by numerical prediction separation per declared cost; no truth probability is claimed.']

@@ -1,0 +1,83 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
+import {proposeScaling,registerProtocol,nextObservation,recordExecution,validateProtocols} from '../src/director/protocol.mjs';
+const digest=s=>createHash('sha256').update(s).digest('hex');
+const member=id=>({id,clusterId:id,sha256:digest(id),availableAt:'2025-01-01T00:00:00Z'});
+function input(){
+  return {id:'scale-1',question:'How does time vary with distance?',conditions:'Fixed speed, common clock',
+    asOf:'2025-02-01T00:00:00Z',method:{id:'timer',implementationSHA256:digest('timer')},
+    observations:['near','far'].map((id,i)=>({id,unit:'s',metric:'time',cost:i+1,tolerance:.01})),
+    partitions:{development:[member('anchor'),member('trial')],evaluation:[member('reserve')]},
+    maximumAttempts:2,maximumCost:4,scaling:{kind:'RATIO_SCALE_V1',inputMetric:'distance',inputUnit:'m',
+      reference:{memberId:'anchor',x:5,y:12},levels:[{observationId:'near',x:5},{observationId:'far',x:10}]}};
+}
+function receipt(p,value){
+  return {id:'measurement',protocolId:p.id,protocolSHA256:p.sha256,observationId:'far',methodId:'timer',
+    implementationSHA256:digest('timer'),conditions:p.spec.conditions,partition:'development',exitCode:0,cost:2,
+    setting:{metric:'distance',unit:'m',value:10},inputData:[member('trial')],result:{metric:'time',unit:'s',value},fittedOnIds:['anchor']};
+}
+test('generated contrasts discriminate at equal cost and remain unverified after restoration',()=>{
+  const draft=proposeScaling(input());
+  assert.equal(draft.next.observationId,'far');
+  assert.equal(draft.next.separatedPairs,6);
+  assert.deepEqual(draft.protocol.hypotheses.map(h=>h.predictions.far),[12,24,6,48]);
+  for(const [value,expected] of [[12,'constant'],[24,'proportional'],[6,'inverse'],[48,'quadratic'],[19,null]]){
+    const c={},p=registerProtocol(c,draft.protocol,'operator');
+    assert.equal(p.sha256,draft.next.protocolSHA256);
+    const result=recordExecution(c,receipt(p,value),'operator');
+    assert.equal(result.scientificStatus,'UNVERIFIED');
+    const restored=JSON.parse(JSON.stringify(c));
+    assert.equal(validateProtocols(restored).attempts,1);
+    const plan=nextObservation(restored,p.id);
+    assert.deepEqual(plan.compatibleHypothesisIds,expected?[expected]:[]);
+    assert.equal(plan.status,expected?'REVIEW_SINGLE_REMAINING_HYPOTHESIS':'REVIEW_CONFLICTING_PREDICTIONS');
+    assert.equal(restored.protocols.records[0].cost,2);
+  }
+});
+test('inadmissible references, units and levels fail before registration',()=>{
+  for(const change of [
+    d=>d.scaling.reference.memberId='reserve',
+    d=>d.partitions.development[0].availableAt='2026-01-01T00:00:00Z',
+    d=>d.scaling.reference.x=0,d=>d.observations[0].unit='ms',
+    d=>d.scaling.levels[1].observationId='near',d=>d.scaling.levels[0].x=Number.MAX_VALUE
+  ]){const d=input();change(d);assert.throws(()=>proposeScaling(d));}
+  const {protocol}=proposeScaling(input());
+  protocol.hypotheses[0].predictions.far=42;
+  assert.throws(()=>registerProtocol({},protocol,'operator'),/Predictions differ/);
+});
+test('reusing a calibration or omitting its identity never eliminates rivals',()=>{
+  for(const patch of [{setting:{metric:'distance',unit:'cm',value:10}},{setting:{metric:'distance',unit:'m',value:8}},{inputData:[member('anchor')]},{inputData:[]},{fittedOnIds:[]}]){
+    const c={},p=registerProtocol(c,proposeScaling(input()).protocol,'operator');
+    const r=recordExecution(c,{...receipt(p,24),...patch},'operator');
+    assert.equal(r.conformance,'NEEDS_REVIEW');
+    assert.equal(nextObservation(c,p.id).compatibleHypothesisIds.length,4);
+  }
+});
+test('wide tolerances cause abstention without spending a measurement',()=>{
+  const d=input();d.observations.forEach(o=>o.tolerance=100);
+  assert.equal(proposeScaling(d).next.status,'NEEDS_DISCRIMINATING_OBSERVATION');
+});
+
+test('proposal action respects topic conditions and never mutates the store',async t=>{
+  const {mkdtemp,rm,readFile}=await import('node:fs/promises');
+  const {join}=await import('node:path');
+  const {tmpdir}=await import('node:os');
+  const {createDirector}=await import('../src/director/model.mjs');
+  const {addTopic}=await import('../src/director/topics.mjs');
+  const {withStore}=await import('../src/director/store.mjs');
+  const {scientificActions}=await import('../src/director/research-controls.mjs');
+  const dir=await mkdtemp(join(tmpdir(),'tital-scaling-'));
+  t.after(()=>rm(dir,{recursive:true,force:true}));
+  const path=join(dir,'state.json'),design=input();
+  const state={...createDirector(),domain:'GENERAL'};
+  const topic=addTopic(state,{name:'Synthetic timing',question:design.question,conditions:design.conditions});
+  await withStore(path,(_,save)=>save(state));
+  const [schema,run]=scientificActions(path).research_propose_scaling;
+  const before=await readFile(path,'utf8');
+  const request=schema.parse({topicId:topic.id,design});
+  assert.equal((await run(request)).next.observationId,'far');
+  request.design.conditions='Variable speed';
+  await assert.rejects(run(request),/fixed topic conditions/);
+  assert.equal(await readFile(path,'utf8'),before);
+});

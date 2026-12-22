@@ -4,19 +4,27 @@ import {z} from 'zod';
 
 const text=z.string().trim().min(1).max(500), key=text.max(100), sha=z.string().regex(/^[a-f0-9]{64}$/);
 const member=z.strictObject({id:key,clusterId:key,sha256:sha,availableAt:z.iso.datetime()});
+// Predictions are conditional on a positive ratio scale and a fixed reference.
+// Only the registered development datum is available to this generator.
+const scalingBasis=z.strictObject({
+  kind:z.literal('RATIO_SCALE_V1'),inputMetric:key,inputUnit:key,
+  reference:z.strictObject({memberId:key,x:z.number().positive(),y:z.number().positive()}),
+  levels:z.array(z.strictObject({observationId:key,x:z.number().positive()})).min(1).max(20)
+});
 export const protocolInput=z.strictObject({
   id:key,question:text,conditions:text,asOf:z.iso.datetime(),method:z.strictObject({id:key,implementationSHA256:sha}),
   observations:z.array(z.strictObject({id:key,metric:key,unit:key,cost:z.number().positive(),tolerance:z.number().nonnegative()})).min(1).max(20),
   hypotheses:z.array(z.strictObject({id:key,statement:text,predictions:z.record(key,z.number())})).min(2).max(8),
   partitions:z.strictObject({development:z.array(member).max(10000),evaluation:z.array(member).max(10000)}),
-  maximumAttempts:z.int().min(1).max(1000),maximumCost:z.number().positive()
+  maximumAttempts:z.int().min(1).max(1000),maximumCost:z.number().positive(),scaling:scalingBasis.optional()
 });
 export const executionInput=z.strictObject({
   id:key,protocolId:key,protocolSHA256:sha,observationId:key,methodId:key,implementationSHA256:sha,
   conditions:text,partition:z.enum(['development','evaluation']),exitCode:z.int(),cost:z.number().nonnegative(),
   inputData:z.array(z.strictObject({id:key,clusterId:key,sha256:sha,availableAt:z.iso.datetime()})).max(10000),
   result:z.strictObject({metric:key,unit:key,value:z.number()}).nullable(),
-  fittedOnIds:z.array(key).max(10000).default([])
+  fittedOnIds:z.array(key).max(10000).default([]),
+  setting:z.strictObject({metric:key,unit:key,value:z.number().positive()}).optional()
 });
 const hash=value=>createHash('sha256').update(JSON.stringify(value)).digest('hex');
 const unique=values=>new Set(values).size===values.length;
@@ -37,7 +45,45 @@ function ledger(company) {
   if(!company||typeof company!=='object'||Array.isArray(company))throw Error('Invalid protocol topic');
   return company.protocols??{schemaVersion:1,records:[],events:[]};
 }
+export const scalingInput=protocolInput.omit({hypotheses:true}).extend({scaling:scalingBasis});
+
+function scalingHypotheses(spec) {
+  const {reference,levels,inputMetric,inputUnit}=spec.scaling;
+  const source=spec.partitions.development.find(row=>row.id===reference.memberId);
+  if(!source||Date.parse(source.availableAt)>Date.parse(spec.asOf))
+    throw Error('Scaling reference must be available development data');
+  const first=spec.observations[0];
+  if(spec.observations.some(o=>o.unit!==first.unit||o.metric!==first.metric))
+    throw Error('Scaling observations require one response metric and unit');
+  const byId=new Map(levels.map(row=>[row.observationId,row.x]));
+  if(byId.size!==levels.length||byId.size!==spec.observations.length||
+     spec.observations.some(o=>!byId.has(o.id)))
+    throw Error('Scaling levels must match observation IDs exactly');
+  return [['constant',0],['proportional',1],['inverse',-1],['quadratic',2]].map(([id,power])=>{
+    const predictions=Object.fromEntries(spec.observations.map(o=>{
+      const ratio=byId.get(o.id)/reference.x;
+      const y=reference.y*ratio**power;
+      if(!Number.isFinite(y)||y<=0)throw Error('Scaling prediction outside numeric range');
+      return [o.id,y];
+    }));
+    return {id,statement:first.metric+' varies with '+inputMetric+' ('+inputUnit+') to power '+power+' relative to the registered reference.',predictions};
+  });
+}
+
+/** Read-only candidate protocol. No measurements are executed or approved. */
+export function proposeScaling(input) {
+  const design=scalingInput.parse(input);
+  const protocol=protocolInput.parse({...design,hypotheses:scalingHypotheses(design)});
+  validateSpecification(protocol);
+  const next=proposeObservation({spec:protocol,sha256:hash(protocol),cost:0,attempts:[]});
+  return {protocol,next,scientificStatus:'UNVERIFIED',
+    falsifier:'A comparable response outside the registered absolute tolerance conflicts with that prediction.',
+    limitations:'Four fixed power laws on positive ratio scales. Treat the reference as fixed. No uncertainty propagation or causal inference.'};
+}
+
 function validateSpecification(spec) {
+  if(spec.scaling&&!isDeepStrictEqual(spec.hypotheses,scalingHypotheses(spec)))
+    throw Error('Predictions differ from the declared scaling design');
   const observations=new Set(spec.observations.map(x=>x.id));
   if(!unique(spec.observations.map(x=>x.id))||!unique(spec.hypotheses.map(x=>x.id)))throw Error('Duplicate protocol identity');
   for(const h of spec.hypotheses) if(Object.keys(h.predictions).length!==observations.size||Object.keys(h.predictions).some(k=>!observations.has(k)))throw Error('Every hypothesis needs one registered prediction for each observation');
@@ -65,6 +111,18 @@ function assessExecution(protocol,receipt) {
   const training=new Map(spec.partitions.development.map(x=>[x.id,x]));
   if(receipt.fittedOnIds.some(id=>!training.has(id)))issues.push('FIT_OUTSIDE_DEVELOPMENT');
   if(receipt.fittedOnIds.some(id=>Date.parse(training.get(id)?.availableAt)>Date.parse(spec.asOf)))issues.push('FUTURE_FIT_INFORMATION');
+  if(spec.scaling){
+    const ref=spec.scaling.reference.memberId;
+    const calibration=spec.partitions.development.find(x=>x.id===ref);
+    const level=spec.scaling.levels.find(x=>x.observationId===receipt.observationId);
+    if(!level||receipt.setting?.metric!==spec.scaling.inputMetric||
+       receipt.setting?.unit!==spec.scaling.inputUnit||receipt.setting?.value!==level.x)
+      issues.push('SCALING_SETTING_MISMATCH');
+    if(!receipt.fittedOnIds.includes(ref))issues.push('SCALING_REFERENCE_NOT_DECLARED');
+    if(!receipt.inputData.length||receipt.inputData.some(x=>x.id===ref||x.clusterId===calibration.clusterId||x.sha256===calibration.sha256))
+      issues.push('SCALING_REQUIRES_NEW_OBSERVATION');
+  }
+  if(!spec.scaling&&receipt.setting)issues.push('UNREGISTERED_SETTING');
   const conformance=issues.length?'NEEDS_REVIEW':'MATCHES_REGISTERED_METADATA';
   const consistency=conformance==='MATCHES_REGISTERED_METADATA'?spec.hypotheses.map(h=>({hypothesisId:h.id,
     result:Math.abs(receipt.result.value-h.predictions[observation.id])<=observation.tolerance?'CONSISTENT':'INCONSISTENT'})):[];

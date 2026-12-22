@@ -1,3 +1,6 @@
+# Numerical hypothesis generation
+Retrieval commit 6cac1d271fe9b5807c13668f66e604363e97d5ca. This commit adds research_propose_scaling (authenticated HTTP MCP and /api/propose_scaling). See docs/scaling.md. 23 local protocol tests passed. Obtain full CI job logs on this commit, then freeze and run one registered round 4 evaluation. Real reasoning and causal validity are outside its gates.
+
 # Cross-round retrieval development
 Supersedes prior status. Current selector uses document-relative paragraph contrast in both passage and quote selection. See evaluation/scientific-results/transfer/development.json for all eight screens, failures and two actual free-profile runs on the exposed 216. Variant 8 preferred over 7 to guard unrelated complements. No previously retained annotated spans lost in screen 8. Qualification on the two most recent exposed collections reached 90.91% and 93.18%. Actual behavioral replay of prior sets passed 72/72 store executions. This is not acceptance. Check full GitHub CI and freeze after reasoning changes before opening round 4. Local registry unavailable. Used upstream colinhacks/zod tag v4.4.3 sources transformed by Node 24.24 for offline diagnostics. GitHub Actions uses npm ci.
 

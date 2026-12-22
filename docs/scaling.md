@@ -1,0 +1,6 @@
+# Conditional power-law proposals
+Use the authenticated read-only research_propose_scaling action with topicId and design. Supply the existing protocol fields except hypotheses. Include scaling.kind RATIO_SCALE_V1, inputMetric, inputUnit, a positive reference {memberId,x,y} tied to an available development member and levels of {observationId,x}. Match the topic conditions exactly. See test/scaling.test.mjs for executable examples.
+
+The four proposed responses use y0 (x/x0)^p with p equal to 0, 1, -1 or 2. All levels need the same response metric and unit. The planner counts disjoint prediction intervals per declared cost. Review the proposed protocol and explicitly register it before measurement. A receipt must name the calibration in fittedOnIds and report setting {metric,unit,value} for the chosen level. Calibration reuse by ID, cluster or exact content and setting mismatches require review. Corrected calibration requires a new protocol ID.
+
+No claim of exhaustive alternatives, physical truth, causal identification or error propagation. The application trusts supplied reference values and metadata. It does not read or authenticate the underlying instrument. Evaluation observations never narrow the planning set. The action does not execute an experiment or approve knowledge.
