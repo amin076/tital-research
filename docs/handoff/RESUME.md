@@ -1,3 +1,6 @@
+# Development only — challenge experiment
+Previous selector and alias fix 78828cda1f30eff0697f588d5d0480ade48a6094 passed both workflows. This commit adds RATIO_SCALE_V2 prospective challenges and distinct input checks. First attempt accepted a reused artifact until the regression test exposed it. Fixed and tested. Read docs/scaling.md and transfer/scaling-{single,challenge}.json. Retain 36 wrong single-compatible predictions in the single-setting experiment. No model, deployment, or fifth round. Verify CI for this commit.
+
 # Development only after round 4
 User chose repairs and development tests only. Do not delegate a new set or run a fifth acceptance attempt. See transfer/post-round4-development.json. 288 exposed cases executed on current free profile. 29 additional required spans and no previously retained span lost vs frozen selector. Round 4 development replay: qualification 93.94%, long 88.89%, opposing 90.91%, support 98.61%. Original behavior remains 18/36, zero non-atomic errors after runner fix. Diagnostic copy 32/36. Never weaken review safeguards to match incompatible fixtures. Local focused tests 174/174, verify PR CI. Read latest NEXT-TASKS before proceeding.
 

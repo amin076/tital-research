@@ -81,3 +81,31 @@ test('proposal action respects topic conditions and never mutates the store',asy
   await assert.rejects(run(request),/fixed topic conditions/);
   assert.equal(await readFile(path,'utf8'),before);
 });
+
+test('a single survivor gets a prospective challenge only at an affordable novel setting',()=>{
+  const d=input();
+  d.scaling.kind='RATIO_SCALE_V2';
+  d.partitions.development.push(member('fresh'));
+  d.maximumAttempts=3;
+  d.observations.push({...d.observations[0],id:'beyond'}, {...d.observations[0],id:'out-of-budget',cost:3});
+  d.scaling.levels.push({observationId:'beyond',x:15},{observationId:'out-of-budget',x:100});
+  const c={},p=registerProtocol(c,proposeScaling(d).protocol,'operator');
+  recordExecution(c,receipt(p,24),'operator');
+  const saved=JSON.parse(JSON.stringify(c));
+  const next=nextObservation(saved,p.id);
+  assert.equal(next.status,'REVIEW_SINGLE_REMAINING_HYPOTHESIS');
+  assert.equal(next.challenge.observationId,'beyond');
+  assert.equal(next.challenge.expected,36);
+  assert.equal(next.challenge.requiresReview,true);
+  assert.deepEqual(saved,c);
+  const nextReceipt={...receipt(p,60),id:'challenge',observationId:'beyond',cost:1,
+    setting:{metric:'distance',unit:'m',value:15}};
+  // The instrument data at a second setting must not be the original data again.
+  const reused=recordExecution(saved,nextReceipt,'operator');
+  assert.equal(reused.conformance,'NEEDS_REVIEW');
+  assert.ok(reused.issues.includes('SCALING_REUSED_INPUT'));
+  assert.equal(validateProtocols(saved).attempts,2);
+  const fresh=recordExecution(c,{...nextReceipt,inputData:[member('fresh')]},'operator');
+  assert.equal(fresh.conformance,'MATCHES_REGISTERED_METADATA');
+  assert.equal(nextObservation(c,p.id).status,'REVIEW_CONFLICTING_PREDICTIONS');
+});

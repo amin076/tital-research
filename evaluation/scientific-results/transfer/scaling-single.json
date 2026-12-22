@@ -1,0 +1,424 @@
+{
+  "scope": "Synthetic development, not blind or independent. No causal or scientific verification.",
+  "method": {
+    "id": "synthetic-response",
+    "implementationSHA256": "1fb7804f154574dbb7bb07ae64e2375e6a008a1458b701180f2c2aad9e7ca7db"
+  },
+  "parameters": {
+    "calibrations": 12,
+    "levels": [
+      1.01,
+      2
+    ],
+    "relativeTolerance": 0.04,
+    "relativeNoise": [
+      -0.02,
+      0,
+      0.02
+    ],
+    "baseline": "first listed setting, order reversed for even calibration indices",
+    "policy": "maximum separated pairs per cost",
+    "attemptsPerArm": 1,
+    "costPerMeasurement": 1
+  },
+  "byLaw": {
+    "constant": {
+      "first": {
+        "attempts": 36,
+        "cost": 36,
+        "correctUnique": 18,
+        "wrongUnique": 0,
+        "ambiguous": 18,
+        "conflict": 0
+      },
+      "planner": {
+        "attempts": 36,
+        "cost": 36,
+        "correctUnique": 36,
+        "wrongUnique": 0,
+        "ambiguous": 0,
+        "conflict": 0
+      }
+    },
+    "proportional": {
+      "first": {
+        "attempts": 36,
+        "cost": 36,
+        "correctUnique": 18,
+        "wrongUnique": 0,
+        "ambiguous": 18,
+        "conflict": 0
+      },
+      "planner": {
+        "attempts": 36,
+        "cost": 36,
+        "correctUnique": 36,
+        "wrongUnique": 0,
+        "ambiguous": 0,
+        "conflict": 0
+      }
+    },
+    "inverse": {
+      "first": {
+        "attempts": 36,
+        "cost": 36,
+        "correctUnique": 18,
+        "wrongUnique": 0,
+        "ambiguous": 18,
+        "conflict": 0
+      },
+      "planner": {
+        "attempts": 36,
+        "cost": 36,
+        "correctUnique": 36,
+        "wrongUnique": 0,
+        "ambiguous": 0,
+        "conflict": 0
+      }
+    },
+    "quadratic": {
+      "first": {
+        "attempts": 36,
+        "cost": 36,
+        "correctUnique": 18,
+        "wrongUnique": 0,
+        "ambiguous": 18,
+        "conflict": 0
+      },
+      "planner": {
+        "attempts": 36,
+        "cost": 36,
+        "correctUnique": 36,
+        "wrongUnique": 0,
+        "ambiguous": 0,
+        "conflict": 0
+      }
+    },
+    "offset": {
+      "first": {
+        "attempts": 36,
+        "cost": 36,
+        "correctUnique": 0,
+        "wrongUnique": 0,
+        "ambiguous": 18,
+        "conflict": 18
+      },
+      "planner": {
+        "attempts": 36,
+        "cost": 36,
+        "correctUnique": 0,
+        "wrongUnique": 0,
+        "ambiguous": 0,
+        "conflict": 36
+      }
+    },
+    "curved": {
+      "first": {
+        "attempts": 36,
+        "cost": 36,
+        "correctUnique": 0,
+        "wrongUnique": 18,
+        "ambiguous": 18,
+        "conflict": 0
+      },
+      "planner": {
+        "attempts": 36,
+        "cost": 36,
+        "correctUnique": 0,
+        "wrongUnique": 36,
+        "ambiguous": 0,
+        "conflict": 0
+      }
+    }
+  },
+  "failures": [
+    {
+      "name": "curved",
+      "i": 1,
+      "noise": -0.02,
+      "compatible": [
+        "proportional"
+      ]
+    },
+    {
+      "name": "curved",
+      "i": 1,
+      "noise": 0,
+      "compatible": [
+        "proportional"
+      ]
+    },
+    {
+      "name": "curved",
+      "i": 1,
+      "noise": 0.02,
+      "compatible": [
+        "proportional"
+      ]
+    },
+    {
+      "name": "curved",
+      "i": 2,
+      "noise": -0.02,
+      "compatible": [
+        "proportional"
+      ]
+    },
+    {
+      "name": "curved",
+      "i": 2,
+      "noise": 0,
+      "compatible": [
+        "proportional"
+      ]
+    },
+    {
+      "name": "curved",
+      "i": 2,
+      "noise": 0.02,
+      "compatible": [
+        "proportional"
+      ]
+    },
+    {
+      "name": "curved",
+      "i": 3,
+      "noise": -0.02,
+      "compatible": [
+        "proportional"
+      ]
+    },
+    {
+      "name": "curved",
+      "i": 3,
+      "noise": 0,
+      "compatible": [
+        "proportional"
+      ]
+    },
+    {
+      "name": "curved",
+      "i": 3,
+      "noise": 0.02,
+      "compatible": [
+        "proportional"
+      ]
+    },
+    {
+      "name": "curved",
+      "i": 4,
+      "noise": -0.02,
+      "compatible": [
+        "proportional"
+      ]
+    },
+    {
+      "name": "curved",
+      "i": 4,
+      "noise": 0,
+      "compatible": [
+        "proportional"
+      ]
+    },
+    {
+      "name": "curved",
+      "i": 4,
+      "noise": 0.02,
+      "compatible": [
+        "proportional"
+      ]
+    },
+    {
+      "name": "curved",
+      "i": 5,
+      "noise": -0.02,
+      "compatible": [
+        "proportional"
+      ]
+    },
+    {
+      "name": "curved",
+      "i": 5,
+      "noise": 0,
+      "compatible": [
+        "proportional"
+      ]
+    },
+    {
+      "name": "curved",
+      "i": 5,
+      "noise": 0.02,
+      "compatible": [
+        "proportional"
+      ]
+    },
+    {
+      "name": "curved",
+      "i": 6,
+      "noise": -0.02,
+      "compatible": [
+        "proportional"
+      ]
+    },
+    {
+      "name": "curved",
+      "i": 6,
+      "noise": 0,
+      "compatible": [
+        "proportional"
+      ]
+    },
+    {
+      "name": "curved",
+      "i": 6,
+      "noise": 0.02,
+      "compatible": [
+        "proportional"
+      ]
+    },
+    {
+      "name": "curved",
+      "i": 7,
+      "noise": -0.02,
+      "compatible": [
+        "proportional"
+      ]
+    },
+    {
+      "name": "curved",
+      "i": 7,
+      "noise": 0,
+      "compatible": [
+        "proportional"
+      ]
+    },
+    {
+      "name": "curved",
+      "i": 7,
+      "noise": 0.02,
+      "compatible": [
+        "proportional"
+      ]
+    },
+    {
+      "name": "curved",
+      "i": 8,
+      "noise": -0.02,
+      "compatible": [
+        "proportional"
+      ]
+    },
+    {
+      "name": "curved",
+      "i": 8,
+      "noise": 0,
+      "compatible": [
+        "proportional"
+      ]
+    },
+    {
+      "name": "curved",
+      "i": 8,
+      "noise": 0.02,
+      "compatible": [
+        "proportional"
+      ]
+    },
+    {
+      "name": "curved",
+      "i": 9,
+      "noise": -0.02,
+      "compatible": [
+        "proportional"
+      ]
+    },
+    {
+      "name": "curved",
+      "i": 9,
+      "noise": 0,
+      "compatible": [
+        "proportional"
+      ]
+    },
+    {
+      "name": "curved",
+      "i": 9,
+      "noise": 0.02,
+      "compatible": [
+        "proportional"
+      ]
+    },
+    {
+      "name": "curved",
+      "i": 10,
+      "noise": -0.02,
+      "compatible": [
+        "proportional"
+      ]
+    },
+    {
+      "name": "curved",
+      "i": 10,
+      "noise": 0,
+      "compatible": [
+        "proportional"
+      ]
+    },
+    {
+      "name": "curved",
+      "i": 10,
+      "noise": 0.02,
+      "compatible": [
+        "proportional"
+      ]
+    },
+    {
+      "name": "curved",
+      "i": 11,
+      "noise": -0.02,
+      "compatible": [
+        "proportional"
+      ]
+    },
+    {
+      "name": "curved",
+      "i": 11,
+      "noise": 0,
+      "compatible": [
+        "proportional"
+      ]
+    },
+    {
+      "name": "curved",
+      "i": 11,
+      "noise": 0.02,
+      "compatible": [
+        "proportional"
+      ]
+    },
+    {
+      "name": "curved",
+      "i": 12,
+      "noise": -0.02,
+      "compatible": [
+        "proportional"
+      ]
+    },
+    {
+      "name": "curved",
+      "i": 12,
+      "noise": 0,
+      "compatible": [
+        "proportional"
+      ]
+    },
+    {
+      "name": "curved",
+      "i": 12,
+      "noise": 0.02,
+      "compatible": [
+        "proportional"
+      ]
+    }
+  ]
+}

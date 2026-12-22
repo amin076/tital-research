@@ -7,7 +7,7 @@ const member=z.strictObject({id:key,clusterId:key,sha256:sha,availableAt:z.iso.d
 // Predictions are conditional on a positive ratio scale and a fixed reference.
 // Only the registered development datum is available to this generator.
 const scalingBasis=z.strictObject({
-  kind:z.literal('RATIO_SCALE_V1'),inputMetric:key,inputUnit:key,
+  kind:z.enum(['RATIO_SCALE_V1','RATIO_SCALE_V2']),inputMetric:key,inputUnit:key,
   reference:z.strictObject({memberId:key,x:z.number().positive(),y:z.number().positive()}),
   levels:z.array(z.strictObject({observationId:key,x:z.number().positive()})).min(1).max(20)
 });
@@ -94,7 +94,14 @@ function validateSpecification(spec) {
   const hashes=new Set(dev.map(x=>x.sha256));
   if(held.some(x=>hashes.has(x.sha256)))throw Error('Identical artifact content crosses development/evaluation partitions');
 }
-function assessExecution(protocol,receipt) {
+function markInputs(used,attempt) {
+  if(attempt.conformance!=='MATCHES_REGISTERED_METADATA')return;
+  for(const member of attempt.receipt.inputData){
+    used.add('cluster:'+member.clusterId);
+    used.add('content:'+member.sha256);
+  }
+}
+function assessExecution(protocol,receipt,used) {
   const spec=protocol.spec, observation=spec.observations.find(x=>x.id===receipt.observationId), issues=[];
   if(receipt.protocolSHA256!==protocol.sha256)issues.push('PROTOCOL_CHANGED');
   if(receipt.methodId!==spec.method.id||receipt.implementationSHA256!==spec.method.implementationSHA256)issues.push('METHOD_MISMATCH');
@@ -113,6 +120,8 @@ function assessExecution(protocol,receipt) {
   if(receipt.fittedOnIds.some(id=>Date.parse(training.get(id)?.availableAt)>Date.parse(spec.asOf)))issues.push('FUTURE_FIT_INFORMATION');
   if(spec.scaling){
     const ref=spec.scaling.reference.memberId;
+    if(spec.scaling.kind==='RATIO_SCALE_V2'&&receipt.inputData.some(x=>
+      used.has('cluster:'+x.clusterId)||used.has('content:'+x.sha256)))issues.push('SCALING_REUSED_INPUT');
     const calibration=spec.partitions.development.find(x=>x.id===ref);
     const level=spec.scaling.levels.find(x=>x.observationId===receipt.observationId);
     if(!level||receipt.setting?.metric!==spec.scaling.inputMetric||
@@ -142,12 +151,13 @@ export function validateProtocols(company) {
     if(hash(protocol.spec)!==protocol.sha256)throw Error('Stored protocol identity changed');
     const registered={type:'PROTOCOL_REGISTERED',id:protocol.id,sha256:protocol.sha256,actor:protocol.actor,at:protocol.registeredAt};
     expectedEvents.set(eventKey(registered),registered);
-    const attemptIds=new Set();let cost=0;
+    const attemptIds=new Set(), used=new Set();let cost=0;
     for(const attempt of protocol.attempts) {
       if(attemptIds.has(attempt.id)||attempt.id!==attempt.receipt.id||attempt.receipt.protocolId!==protocol.id)throw Error('Invalid or duplicate stored execution ID');
       attemptIds.add(attempt.id);attempts++;
       if(hash(attempt.receipt)!==attempt.sha256)throw Error('Stored execution receipt identity changed');
-      const expected=assessExecution(protocol,attempt.receipt);
+      const expected=assessExecution(protocol,attempt.receipt,used);
+      markInputs(used,attempt);
       for(const field of ['conformance','issues','consistency','scientificStatus','scope'])if(!same(attempt[field],expected[field]))throw Error('Stored execution assessment changed: '+field);
       cost+=attempt.receipt.cost;
       const recorded={type:'EXECUTION_RECORDED',protocolId:protocol.id,executionId:attempt.id,at:attempt.at,conformance:attempt.conformance};
@@ -176,6 +186,36 @@ export function registerProtocol(company,input,actor,now=Date.now()) {
   validateProtocols({protocols:state});company.protocols=state;
   return structuredClone(row);
 }
+// A single survivor can still coincide with an unmodelled curve. Suggest an
+// unused setting away from previous observations on a dimensionless log scale.
+// This is a prospective challenge for review, never automatic confirmation.
+function scalingChallenge(protocol, measured, survivor) {
+  const {spec}=protocol;
+  if(spec.scaling?.kind!=='RATIO_SCALE_V2')return null;
+  const used=new Set();
+  for(const attempt of protocol.attempts)markInputs(used,attempt);
+  const calibration=spec.partitions.development.find(x=>x.id===spec.scaling.reference.memberId);
+  if(!spec.partitions.development.some(x=>x.clusterId!==calibration.clusterId&&x.sha256!==calibration.sha256&&
+      !used.has('cluster:'+x.clusterId)&&!used.has('content:'+x.sha256)&&Date.parse(x.availableAt)<=Date.parse(spec.asOf)))return null;
+  const {reference,levels,inputMetric,inputUnit}=spec.scaling;
+  const prior=[reference.x,...levels.filter(l=>measured.has(l.observationId)).map(l=>l.x)];
+  const choices=[];
+  for(const {observationId,x} of levels){
+    if(measured.has(observationId)||prior.includes(x))continue;
+    const observation=spec.observations.find(o=>o.id===observationId);
+    if(protocol.cost+observation.cost>spec.maximumCost)continue;
+    const distance=Math.min(...prior.map(value=>Math.abs(Math.log(x)-Math.log(value))));
+    if(!(distance>0))continue;
+    choices.push({observationId,setting:{metric:inputMetric,unit:inputUnit,value:x},
+      expected:survivor.predictions[observationId],metric:observation.metric,unit:observation.unit,
+      tolerance:observation.tolerance,cost:observation.cost,distance});
+  }
+  choices.sort((a,b)=>b.distance-a.distance||a.cost-b.cost||a.observationId.localeCompare(b.observationId));
+  if(!choices.length)return null;
+  return {...choices[0],hypothesisId:survivor.id,protocolSHA256:protocol.sha256,
+    conditions:spec.conditions,requiresReview:true,
+    scope:'Farthest affordable unused log-scale setting from prior settings. Require fresh input and review. Agreement cannot prove the law.'};
+}
 function proposeObservation(protocol) {
   if(protocol.attempts.length>=protocol.spec.maximumAttempts||protocol.cost>=protocol.spec.maximumCost)return {status:'BUDGET_EXHAUSTED'};
   const matching=protocol.attempts.filter(x=>x.conformance==='MATCHES_REGISTERED_METADATA');
@@ -191,7 +231,10 @@ function proposeObservation(protocol) {
     scientificStatus:'UNVERIFIED'
   };
   if(!remaining.length)return {status:'REVIEW_CONFLICTING_PREDICTIONS',...planning};
-  if(remaining.length===1)return {status:'REVIEW_SINGLE_REMAINING_HYPOTHESIS',...planning};
+  if(remaining.length===1){
+    const challenge=scalingChallenge(protocol,measured,remaining[0]);
+    return {status:'REVIEW_SINGLE_REMAINING_HYPOTHESIS',...planning,...(challenge?{challenge}:{})};
+  }
   const candidates=protocol.spec.observations.filter(x=>!measured.has(x.id)&&x.cost+protocol.cost<=protocol.spec.maximumCost).map(observation=>{
     let separatedPairs=0;
     remaining.forEach((a,i)=>{for(const b of remaining.slice(i+1))if(Math.abs(a.predictions[observation.id]-b.predictions[observation.id])>2*observation.tolerance)separatedPairs++;});
@@ -216,7 +259,9 @@ export function recordExecution(company,input,actor,now=Date.now()) {
   const fingerprint=hash(receipt), previous=protocol.attempts.find(x=>x.id===receipt.id);
   if(previous) {if(previous.sha256===fingerprint)return structuredClone(previous);throw Error('Conflicting execution replay');}
   if(protocol.attempts.length>=protocol.spec.maximumAttempts||protocol.cost+receipt.cost>protocol.spec.maximumCost)throw Error('Registered experiment budget exceeded');
-  const assessment=assessExecution(protocol,receipt);
+  const used=new Set();
+  for(const attempt of protocol.attempts)markInputs(used,attempt);
+  const assessment=assessExecution(protocol,receipt,used);
   const row={id:receipt.id,sha256:fingerprint,receipt:structuredClone(receipt),at,actor:operator,...assessment};
   protocol.attempts.push(row);protocol.cost+=receipt.cost;
   state.events.push({type:'EXECUTION_RECORDED',protocolId:protocol.id,executionId:row.id,at,conformance:row.conformance});
