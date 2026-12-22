@@ -336,6 +336,52 @@ function related(row, doc) {
 }
 const relevantQualification = (row, doc) => row.signals.length > 0 && related(row, doc);
 
+// Fit on a trusted, previously collected reference corpus only. One vote per
+// cluster, regardless of mirrors. The returned ranker retains no full sources.
+function phrases(text) {
+  const words = text.toLowerCase().match(/\p{L}+/gu) ?? [];
+  return new Set(words.slice(3).map((_, i) => words.slice(i, i + 4).join(' ')));
+}
+
+export function fitTemplateProfile(clusters) {
+  const counts = new Map(), seen = new Set();
+  for (const {id, documents} of clusters) {
+    if (typeof id !== 'string' || !id.trim() || seen.has(id) || !Array.isArray(documents))
+      throw Error('Expected distinct reference clusters');
+    seen.add(id);
+    const distinct = new Set();
+    for (const document of documents) {
+      if (typeof document !== 'string') throw Error('Expected reference text');
+      for (const phrase of phrases(document)) distinct.add(phrase);
+    }
+    for (const phrase of distinct) counts.set(phrase, (counts.get(phrase) ?? 0) + 1);
+  }
+  const common = new Set();
+  for (const [phrase, count] of counts) if (count >= 5) common.add(phrase);
+  return Object.freeze({
+    clusters: seen.size, size: common.size,
+    coverage(text) {
+      const keys = phrases(text);
+      let matches = 0;
+      for (const key of keys) if (common.has(key)) matches++;
+      return matches / Math.max(1, keys.size);
+    }
+  });
+}
+
+function rankEvidence(doc, rows, profile) {
+  if (profile && doc.units.length >= 20) {
+    for (const row of rows) {
+      if (profile.coverage(row.seedText) < .25) continue;
+      // Downweight both initial and complementary ranks. Never delete a
+      // sentence or infer anything about its truth from template frequency.
+      row.priority *= .02;
+      row.presentationWeight *= .02;
+    }
+  }
+  return ranked(rows);
+}
+
 function chooseExcerpts(doc, rows) {
   if (!rows.length || !rows[0].score) return [];
   const primary = rows[0];
@@ -385,9 +431,9 @@ function chooseExcerpts(doc, rows) {
 }
 
 /** At most two exact source spans. Metadata is retrieval evidence, not truth. */
-export function selectExcerpts(content, query, {accept = () => true} = {}) {
+export function selectExcerpts(content, query, {accept = () => true, templateProfile} = {}) {
   const doc = index(content, query);
-  return chooseExcerpts(doc, ranked(candidates(doc, accept)));
+  return chooseExcerpts(doc, rankEvidence(doc, candidates(doc, accept), templateProfile));
 }
 
 function merge(spans) {
