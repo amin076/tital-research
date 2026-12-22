@@ -270,23 +270,37 @@ function powerSensitivity({spec,attempts}){
   const result={developmentAttemptIds:basis.map(a=>a.id),domain:[-12,12],
     scientificStatus:'UNVERIFIED',scope:'Fixed calibration and exact input. Descriptive exponent bounds only, not a confidence interval or a registered prediction.'};
   let lower=-12,upper=12;
-  const logRatio=(a,b)=>Math.abs(a-b)<b/2?Math.log1p((a-b)/b):Math.log(a)-Math.log(b);
+  // Compare forward predictions using exactly the arithmetic of execution
+  // scoring. Log inversion can flip decisions on a tolerance boundary.
   for(const {receipt} of basis){
     const {tolerance}=spec.observations.find(o=>o.id===receipt.observationId);
-    const y=receipt.result.value,x=receipt.setting.value;
-    if(x===reference.x){
-      if(Math.abs(y-reference.y)>tolerance)return {...result,status:'CONFLICT'};
-      continue;
+    const ratio=receipt.setting.value/reference.x;
+    const prediction=p=>reference.y*ratio**p;
+    if([lower,upper].some(p=>!Number.isFinite(prediction(p))||prediction(p)<=0))
+      return {...result,status:'NUMERIC_LIMIT'};
+    const residual=p=>(prediction(p)-receipt.result.value)*(ratio<1?-1:1);
+    if(residual(lower)>tolerance||residual(upper)<-tolerance)return {...result,status:'CONFLICT'};
+    if(residual(lower)<-tolerance){
+      let outside=lower,inside=upper;
+      for(let i=0;i<96;i++){
+        const mid=(outside+inside)/2;
+        if(mid===outside||mid===inside)break;
+        if(residual(mid)<-tolerance)outside=mid;
+        else inside=mid;
+      }
+      lower=inside;
     }
-    if(y+tolerance<=0)return {...result,status:'CONFLICT'};
-    if(!Number.isFinite(y+tolerance))return {...result,status:'NUMERIC_LIMIT'};
-    const scale=logRatio(x,reference.x);
-    if(!scale)return {...result,status:'NUMERIC_LIMIT'};
-    const a=(y>tolerance?logRatio(y-tolerance,reference.y):-Infinity)/scale;
-    const b=logRatio(y+tolerance,reference.y)/scale;
-    lower=Math.max(lower,Math.min(a,b));
-    upper=Math.min(upper,Math.max(a,b));
-    if(lower>upper)return {...result,status:lower-upper<1e-10?'NUMERIC_LIMIT':'CONFLICT'};
+    if(residual(lower)>tolerance)return {...result,status:'NUMERIC_LIMIT'};
+    if(residual(upper)>tolerance){
+      let inside=lower,outside=upper;
+      for(let i=0;i<96;i++){
+        const mid=(outside+inside)/2;
+        if(mid===outside||mid===inside)break;
+        if(residual(mid)>tolerance)outside=mid;
+        else inside=mid;
+      }
+      upper=inside;
+    }
   }
   return {...result,status:lower===-12&&upper===12?'UNCONSTRAINED':'BOUNDED',lower,upper};
 }

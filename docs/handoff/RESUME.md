@@ -1,5 +1,9 @@
 # Start here — 22 December 2026
 
+## Numerical follow-up to 826809f
+Local 101 focused tests passed. A grid of 11,809 development comparisons found three boundary flips with log inversion at input ratio 1.01. Replaced inversion by monotone bisection with forward scoring arithmetic. Zero mismatches on the same grid. Extreme underflow or overflow returns NUMERIC_LIMIT. No tolerance changes. Stress output unchanged. Diagnostic sensitivity only. With a 3% response shift and fixed 1% tolerance the true exponent fell outside in 98/98 exploratory shifts. Model shared calibration uncertainty next. Round 5 remains paused.
+
+
 ## Development after 787d12c
 Previous head passed both workflows. Strict operator path now permits explicit SOURCE_PROVENANCE for one exact duplicate group and scoped comparisons of approved accounts. Tested through JSON and SQLite restart. Unscoped 007 still blocked on both stores, 012 repaired. No change to scoring or acceptance. V3 nextObservation includes descriptive powerSensitivity on [-12,12] using only conforming development attempts, including after budget exhaustion. Fixed reference, exact settings, no likelihood, no promotion. An unregistered cubic can be bounded even when every registered candidate conflicts. 100 focused tests passed locally. Stress output byte-identical after adding the diagnostic. Next quantify calibration uncertainty and test downstream scope retention. Check Actions on the latest head.
 

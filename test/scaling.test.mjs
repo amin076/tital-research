@@ -171,3 +171,22 @@ test('V3 sensitivity excludes evaluation outcomes and invalid receipts',()=>{
   recordExecution(c,{...receipt(p,6),id:'bad',inputData:[member('anchor')]},'operator');
   assert.deepEqual(nextObservation(c,p.id).powerSensitivity.developmentAttemptIds,[]);
 });
+
+test('V3 sensitivity agrees with forward scoring at tolerance boundaries',()=>{
+  for(const ratio of [.15,.4,.9,1.01,1.5,2.7,5])for(const power of [-7.25,-3,-.75,.1,1.37,3,6.8]){
+    const d=input(),x=5*ratio,y=12*ratio**power;
+    d.scaling.kind='RATIO_SCALE_V3';
+    d.scaling.levels[1].x=x;
+    d.observations[1].tolerance=.01*y;
+    const c={},p=registerProtocol(c,proposeScaling(d).protocol,'operator');
+    const measurement=receipt(p,y);
+    measurement.setting.value=x;
+    recordExecution(c,measurement,'operator');
+    const {lower,upper}=nextObservation(c,p.id).powerSensitivity;
+    assert.ok(lower<=power&&upper>=power);
+    for(let i=-120;i<=120;i++){
+      const q=i/10;
+      assert.equal(lower<=q&&q<=upper,Math.abs(12*(x/5)**q-y)<=.01*y);
+    }
+  }
+});
