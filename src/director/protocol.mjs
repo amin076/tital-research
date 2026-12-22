@@ -8,6 +8,7 @@ const member=z.strictObject({id:key,clusterId:key,sha256:sha,availableAt:z.iso.d
 // Only the registered development datum is available to this generator.
 const scalingBasis=z.strictObject({
   kind:z.enum(['RATIO_SCALE_V1','RATIO_SCALE_V2','RATIO_SCALE_V3']),
+  sharedGainError:z.number().positive().lt(1).optional(),
   powers:z.array(z.number().min(-12).max(12)).max(2).optional(),inputMetric:key,inputUnit:key,
   reference:z.strictObject({memberId:key,x:z.number().positive(),y:z.number().positive()}),
   levels:z.array(z.strictObject({observationId:key,x:z.number().positive()})).min(1).max(20)
@@ -61,6 +62,7 @@ function scalingHypotheses(spec) {
      spec.observations.some(o=>!byId.has(o.id)))
     throw Error('Scaling levels must match observation IDs exactly');
   const extended=spec.scaling.kind==='RATIO_SCALE_V3';
+  if(!extended&&spec.scaling.sharedGainError!==undefined)throw Error("Shared gain requires V3");
   if(!extended&&spec.scaling.powers!==undefined)throw Error('Custom powers require V3');
   const models=[['constant',0],['proportional',1],['inverse',-1],['quadratic',2]];
   if(extended){
@@ -269,17 +271,23 @@ function powerSensitivity({spec,attempts}){
     a.receipt.partition==='development'&&a.receipt.inputData.length);
   const result={developmentAttemptIds:basis.map(a=>a.id),domain:[-12,12],
     scientificStatus:'UNVERIFIED',scope:'Fixed calibration and exact input. Descriptive exponent bounds only, not a confidence interval or a registered prediction.'};
-  let lower=-12,upper=12;
-  // Compare forward predictions using exactly the arithmetic of execution
-  // scoring. Log inversion can flip decisions on a tolerance boundary.
+  return {...result,...sensitivityBounds(spec,basis,-12,12,receipt=>{
+    const ratio=receipt.setting.value/reference.x;
+    return {prediction:p=>reference.y*ratio**p,direction:ratio<1?-1:1};
+  })};
+}
+
+// Intersect constraints on ONE parameter across all measurements. Each
+// signed residual must be nondecreasing over the supplied interval.
+function sensitivityBounds(spec,basis,min,max,model){
+  let lower=min,upper=max;
   for(const {receipt} of basis){
     const {tolerance}=spec.observations.find(o=>o.id===receipt.observationId);
-    const ratio=receipt.setting.value/reference.x;
-    const prediction=p=>reference.y*ratio**p;
+    const {prediction,direction}=model(receipt);
     if([lower,upper].some(p=>!Number.isFinite(prediction(p))||prediction(p)<=0))
-      return {...result,status:'NUMERIC_LIMIT'};
-    const residual=p=>(prediction(p)-receipt.result.value)*(ratio<1?-1:1);
-    if(residual(lower)>tolerance||residual(upper)<-tolerance)return {...result,status:'CONFLICT'};
+      return {status:'NUMERIC_LIMIT'};
+    const residual=p=>(prediction(p)-receipt.result.value)*direction;
+    if(residual(lower)>tolerance||residual(upper)<-tolerance)return {status:'CONFLICT'};
     if(residual(lower)<-tolerance){
       let outside=lower,inside=upper;
       for(let i=0;i<96;i++){
@@ -290,7 +298,7 @@ function powerSensitivity({spec,attempts}){
       }
       lower=inside;
     }
-    if(residual(lower)>tolerance)return {...result,status:'NUMERIC_LIMIT'};
+    if(residual(lower)>tolerance)return {status:'NUMERIC_LIMIT'};
     if(residual(upper)>tolerance){
       let inside=lower,outside=upper;
       for(let i=0;i<96;i++){
@@ -302,14 +310,32 @@ function powerSensitivity({spec,attempts}){
       upper=inside;
     }
   }
-  return {...result,status:lower===-12&&upper===12?'UNCONSTRAINED':'BOUNDED',lower,upper};
+  return {status:lower===min&&upper===max?'UNCONSTRAINED':'BOUNDED',lower,upper};
+}
+
+function gainSensitivity({spec,attempts}){
+  const error=spec.scaling.sharedGainError;
+  const basis=attempts.filter(a=>a.conformance==='MATCHES_REGISTERED_METADATA'&&
+    a.receipt.partition==='development'&&a.receipt.inputData.length);
+  return {
+    scientificStatus:'UNVERIFIED',developmentAttemptIds:basis.map(a=>a.id),
+    scope:'One response gain relative to the reference across all development readings. Diagnostic only. Does not change nominal scoring or planning.',
+    hypotheses:spec.hypotheses.map(h=>({id:h.id,
+      ...sensitivityBounds(spec,basis,1-error,1+error,receipt=>({
+        prediction:gain=>gain*h.predictions[receipt.observationId],direction:1
+      }))
+    }))
+  };
 }
 export function nextObservation(company,protocolId) {
   validateProtocols(company);
   const protocol=ledger(company).records.find(x=>x.id===key.parse(protocolId));
   if(!protocol)throw Error('Unknown protocol');
   const plan=proposeObservation(protocol);
-  return protocol.spec.scaling?.kind==='RATIO_SCALE_V3'?{...plan,powerSensitivity:powerSensitivity(protocol)}:plan;
+  if(protocol.spec.scaling?.kind!=='RATIO_SCALE_V3')return plan;
+  return {...plan,powerSensitivity:powerSensitivity(protocol),
+    ...(protocol.spec.scaling.sharedGainError?{gainSensitivity:gainSensitivity(protocol)}:{})};
+
 }
 export function recordExecution(company,input,actor,now=Date.now()) {
   validateProtocols(company);

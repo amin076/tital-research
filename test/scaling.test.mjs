@@ -190,3 +190,45 @@ test('V3 sensitivity agrees with forward scoring at tolerance boundaries',()=>{
     }
   }
 });
+
+test('shared calibration diagnostic preserves nominal failures across shifted power responses',()=>{
+  let cases=0;
+  for(const ratio of [.15,.4,.9,1.01,1.5,2.7,5])for(const power of [-7.25,-3,-.75,.1,1.37,3,6.8])for(const bias of [-.03,.03]){
+    const d=input(),x=5*ratio,y=12*ratio**power;
+    Object.assign(d.scaling,{kind:'RATIO_SCALE_V3',powers:[power],sharedGainError:.03});
+    d.scaling.levels[1].x=x;
+    d.observations[1].tolerance=.01*y;
+    const c={},p=registerProtocol(c,proposeScaling(d).protocol,'operator');
+    const r=receipt(p,y*(1+bias));
+    r.setting.value=x;
+    recordExecution(c,r,'operator');
+    const plan=nextObservation(c,p.id),id='power-'+power;
+    assert.ok(!plan.compatibleHypothesisIds.includes(id));
+    const row=plan.gainSensitivity.hypotheses.find(h=>h.id===id);
+    assert.ok(row.lower<=1+bias&&row.upper>=1+bias);
+    assert.equal(plan.gainSensitivity.scientificStatus,'UNVERIFIED');
+    cases++;
+  }
+  assert.equal(cases,98);
+});
+
+test('gain cannot be refitted per observation or learned from evaluation data',()=>{
+  const d=input();
+  d.scaling.sharedGainError=.04;
+  assert.throws(()=>proposeScaling(d));
+  d.scaling.kind='RATIO_SCALE_V3';
+  d.partitions.development.push(member('fresh'));
+  const c={},p=registerProtocol(c,proposeScaling(d).protocol,'operator');
+  const gain=s=>nextObservation(s,p.id).gainSensitivity;
+  const held=structuredClone(c);
+  recordExecution(held,{...receipt(p,100),partition:'evaluation',inputData:[member('reserve')]},'operator');
+  assert.deepEqual(gain(held),gain(c));
+  recordExecution(c,receipt(p,24*1.03),'operator');
+  for(const factor of [1.03,.97,1.07]){
+    const saved=JSON.parse(JSON.stringify(c));
+    recordExecution(saved,{...receipt(p,12*factor),id:'other',observationId:'near',cost:1,
+      setting:{metric:'distance',unit:'m',value:5},inputData:[member('fresh')]},'operator');
+    const hypothesis=gain(saved).hypotheses.find(h=>h.id==='proportional');
+    assert.equal(hypothesis.status,factor===1.03?'BOUNDED':'CONFLICT');
+  }
+});

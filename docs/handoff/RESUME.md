@@ -1,5 +1,10 @@
 # Start here — 22 December 2026
 
+## 23 December 2026 — shared response gain development
+After 8f342ef, V3 optionally preregisters sharedGainError in (0,1). nextObservation reports a separate UNVERIFIED gainSensitivity interval per registered hypothesis, intersected over conforming development readings only. One response gain relative to the fixed reference, no per-reading refit. No change to acceptance, nominal scores, proposals or blocked memory.
+Replayed 7 ratios x 7 generating powers x 2 shifts with 1% tolerance. The oracle power was supplied as a custom candidate and the gain bound matched the known 3% shift. Nominal scoring excludes it in all 98, diagnostic includes it in all 98. This checks arithmetic, not discovery. Opposite shifts conflict. 103 focused tests passed, stress JSON unchanged. Next vary independently specified bounds, use multiple settings and track false compatibility, especially near aliases. Keep 007 blocked without scoped approval. No round 5.
+
+
 ## Numerical follow-up to 826809f
 Local 101 focused tests passed. A grid of 11,809 development comparisons found three boundary flips with log inversion at input ratio 1.01. Replaced inversion by monotone bisection with forward scoring arithmetic. Zero mismatches on the same grid. Extreme underflow or overflow returns NUMERIC_LIMIT. No tolerance changes. Stress output unchanged. Diagnostic sensitivity only. With a 3% response shift and fixed 1% tolerance the true exponent fell outside in 98/98 exploratory shifts. Model shared calibration uncertainty next. Round 5 remains paused.
 
