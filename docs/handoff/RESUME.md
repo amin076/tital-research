@@ -1,3 +1,6 @@
+# Round 4 frozen before paired evaluation
+Candidate 450b14962ae84bb786debe8e5048b624b463231c. 375/375 GitHub tests in job 157507875424. Freeze at evaluation/scientific-results/round4. Only identity hashing of the sealed data at freeze, using prior author's commitment. One paired run only. Check for existing results before taking any action. The local Node 24.24 diagnostic build of Zod 4.4.3 reproduced the original baseline development per-question support and qualification scores.
+
 # Numerical hypothesis generation
 Retrieval commit 6cac1d271fe9b5807c13668f66e604363e97d5ca. This commit adds research_propose_scaling (authenticated HTTP MCP and /api/propose_scaling). See docs/scaling.md. 23 local protocol tests passed. Obtain full CI job logs on this commit, then freeze and run one registered round 4 evaluation. Real reasoning and causal validity are outside its gates.
 

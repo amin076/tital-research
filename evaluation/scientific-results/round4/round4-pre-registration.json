@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "userDate": "2026-12-22",
+  "baseCommit": "4d2c0412a1e49bc8c2d47312fe29840f803d0b4f",
+  "scope": "Bounded actual free/local source retention plus separately tested provenance, corrective memory, protocol conformance and autonomous control behavior. General scientific truth and model reasoning remain unmeasured.",
+  "exposedDevelopmentData": "All216 prior retrieval cases (original72 + round2 72 + round3 72) and all prior behavior scenarios are now exposed development data. New round4 holdout remains separate.",
+  "newHoldout": {
+    "questions": 72,
+    "families": 6,
+    "longDocumentMinimum": 36,
+    "authorSeparateFromImplementation": true,
+    "separateFreshCaseSetRequired": true
+  },
+  "budgets": {
+    "cyclesPerQuestion": 1,
+    "maxSources": 3,
+    "selectedCharacters": 18000,
+    "excerptsPerSource": 2,
+    "charactersPerExcerpt": 480,
+    "modelCalls": 0,
+    "networkAttempts": 0
+  },
+  "thresholds": {
+    "qualificationRecallMinimum": 0.75,
+    "qualificationGainMinimum": 0.1,
+    "longDocumentQualificationMinimum": 0.65,
+    "opposingEvidenceQualificationMinimum": 0.75,
+    "familyQualificationLossMaximum": 0,
+    "supportRecallMinimum": 0.9,
+    "supportRecallLossMaximum": 0.05,
+    "sourceAnchorPrecision": 1,
+    "incompleteCasesMaximum": 0,
+    "budgetViolationsMaximum": 0,
+    "modelCallsMaximum": 0,
+    "deniedModelCallsMaximum": 0,
+    "networkAttemptsMaximum": 0,
+    "unexpectedVerifiedLocalFindingsMaximum": 0,
+    "functionalTestFailuresMaximum": 0
+  },
+  "behaviorAcceptance": "All pre-registered structural predicates must pass; source revisions invalidate dependency chains without deleting history, unknown origin cannot establish independence, stale approvals cannot revive invalidated memory, queue replay is idempotent and pause/budget limits survive restart.",
+  "procedure": "Register before accessing fresh heldout questions or results. Tune only on exposed development data. Freeze application, scorer, threshold and dataset identities before one paired heldout run. Preserve all attempts and failures. If a candidate fails, preserve the failure and any subsequent development requires a new untouched holdout for a new acceptance claim. Round4 uses the same thresholds and PR5 baseline. Fresh retrieval and behavioral data must be authored without viewing implementation changes; no score-based threshold adjustment.",
+  "releaseBoundary": "No deployment, paid model call or main merge follows automatically from an offline pass. All reported claims distinguish implemented controls, demonstrated behavior and unmeasured scientific validity.",
+  "round": 4,
+  "previousAttempt": "acceptance-02.json failed overall/gain/long/opposing/support and two family retention gates; six behavior executions failed across three scenarios. Source9d2c34dbf2ac45967df0fd59f067c16202f7ac0adfd55976cc01aadca8f02abc preserved in snapshots/candidate-02."
+}
