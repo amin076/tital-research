@@ -1,7 +1,8 @@
 # Current engineering state
 Latest runtime b057cdd30553db3e341904addfbef86819497265. 379/379 GitHub tests. Scope, unresolved scientific failures and archive hashes in RESUME.md. Single-setting synthetic study found 36 wrong unique matches under misspecification. Reviewed challenge at a fresh level turned those into conflicts in the developmental simulation. 144 in-family, 72 outside, 216 tasks per arm, actual 396 vs 414 cost units at cap two per task. No claim of general statistical validity. The recovery-06 archive supplements 05. Earlier notes below are historical.
 
-undefined
+The full suite used the locked npm dependencies in GitHub Actions. Local offline experiments used the official colinhacks/zod v4.4.3 source transformed by Node 24.24 because the package registry was inaccessible. The supplemental focused suite passed 175 tests. The replayed baseline matched the archived first 36 development support and qualification scores question by question. The evaluator changed after the rejected round. Use the frozen evaluation commit for historical comparisons.
+
 # Verified engineering checkpoints, 22 December 2026
 PR 5 remains draft. Historical rejection fix 88e199519079fed5665896b5c420dcab36743552 passed 357 tests. Optional template profile 2838e98bfa3f11bf49f0683bad824d14cc55f029 passed workflows 51007543526 and 51007543499 but did not improve round transfer. Adaptive protocol planning a30ae5444159d3ca70c37dc9edfdcdb48dba20b4 passed 362 tests (job 157476131424). New correction-cycle tests cover four combinations of storage and notice, with four reloads each and a simulated daily budget reset. Verify CI for this commit. No live run, scientific acceptance or deployment. Superseded history follows.
 
