@@ -1,8 +1,8 @@
 import {z} from 'zod';
 import {withStore} from './store.mjs';
 import {event,validateState} from './model.mjs';
-import {memoryStatus,recordMemory,reviewMemory,applySourceNotice,applyLineageReview} from './memory.mjs';
-import {sourceVersionStatus,sourceIndependence,sourceLineageBasis} from './provenance.mjs';
+import {memoryEligibility,memoryStatus,recordMemory,reviewMemory,applySourceNotice,applyLineageReview} from './memory.mjs';
+import {lineageReviewGroups,sourceVersionStatus,sourceIndependence,sourceLineageBasis} from './provenance.mjs';
 import {configureAutonomy,planNext,synchronizeCorrections,supervisorStatus} from './supervisor.mjs';
 import {scalingInput,proposeScaling,protocolInput,executionInput,registerProtocol,recordExecution,nextObservation,protocolStatus} from './protocol.mjs';
 
@@ -12,6 +12,23 @@ const sourceRef=z.strictObject({sourceId,version}), dependency=z.strictObject({n
 const hypothesisSpec=z.strictObject({prediction:z.string().trim().min(1).max(5000),falsifier:z.string().trim().min(1).max(5000),question:z.string().trim().min(1).max(5000)});
 const actor=identity=>{if(!identity?.actor)throw Error('Explicit authenticated operator required');return identity.actor;};
 export const mutatingScientificTools=new Set(['research_source_notice','research_lineage_review','research_memory_review','research_memory_revision','research_autonomy','research_plan_next','research_register_protocol','research_record_execution','research_continue']);
+
+// Attribute a single duplicated document or compare reviewed accounts.
+// The core rechecks exact versions, review scopes, conflicts and lineage.
+function attributedBasis(company,node,record,basis){
+ if(basis.groups.length===1&&!basis.reviewedRelations.length){
+  const [group]=lineageReviewGroups(company,record.sourceRefs);
+  return group?.exactCopies===true;
+ }
+ if(node.kind!=='lesson'||!record.dependsOn.length)return false;
+ const covered=new Set();
+ for(const ref of record.dependsOn){
+  const parent=memoryEligibility(company,ref.nodeId,ref.version);
+  if(!parent.eligible||parent.effectiveReviewScope!=='SOURCE_PROVENANCE')return false;
+  for(const source of parent.currentLineageBasis.sourceRefs)covered.add(source.sourceId+'@'+source.version);
+ }
+ return record.sourceRefs.filter(source=>!covered.has(source.sourceId+'@'+source.version)).length<=1;
+}
 
 export function scientificActions(path){
  const access=(write,fn)=>async(input,identity)=>withStore(path,async(state,save)=>{
@@ -44,7 +61,7 @@ export function scientificActions(path){
      if(!['claim','lesson'].includes(node?.kind)||!record?.sourceRefs.length)throw Error('Source-provenance review requires a cited claim or lesson version');
      const basis=sourceLineageBasis(c,record.sourceRefs);
      const active=record.sourceRefs.every(ref=>sourceVersionStatus(c,ref).active);
-     if(!active||!(record.sourceRefs.length===1||basis.reviewedSharedOrigin||basis.sufficientIndependentEvidence))
+     if(!active||!(record.sourceRefs.length===1||basis.reviewedSharedOrigin||basis.sufficientIndependentEvidence||attributedBasis(c,node,record,basis)))
       throw Error('Source-provenance review requires active sources with an explicitly reviewed basis');
      // The core still checks version/basis changes and quarantine. This scope
      // records an attributed source account, never independent corroboration.

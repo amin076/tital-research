@@ -49,3 +49,38 @@ test('explicit boolean settings and legacy absence remain compatible',()=>{
  state.scientificControls.requireReviewedLineage=false;assert.equal(validateState(state),state);
  delete state.scientificControls;assert.equal(validateState(state),state);
 });
+
+for(const extension of ['json','sqlite'])test('strict scoped duplicate comparison survives restart in '+extension,async t=>{
+ const {observeRunSources,recordMemory,recallMemory}=await import('../src/director/memory.mjs');
+ const directory=await mkdtemp('/tmp/tital-attribution-');
+ t.after(()=>rm(directory,{recursive:true,force:true}));
+ const path=directory+'/state.'+extension,{state,topic}=setup();
+ const snapshots=['Reported value 17.','Reported value 17.','Reported value 18.'].map((content,i)=>({
+   id:'note'+i,url:'https://s'+i+'.example/data',publishDate:'2025-01-01',content}));
+ const [a,b,d]=observeRunSources(topic,{id:'observations',research:{snapshots}}).sources;
+ const claim=(text,sourceRefs)=>recordMemory(topic,{kind:'claim',text,sourceRefs,verdict:'SUPPORTED'});
+ const pair=claim('Two copies reported 17.',[a,b]),single=claim('Third reported 18.',[d]);
+ const unknown=claim('Unreviewed different reports.',[a,d]);
+ await withStore(path,(_,save)=>save(state));
+ const [schema,run]=scientificActions(path).research_memory_review;
+ const review=(r,scope)=>run(schema.parse({topicId:topic.id,nodeId:r.nodeId,expectedVersion:r.version,
+    decision:'APPROVE',reviewScope:scope,reason:'Checked reported values',eventId:'review-'+r.nodeId}),{actor:'operator'});
+ await assert.rejects(review(pair),/independent/);
+ await assert.rejects(review(unknown,'SOURCE_PROVENANCE'),/explicitly reviewed/);
+ for(const item of [pair,single])await review(item,'SOURCE_PROVENANCE');
+ const lesson=await withStore(path,async(s,save)=>{
+   const r=recordMemory(s.companies[0],{kind:'lesson',text:'Compare reported values.',dependsOn:[pair.nodeId,single.nodeId]});
+   await save(s);return r;
+ });
+ await assert.rejects(review(lesson),/SOURCE_PROVENANCE/);
+ await review(lesson,'SOURCE_PROVENANCE');
+ await withStore(path,async s=>{
+   const result=recallMemory(s.companies[0],'reported');
+   assert.equal(result.claims.length,2);
+   assert.equal(result.lessons.length,1);
+   for(const row of [...result.claims,...result.lessons]){
+     assert.equal(row.effectiveReviewScope,'SOURCE_PROVENANCE');
+     assert.equal(row.sufficientIndependentEvidence,false);
+   }
+ });
+});

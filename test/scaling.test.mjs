@@ -139,3 +139,35 @@ test('V3 refuses duplicate, nonfinite, excessive or retroactively changed powers
   protocol.scaling.powers=[4];
   assert.throws(()=>registerProtocol({},protocol,'operator'),/Predictions differ/);
 });
+
+test('V3 bounds an unregistered exponent without fitting it into the registered predictions',()=>{
+  const d=input();
+  d.scaling.kind='RATIO_SCALE_V3';
+  d.scaling.levels[0].x=2.5;
+  d.partitions.development.push(member('fresh'));
+  const c={},p=registerProtocol(c,proposeScaling(d).protocol,'operator');
+  assert.equal(nextObservation(c,p.id).powerSensitivity.status,'UNCONSTRAINED');
+  recordExecution(c,receipt(p,96),'operator');
+  const first=nextObservation(c,p.id);
+  assert.deepEqual(first.compatibleHypothesisIds,[]);
+  assert.equal(first.powerSensitivity.status,'BOUNDED');
+  assert.ok(first.powerSensitivity.lower<3&&first.powerSensitivity.upper>3);
+  assert.ok(first.powerSensitivity.lower>2.99&&first.powerSensitivity.upper<3.01);
+  for(const [value,status] of [[1.5,'BOUNDED'],[6,'CONFLICT'],[-1,'CONFLICT']]){
+    const saved=structuredClone(c);
+    recordExecution(saved,{...receipt(p,value),id:'other',observationId:'near',cost:1,
+      setting:{metric:'distance',unit:'m',value:2.5},inputData:[member('fresh')]},'operator');
+    const plan=nextObservation(JSON.parse(JSON.stringify(saved)),p.id);
+    assert.equal(plan.status,'BUDGET_EXHAUSTED');
+    assert.equal(plan.powerSensitivity.status,status);
+    assert.equal(plan.powerSensitivity.scientificStatus,'UNVERIFIED');
+  }
+});
+test('V3 sensitivity excludes evaluation outcomes and invalid receipts',()=>{
+  const d=input();
+  d.scaling.kind='RATIO_SCALE_V3';
+  const c={},p=registerProtocol(c,proposeScaling(d).protocol,'operator');
+  recordExecution(c,{...receipt(p,96),partition:'evaluation',inputData:[member('reserve')]},'operator');
+  recordExecution(c,{...receipt(p,6),id:'bad',inputData:[member('anchor')]},'operator');
+  assert.deepEqual(nextObservation(c,p.id).powerSensitivity.developmentAttemptIds,[]);
+});

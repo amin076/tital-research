@@ -261,11 +261,41 @@ function proposeObservation(protocol) {
   return {status:'PROPOSED',...planning,...candidates[0],conditions:protocol.spec.conditions,protocolSHA256:protocol.sha256,
     scope:'Separation of registered numerical predictions per declared cost; no learned probability or expected information gain is claimed.'};
 }
+// Invert the registered absolute tolerances for y=y0*(x/x0)^p.
+// This diagnostic never adds a post-hoc candidate to the registered set.
+function powerSensitivity({spec,attempts}){
+  const {reference}=spec.scaling;
+  const basis=attempts.filter(a=>a.conformance==='MATCHES_REGISTERED_METADATA'&&
+    a.receipt.partition==='development'&&a.receipt.inputData.length);
+  const result={developmentAttemptIds:basis.map(a=>a.id),domain:[-12,12],
+    scientificStatus:'UNVERIFIED',scope:'Fixed calibration and exact input. Descriptive exponent bounds only, not a confidence interval or a registered prediction.'};
+  let lower=-12,upper=12;
+  const logRatio=(a,b)=>Math.abs(a-b)<b/2?Math.log1p((a-b)/b):Math.log(a)-Math.log(b);
+  for(const {receipt} of basis){
+    const {tolerance}=spec.observations.find(o=>o.id===receipt.observationId);
+    const y=receipt.result.value,x=receipt.setting.value;
+    if(x===reference.x){
+      if(Math.abs(y-reference.y)>tolerance)return {...result,status:'CONFLICT'};
+      continue;
+    }
+    if(y+tolerance<=0)return {...result,status:'CONFLICT'};
+    if(!Number.isFinite(y+tolerance))return {...result,status:'NUMERIC_LIMIT'};
+    const scale=logRatio(x,reference.x);
+    if(!scale)return {...result,status:'NUMERIC_LIMIT'};
+    const a=(y>tolerance?logRatio(y-tolerance,reference.y):-Infinity)/scale;
+    const b=logRatio(y+tolerance,reference.y)/scale;
+    lower=Math.max(lower,Math.min(a,b));
+    upper=Math.min(upper,Math.max(a,b));
+    if(lower>upper)return {...result,status:lower-upper<1e-10?'NUMERIC_LIMIT':'CONFLICT'};
+  }
+  return {...result,status:lower===-12&&upper===12?'UNCONSTRAINED':'BOUNDED',lower,upper};
+}
 export function nextObservation(company,protocolId) {
   validateProtocols(company);
   const protocol=ledger(company).records.find(x=>x.id===key.parse(protocolId));
   if(!protocol)throw Error('Unknown protocol');
-  return proposeObservation(protocol);
+  const plan=proposeObservation(protocol);
+  return protocol.spec.scaling?.kind==='RATIO_SCALE_V3'?{...plan,powerSensitivity:powerSensitivity(protocol)}:plan;
 }
 export function recordExecution(company,input,actor,now=Date.now()) {
   validateProtocols(company);
