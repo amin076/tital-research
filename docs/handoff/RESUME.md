@@ -1,5 +1,9 @@
 # Start here — 22 December 2026
 
+## 90-day simulated-clock follow-up
+At 3a176d0 the two MCP inventory checks failed because research_agenda was missing from their allowlists. Updated both to exact names and exercised its read-only contract. Check latest Actions. The SQLite development exercise (node scripts/science-endurance.mjs) used 2,160 hourly wakes, two simulated disconnects, ten paused wakes, 30 research runs recovered with 30 supervisor outcomes, three measurements and zero automatic approvals. Display 30 identical pending lessons as one group plus one claim. Keep all 31 decisions separate. This is simulated elapsed time with deterministic fixtures, not live uptime. See docs/integrated-science.md and docs/science-design-results.json.
+
+
 ## Integration follow-up to 2fc60b4
 Start with [the runtime map](../integrated-science.md). The prior commit passed 395 CI tests including Firestore emulator plus Terraform checks and image build. Read the current head results independently. New read-only research_agenda, optional reviewed memory pins with approval cutoff and suspension, gain-aware proposals, local recovery CLI and full history checks. 109 focused local tests passed, Firestore reserved for CI. No change to frozen acceptance. See docs/science-design-results.json for equal-cost regression, 3 wrong unique vs 0 nominal. No promotion to general default. No fifth round, cloud activation, paid model or production changes.
 

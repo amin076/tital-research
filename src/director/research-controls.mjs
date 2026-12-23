@@ -30,6 +30,22 @@ function attributedBasis(company,node,record,basis){
  return record.sourceRefs.filter(source=>!covered.has(source.sourceId+'@'+source.version)).length<=1;
 }
 
+// Presentation only. Distinct records still require separate decisions.
+// Even a one-version difference in evidence or parent breaks the group.
+function reviewGroups(rows,company){
+  const nodes=new Map((company.scientificMemory?.nodes??[]).map(n=>[n.id,n]));
+  const groups=new Map();
+  for(const row of rows){
+    const {nodeId,version,...detail}=row;
+    const record=nodes.get(nodeId).versions.at(-1);
+    const key=row.kind==='lesson'&&row.status==='PENDING'&&row.dependsOn.length?
+      JSON.stringify([detail,record.verdict,record.lineageBasis?.fingerprint]):nodeId;
+    if(!groups.has(key))groups.set(key,{...detail,items:[]});
+    groups.get(key).items.push({nodeId,version});
+  }
+  return [...groups.values()];
+}
+
 export function scientificActions(path){
  const access=(write,fn)=>async(input,identity)=>withStore(path,async(state,save)=>{
   validateState(state);
@@ -45,14 +61,16 @@ export function scientificActions(path){
     // authorizes a correction, an experiment, or a provider request.
     const draft=structuredClone(s),topic=draft.companies.find(item=>item.id===c.id);
     const schedule=planNext(draft,topic);
-    const protocols=protocolStatus(c);
+    const protocols=protocolStatus(c),memory=memoryStatus(c);
     const pins=[];
     for(const node of c.scientificMemory?.nodes??[]){
+      const review=node.reviews.findLast(r=>r.version===node.currentVersion);
+      if(review?.decision!=='APPROVE')continue;
       const status=memoryEligibility(c,node.id);
       if(status.eligible&&status.effectiveReviewScope==='SCIENTIFIC_CLAIM')
         pins.push({kind:node.kind,text:node.versions.at(-1).text,pin:protocolMemoryBasis(c,node.id)});
     }
-    return {schedule,protocols,pins,review:memoryStatus(c).counts,
+    return {schedule,protocols,pins,review:memory.counts,reviewGroups:reviewGroups(memory.pendingReview,c),
       blockedProtocols:protocols.filter(p=>p.next.status==='REVIEW_PROTOCOL_BASIS').map(p=>p.id),
       scientificStatus:'UNVERIFIED',scope:'Read-only preview. Pins record reviewed premises, not tested conclusions.'};
   }),'Preview manager decisions, corrections, experiment holds and exact reviewed memory references.'],

@@ -27,7 +27,10 @@ test('stdio tool policy and round trip via real MCP peers',async t=>{
    const [a,b]=InMemoryTransport.createLinkedPair();await server.connect(b);await client.connect(a);
    try{
     const tools=(await client.listTools()).tools;
-    assert.equal(tools.length,edit?9:6);
+    const allowed=['research_agenda','research_memory','research_next_observation','research_questions','research_recall','research_run','research_status'];
+    if(edit)allowed.push('research_topic','research_hypothesis','research_tick');
+    assert.deepEqual(tools.map(t=>t.name).sort(),allowed.sort());
+    assert.equal(tools.find(t=>t.name==='research_agenda').annotations.readOnlyHint,true);
     const call=async(name,args={})=>{
       const r=await client.callTool({name,arguments:args});
       assert.ok(!r.isError);return JSON.parse(r.content[0].text);
@@ -35,6 +38,9 @@ test('stdio tool policy and round trip via real MCP peers',async t=>{
     assert.equal((await call('research_status')).domain,'GENERAL');
     if(!edit)continue;
     const c=await call('research_topic',{name:'Physics',conditions:'Fixed voltage',question:'How does current change?'});
+    const agenda=await call('research_agenda',{topicId:c.id});
+    assert.equal(agenda.schedule.action,'MANUAL');
+    assert.equal(agenda.scientificStatus,'UNVERIFIED');
     await call('research_hypothesis',{topicId:c.id,statement:'Current halves',prediction:'2 A',falsifier:'4 A',question:'Test double resistance'});
     assert.equal((await call('research_questions',{topicId:c.id})).length,2);
     const r=await call('research_tick');

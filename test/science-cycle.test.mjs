@@ -112,3 +112,28 @@ test('SQLite snapshot includes runs outside the five-row working set',async t=>{
  assert.equal(state.companies[0].protocols.records[0].attempts.length,3);
  assert.equal(new Set(state.runs.map(r=>r.id)).size,last.runs);
 });
+
+test('agenda groups repeated lessons only for display and separates dependency versions',async t=>{
+ const {scientificActions}=await import('../src/director/research-controls.mjs');
+ const {observeRunSources,recordMemory}=await import('../src/director/memory.mjs');
+ const dir=await mkdtemp(join(tmpdir(),'tital-groups-'));
+ t.after(()=>rm(dir,{recursive:true,force:true}));
+ const path=join(dir,'lab.json');
+ await scienceCycle(path,'init');
+ const topicId=await withStore(path,async(s,save)=>{
+   const c=s.companies[0];
+   const [ref]=observeRunSources(c,{id:'r',research:{snapshots:[{id:'reading',url:'https://example.org/reading',
+     content:'An experimental reading.',publishDate:'2025-01-01'}]}}).sources;
+   const claims=['First value.','Second value.'].map(text=>recordMemory(c,{kind:'claim',text,verdict:'SUPPORTED',sourceRefs:[ref]}));
+   for(const [i,parent] of [claims[0],claims[0],claims[1]].entries())
+     recordMemory(c,{kind:'lesson',key:'lesson-'+i,text:'Check measurement.',dependsOn:[parent.nodeId]});
+   await save(s);
+   return c.id;
+ });
+ const agenda=await scientificActions(path).research_agenda[1]({topicId});
+ const lessons=agenda.reviewGroups.filter(row=>row.kind==='lesson');
+ assert.deepEqual(lessons.map(row=>row.items.length).sort(),[1,2]);
+ assert.equal(agenda.review.PENDING,5);
+ assert.equal(agenda.review.APPROVED,0);
+ assert.equal(new Set(lessons.flatMap(row=>row.items.map(i=>i.nodeId))).size,3);
+});
