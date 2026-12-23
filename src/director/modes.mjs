@@ -8,8 +8,8 @@ export function backtest(csv){
  if(proc.status!==0)throw Object.assign(Error('Check historical data'),{code:'HISTORY_INVALID'})
  return JSON.parse(proc.stdout)
 }
-export function localQuotes(question,content,{localRepetition=false}={}){
- return selectExcerpts(content,question,{accept:s=>!junk.test(s),localRepetition})
+export function localQuotes(question,content,{localRepetition=false,peerExcerpts=[]}={}){
+ return selectExcerpts(content,question,{accept:s=>!junk.test(s),localRepetition,peerExcerpts})
   .map(({text,partialSentence})=>({excerpt:text,interpretation:text,strength:'LOW',
    uncertainty:partialSentence?'Partial source sentence; lexical relevance only. Check omitted context.':'Lexical and source-context selection only. Check the full source.'}))
 }

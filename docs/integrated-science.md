@@ -137,3 +137,23 @@ The guarded policy preserved 267/267 complete cases but repaired only 3/21 incom
 ### Isolated runtime check
 
 A passing local analysis test is insufficient for a newly imported dependency. The staged import failed on 2037bd7. The package test now checks same-directory module dependencies against the Docker COPY list as well as each module against the build context. Keep the original isolated staged import and actual offline image checks.
+
+## Distinguish comparator assignment from references to it
+
+[28 and 332](handoff/literature/036-more.md) and [429, 439, 472 and 935](handoff/literature/037-methods.md) motivate separate recorded alternatives and comparison-specific failure counts. A method proposed, mentioned or explicitly missing from a document is not the same as an applied method. In the development replay, classify possible assignment descriptions and prefer one unambiguous additional quotation with a common anchor. English lexical cues can be wrong. Do not feed labels, future measurements, or the contents of the selected evaluation outcome into selection.
+
+The two-pass preview uses a frozen first quotation from each other source in the same question to suggest measured contrasts. The returned quote must be an exact substring of its own passage. Agreement on the number and words is a retrieval lead only, never proof of applicability, source independence or agreement. The restricted option only permits this numerical replacement when the second slot appears to be document navigation. It retains the ordinary primary. No changes to the default, paid adapter, or approval policy. On the recovery tree use node evaluation/retention-trace.mjs ROOT --replay with one of the flags below. [Results](excerpt-roles.json) include failures, alongside scripts/retention-stress.mjs and scripts/bridge-stress.mjs. Each pair by family means gained, lost.
+
+| Flag | Complete / 288 | Gained | Lost |
+| --- | ---: | ---: | ---: |
+| --role | 270 | 6 | 3 |
+| --assignment | 272 | 6 | 1 |
+| --observed | 273 | 6 | 0 |
+| --bridge | 275 | 8 | 0 |
+| --bounded | 275 | 8 | 0 |
+
+All five kept 24/24 in the exposed repetition stress. On a further 28 cases (seven constructions, four orders), the unrestricted numerical option included eight irrelevant candidates. It retained the original method in 12 cases versus 24 at baseline. The restricted option returned to 24 with zero such distractors, but missed eight of twelve useful candidates just like baseline. Two slots cannot cover three distant facts. Both numerical variants repaired two opposing-evidence and three causal-alternative cases in the archive. The restricted option left 13 cases and 18 required spans incomplete, including four alternative cases. The aggregate 275 is a tie with --secondary and the individual cases differ. These were sequential development iterations on revealed labels. They do not establish scientific generalization.
+
+### Corrections about research platforms
+
+Catalogue [98, 132 and 170](handoff/literature/038-more.md) distinguish exclusion by a survey, a deployed tool tested in 2023, and inclusion in a comparison table. In 132, Elicit outranks unrestricted Clinfo.ai short answers on ROUGE-L but the order reverses on source-augmented UniEval. The reference review was often accessible during retrieval. Cite the exact criterion, date and availability of reference answers. A retrospective comparison cannot establish current architecture, model choice or scientific autonomy. Do not count overlaps between 170 and 194 as independent replications.

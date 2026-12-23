@@ -529,11 +529,72 @@ function localContext(doc,rows){
   return rows;
 }
 
+// Exploratory alternative. Distinguish a reported result from how groups
+// were constructed or which observations qualify it. These English cues
+// cannot establish topicality or validity, so keep the original primary
+// and require one unambiguous additional candidate. No learned template,
+// case labels or cross-document statistics enter this decision.
+function complementaryRole(doc,query,rows,original,policy){
+  const [first,second]=original;
+  if(!first)return null;
+  const design=/\b(?:assign(?:ed|ment)|random(?:ly|i[sz](?:ed|ation))?|allocat(?:ed|ion)|blind(?:ed|ing)?|mask(?:ed|ing)|placebo|self[- ]select(?:ed|ion)|opted|volunteered|counterbalanced|matched pairs?)\b/iu;
+  const contrast=/\b(?:only|except|whereas|versus|relative to|instead|although|despite|but|neither|fewer|lower|higher|failed|no difference|unchanged)\b/iu;
+  const relevantDesign=/\b(?:caus(?:e|es|ed|al)|expla(?:in|ins|ned|nation)|account(?:s|ed)? for|address(?:es|ed)?|design|compar(?:e|ing|ison)|bias|confound(?:er|ing)?|isolat(?:e|ing)|effect)\b/iu.test(query);
+  // A reference to a method or an explicit absence of documentation
+  // need not describe the assignment that actually occurred. Leave such
+  // material in the ordinary retrieval pool, never promote it as execution.
+  const indirect=/\b(?:instructions?|tutorial|example|illustration|propos(?:e|al|ed)|plan(?:s|ned)?|hypothetical|would|could|may|might|should|whether|if)\b|\b(?:no|not|without|lacks?)\s+(?:(?:a|any|the)\s+)?(?:evidence|record|information|data|report|details?|documentation|description|indication)\b/iu;
+  const role=s=>relevantDesign&&design.test(s)?'design':
+    policy==='role'&&numericalInformation(s)===2&&contrast.test(s)?'qualified measurement':null;
+  if(original.some(r=>role(r.text))||second&&numericalInformation(second.text)===2)return null;
+  const words=t=>[...tokens(t)].filter(w=>w.length>=4&&/\p{L}/u.test(w));
+  const anchors=new Set([...words(first.text),...words(query)]);
+  const supported=row=>words(row.seedText).some(t=>anchors.has(t)&&doc.vocabulary.get(t)<=Math.max(2,doc.units.length/3));
+  const candidates=rows.filter(row=>!row.partialSentence&&!intersects(row,first)&&
+    !containsSentence(first.text,row.seedText)&&role(row.seedText)&&supported(row)&&
+    (!['observed','bridge','bounded'].includes(policy)||!indirect.test(row.text)));
+  if(!candidates.length||candidates.some(r=>!intersects(r,candidates[0])))return null;
+  return [first,candidates[0]];
+}
+
+// Development-only two-pass selection. Each peer contributes its original
+// first quote only, never suggested replacements. Matching enables review
+// of local source text. It conveys no extra independent corroboration.
+function measurementBridge(rows,original,peers){
+  const [first,second]=original;
+  if(!first||!second||numericalInformation(second.text)||second.signals.length)return null;
+  const amounts=s=>new Set([...s.matchAll(quantityPattern)]
+    .filter(m=>!ordinalPrefix.test(s.slice(Math.max(0,m.index-35),m.index)))
+    .map(m=>m[0].toLowerCase()));
+  const intersect=(x,y)=>[...x].some(t=>y.has(t));
+  const comparable=(s,t)=>{
+    // A repeated quantity alone is a weak match. Require a distinct
+    // overlapping term other than numerals as well, within one peer.
+    if(!intersect(amounts(s),amounts(t)))return false;
+    const terms=v=>new Set([...tokens(v)].filter(w=>w.length>4&&/^[a-z]+$/u.test(w)&&!amounts(v).has(w)));
+    return intersect(terms(s),terms(t));
+  };
+  const primary=amounts(first.seedText);
+  const alternatives=rows.filter(row=>{
+    if(row.partialSentence||intersects(row,first)||intersects(row,second))return false;
+    const t=row.seedText;
+    if(!amounts(t).size||row.presentationWeight<1)return false;
+    // Explicitly restated group size or anchored cross-source contrast.
+    const scope=primary.size&&intersect(primary,amounts(t))&&
+      /^(?:the|those|these|of the|among)\b/iu.test(t)&&/\b(?:are|were|include[ds]?|consist(?:s|ed)? of|comprise[ds]?)\b/iu.test(t);
+    const measured=numericalInformation(t)===2&&/\b(?:except|only|whereas|instead|however|but|despite|fewer|lower|higher|no difference|unchanged)\b/iu.test(t)&&
+      peers.some(p=>comparable(t,p));
+    return scope||measured;
+  });
+  if(!alternatives.length||alternatives.some(r=>!intersects(r,alternatives[0])))return null;
+  return [first,alternatives[0]];
+}
+
 /** At most two exact source spans. Metadata is retrieval evidence, not truth. */
-export function selectExcerpts(content, query, {accept = () => true, templateProfile, localRepetition = false} = {}) {
+export function selectExcerpts(content, query, {accept = () => true, templateProfile, localRepetition = false, peerExcerpts = []} = {}) {
   const doc = index(content, query);
   const rows=foreground(doc,candidates(doc,accept));
-  if(![true,false,'secondary','guarded'].includes(localRepetition))throw Error('Invalid repetition policy');
+  if(![true,false,'secondary','guarded','role','assignment','observed','bridge','bounded'].includes(localRepetition))throw Error('Invalid repetition policy');
   const rankedRows=rankEvidence(doc,rows,templateProfile);
   if(!localRepetition||!rankedRows.length)return chooseExcerpts(doc,rankedRows);
   if(localRepetition===true)return chooseExcerpts(doc,ranked(localContext(doc,rankedRows)));
@@ -542,7 +603,20 @@ export function selectExcerpts(content, query, {accept = () => true, templatePro
   if(!primary)return [];
   // Repeated measurements and explicit qualifiers may carry information.
   // Abstain from replacing those even if they also look like a template.
-  if(localRepetition==='guarded'&&other&&(numericalInformation(other.text)||other.signals.length))
+  if(localRepetition==='bridge'||localRepetition==='bounded'){
+    if(!Array.isArray(peerExcerpts)||peerExcerpts.length>64||peerExcerpts.some(t=>typeof t!=='string'||t.length>EXCERPT_BUDGET))throw Error('Invalid peer excerpts');
+    // A matching amount can belong to an unrelated population. Protect
+    // substantive secondary material from a number-based replacement.
+    const navigation=/\b(?:administrative|pagination|typesetting|photocop(?:y|ies)|printed copies|table of contents|bibliography|catalogue|archiv(?:e|al)|file name|typography|publisher|editorial|document inventory)\b/iu;
+    const measured=(localRepetition==='bridge'||navigation.test(other?.text??''))&&
+      measurementBridge(rankedRows,original,peerExcerpts);
+    if(measured)return measured;
+  }
+  if(['role','assignment','observed','bridge','bounded'].includes(localRepetition)){
+    const pair=complementaryRole(doc,query,rankedRows,original,localRepetition);
+    if(pair)return pair;
+  }
+  if(localRepetition!=='secondary'&&other&&(numericalInformation(other.text)||other.signals.length))
     return original;
   const rest=ranked(localContext(doc,rankedRows.filter(row=>row!==primary)));
   const selected=chooseExcerpts(doc,[primary,...rest]);

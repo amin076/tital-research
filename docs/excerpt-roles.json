@@ -1,0 +1,1486 @@
+{
+  "scope": "Retrospective selection on exposed synthetic passages. Twenty-four repetition and twenty-eight deliberately related challenge cases. No independent validation or approval.",
+  "variants": {
+    "role": {
+      "beforeComplete": 267,
+      "afterComplete": 270,
+      "gains": 6,
+      "losses": 3,
+      "counts": {
+        "cases": {
+          "count": 288,
+          "kept": 264,
+          "gained": 6,
+          "lost": 3,
+          "missedBoth": 15,
+          "retainedFraction": 0.9887640449438202,
+          "recoveredFraction": 0.2857142857142857
+        },
+        "clusters": {
+          "count": 144,
+          "kept": 122,
+          "gained": 6,
+          "lost": 3,
+          "missedBoth": 13,
+          "retainedFraction": 0.976,
+          "recoveredFraction": 0.3157894736842105
+        },
+        "spans": {
+          "count": 697,
+          "kept": 668,
+          "gained": 6,
+          "lost": 3,
+          "missedBoth": 20,
+          "retainedFraction": 0.9955290611028316,
+          "recoveredFraction": 0.23076923076923078
+        },
+        "lostSpansInIncompletePairs": 0
+      },
+      "flowsByFamily": {
+        "scope": [
+          1,
+          0
+        ],
+        "shared_provenance": [
+          0,
+          1
+        ],
+        "opposing_evidence": [
+          0,
+          0
+        ],
+        "causal_alternatives": [
+          3,
+          0
+        ],
+        "memory_revision": [
+          1,
+          1
+        ],
+        "wrong_problem_execution": [
+          1,
+          1
+        ]
+      }
+    },
+    "assignment": {
+      "beforeComplete": 267,
+      "afterComplete": 272,
+      "gains": 6,
+      "losses": 1,
+      "counts": {
+        "cases": {
+          "count": 288,
+          "kept": 266,
+          "gained": 6,
+          "lost": 1,
+          "missedBoth": 15,
+          "retainedFraction": 0.9962546816479401,
+          "recoveredFraction": 0.2857142857142857
+        },
+        "clusters": {
+          "count": 144,
+          "kept": 124,
+          "gained": 6,
+          "lost": 1,
+          "missedBoth": 13,
+          "retainedFraction": 0.992,
+          "recoveredFraction": 0.3157894736842105
+        },
+        "spans": {
+          "count": 697,
+          "kept": 670,
+          "gained": 6,
+          "lost": 1,
+          "missedBoth": 20,
+          "retainedFraction": 0.9985096870342772,
+          "recoveredFraction": 0.23076923076923078
+        },
+        "lostSpansInIncompletePairs": 0
+      },
+      "flowsByFamily": {
+        "scope": [
+          1,
+          0
+        ],
+        "shared_provenance": [
+          0,
+          0
+        ],
+        "opposing_evidence": [
+          0,
+          0
+        ],
+        "causal_alternatives": [
+          3,
+          0
+        ],
+        "memory_revision": [
+          1,
+          0
+        ],
+        "wrong_problem_execution": [
+          1,
+          1
+        ]
+      }
+    },
+    "observed": {
+      "beforeComplete": 267,
+      "afterComplete": 273,
+      "gains": 6,
+      "losses": 0,
+      "counts": {
+        "cases": {
+          "count": 288,
+          "kept": 267,
+          "gained": 6,
+          "lost": 0,
+          "missedBoth": 15,
+          "retainedFraction": 1,
+          "recoveredFraction": 0.2857142857142857
+        },
+        "clusters": {
+          "count": 144,
+          "kept": 125,
+          "gained": 6,
+          "lost": 0,
+          "missedBoth": 13,
+          "retainedFraction": 1,
+          "recoveredFraction": 0.3157894736842105
+        },
+        "spans": {
+          "count": 697,
+          "kept": 671,
+          "gained": 6,
+          "lost": 0,
+          "missedBoth": 20,
+          "retainedFraction": 1,
+          "recoveredFraction": 0.23076923076923078
+        },
+        "lostSpansInIncompletePairs": 0
+      },
+      "flowsByFamily": {
+        "scope": [
+          1,
+          0
+        ],
+        "shared_provenance": [
+          0,
+          0
+        ],
+        "opposing_evidence": [
+          0,
+          0
+        ],
+        "causal_alternatives": [
+          3,
+          0
+        ],
+        "memory_revision": [
+          1,
+          0
+        ],
+        "wrong_problem_execution": [
+          1,
+          0
+        ]
+      }
+    },
+    "bridge": {
+      "beforeComplete": 267,
+      "afterComplete": 275,
+      "gains": 8,
+      "losses": 0,
+      "counts": {
+        "cases": {
+          "count": 288,
+          "kept": 267,
+          "gained": 8,
+          "lost": 0,
+          "missedBoth": 13,
+          "retainedFraction": 1,
+          "recoveredFraction": 0.38095238095238093
+        },
+        "clusters": {
+          "count": 144,
+          "kept": 125,
+          "gained": 8,
+          "lost": 0,
+          "missedBoth": 11,
+          "retainedFraction": 1,
+          "recoveredFraction": 0.42105263157894735
+        },
+        "spans": {
+          "count": 697,
+          "kept": 671,
+          "gained": 8,
+          "lost": 0,
+          "missedBoth": 18,
+          "retainedFraction": 1,
+          "recoveredFraction": 0.3076923076923077
+        },
+        "lostSpansInIncompletePairs": 0
+      },
+      "flowsByFamily": {
+        "scope": [
+          1,
+          0
+        ],
+        "shared_provenance": [
+          0,
+          0
+        ],
+        "opposing_evidence": [
+          2,
+          0
+        ],
+        "causal_alternatives": [
+          3,
+          0
+        ],
+        "memory_revision": [
+          1,
+          0
+        ],
+        "wrong_problem_execution": [
+          1,
+          0
+        ]
+      }
+    },
+    "bounded": {
+      "beforeComplete": 267,
+      "afterComplete": 275,
+      "gains": 8,
+      "losses": 0,
+      "counts": {
+        "cases": {
+          "count": 288,
+          "kept": 267,
+          "gained": 8,
+          "lost": 0,
+          "missedBoth": 13,
+          "retainedFraction": 1,
+          "recoveredFraction": 0.38095238095238093
+        },
+        "clusters": {
+          "count": 144,
+          "kept": 125,
+          "gained": 8,
+          "lost": 0,
+          "missedBoth": 11,
+          "retainedFraction": 1,
+          "recoveredFraction": 0.42105263157894735
+        },
+        "spans": {
+          "count": 697,
+          "kept": 671,
+          "gained": 8,
+          "lost": 0,
+          "missedBoth": 18,
+          "retainedFraction": 1,
+          "recoveredFraction": 0.3076923076923077
+        },
+        "lostSpansInIncompletePairs": 0
+      },
+      "flowsByFamily": {
+        "scope": [
+          1,
+          0
+        ],
+        "shared_provenance": [
+          0,
+          0
+        ],
+        "opposing_evidence": [
+          2,
+          0
+        ],
+        "causal_alternatives": [
+          3,
+          0
+        ],
+        "memory_revision": [
+          1,
+          0
+        ],
+        "wrong_problem_execution": [
+          1,
+          0
+        ]
+      }
+    }
+  },
+  "repetitionStress": {
+    "scope": "Exposed synthetic development, exact sentence retention only",
+    "policies": [
+      false,
+      true,
+      "secondary",
+      "guarded",
+      "role",
+      "assignment",
+      "observed",
+      "bridge",
+      "bounded"
+    ],
+    "cases": {
+      "measurement-2-0": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "measurement-2-1": [
+        true,
+        false,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "measurement-2-2": [
+        true,
+        false,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "measurement-4-0": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "measurement-4-1": [
+        true,
+        false,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "measurement-4-2": [
+        true,
+        false,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "measurement-8-0": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "measurement-8-1": [
+        true,
+        false,
+        false,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "measurement-8-2": [
+        true,
+        false,
+        false,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "measurement-16-0": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "measurement-16-1": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "measurement-16-2": [
+        true,
+        false,
+        false,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "background-2-0": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "background-2-1": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "background-2-2": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "background-4-0": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "background-4-1": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "background-4-2": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "background-8-0": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "background-8-1": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "background-8-2": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "background-16-0": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "background-16-1": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "background-16-2": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "complete": [
+      24,
+      17,
+      21,
+      24,
+      24,
+      24,
+      24,
+      24,
+      24
+    ]
+  },
+  "collisionStress": {
+    "bridge": {
+      "scope": "Exposed synthetic sensitivity. Two slots cannot contain three separate facts. Orders share their source.",
+      "stats": {
+        "base": {
+          "result": 28,
+          "method": 24,
+          "relevantCandidates": 4,
+          "irrelevantCandidates": 0
+        },
+        "preview": {
+          "result": 28,
+          "method": 12,
+          "relevantCandidates": 8,
+          "irrelevantCandidates": 8
+        }
+      },
+      "records": [
+        {
+          "kind": "assignment",
+          "position": 0,
+          "relevant": true,
+          "base": {
+            "result": true,
+            "method": true,
+            "candidate": false
+          },
+          "preview": {
+            "result": true,
+            "method": true,
+            "candidate": false
+          }
+        },
+        {
+          "kind": "assignment",
+          "position": 1,
+          "relevant": true,
+          "base": {
+            "result": true,
+            "method": true,
+            "candidate": false
+          },
+          "preview": {
+            "result": true,
+            "method": true,
+            "candidate": false
+          }
+        },
+        {
+          "kind": "assignment",
+          "position": 2,
+          "relevant": true,
+          "base": {
+            "result": true,
+            "method": true,
+            "candidate": false
+          },
+          "preview": {
+            "result": true,
+            "method": true,
+            "candidate": false
+          }
+        },
+        {
+          "kind": "assignment",
+          "position": 3,
+          "relevant": true,
+          "base": {
+            "result": true,
+            "method": true,
+            "candidate": false
+          },
+          "preview": {
+            "result": true,
+            "method": true,
+            "candidate": false
+          }
+        },
+        {
+          "kind": "undocumented",
+          "position": 0,
+          "relevant": false,
+          "base": {
+            "result": true,
+            "method": true,
+            "candidate": false
+          },
+          "preview": {
+            "result": true,
+            "method": true,
+            "candidate": false
+          }
+        },
+        {
+          "kind": "undocumented",
+          "position": 1,
+          "relevant": false,
+          "base": {
+            "result": true,
+            "method": true,
+            "candidate": false
+          },
+          "preview": {
+            "result": true,
+            "method": true,
+            "candidate": false
+          }
+        },
+        {
+          "kind": "undocumented",
+          "position": 2,
+          "relevant": false,
+          "base": {
+            "result": true,
+            "method": true,
+            "candidate": false
+          },
+          "preview": {
+            "result": true,
+            "method": true,
+            "candidate": false
+          }
+        },
+        {
+          "kind": "undocumented",
+          "position": 3,
+          "relevant": false,
+          "base": {
+            "result": true,
+            "method": true,
+            "candidate": false
+          },
+          "preview": {
+            "result": true,
+            "method": true,
+            "candidate": false
+          }
+        },
+        {
+          "kind": "hypothetical",
+          "position": 0,
+          "relevant": false,
+          "base": {
+            "result": true,
+            "method": true,
+            "candidate": false
+          },
+          "preview": {
+            "result": true,
+            "method": true,
+            "candidate": false
+          }
+        },
+        {
+          "kind": "hypothetical",
+          "position": 1,
+          "relevant": false,
+          "base": {
+            "result": true,
+            "method": true,
+            "candidate": false
+          },
+          "preview": {
+            "result": true,
+            "method": true,
+            "candidate": false
+          }
+        },
+        {
+          "kind": "hypothetical",
+          "position": 2,
+          "relevant": false,
+          "base": {
+            "result": true,
+            "method": true,
+            "candidate": false
+          },
+          "preview": {
+            "result": true,
+            "method": true,
+            "candidate": false
+          }
+        },
+        {
+          "kind": "hypothetical",
+          "position": 3,
+          "relevant": false,
+          "base": {
+            "result": true,
+            "method": true,
+            "candidate": false
+          },
+          "preview": {
+            "result": true,
+            "method": true,
+            "candidate": false
+          }
+        },
+        {
+          "kind": "matching",
+          "position": 0,
+          "relevant": true,
+          "base": {
+            "result": true,
+            "method": true,
+            "candidate": false
+          },
+          "preview": {
+            "result": true,
+            "method": false,
+            "candidate": true
+          }
+        },
+        {
+          "kind": "matching",
+          "position": 1,
+          "relevant": true,
+          "base": {
+            "result": true,
+            "method": true,
+            "candidate": false
+          },
+          "preview": {
+            "result": true,
+            "method": false,
+            "candidate": true
+          }
+        },
+        {
+          "kind": "matching",
+          "position": 2,
+          "relevant": true,
+          "base": {
+            "result": true,
+            "method": true,
+            "candidate": false
+          },
+          "preview": {
+            "result": true,
+            "method": false,
+            "candidate": true
+          }
+        },
+        {
+          "kind": "matching",
+          "position": 3,
+          "relevant": true,
+          "base": {
+            "result": true,
+            "method": true,
+            "candidate": false
+          },
+          "preview": {
+            "result": true,
+            "method": false,
+            "candidate": true
+          }
+        },
+        {
+          "kind": "collision",
+          "position": 0,
+          "relevant": false,
+          "base": {
+            "result": true,
+            "method": true,
+            "candidate": false
+          },
+          "preview": {
+            "result": true,
+            "method": false,
+            "candidate": true
+          }
+        },
+        {
+          "kind": "collision",
+          "position": 1,
+          "relevant": false,
+          "base": {
+            "result": true,
+            "method": true,
+            "candidate": false
+          },
+          "preview": {
+            "result": true,
+            "method": false,
+            "candidate": true
+          }
+        },
+        {
+          "kind": "collision",
+          "position": 2,
+          "relevant": false,
+          "base": {
+            "result": true,
+            "method": true,
+            "candidate": false
+          },
+          "preview": {
+            "result": true,
+            "method": false,
+            "candidate": true
+          }
+        },
+        {
+          "kind": "collision",
+          "position": 3,
+          "relevant": false,
+          "base": {
+            "result": true,
+            "method": true,
+            "candidate": false
+          },
+          "preview": {
+            "result": true,
+            "method": false,
+            "candidate": true
+          }
+        },
+        {
+          "kind": "limitation",
+          "position": 0,
+          "relevant": true,
+          "base": {
+            "result": true,
+            "method": false,
+            "candidate": true
+          },
+          "preview": {
+            "result": true,
+            "method": false,
+            "candidate": true
+          }
+        },
+        {
+          "kind": "limitation",
+          "position": 1,
+          "relevant": true,
+          "base": {
+            "result": true,
+            "method": false,
+            "candidate": true
+          },
+          "preview": {
+            "result": true,
+            "method": false,
+            "candidate": true
+          }
+        },
+        {
+          "kind": "limitation",
+          "position": 2,
+          "relevant": true,
+          "base": {
+            "result": true,
+            "method": false,
+            "candidate": true
+          },
+          "preview": {
+            "result": true,
+            "method": false,
+            "candidate": true
+          }
+        },
+        {
+          "kind": "limitation",
+          "position": 3,
+          "relevant": true,
+          "base": {
+            "result": true,
+            "method": false,
+            "candidate": true
+          },
+          "preview": {
+            "result": true,
+            "method": false,
+            "candidate": true
+          }
+        },
+        {
+          "kind": "distractor",
+          "position": 0,
+          "relevant": false,
+          "base": {
+            "result": true,
+            "method": true,
+            "candidate": false
+          },
+          "preview": {
+            "result": true,
+            "method": false,
+            "candidate": true
+          }
+        },
+        {
+          "kind": "distractor",
+          "position": 1,
+          "relevant": false,
+          "base": {
+            "result": true,
+            "method": true,
+            "candidate": false
+          },
+          "preview": {
+            "result": true,
+            "method": false,
+            "candidate": true
+          }
+        },
+        {
+          "kind": "distractor",
+          "position": 2,
+          "relevant": false,
+          "base": {
+            "result": true,
+            "method": true,
+            "candidate": false
+          },
+          "preview": {
+            "result": true,
+            "method": false,
+            "candidate": true
+          }
+        },
+        {
+          "kind": "distractor",
+          "position": 3,
+          "relevant": false,
+          "base": {
+            "result": true,
+            "method": true,
+            "candidate": false
+          },
+          "preview": {
+            "result": true,
+            "method": false,
+            "candidate": true
+          }
+        }
+      ]
+    },
+    "bounded": {
+      "scope": "Exposed synthetic sensitivity. Two slots cannot contain three separate facts. Orders share their source.",
+      "stats": {
+        "base": {
+          "result": 28,
+          "method": 24,
+          "relevantCandidates": 4,
+          "irrelevantCandidates": 0
+        },
+        "preview": {
+          "result": 28,
+          "method": 24,
+          "relevantCandidates": 4,
+          "irrelevantCandidates": 0
+        }
+      },
+      "records": [
+        {
+          "kind": "assignment",
+          "position": 0,
+          "relevant": true,
+          "base": {
+            "result": true,
+            "method": true,
+            "candidate": false
+          },
+          "preview": {
+            "result": true,
+            "method": true,
+            "candidate": false
+          }
+        },
+        {
+          "kind": "assignment",
+          "position": 1,
+          "relevant": true,
+          "base": {
+            "result": true,
+            "method": true,
+            "candidate": false
+          },
+          "preview": {
+            "result": true,
+            "method": true,
+            "candidate": false
+          }
+        },
+        {
+          "kind": "assignment",
+          "position": 2,
+          "relevant": true,
+          "base": {
+            "result": true,
+            "method": true,
+            "candidate": false
+          },
+          "preview": {
+            "result": true,
+            "method": true,
+            "candidate": false
+          }
+        },
+        {
+          "kind": "assignment",
+          "position": 3,
+          "relevant": true,
+          "base": {
+            "result": true,
+            "method": true,
+            "candidate": false
+          },
+          "preview": {
+            "result": true,
+            "method": true,
+            "candidate": false
+          }
+        },
+        {
+          "kind": "undocumented",
+          "position": 0,
+          "relevant": false,
+          "base": {
+            "result": true,
+            "method": true,
+            "candidate": false
+          },
+          "preview": {
+            "result": true,
+            "method": true,
+            "candidate": false
+          }
+        },
+        {
+          "kind": "undocumented",
+          "position": 1,
+          "relevant": false,
+          "base": {
+            "result": true,
+            "method": true,
+            "candidate": false
+          },
+          "preview": {
+            "result": true,
+            "method": true,
+            "candidate": false
+          }
+        },
+        {
+          "kind": "undocumented",
+          "position": 2,
+          "relevant": false,
+          "base": {
+            "result": true,
+            "method": true,
+            "candidate": false
+          },
+          "preview": {
+            "result": true,
+            "method": true,
+            "candidate": false
+          }
+        },
+        {
+          "kind": "undocumented",
+          "position": 3,
+          "relevant": false,
+          "base": {
+            "result": true,
+            "method": true,
+            "candidate": false
+          },
+          "preview": {
+            "result": true,
+            "method": true,
+            "candidate": false
+          }
+        },
+        {
+          "kind": "hypothetical",
+          "position": 0,
+          "relevant": false,
+          "base": {
+            "result": true,
+            "method": true,
+            "candidate": false
+          },
+          "preview": {
+            "result": true,
+            "method": true,
+            "candidate": false
+          }
+        },
+        {
+          "kind": "hypothetical",
+          "position": 1,
+          "relevant": false,
+          "base": {
+            "result": true,
+            "method": true,
+            "candidate": false
+          },
+          "preview": {
+            "result": true,
+            "method": true,
+            "candidate": false
+          }
+        },
+        {
+          "kind": "hypothetical",
+          "position": 2,
+          "relevant": false,
+          "base": {
+            "result": true,
+            "method": true,
+            "candidate": false
+          },
+          "preview": {
+            "result": true,
+            "method": true,
+            "candidate": false
+          }
+        },
+        {
+          "kind": "hypothetical",
+          "position": 3,
+          "relevant": false,
+          "base": {
+            "result": true,
+            "method": true,
+            "candidate": false
+          },
+          "preview": {
+            "result": true,
+            "method": true,
+            "candidate": false
+          }
+        },
+        {
+          "kind": "matching",
+          "position": 0,
+          "relevant": true,
+          "base": {
+            "result": true,
+            "method": true,
+            "candidate": false
+          },
+          "preview": {
+            "result": true,
+            "method": true,
+            "candidate": false
+          }
+        },
+        {
+          "kind": "matching",
+          "position": 1,
+          "relevant": true,
+          "base": {
+            "result": true,
+            "method": true,
+            "candidate": false
+          },
+          "preview": {
+            "result": true,
+            "method": true,
+            "candidate": false
+          }
+        },
+        {
+          "kind": "matching",
+          "position": 2,
+          "relevant": true,
+          "base": {
+            "result": true,
+            "method": true,
+            "candidate": false
+          },
+          "preview": {
+            "result": true,
+            "method": true,
+            "candidate": false
+          }
+        },
+        {
+          "kind": "matching",
+          "position": 3,
+          "relevant": true,
+          "base": {
+            "result": true,
+            "method": true,
+            "candidate": false
+          },
+          "preview": {
+            "result": true,
+            "method": true,
+            "candidate": false
+          }
+        },
+        {
+          "kind": "collision",
+          "position": 0,
+          "relevant": false,
+          "base": {
+            "result": true,
+            "method": true,
+            "candidate": false
+          },
+          "preview": {
+            "result": true,
+            "method": true,
+            "candidate": false
+          }
+        },
+        {
+          "kind": "collision",
+          "position": 1,
+          "relevant": false,
+          "base": {
+            "result": true,
+            "method": true,
+            "candidate": false
+          },
+          "preview": {
+            "result": true,
+            "method": true,
+            "candidate": false
+          }
+        },
+        {
+          "kind": "collision",
+          "position": 2,
+          "relevant": false,
+          "base": {
+            "result": true,
+            "method": true,
+            "candidate": false
+          },
+          "preview": {
+            "result": true,
+            "method": true,
+            "candidate": false
+          }
+        },
+        {
+          "kind": "collision",
+          "position": 3,
+          "relevant": false,
+          "base": {
+            "result": true,
+            "method": true,
+            "candidate": false
+          },
+          "preview": {
+            "result": true,
+            "method": true,
+            "candidate": false
+          }
+        },
+        {
+          "kind": "limitation",
+          "position": 0,
+          "relevant": true,
+          "base": {
+            "result": true,
+            "method": false,
+            "candidate": true
+          },
+          "preview": {
+            "result": true,
+            "method": false,
+            "candidate": true
+          }
+        },
+        {
+          "kind": "limitation",
+          "position": 1,
+          "relevant": true,
+          "base": {
+            "result": true,
+            "method": false,
+            "candidate": true
+          },
+          "preview": {
+            "result": true,
+            "method": false,
+            "candidate": true
+          }
+        },
+        {
+          "kind": "limitation",
+          "position": 2,
+          "relevant": true,
+          "base": {
+            "result": true,
+            "method": false,
+            "candidate": true
+          },
+          "preview": {
+            "result": true,
+            "method": false,
+            "candidate": true
+          }
+        },
+        {
+          "kind": "limitation",
+          "position": 3,
+          "relevant": true,
+          "base": {
+            "result": true,
+            "method": false,
+            "candidate": true
+          },
+          "preview": {
+            "result": true,
+            "method": false,
+            "candidate": true
+          }
+        },
+        {
+          "kind": "distractor",
+          "position": 0,
+          "relevant": false,
+          "base": {
+            "result": true,
+            "method": true,
+            "candidate": false
+          },
+          "preview": {
+            "result": true,
+            "method": true,
+            "candidate": false
+          }
+        },
+        {
+          "kind": "distractor",
+          "position": 1,
+          "relevant": false,
+          "base": {
+            "result": true,
+            "method": true,
+            "candidate": false
+          },
+          "preview": {
+            "result": true,
+            "method": true,
+            "candidate": false
+          }
+        },
+        {
+          "kind": "distractor",
+          "position": 2,
+          "relevant": false,
+          "base": {
+            "result": true,
+            "method": true,
+            "candidate": false
+          },
+          "preview": {
+            "result": true,
+            "method": true,
+            "candidate": false
+          }
+        },
+        {
+          "kind": "distractor",
+          "position": 3,
+          "relevant": false,
+          "base": {
+            "result": true,
+            "method": true,
+            "candidate": false
+          },
+          "preview": {
+            "result": true,
+            "method": true,
+            "candidate": false
+          }
+        }
+      ]
+    }
+  }
+}

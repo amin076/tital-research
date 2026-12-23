@@ -55,9 +55,11 @@ export function summarizeTrace(rows){
 // Resolve gold only after both extractors have returned exact substrings.
 // A change can lose an independent qualification even if total hits rise.
 export function compareExcerpts(c,raw,select,policy=true){
-  const selections=raw.selections.map(s=>{
-    const evaluate=localRepetition=>select(c.question,s.selectedText,{localRepetition}).map(x=>x.excerpt);
-    const before=evaluate(false),after=evaluate(policy);
+  const originals=raw.selections.map(s=>select(c.question,s.selectedText,{localRepetition:false}).map(x=>x.excerpt));
+  const selections=raw.selections.map((s,index)=>{
+    const peerExcerpts=['bounded','bridge'].includes(policy)?originals.flatMap((quotes,i)=>
+      raw.selections[i].sourceId===s.sourceId?[]:quotes.slice(0,1)):[];
+    const before=originals[index],after=select(c.question,s.selectedText,{localRepetition:policy,peerExcerpts}).map(x=>x.excerpt);
     if(policy!==true&&before.length)assert.ok(after.some(q=>q.includes(before[0])));
     for(const list of [before,after]){
       assert.ok(list.length<=2);
@@ -114,6 +116,9 @@ export function auditExposed(root,select,policy=true){
     changedSpans:replay.filter(r=>r.changes.length).map(({hits,family,clusterId,...entry})=>entry)};
   return {...output,implementation,all:summarizeTrace(all)};
 }
-if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url))
-  console.log(JSON.stringify(auditExposed(resolve(process.argv[2]),
-    process.argv.includes('--replay')?(await import('../src/director/modes.mjs')).localQuotes:null,process.argv.includes('--guarded')?'guarded':process.argv.includes('--secondary')?'secondary':true),null,2));
+if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
+  const requested=['bounded','bridge','observed','assignment','role','guarded','secondary'].filter(p=>process.argv.includes('--'+p));
+  assert.ok(requested.length<=1,'Specify a single policy');
+  const select=process.argv.includes('--replay')?(await import('../src/director/modes.mjs')).localQuotes:null;
+  console.log(JSON.stringify(auditExposed(resolve(process.argv[2]),select,requested[0]??true),null,2));
+}

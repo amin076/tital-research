@@ -59,3 +59,38 @@ test('repeated measurements can be genuine. The guarded preview leaves both read
  assert.equal(guarded[1],follow);
  assert.throws(()=>select('other'));
 });
+
+import {exercise} from '../scripts/bridge-stress.mjs';
+test('number matches can select a different population and erase the original method',()=>{
+ const loose=exercise('bridge'),guard=exercise('bounded');
+ assert.equal(loose.stats.preview.irrelevantCandidates,8);
+ assert.deepEqual(guard.stats.preview,guard.stats.base);
+ assert.equal(guard.stats.preview.method,24);
+ assert.equal(guard.stats.preview.irrelevantCandidates,0);
+});
+test('assignment language is not proof of execution in a proposal or missing record',()=>{
+ const query='Which comparison supports the claim that torque changed the measured delay?';
+ const first='The torque comparison reported a delay of 18 seconds on the instrument.';
+ const second='The delay comparison reflects the order of records on the timing sheet.';
+ for(const prefix of ['There is no record of how the','The','The proposed study reported that the']){
+   const method=prefix+' evaluators were randomly assigned to the instrument groups.';
+   const source=[first,second,method].join('\n[passage boundary]\n');
+   const select=localRepetition=>localQuotes(query,source,{localRepetition}).map(r=>r.excerpt);
+   assert.deepEqual(select(false),[first,second]);
+   assert.deepEqual(select('assignment'),[first,method]);
+   assert.deepEqual(select('bounded'),[first,prefix==='The'?method:second]);
+   assert.throws(()=>localQuotes(query,source,{localRepetition:'bounded',peerExcerpts:['x'.repeat(481)]}));
+ }
+});
+test('only frozen primary quotes from different source IDs can enter a second pass',()=>{
+ const [c,raw]=sample();
+ const b={sourceId:'b',selectedText:condition,excerpts:[condition]};
+ raw.selections.push(b,{...b});
+ const peers=[];
+ const select=(q,content,{localRepetition,peerExcerpts})=>{
+   if(localRepetition)peers.push(peerExcerpts);
+   return [{excerpt:content===condition?condition:observation}];
+ };
+ compareExcerpts(c,raw,select,'bounded');
+ assert.deepEqual(peers,[[condition,condition],[observation],[observation]]);
+});
