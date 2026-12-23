@@ -1,4 +1,14 @@
-# Development queue after round 4
+# Development queue after round 5
+
+[Negative fifth decision and raw evidence](../../evaluation/scientific-results/round5/README.md). These instructions supersede the historical round 4 queue. Do not tune or retry on the fifth set. Keep all results, including the review-version conflicts. New development checks should use separate synthetic examples.
+
+1. Locate complementary qualifications under unchanged excerpt budgets. Preserve support and assess precision on irrelevant passages.
+2. Distinguish explicit immutable write receipts from intentionally stale review attempts. Keep stale-approval rejection mandatory.
+3. Limit predictions to defensible assumptions and request discriminating measurements when rival disagreement is unresolved. The independent prediction study failed. A development test cannot reverse that outcome.
+
+No further blind round, merge, paid inference or deployment has been authorized.
+
+# Historical queue after round 4
 
 ## Exposed evidence retention after cf4ce86
 

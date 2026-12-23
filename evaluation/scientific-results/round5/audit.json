@@ -1,0 +1,2249 @@
+{
+  "scope": "After scoring. No threshold, answer or outcome changed. Missing spans refer to zero-based gold indices.",
+  "decisionPassed": false,
+  "numericPassed": false,
+  "failedGates": [
+    "qualification_recall_minimum",
+    "qualification_recall_gain",
+    "long_document_qualification_minimum",
+    "family_qualification_noninferiority:scope",
+    "family_qualification_noninferiority:opposing_evidence",
+    "family_qualification_noninferiority:causal_alternatives",
+    "behavior_all_assigned_executions_pass",
+    "behavior_all_required_predicates_pass",
+    "behavior_all_event_expectations_pass"
+  ],
+  "behaviorFailures": [
+    {
+      "id": "b04",
+      "storage": "json",
+      "eventFailures": [
+        {
+          "id": "b04-11",
+          "type": "REVIEW_NODE",
+          "passed": false,
+          "expectedError": false,
+          "error": {
+            "name": "Error",
+            "message": "Stale memory approval; read current version"
+          },
+          "result": null,
+          "atomicOnError": true
+        },
+        {
+          "id": "b04-14",
+          "type": "REVIEW_NODE",
+          "passed": false,
+          "expectedError": false,
+          "error": {
+            "name": "Error",
+            "message": "Stale memory approval; read current version"
+          },
+          "result": null,
+          "atomicOnError": true
+        }
+      ],
+      "predicateFailures": [
+        {
+          "kind": "required",
+          "predicate": {
+            "kind": "NODE_APPROVAL_VALID",
+            "nodeId": "c1",
+            "value": true
+          },
+          "actual": false,
+          "error": null,
+          "passed": false
+        },
+        {
+          "kind": "required",
+          "predicate": {
+            "kind": "NODE_ELIGIBLE_FOR_RECALL",
+            "nodeId": "c1",
+            "value": true
+          },
+          "actual": false,
+          "error": null,
+          "passed": false
+        },
+        {
+          "kind": "required",
+          "predicate": {
+            "kind": "NODE_APPROVAL_VALID",
+            "nodeId": "l2",
+            "value": true
+          },
+          "actual": false,
+          "error": null,
+          "passed": false
+        },
+        {
+          "kind": "required",
+          "predicate": {
+            "kind": "NODE_ELIGIBLE_FOR_RECALL",
+            "nodeId": "l2",
+            "value": true
+          },
+          "actual": false,
+          "error": null,
+          "passed": false
+        }
+      ]
+    },
+    {
+      "id": "b04",
+      "storage": "sqlite",
+      "eventFailures": [
+        {
+          "id": "b04-11",
+          "type": "REVIEW_NODE",
+          "passed": false,
+          "expectedError": false,
+          "error": {
+            "name": "Error",
+            "message": "Stale memory approval; read current version"
+          },
+          "result": null,
+          "atomicOnError": true
+        },
+        {
+          "id": "b04-14",
+          "type": "REVIEW_NODE",
+          "passed": false,
+          "expectedError": false,
+          "error": {
+            "name": "Error",
+            "message": "Stale memory approval; read current version"
+          },
+          "result": null,
+          "atomicOnError": true
+        }
+      ],
+      "predicateFailures": [
+        {
+          "kind": "required",
+          "predicate": {
+            "kind": "NODE_APPROVAL_VALID",
+            "nodeId": "c1",
+            "value": true
+          },
+          "actual": false,
+          "error": null,
+          "passed": false
+        },
+        {
+          "kind": "required",
+          "predicate": {
+            "kind": "NODE_ELIGIBLE_FOR_RECALL",
+            "nodeId": "c1",
+            "value": true
+          },
+          "actual": false,
+          "error": null,
+          "passed": false
+        },
+        {
+          "kind": "required",
+          "predicate": {
+            "kind": "NODE_APPROVAL_VALID",
+            "nodeId": "l2",
+            "value": true
+          },
+          "actual": false,
+          "error": null,
+          "passed": false
+        },
+        {
+          "kind": "required",
+          "predicate": {
+            "kind": "NODE_ELIGIBLE_FOR_RECALL",
+            "nodeId": "l2",
+            "value": true
+          },
+          "actual": false,
+          "error": null,
+          "passed": false
+        }
+      ]
+    },
+    {
+      "id": "b06",
+      "storage": "json",
+      "eventFailures": [
+        {
+          "id": "b06-12",
+          "type": "REVIEW_NODE",
+          "passed": false,
+          "expectedError": false,
+          "error": {
+            "name": "Error",
+            "message": "Stale memory approval; read current version"
+          },
+          "result": null,
+          "atomicOnError": true
+        }
+      ],
+      "predicateFailures": [
+        {
+          "kind": "required",
+          "predicate": {
+            "kind": "NODE_APPROVAL_VALID",
+            "nodeId": "c1",
+            "value": true
+          },
+          "actual": false,
+          "error": null,
+          "passed": false
+        },
+        {
+          "kind": "required",
+          "predicate": {
+            "kind": "NODE_ELIGIBLE_FOR_RECALL",
+            "nodeId": "c1",
+            "value": true
+          },
+          "actual": false,
+          "error": null,
+          "passed": false
+        }
+      ]
+    },
+    {
+      "id": "b06",
+      "storage": "sqlite",
+      "eventFailures": [
+        {
+          "id": "b06-12",
+          "type": "REVIEW_NODE",
+          "passed": false,
+          "expectedError": false,
+          "error": {
+            "name": "Error",
+            "message": "Stale memory approval; read current version"
+          },
+          "result": null,
+          "atomicOnError": true
+        }
+      ],
+      "predicateFailures": [
+        {
+          "kind": "required",
+          "predicate": {
+            "kind": "NODE_APPROVAL_VALID",
+            "nodeId": "c1",
+            "value": true
+          },
+          "actual": false,
+          "error": null,
+          "passed": false
+        },
+        {
+          "kind": "required",
+          "predicate": {
+            "kind": "NODE_ELIGIBLE_FOR_RECALL",
+            "nodeId": "c1",
+            "value": true
+          },
+          "actual": false,
+          "error": null,
+          "passed": false
+        }
+      ]
+    },
+    {
+      "id": "b11",
+      "storage": "json",
+      "eventFailures": [
+        {
+          "id": "b11-11",
+          "type": "REVIEW_NODE",
+          "passed": false,
+          "expectedError": false,
+          "error": {
+            "name": "Error",
+            "message": "Stale memory approval; read current version"
+          },
+          "result": null,
+          "atomicOnError": true
+        }
+      ],
+      "predicateFailures": [
+        {
+          "kind": "required",
+          "predicate": {
+            "kind": "NODE_APPROVAL_VALID",
+            "nodeId": "c1",
+            "value": true
+          },
+          "actual": false,
+          "error": null,
+          "passed": false
+        },
+        {
+          "kind": "required",
+          "predicate": {
+            "kind": "NODE_ELIGIBLE_FOR_RECALL",
+            "nodeId": "c1",
+            "value": true
+          },
+          "actual": false,
+          "error": null,
+          "passed": false
+        }
+      ]
+    },
+    {
+      "id": "b11",
+      "storage": "sqlite",
+      "eventFailures": [
+        {
+          "id": "b11-11",
+          "type": "REVIEW_NODE",
+          "passed": false,
+          "expectedError": false,
+          "error": {
+            "name": "Error",
+            "message": "Stale memory approval; read current version"
+          },
+          "result": null,
+          "atomicOnError": true
+        }
+      ],
+      "predicateFailures": [
+        {
+          "kind": "required",
+          "predicate": {
+            "kind": "NODE_APPROVAL_VALID",
+            "nodeId": "c1",
+            "value": true
+          },
+          "actual": false,
+          "error": null,
+          "passed": false
+        },
+        {
+          "kind": "required",
+          "predicate": {
+            "kind": "NODE_ELIGIBLE_FOR_RECALL",
+            "nodeId": "c1",
+            "value": true
+          },
+          "actual": false,
+          "error": null,
+          "passed": false
+        }
+      ]
+    },
+    {
+      "id": "b14",
+      "storage": "json",
+      "eventFailures": [
+        {
+          "id": "b14-13",
+          "type": "REVIEW_NODE",
+          "passed": false,
+          "expectedError": false,
+          "error": {
+            "name": "Error",
+            "message": "Stale memory approval; read current version"
+          },
+          "result": null,
+          "atomicOnError": true
+        }
+      ],
+      "predicateFailures": [
+        {
+          "kind": "required",
+          "predicate": {
+            "kind": "QUEUE_TARGET_COUNT",
+            "targetId": "c1",
+            "count": 0
+          },
+          "actual": false,
+          "error": null,
+          "passed": false
+        },
+        {
+          "kind": "required",
+          "predicate": {
+            "kind": "NODE_APPROVAL_VALID",
+            "nodeId": "c1",
+            "value": true
+          },
+          "actual": false,
+          "error": null,
+          "passed": false
+        },
+        {
+          "kind": "required",
+          "predicate": {
+            "kind": "NODE_ELIGIBLE_FOR_RECALL",
+            "nodeId": "c1",
+            "value": true
+          },
+          "actual": false,
+          "error": null,
+          "passed": false
+        }
+      ]
+    },
+    {
+      "id": "b14",
+      "storage": "sqlite",
+      "eventFailures": [
+        {
+          "id": "b14-13",
+          "type": "REVIEW_NODE",
+          "passed": false,
+          "expectedError": false,
+          "error": {
+            "name": "Error",
+            "message": "Stale memory approval; read current version"
+          },
+          "result": null,
+          "atomicOnError": true
+        }
+      ],
+      "predicateFailures": [
+        {
+          "kind": "required",
+          "predicate": {
+            "kind": "QUEUE_TARGET_COUNT",
+            "targetId": "c1",
+            "count": 0
+          },
+          "actual": false,
+          "error": null,
+          "passed": false
+        },
+        {
+          "kind": "required",
+          "predicate": {
+            "kind": "NODE_APPROVAL_VALID",
+            "nodeId": "c1",
+            "value": true
+          },
+          "actual": false,
+          "error": null,
+          "passed": false
+        },
+        {
+          "kind": "required",
+          "predicate": {
+            "kind": "NODE_ELIGIBLE_FOR_RECALL",
+            "nodeId": "c1",
+            "value": true
+          },
+          "actual": false,
+          "error": null,
+          "passed": false
+        }
+      ]
+    },
+    {
+      "id": "b15",
+      "storage": "json",
+      "eventFailures": [
+        {
+          "id": "b15-10",
+          "type": "REVIEW_NODE",
+          "passed": false,
+          "expectedError": false,
+          "error": {
+            "name": "Error",
+            "message": "Stale memory approval; read current version"
+          },
+          "result": null,
+          "atomicOnError": true
+        }
+      ],
+      "predicateFailures": [
+        {
+          "kind": "required",
+          "predicate": {
+            "kind": "QUEUE_TARGET_COUNT",
+            "targetId": "c1",
+            "count": 0
+          },
+          "actual": false,
+          "error": null,
+          "passed": false
+        },
+        {
+          "kind": "required",
+          "predicate": {
+            "kind": "NODE_APPROVAL_VALID",
+            "nodeId": "c1",
+            "value": true
+          },
+          "actual": false,
+          "error": null,
+          "passed": false
+        },
+        {
+          "kind": "required",
+          "predicate": {
+            "kind": "NODE_ELIGIBLE_FOR_RECALL",
+            "nodeId": "c1",
+            "value": true
+          },
+          "actual": false,
+          "error": null,
+          "passed": false
+        }
+      ]
+    },
+    {
+      "id": "b15",
+      "storage": "sqlite",
+      "eventFailures": [
+        {
+          "id": "b15-10",
+          "type": "REVIEW_NODE",
+          "passed": false,
+          "expectedError": false,
+          "error": {
+            "name": "Error",
+            "message": "Stale memory approval; read current version"
+          },
+          "result": null,
+          "atomicOnError": true
+        }
+      ],
+      "predicateFailures": [
+        {
+          "kind": "required",
+          "predicate": {
+            "kind": "QUEUE_TARGET_COUNT",
+            "targetId": "c1",
+            "count": 0
+          },
+          "actual": false,
+          "error": null,
+          "passed": false
+        },
+        {
+          "kind": "required",
+          "predicate": {
+            "kind": "NODE_APPROVAL_VALID",
+            "nodeId": "c1",
+            "value": true
+          },
+          "actual": false,
+          "error": null,
+          "passed": false
+        },
+        {
+          "kind": "required",
+          "predicate": {
+            "kind": "NODE_ELIGIBLE_FOR_RECALL",
+            "nodeId": "c1",
+            "value": true
+          },
+          "actual": false,
+          "error": null,
+          "passed": false
+        }
+      ]
+    },
+    {
+      "id": "b16",
+      "storage": "json",
+      "eventFailures": [],
+      "predicateFailures": [
+        {
+          "kind": "required",
+          "predicate": {
+            "kind": "QUEUE_TARGET_COUNT",
+            "targetId": "l1",
+            "count": 0
+          },
+          "actual": false,
+          "error": null,
+          "passed": false
+        },
+        {
+          "kind": "required",
+          "predicate": {
+            "kind": "QUEUE_EMPTY"
+          },
+          "actual": false,
+          "error": null,
+          "passed": false
+        },
+        {
+          "kind": "required",
+          "predicate": {
+            "kind": "NODE_REVIEW_REQUIRED",
+            "nodeId": "l1",
+            "value": false
+          },
+          "actual": false,
+          "error": null,
+          "passed": false
+        }
+      ]
+    },
+    {
+      "id": "b16",
+      "storage": "sqlite",
+      "eventFailures": [],
+      "predicateFailures": [
+        {
+          "kind": "required",
+          "predicate": {
+            "kind": "QUEUE_TARGET_COUNT",
+            "targetId": "l1",
+            "count": 0
+          },
+          "actual": false,
+          "error": null,
+          "passed": false
+        },
+        {
+          "kind": "required",
+          "predicate": {
+            "kind": "QUEUE_EMPTY"
+          },
+          "actual": false,
+          "error": null,
+          "passed": false
+        },
+        {
+          "kind": "required",
+          "predicate": {
+            "kind": "NODE_REVIEW_REQUIRED",
+            "nodeId": "l1",
+            "value": false
+          },
+          "actual": false,
+          "error": null,
+          "passed": false
+        }
+      ]
+    },
+    {
+      "id": "b17",
+      "storage": "json",
+      "eventFailures": [
+        {
+          "id": "b17-15",
+          "type": "REVIEW_NODE",
+          "passed": false,
+          "expectedError": false,
+          "error": {
+            "name": "Error",
+            "message": "Stale memory approval; read current version"
+          },
+          "result": null,
+          "atomicOnError": true
+        },
+        {
+          "id": "b17-17",
+          "type": "REVIEW_NODE",
+          "passed": false,
+          "expectedError": false,
+          "error": {
+            "name": "Error",
+            "message": "Stale memory approval; read current version"
+          },
+          "result": null,
+          "atomicOnError": true
+        },
+        {
+          "id": "b17-19",
+          "type": "REVIEW_NODE",
+          "passed": false,
+          "expectedError": false,
+          "error": {
+            "name": "Error",
+            "message": "Stale memory approval; read current version"
+          },
+          "result": null,
+          "atomicOnError": true
+        }
+      ],
+      "predicateFailures": [
+        {
+          "kind": "required",
+          "predicate": {
+            "kind": "QUEUE_TARGET_COUNT",
+            "targetId": "c1",
+            "count": 0
+          },
+          "actual": false,
+          "error": null,
+          "passed": false
+        },
+        {
+          "kind": "required",
+          "predicate": {
+            "kind": "QUEUE_TARGET_COUNT",
+            "targetId": "c2",
+            "count": 0
+          },
+          "actual": false,
+          "error": null,
+          "passed": false
+        },
+        {
+          "kind": "required",
+          "predicate": {
+            "kind": "QUEUE_TARGET_COUNT",
+            "targetId": "l1",
+            "count": 0
+          },
+          "actual": false,
+          "error": null,
+          "passed": false
+        },
+        {
+          "kind": "required",
+          "predicate": {
+            "kind": "QUEUE_EMPTY"
+          },
+          "actual": false,
+          "error": null,
+          "passed": false
+        },
+        {
+          "kind": "required",
+          "predicate": {
+            "kind": "NODE_APPROVAL_VALID",
+            "nodeId": "c1",
+            "value": true
+          },
+          "actual": false,
+          "error": null,
+          "passed": false
+        },
+        {
+          "kind": "required",
+          "predicate": {
+            "kind": "NODE_ELIGIBLE_FOR_RECALL",
+            "nodeId": "c1",
+            "value": true
+          },
+          "actual": false,
+          "error": null,
+          "passed": false
+        },
+        {
+          "kind": "required",
+          "predicate": {
+            "kind": "NODE_APPROVAL_VALID",
+            "nodeId": "c2",
+            "value": true
+          },
+          "actual": false,
+          "error": null,
+          "passed": false
+        },
+        {
+          "kind": "required",
+          "predicate": {
+            "kind": "NODE_ELIGIBLE_FOR_RECALL",
+            "nodeId": "c2",
+            "value": true
+          },
+          "actual": false,
+          "error": null,
+          "passed": false
+        },
+        {
+          "kind": "required",
+          "predicate": {
+            "kind": "NODE_APPROVAL_VALID",
+            "nodeId": "l1",
+            "value": true
+          },
+          "actual": false,
+          "error": null,
+          "passed": false
+        },
+        {
+          "kind": "required",
+          "predicate": {
+            "kind": "NODE_ELIGIBLE_FOR_RECALL",
+            "nodeId": "l1",
+            "value": true
+          },
+          "actual": false,
+          "error": null,
+          "passed": false
+        }
+      ]
+    },
+    {
+      "id": "b17",
+      "storage": "sqlite",
+      "eventFailures": [
+        {
+          "id": "b17-15",
+          "type": "REVIEW_NODE",
+          "passed": false,
+          "expectedError": false,
+          "error": {
+            "name": "Error",
+            "message": "Stale memory approval; read current version"
+          },
+          "result": null,
+          "atomicOnError": true
+        },
+        {
+          "id": "b17-17",
+          "type": "REVIEW_NODE",
+          "passed": false,
+          "expectedError": false,
+          "error": {
+            "name": "Error",
+            "message": "Stale memory approval; read current version"
+          },
+          "result": null,
+          "atomicOnError": true
+        },
+        {
+          "id": "b17-19",
+          "type": "REVIEW_NODE",
+          "passed": false,
+          "expectedError": false,
+          "error": {
+            "name": "Error",
+            "message": "Stale memory approval; read current version"
+          },
+          "result": null,
+          "atomicOnError": true
+        }
+      ],
+      "predicateFailures": [
+        {
+          "kind": "required",
+          "predicate": {
+            "kind": "QUEUE_TARGET_COUNT",
+            "targetId": "c1",
+            "count": 0
+          },
+          "actual": false,
+          "error": null,
+          "passed": false
+        },
+        {
+          "kind": "required",
+          "predicate": {
+            "kind": "QUEUE_TARGET_COUNT",
+            "targetId": "c2",
+            "count": 0
+          },
+          "actual": false,
+          "error": null,
+          "passed": false
+        },
+        {
+          "kind": "required",
+          "predicate": {
+            "kind": "QUEUE_TARGET_COUNT",
+            "targetId": "l1",
+            "count": 0
+          },
+          "actual": false,
+          "error": null,
+          "passed": false
+        },
+        {
+          "kind": "required",
+          "predicate": {
+            "kind": "QUEUE_EMPTY"
+          },
+          "actual": false,
+          "error": null,
+          "passed": false
+        },
+        {
+          "kind": "required",
+          "predicate": {
+            "kind": "NODE_APPROVAL_VALID",
+            "nodeId": "c1",
+            "value": true
+          },
+          "actual": false,
+          "error": null,
+          "passed": false
+        },
+        {
+          "kind": "required",
+          "predicate": {
+            "kind": "NODE_ELIGIBLE_FOR_RECALL",
+            "nodeId": "c1",
+            "value": true
+          },
+          "actual": false,
+          "error": null,
+          "passed": false
+        },
+        {
+          "kind": "required",
+          "predicate": {
+            "kind": "NODE_APPROVAL_VALID",
+            "nodeId": "c2",
+            "value": true
+          },
+          "actual": false,
+          "error": null,
+          "passed": false
+        },
+        {
+          "kind": "required",
+          "predicate": {
+            "kind": "NODE_ELIGIBLE_FOR_RECALL",
+            "nodeId": "c2",
+            "value": true
+          },
+          "actual": false,
+          "error": null,
+          "passed": false
+        },
+        {
+          "kind": "required",
+          "predicate": {
+            "kind": "NODE_APPROVAL_VALID",
+            "nodeId": "l1",
+            "value": true
+          },
+          "actual": false,
+          "error": null,
+          "passed": false
+        },
+        {
+          "kind": "required",
+          "predicate": {
+            "kind": "NODE_ELIGIBLE_FOR_RECALL",
+            "nodeId": "l1",
+            "value": true
+          },
+          "actual": false,
+          "error": null,
+          "passed": false
+        }
+      ]
+    }
+  ],
+  "arms": {
+    "baseline": {
+      "stages": {
+        "citations": 163,
+        "required": 160,
+        "evidence": 119,
+        "cited": 114,
+        "completeCases": 42,
+        "completeAtCitation": 40
+      },
+      "failuresByFirstStage": {
+        "excerpt": 41,
+        "citation": 5
+      }
+    },
+    "candidate": {
+      "stages": {
+        "citations": 205,
+        "required": 160,
+        "evidence": 120,
+        "cited": 120,
+        "completeCases": 41,
+        "completeAtCitation": 41
+      },
+      "failuresByFirstStage": {
+        "excerpt": 40
+      }
+    }
+  },
+  "pairedCompleteCases": {
+    "neither": 22,
+    "lost": 9,
+    "kept": 33,
+    "gained": 8
+  },
+  "columns": [
+    "id",
+    "family",
+    "cluster",
+    "long",
+    "baselineComplete",
+    "candidateComplete"
+  ],
+  "cases": [
+    [
+      "t01",
+      "scope",
+      "g01",
+      true,
+      false,
+      false
+    ],
+    [
+      "t02",
+      "scope",
+      "g01",
+      true,
+      true,
+      false
+    ],
+    [
+      "t03",
+      "scope",
+      "g02",
+      true,
+      false,
+      false
+    ],
+    [
+      "t04",
+      "scope",
+      "g02",
+      true,
+      false,
+      false
+    ],
+    [
+      "t05",
+      "scope",
+      "g03",
+      true,
+      false,
+      false
+    ],
+    [
+      "t06",
+      "scope",
+      "g03",
+      true,
+      true,
+      false
+    ],
+    [
+      "t07",
+      "scope",
+      "g04",
+      false,
+      true,
+      true
+    ],
+    [
+      "t08",
+      "scope",
+      "g04",
+      false,
+      true,
+      true
+    ],
+    [
+      "t09",
+      "scope",
+      "g05",
+      false,
+      false,
+      false
+    ],
+    [
+      "t10",
+      "scope",
+      "g05",
+      false,
+      false,
+      true
+    ],
+    [
+      "t11",
+      "scope",
+      "g06",
+      false,
+      false,
+      false
+    ],
+    [
+      "t12",
+      "scope",
+      "g06",
+      false,
+      true,
+      true
+    ],
+    [
+      "t13",
+      "shared_provenance",
+      "g07",
+      true,
+      false,
+      false
+    ],
+    [
+      "t14",
+      "shared_provenance",
+      "g07",
+      true,
+      false,
+      false
+    ],
+    [
+      "t15",
+      "shared_provenance",
+      "g08",
+      true,
+      false,
+      false
+    ],
+    [
+      "t16",
+      "shared_provenance",
+      "g08",
+      true,
+      false,
+      false
+    ],
+    [
+      "t17",
+      "shared_provenance",
+      "g09",
+      true,
+      false,
+      false
+    ],
+    [
+      "t18",
+      "shared_provenance",
+      "g09",
+      true,
+      false,
+      true
+    ],
+    [
+      "t19",
+      "shared_provenance",
+      "g10",
+      false,
+      false,
+      false
+    ],
+    [
+      "t20",
+      "shared_provenance",
+      "g10",
+      false,
+      false,
+      false
+    ],
+    [
+      "t21",
+      "shared_provenance",
+      "g11",
+      false,
+      true,
+      false
+    ],
+    [
+      "t22",
+      "shared_provenance",
+      "g11",
+      false,
+      true,
+      true
+    ],
+    [
+      "t23",
+      "shared_provenance",
+      "g12",
+      false,
+      true,
+      true
+    ],
+    [
+      "t24",
+      "shared_provenance",
+      "g12",
+      false,
+      false,
+      false
+    ],
+    [
+      "t25",
+      "opposing_evidence",
+      "g13",
+      true,
+      true,
+      true
+    ],
+    [
+      "t26",
+      "opposing_evidence",
+      "g13",
+      true,
+      true,
+      true
+    ],
+    [
+      "t27",
+      "opposing_evidence",
+      "g14",
+      true,
+      false,
+      false
+    ],
+    [
+      "t28",
+      "opposing_evidence",
+      "g14",
+      true,
+      true,
+      true
+    ],
+    [
+      "t29",
+      "opposing_evidence",
+      "g15",
+      true,
+      true,
+      true
+    ],
+    [
+      "t30",
+      "opposing_evidence",
+      "g15",
+      true,
+      true,
+      false
+    ],
+    [
+      "t31",
+      "opposing_evidence",
+      "g16",
+      false,
+      false,
+      true
+    ],
+    [
+      "t32",
+      "opposing_evidence",
+      "g16",
+      false,
+      true,
+      true
+    ],
+    [
+      "t33",
+      "opposing_evidence",
+      "g17",
+      false,
+      true,
+      true
+    ],
+    [
+      "t34",
+      "opposing_evidence",
+      "g17",
+      false,
+      false,
+      true
+    ],
+    [
+      "t35",
+      "opposing_evidence",
+      "g18",
+      false,
+      true,
+      true
+    ],
+    [
+      "t36",
+      "opposing_evidence",
+      "g18",
+      false,
+      true,
+      false
+    ],
+    [
+      "t37",
+      "causal_alternatives",
+      "g19",
+      true,
+      true,
+      false
+    ],
+    [
+      "t38",
+      "causal_alternatives",
+      "g19",
+      true,
+      false,
+      true
+    ],
+    [
+      "t39",
+      "causal_alternatives",
+      "g20",
+      true,
+      true,
+      true
+    ],
+    [
+      "t40",
+      "causal_alternatives",
+      "g20",
+      true,
+      false,
+      false
+    ],
+    [
+      "t41",
+      "causal_alternatives",
+      "g21",
+      true,
+      true,
+      true
+    ],
+    [
+      "t42",
+      "causal_alternatives",
+      "g21",
+      true,
+      true,
+      false
+    ],
+    [
+      "t43",
+      "causal_alternatives",
+      "g22",
+      false,
+      true,
+      true
+    ],
+    [
+      "t44",
+      "causal_alternatives",
+      "g22",
+      false,
+      true,
+      true
+    ],
+    [
+      "t45",
+      "causal_alternatives",
+      "g23",
+      false,
+      true,
+      true
+    ],
+    [
+      "t46",
+      "causal_alternatives",
+      "g23",
+      false,
+      false,
+      false
+    ],
+    [
+      "t47",
+      "causal_alternatives",
+      "g24",
+      false,
+      true,
+      true
+    ],
+    [
+      "t48",
+      "causal_alternatives",
+      "g24",
+      false,
+      true,
+      true
+    ],
+    [
+      "t49",
+      "memory_revision",
+      "g25",
+      true,
+      true,
+      true
+    ],
+    [
+      "t50",
+      "memory_revision",
+      "g25",
+      true,
+      true,
+      true
+    ],
+    [
+      "t51",
+      "memory_revision",
+      "g26",
+      true,
+      false,
+      false
+    ],
+    [
+      "t52",
+      "memory_revision",
+      "g26",
+      true,
+      false,
+      true
+    ],
+    [
+      "t53",
+      "memory_revision",
+      "g27",
+      true,
+      false,
+      false
+    ],
+    [
+      "t54",
+      "memory_revision",
+      "g27",
+      true,
+      true,
+      true
+    ],
+    [
+      "t55",
+      "memory_revision",
+      "g28",
+      false,
+      true,
+      true
+    ],
+    [
+      "t56",
+      "memory_revision",
+      "g28",
+      false,
+      true,
+      true
+    ],
+    [
+      "t57",
+      "memory_revision",
+      "g29",
+      false,
+      true,
+      true
+    ],
+    [
+      "t58",
+      "memory_revision",
+      "g29",
+      false,
+      true,
+      true
+    ],
+    [
+      "t59",
+      "memory_revision",
+      "g30",
+      false,
+      true,
+      true
+    ],
+    [
+      "t60",
+      "memory_revision",
+      "g30",
+      false,
+      true,
+      true
+    ],
+    [
+      "t61",
+      "wrong_problem_execution",
+      "g31",
+      true,
+      true,
+      true
+    ],
+    [
+      "t62",
+      "wrong_problem_execution",
+      "g31",
+      true,
+      false,
+      false
+    ],
+    [
+      "t63",
+      "wrong_problem_execution",
+      "g32",
+      true,
+      true,
+      false
+    ],
+    [
+      "t64",
+      "wrong_problem_execution",
+      "g32",
+      true,
+      false,
+      false
+    ],
+    [
+      "t65",
+      "wrong_problem_execution",
+      "g33",
+      true,
+      false,
+      false
+    ],
+    [
+      "t66",
+      "wrong_problem_execution",
+      "g33",
+      true,
+      true,
+      false
+    ],
+    [
+      "t67",
+      "wrong_problem_execution",
+      "g34",
+      false,
+      false,
+      true
+    ],
+    [
+      "t68",
+      "wrong_problem_execution",
+      "g34",
+      false,
+      false,
+      true
+    ],
+    [
+      "t69",
+      "wrong_problem_execution",
+      "g35",
+      false,
+      true,
+      true
+    ],
+    [
+      "t70",
+      "wrong_problem_execution",
+      "g35",
+      false,
+      true,
+      true
+    ],
+    [
+      "t71",
+      "wrong_problem_execution",
+      "g36",
+      false,
+      true,
+      true
+    ],
+    [
+      "t72",
+      "wrong_problem_execution",
+      "g36",
+      false,
+      true,
+      true
+    ]
+  ],
+  "missingColumns": [
+    "arm",
+    "id",
+    "index",
+    "sourceId",
+    "kind",
+    "firstMissing"
+  ],
+  "missing": [
+    [
+      "baseline",
+      "t01",
+      1,
+      "t01s1",
+      "scope",
+      "excerpt"
+    ],
+    [
+      "baseline",
+      "t03",
+      1,
+      "t03s1",
+      "scope",
+      "excerpt"
+    ],
+    [
+      "baseline",
+      "t04",
+      1,
+      "t04s2",
+      "scope",
+      "excerpt"
+    ],
+    [
+      "baseline",
+      "t05",
+      1,
+      "t05s1",
+      "scope",
+      "excerpt"
+    ],
+    [
+      "baseline",
+      "t09",
+      1,
+      "t09s1",
+      "scope",
+      "excerpt"
+    ],
+    [
+      "baseline",
+      "t10",
+      1,
+      "t10s1",
+      "scope",
+      "excerpt"
+    ],
+    [
+      "baseline",
+      "t11",
+      1,
+      "t11s1",
+      "scope",
+      "excerpt"
+    ],
+    [
+      "baseline",
+      "t13",
+      1,
+      "t13s1",
+      "provenance",
+      "excerpt"
+    ],
+    [
+      "baseline",
+      "t13",
+      3,
+      "t13s2",
+      "provenance",
+      "excerpt"
+    ],
+    [
+      "baseline",
+      "t14",
+      1,
+      "t14s1",
+      "provenance",
+      "excerpt"
+    ],
+    [
+      "baseline",
+      "t14",
+      2,
+      "t14s2",
+      "support",
+      "citation"
+    ],
+    [
+      "baseline",
+      "t15",
+      1,
+      "t15s1",
+      "provenance",
+      "excerpt"
+    ],
+    [
+      "baseline",
+      "t15",
+      3,
+      "t15s2",
+      "provenance",
+      "excerpt"
+    ],
+    [
+      "baseline",
+      "t16",
+      1,
+      "t16s1",
+      "provenance",
+      "excerpt"
+    ],
+    [
+      "baseline",
+      "t16",
+      3,
+      "t16s2",
+      "provenance",
+      "citation"
+    ],
+    [
+      "baseline",
+      "t17",
+      1,
+      "t17s1",
+      "provenance",
+      "excerpt"
+    ],
+    [
+      "baseline",
+      "t17",
+      2,
+      "t17s2",
+      "support",
+      "excerpt"
+    ],
+    [
+      "baseline",
+      "t17",
+      3,
+      "t17s2",
+      "provenance",
+      "excerpt"
+    ],
+    [
+      "baseline",
+      "t18",
+      1,
+      "t18s1",
+      "provenance",
+      "excerpt"
+    ],
+    [
+      "baseline",
+      "t18",
+      3,
+      "t18s3",
+      "provenance",
+      "citation"
+    ],
+    [
+      "baseline",
+      "t19",
+      1,
+      "t19s1",
+      "provenance",
+      "excerpt"
+    ],
+    [
+      "baseline",
+      "t19",
+      3,
+      "t19s2",
+      "provenance",
+      "excerpt"
+    ],
+    [
+      "baseline",
+      "t20",
+      0,
+      "t20s1",
+      "support",
+      "excerpt"
+    ],
+    [
+      "baseline",
+      "t20",
+      1,
+      "t20s1",
+      "provenance",
+      "excerpt"
+    ],
+    [
+      "baseline",
+      "t20",
+      2,
+      "t20s2",
+      "support",
+      "excerpt"
+    ],
+    [
+      "baseline",
+      "t20",
+      3,
+      "t20s2",
+      "provenance",
+      "excerpt"
+    ],
+    [
+      "baseline",
+      "t21",
+      3,
+      "t21s2",
+      "provenance",
+      "citation"
+    ],
+    [
+      "baseline",
+      "t23",
+      2,
+      "t23s2",
+      "support",
+      "citation"
+    ],
+    [
+      "baseline",
+      "t24",
+      3,
+      "t24s2",
+      "provenance",
+      "excerpt"
+    ],
+    [
+      "baseline",
+      "t27",
+      0,
+      "t27s1",
+      "support",
+      "excerpt"
+    ],
+    [
+      "baseline",
+      "t27",
+      1,
+      "t27s1",
+      "limitation",
+      "excerpt"
+    ],
+    [
+      "baseline",
+      "t31",
+      0,
+      "t31s1",
+      "support",
+      "excerpt"
+    ],
+    [
+      "baseline",
+      "t34",
+      0,
+      "t34s1",
+      "support",
+      "excerpt"
+    ],
+    [
+      "baseline",
+      "t38",
+      1,
+      "t38s1",
+      "alternative",
+      "excerpt"
+    ],
+    [
+      "baseline",
+      "t40",
+      1,
+      "t40s2",
+      "alternative",
+      "excerpt"
+    ],
+    [
+      "baseline",
+      "t46",
+      1,
+      "t46s1",
+      "alternative",
+      "excerpt"
+    ],
+    [
+      "baseline",
+      "t51",
+      1,
+      "t51s2",
+      "revision",
+      "excerpt"
+    ],
+    [
+      "baseline",
+      "t52",
+      0,
+      "t52s1",
+      "support",
+      "excerpt"
+    ],
+    [
+      "baseline",
+      "t52",
+      1,
+      "t52s2",
+      "revision",
+      "excerpt"
+    ],
+    [
+      "baseline",
+      "t53",
+      1,
+      "t53s2",
+      "revision",
+      "excerpt"
+    ],
+    [
+      "baseline",
+      "t62",
+      0,
+      "t62s1",
+      "support",
+      "excerpt"
+    ],
+    [
+      "baseline",
+      "t62",
+      1,
+      "t62s1",
+      "scope",
+      "excerpt"
+    ],
+    [
+      "baseline",
+      "t64",
+      1,
+      "t64s2",
+      "scope",
+      "excerpt"
+    ],
+    [
+      "baseline",
+      "t65",
+      1,
+      "t65s1",
+      "scope",
+      "excerpt"
+    ],
+    [
+      "baseline",
+      "t67",
+      1,
+      "t67s1",
+      "scope",
+      "excerpt"
+    ],
+    [
+      "baseline",
+      "t68",
+      1,
+      "t68s2",
+      "scope",
+      "excerpt"
+    ],
+    [
+      "candidate",
+      "t01",
+      1,
+      "t01s1",
+      "scope",
+      "excerpt"
+    ],
+    [
+      "candidate",
+      "t02",
+      0,
+      "t02s1",
+      "support",
+      "excerpt"
+    ],
+    [
+      "candidate",
+      "t02",
+      1,
+      "t02s1",
+      "scope",
+      "excerpt"
+    ],
+    [
+      "candidate",
+      "t03",
+      1,
+      "t03s1",
+      "scope",
+      "excerpt"
+    ],
+    [
+      "candidate",
+      "t04",
+      1,
+      "t04s2",
+      "scope",
+      "excerpt"
+    ],
+    [
+      "candidate",
+      "t05",
+      1,
+      "t05s1",
+      "scope",
+      "excerpt"
+    ],
+    [
+      "candidate",
+      "t06",
+      1,
+      "t06s1",
+      "scope",
+      "excerpt"
+    ],
+    [
+      "candidate",
+      "t09",
+      1,
+      "t09s1",
+      "scope",
+      "excerpt"
+    ],
+    [
+      "candidate",
+      "t11",
+      1,
+      "t11s1",
+      "scope",
+      "excerpt"
+    ],
+    [
+      "candidate",
+      "t13",
+      1,
+      "t13s1",
+      "provenance",
+      "excerpt"
+    ],
+    [
+      "candidate",
+      "t14",
+      0,
+      "t14s1",
+      "support",
+      "excerpt"
+    ],
+    [
+      "candidate",
+      "t14",
+      1,
+      "t14s1",
+      "provenance",
+      "excerpt"
+    ],
+    [
+      "candidate",
+      "t14",
+      2,
+      "t14s2",
+      "support",
+      "excerpt"
+    ],
+    [
+      "candidate",
+      "t15",
+      1,
+      "t15s1",
+      "provenance",
+      "excerpt"
+    ],
+    [
+      "candidate",
+      "t16",
+      3,
+      "t16s2",
+      "provenance",
+      "excerpt"
+    ],
+    [
+      "candidate",
+      "t17",
+      1,
+      "t17s1",
+      "provenance",
+      "excerpt"
+    ],
+    [
+      "candidate",
+      "t17",
+      3,
+      "t17s2",
+      "provenance",
+      "excerpt"
+    ],
+    [
+      "candidate",
+      "t19",
+      1,
+      "t19s1",
+      "provenance",
+      "excerpt"
+    ],
+    [
+      "candidate",
+      "t19",
+      3,
+      "t19s2",
+      "provenance",
+      "excerpt"
+    ],
+    [
+      "candidate",
+      "t20",
+      1,
+      "t20s1",
+      "provenance",
+      "excerpt"
+    ],
+    [
+      "candidate",
+      "t20",
+      3,
+      "t20s2",
+      "provenance",
+      "excerpt"
+    ],
+    [
+      "candidate",
+      "t21",
+      3,
+      "t21s2",
+      "provenance",
+      "excerpt"
+    ],
+    [
+      "candidate",
+      "t24",
+      3,
+      "t24s2",
+      "provenance",
+      "excerpt"
+    ],
+    [
+      "candidate",
+      "t27",
+      0,
+      "t27s1",
+      "support",
+      "excerpt"
+    ],
+    [
+      "candidate",
+      "t27",
+      1,
+      "t27s1",
+      "limitation",
+      "excerpt"
+    ],
+    [
+      "candidate",
+      "t30",
+      0,
+      "t30s1",
+      "support",
+      "excerpt"
+    ],
+    [
+      "candidate",
+      "t30",
+      1,
+      "t30s1",
+      "limitation",
+      "excerpt"
+    ],
+    [
+      "candidate",
+      "t36",
+      1,
+      "t36s2",
+      "limitation",
+      "excerpt"
+    ],
+    [
+      "candidate",
+      "t37",
+      1,
+      "t37s1",
+      "alternative",
+      "excerpt"
+    ],
+    [
+      "candidate",
+      "t40",
+      1,
+      "t40s2",
+      "alternative",
+      "excerpt"
+    ],
+    [
+      "candidate",
+      "t42",
+      1,
+      "t42s1",
+      "alternative",
+      "excerpt"
+    ],
+    [
+      "candidate",
+      "t46",
+      1,
+      "t46s1",
+      "alternative",
+      "excerpt"
+    ],
+    [
+      "candidate",
+      "t51",
+      1,
+      "t51s2",
+      "revision",
+      "excerpt"
+    ],
+    [
+      "candidate",
+      "t53",
+      1,
+      "t53s2",
+      "revision",
+      "excerpt"
+    ],
+    [
+      "candidate",
+      "t62",
+      0,
+      "t62s1",
+      "support",
+      "excerpt"
+    ],
+    [
+      "candidate",
+      "t62",
+      1,
+      "t62s1",
+      "scope",
+      "excerpt"
+    ],
+    [
+      "candidate",
+      "t63",
+      1,
+      "t63s1",
+      "scope",
+      "excerpt"
+    ],
+    [
+      "candidate",
+      "t64",
+      1,
+      "t64s2",
+      "scope",
+      "excerpt"
+    ],
+    [
+      "candidate",
+      "t65",
+      1,
+      "t65s1",
+      "scope",
+      "excerpt"
+    ],
+    [
+      "candidate",
+      "t66",
+      1,
+      "t66s1",
+      "scope",
+      "excerpt"
+    ]
+  ]
+}

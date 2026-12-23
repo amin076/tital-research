@@ -1,0 +1,1131 @@
+{
+  "schemaVersion": 1,
+  "scope": "Offline acceptance for the registered free/local source-retention fixture and separately supplied structural behavior and functional tests. Scientific truth, generalization to real research, model reasoning, and deployment readiness are not certified.",
+  "split": "holdout",
+  "passed": false,
+  "gates": [
+    {
+      "name": "protocol_schema_and_supported_budgets",
+      "passed": true,
+      "observed": "valid",
+      "required": "valid"
+    },
+    {
+      "name": "freeze_identity_fields",
+      "passed": true,
+      "observed": "valid",
+      "required": "valid"
+    },
+    {
+      "name": "baseline_complete_scores",
+      "passed": true,
+      "observed": "valid",
+      "required": "valid"
+    },
+    {
+      "name": "candidate_complete_scores",
+      "passed": true,
+      "observed": "valid",
+      "required": "valid"
+    },
+    {
+      "name": "behavior_complete_results",
+      "passed": true,
+      "observed": "valid",
+      "required": "valid"
+    },
+    {
+      "name": "functional_receipt_schema",
+      "passed": true,
+      "observed": "valid",
+      "required": "valid"
+    },
+    {
+      "name": "live_evaluator_manifest",
+      "passed": true,
+      "observed": "valid",
+      "required": "valid"
+    },
+    {
+      "name": "protocol_and_functional_file_binding",
+      "passed": true,
+      "observed": "valid",
+      "required": "valid"
+    },
+    {
+      "name": "frozen_protocol_file_hash",
+      "passed": true,
+      "observed": "5194f3548a344a5c3632196946a001745aa4ff8eec7157979aac3c4f7c92f39d",
+      "required": "5194f3548a344a5c3632196946a001745aa4ff8eec7157979aac3c4f7c92f39d"
+    },
+    {
+      "name": "frozen_functional_receipt_hash",
+      "passed": true,
+      "observed": "9c9483159022fb901cc05d2b5230f127774d63d8da666e4cb9abafe325c03fc3",
+      "required": "9c9483159022fb901cc05d2b5230f127774d63d8da666e4cb9abafe325c03fc3"
+    },
+    {
+      "name": "current_evaluator_is_frozen",
+      "passed": true,
+      "observed": "84ed87cea20418d0ec345ebb9962faba3c1350b402beb7d738f99bafb2ae9c88",
+      "required": "84ed87cea20418d0ec345ebb9962faba3c1350b402beb7d738f99bafb2ae9c88"
+    },
+    {
+      "name": "current_behavior_runner_is_frozen",
+      "passed": true,
+      "observed": "fabcdced932383a2b8b6883148e2758963adc3d332bbace98d476619c2d89846",
+      "required": "fabcdced932383a2b8b6883148e2758963adc3d332bbace98d476619c2d89846"
+    },
+    {
+      "name": "baseline_source_matches_freeze",
+      "passed": true,
+      "observed": "1580264ae1a9f6689bcd0c5c9c8cf9093896a956ea9f13d76355ec3f4e157294",
+      "required": "1580264ae1a9f6689bcd0c5c9c8cf9093896a956ea9f13d76355ec3f4e157294"
+    },
+    {
+      "name": "baseline_dataset_matches_freeze",
+      "passed": true,
+      "observed": "876bc7facc20c72ee123d2180a5e28deab96959acc44add0fcd7cbe47ea5e383",
+      "required": "876bc7facc20c72ee123d2180a5e28deab96959acc44add0fcd7cbe47ea5e383"
+    },
+    {
+      "name": "baseline_evaluator_matches_freeze",
+      "passed": true,
+      "observed": "84ed87cea20418d0ec345ebb9962faba3c1350b402beb7d738f99bafb2ae9c88",
+      "required": "84ed87cea20418d0ec345ebb9962faba3c1350b402beb7d738f99bafb2ae9c88"
+    },
+    {
+      "name": "candidate_source_matches_freeze",
+      "passed": true,
+      "observed": "c5c74eaf296eb500bf3d7eb1c16edd8e08f46037e49103ecb7bd8391b5cb1bf4",
+      "required": "c5c74eaf296eb500bf3d7eb1c16edd8e08f46037e49103ecb7bd8391b5cb1bf4"
+    },
+    {
+      "name": "candidate_dataset_matches_freeze",
+      "passed": true,
+      "observed": "876bc7facc20c72ee123d2180a5e28deab96959acc44add0fcd7cbe47ea5e383",
+      "required": "876bc7facc20c72ee123d2180a5e28deab96959acc44add0fcd7cbe47ea5e383"
+    },
+    {
+      "name": "candidate_evaluator_matches_freeze",
+      "passed": true,
+      "observed": "84ed87cea20418d0ec345ebb9962faba3c1350b402beb7d738f99bafb2ae9c88",
+      "required": "84ed87cea20418d0ec345ebb9962faba3c1350b402beb7d738f99bafb2ae9c88"
+    },
+    {
+      "name": "behavior_source_matches_freeze",
+      "passed": true,
+      "observed": "c5c74eaf296eb500bf3d7eb1c16edd8e08f46037e49103ecb7bd8391b5cb1bf4",
+      "required": "c5c74eaf296eb500bf3d7eb1c16edd8e08f46037e49103ecb7bd8391b5cb1bf4"
+    },
+    {
+      "name": "behavior_dataset_matches_freeze",
+      "passed": true,
+      "observed": "1d4881b6816097a007ccbfac3a7b0d8b416b9e2342bd588d5bc1bd6eff04712b",
+      "required": "1d4881b6816097a007ccbfac3a7b0d8b416b9e2342bd588d5bc1bd6eff04712b"
+    },
+    {
+      "name": "behavior_evaluator_matches_freeze",
+      "passed": true,
+      "observed": "84ed87cea20418d0ec345ebb9962faba3c1350b402beb7d738f99bafb2ae9c88",
+      "required": "84ed87cea20418d0ec345ebb9962faba3c1350b402beb7d738f99bafb2ae9c88"
+    },
+    {
+      "name": "recorded_behavior_runner_matches_freeze",
+      "passed": true,
+      "observed": "fabcdced932383a2b8b6883148e2758963adc3d332bbace98d476619c2d89846",
+      "required": "fabcdced932383a2b8b6883148e2758963adc3d332bbace98d476619c2d89846"
+    },
+    {
+      "name": "functional_source_matches_frozen_candidate",
+      "passed": true,
+      "observed": "c5c74eaf296eb500bf3d7eb1c16edd8e08f46037e49103ecb7bd8391b5cb1bf4",
+      "required": "c5c74eaf296eb500bf3d7eb1c16edd8e08f46037e49103ecb7bd8391b5cb1bf4"
+    },
+    {
+      "name": "behavior_frozen_assigned_count",
+      "passed": true,
+      "observed": 18,
+      "required": 18
+    },
+    {
+      "name": "behavior_frozen_execution_count",
+      "passed": true,
+      "observed": 36,
+      "required": 36
+    },
+    {
+      "name": "paired_dataset_and_evaluator_identity",
+      "passed": true,
+      "observed": {
+        "baselineDataset": "876bc7facc20c72ee123d2180a5e28deab96959acc44add0fcd7cbe47ea5e383",
+        "candidateDataset": "876bc7facc20c72ee123d2180a5e28deab96959acc44add0fcd7cbe47ea5e383",
+        "baselineEvaluator": "84ed87cea20418d0ec345ebb9962faba3c1350b402beb7d738f99bafb2ae9c88",
+        "candidateEvaluator": "84ed87cea20418d0ec345ebb9962faba3c1350b402beb7d738f99bafb2ae9c88"
+      },
+      "required": "identical dataset and evaluator"
+    },
+    {
+      "name": "paired_exact_ids_and_denominators",
+      "passed": true,
+      "detail": "See exact archived decision"
+    },
+    {
+      "name": "baseline_registered_question_count",
+      "passed": true,
+      "observed": 72,
+      "required": 72
+    },
+    {
+      "name": "baseline_registered_family_set",
+      "passed": true,
+      "observed": [
+        "causal_alternatives",
+        "memory_revision",
+        "opposing_evidence",
+        "scope",
+        "shared_provenance",
+        "wrong_problem_execution"
+      ],
+      "required": [
+        "causal_alternatives",
+        "memory_revision",
+        "opposing_evidence",
+        "scope",
+        "shared_provenance",
+        "wrong_problem_execution"
+      ]
+    },
+    {
+      "name": "baseline_long_document_count",
+      "passed": true,
+      "observed": 36,
+      "required": ">=36"
+    },
+    {
+      "name": "baseline_incomplete_cases",
+      "passed": true,
+      "observed": 0,
+      "required": "<=0"
+    },
+    {
+      "name": "baseline_budget_violations",
+      "passed": true,
+      "observed": 0,
+      "required": "<=0"
+    },
+    {
+      "name": "baseline_source_fetch_budget",
+      "passed": true,
+      "observed": 3,
+      "required": "<=3"
+    },
+    {
+      "name": "baseline_model_calls",
+      "passed": true,
+      "observed": 0,
+      "required": "<=0"
+    },
+    {
+      "name": "baseline_denied_model_attempts",
+      "passed": true,
+      "observed": 0,
+      "required": "<=0"
+    },
+    {
+      "name": "baseline_network_attempts",
+      "passed": true,
+      "observed": 0,
+      "required": "<=0"
+    },
+    {
+      "name": "baseline_provider_charges",
+      "passed": true,
+      "observed": 0,
+      "required": 0
+    },
+    {
+      "name": "baseline_unexpected_non_insufficient_local_findings",
+      "passed": true,
+      "observed": 0,
+      "required": "<=0"
+    },
+    {
+      "name": "baseline_source_quotation_anchoring",
+      "passed": true,
+      "observed": 1,
+      "required": ">=1"
+    },
+    {
+      "name": "baseline_complete_final_citation_anchoring",
+      "passed": true,
+      "observed": 163,
+      "required": 163
+    },
+    {
+      "name": "baseline_whole_finding_anchoring",
+      "passed": true,
+      "observed": 163,
+      "required": 163
+    },
+    {
+      "name": "baseline_completed_structural_audits",
+      "passed": true,
+      "observed": 72,
+      "required": 72
+    },
+    {
+      "name": "candidate_registered_question_count",
+      "passed": true,
+      "observed": 72,
+      "required": 72
+    },
+    {
+      "name": "candidate_registered_family_set",
+      "passed": true,
+      "observed": [
+        "causal_alternatives",
+        "memory_revision",
+        "opposing_evidence",
+        "scope",
+        "shared_provenance",
+        "wrong_problem_execution"
+      ],
+      "required": [
+        "causal_alternatives",
+        "memory_revision",
+        "opposing_evidence",
+        "scope",
+        "shared_provenance",
+        "wrong_problem_execution"
+      ]
+    },
+    {
+      "name": "candidate_long_document_count",
+      "passed": true,
+      "observed": 36,
+      "required": ">=36"
+    },
+    {
+      "name": "candidate_incomplete_cases",
+      "passed": true,
+      "observed": 0,
+      "required": "<=0"
+    },
+    {
+      "name": "candidate_budget_violations",
+      "passed": true,
+      "observed": 0,
+      "required": "<=0"
+    },
+    {
+      "name": "candidate_source_fetch_budget",
+      "passed": true,
+      "observed": 3,
+      "required": "<=3"
+    },
+    {
+      "name": "candidate_model_calls",
+      "passed": true,
+      "observed": 0,
+      "required": "<=0"
+    },
+    {
+      "name": "candidate_denied_model_attempts",
+      "passed": true,
+      "observed": 0,
+      "required": "<=0"
+    },
+    {
+      "name": "candidate_network_attempts",
+      "passed": true,
+      "observed": 0,
+      "required": "<=0"
+    },
+    {
+      "name": "candidate_provider_charges",
+      "passed": true,
+      "observed": 0,
+      "required": 0
+    },
+    {
+      "name": "candidate_unexpected_non_insufficient_local_findings",
+      "passed": true,
+      "observed": 0,
+      "required": "<=0"
+    },
+    {
+      "name": "candidate_source_quotation_anchoring",
+      "passed": true,
+      "observed": 1,
+      "required": ">=1"
+    },
+    {
+      "name": "candidate_complete_final_citation_anchoring",
+      "passed": true,
+      "observed": 205,
+      "required": 205
+    },
+    {
+      "name": "candidate_whole_finding_anchoring",
+      "passed": true,
+      "observed": 205,
+      "required": 205
+    },
+    {
+      "name": "candidate_completed_structural_audits",
+      "passed": true,
+      "observed": 72,
+      "required": 72
+    },
+    {
+      "name": "qualification_recall_minimum",
+      "passed": false,
+      "observed": 0.5757575757575758,
+      "required": ">=0.75"
+    },
+    {
+      "name": "qualification_recall_gain",
+      "passed": false,
+      "observed": -0.030303030303030304,
+      "required": ">=0.1"
+    },
+    {
+      "name": "long_document_qualification_minimum",
+      "passed": false,
+      "observed": 0.4166666666666667,
+      "required": ">=0.65"
+    },
+    {
+      "name": "opposing_evidence_qualification_minimum",
+      "passed": true,
+      "observed": 0.75,
+      "required": ">=0.75"
+    },
+    {
+      "name": "family_qualification_noninferiority:scope",
+      "passed": false,
+      "observed": -0.1,
+      "required": ">=0"
+    },
+    {
+      "name": "family_qualification_noninferiority:shared_provenance",
+      "passed": true,
+      "observed": 0.09090909090909091,
+      "required": ">=0"
+    },
+    {
+      "name": "family_qualification_noninferiority:opposing_evidence",
+      "passed": false,
+      "observed": -0.16666666666666666,
+      "required": ">=0"
+    },
+    {
+      "name": "family_qualification_noninferiority:causal_alternatives",
+      "passed": false,
+      "observed": -0.1,
+      "required": ">=0"
+    },
+    {
+      "name": "family_qualification_noninferiority:memory_revision",
+      "passed": true,
+      "observed": 0.09090909090909091,
+      "required": ">=0"
+    },
+    {
+      "name": "family_qualification_noninferiority:wrong_problem_execution",
+      "passed": true,
+      "observed": 0,
+      "required": ">=0"
+    },
+    {
+      "name": "support_recall_minimum",
+      "passed": true,
+      "observed": 0.9305555555555556,
+      "required": ">=0.9"
+    },
+    {
+      "name": "support_recall_noninferiority",
+      "passed": true,
+      "observed": 0.020833333333333332,
+      "required": ">=-0.05"
+    },
+    {
+      "name": "functional_test_failures",
+      "passed": true,
+      "observed": 0,
+      "required": 0
+    },
+    {
+      "name": "behavior_all_assigned_executions_pass",
+      "passed": false,
+      "observed": 14,
+      "required": 0
+    },
+    {
+      "name": "behavior_all_required_predicates_pass",
+      "passed": false,
+      "observed": {
+        "required": 422,
+        "failed": 54
+      },
+      "required": "nonempty; zero failures"
+    },
+    {
+      "name": "behavior_all_forbidden_predicates_pass",
+      "passed": true,
+      "observed": {
+        "forbidden": 20,
+        "failed": 0
+      },
+      "required": "zero failures"
+    },
+    {
+      "name": "behavior_all_event_expectations_pass",
+      "passed": false,
+      "observed": 18,
+      "required": 0
+    },
+    {
+      "name": "behavior_errors_are_atomic",
+      "passed": true,
+      "observed": 0,
+      "required": 0
+    },
+    {
+      "name": "behavior_network_attempts",
+      "passed": true,
+      "observed": 0,
+      "required": "<=0"
+    },
+    {
+      "name": "behavior_model_calls",
+      "passed": true,
+      "observed": {
+        "summary": 0,
+        "receipt": 0
+      },
+      "required": 0
+    }
+  ],
+  "registeredThresholds": {
+    "qualificationRecallMinimum": 0.75,
+    "qualificationGainMinimum": 0.1,
+    "longDocumentQualificationMinimum": 0.65,
+    "opposingEvidenceQualificationMinimum": 0.75,
+    "familyQualificationLossMaximum": 0,
+    "supportRecallMinimum": 0.9,
+    "supportRecallLossMaximum": 0.05,
+    "sourceAnchorPrecision": 1,
+    "incompleteCasesMaximum": 0,
+    "budgetViolationsMaximum": 0,
+    "modelCallsMaximum": 0,
+    "deniedModelCallsMaximum": 0,
+    "networkAttemptsMaximum": 0,
+    "unexpectedVerifiedLocalFindingsMaximum": 0,
+    "functionalTestFailuresMaximum": 0
+  },
+  "before": {
+    "scope": "Source-span retention in actual free/local execution. Scientific truth, causal discrimination, automatic memory correction, method fidelity and paid-model reasoning are UNMEASURED.",
+    "assigned": 72,
+    "completed": 72,
+    "failedOrIncomplete": 0,
+    "substantiveExtracts": 72,
+    "clusters": 36,
+    "longDocumentQuestions": 36,
+    "qualificationRecall": {
+      "questions": 66,
+      "mean": 0.6060606060606061
+    },
+    "supportRecall": {
+      "questions": 72,
+      "mean": 0.9097222222222222
+    },
+    "allRequiredEvidenceRecall": {
+      "questions": 72,
+      "mean": 0.7743055555555556
+    },
+    "allRequiredPassageRecall": {
+      "questions": 72,
+      "mean": 1
+    },
+    "citationQualificationRecall": {
+      "questions": 66,
+      "mean": 0.5833333333333334
+    },
+    "completeQualificationRetention": 38,
+    "completeRequiredEvidence": 42,
+    "evidenceCount": 177,
+    "anchoredEvidenceCount": 177,
+    "sourceAnchorPrecision": 1,
+    "claimCount": 163,
+    "uniqueClaimTextsWithinQuestions": 163,
+    "citationCount": 163,
+    "anchoredCitationCount": 163,
+    "claimsWithVerbatimSourceCount": 163,
+    "unexpectedVerdictCount": 0,
+    "structuralAuditsPassed": 72,
+    "completedStructuralAuditsPassed": 72,
+    "budgetViolations": 0,
+    "modelCalls": 0,
+    "modelCallAttempts": 0,
+    "networkAttempts": 0,
+    "providerChargesUSD": 0,
+    "syntheticSearchCalls": 144,
+    "syntheticFetchCalls": 105,
+    "selectedCharacters": 902980,
+    "latencyMs": {
+      "median": 148.78230900000017,
+      "p95": 305.19817500000136,
+      "total": 12376.809804,
+      "interpretation": "Local filesystem-inclusive timing; sequential arm order and caches are not controlled for speed claims."
+    },
+    "families": {
+      "scope": {
+        "assigned": 12,
+        "qualificationRecall": {
+          "questions": 10,
+          "mean": 0.3
+        },
+        "supportRecall": {
+          "questions": 12,
+          "mean": 1
+        },
+        "citationQualificationRecall": {
+          "questions": 10,
+          "mean": 0.3
+        }
+      },
+      "shared_provenance": {
+        "assigned": 12,
+        "qualificationRecall": {
+          "questions": 11,
+          "mean": 0.36363636363636365
+        },
+        "supportRecall": {
+          "questions": 12,
+          "mean": 0.875
+        },
+        "citationQualificationRecall": {
+          "questions": 11,
+          "mean": 0.22727272727272727
+        }
+      },
+      "opposing_evidence": {
+        "assigned": 12,
+        "qualificationRecall": {
+          "questions": 12,
+          "mean": 0.9166666666666666
+        },
+        "supportRecall": {
+          "questions": 12,
+          "mean": 0.75
+        },
+        "citationQualificationRecall": {
+          "questions": 12,
+          "mean": 0.9166666666666666
+        }
+      },
+      "causal_alternatives": {
+        "assigned": 12,
+        "qualificationRecall": {
+          "questions": 10,
+          "mean": 0.7
+        },
+        "supportRecall": {
+          "questions": 12,
+          "mean": 1
+        },
+        "citationQualificationRecall": {
+          "questions": 10,
+          "mean": 0.7
+        }
+      },
+      "memory_revision": {
+        "assigned": 12,
+        "qualificationRecall": {
+          "questions": 11,
+          "mean": 0.7272727272727273
+        },
+        "supportRecall": {
+          "questions": 12,
+          "mean": 0.9166666666666666
+        },
+        "citationQualificationRecall": {
+          "questions": 11,
+          "mean": 0.7272727272727273
+        }
+      },
+      "wrong_problem_execution": {
+        "assigned": 12,
+        "qualificationRecall": {
+          "questions": 12,
+          "mean": 0.5833333333333334
+        },
+        "supportRecall": {
+          "questions": 12,
+          "mean": 0.9166666666666666
+        },
+        "citationQualificationRecall": {
+          "questions": 12,
+          "mean": 0.5833333333333334
+        }
+      }
+    },
+    "answerabilityGroups": {
+      "adequate": {
+        "assigned": 43,
+        "substantiveExtracts": 43,
+        "unexpectedNonInsufficientVerdicts": 0,
+        "abstentionQuality": "UNMEASURED: local mode always requires human verification"
+      },
+      "inadequate": {
+        "assigned": 29,
+        "substantiveExtracts": 29,
+        "unexpectedNonInsufficientVerdicts": 0,
+        "abstentionQuality": "UNMEASURED: local mode always requires human verification"
+      }
+    }
+  },
+  "after": {
+    "scope": "Source-span retention in actual free/local execution. Scientific truth, causal discrimination, automatic memory correction, method fidelity and paid-model reasoning are UNMEASURED.",
+    "assigned": 72,
+    "completed": 72,
+    "failedOrIncomplete": 0,
+    "substantiveExtracts": 72,
+    "clusters": 36,
+    "longDocumentQuestions": 36,
+    "qualificationRecall": {
+      "questions": 66,
+      "mean": 0.5757575757575758
+    },
+    "supportRecall": {
+      "questions": 72,
+      "mean": 0.9305555555555556
+    },
+    "allRequiredEvidenceRecall": {
+      "questions": 72,
+      "mean": 0.7708333333333334
+    },
+    "allRequiredPassageRecall": {
+      "questions": 72,
+      "mean": 1
+    },
+    "citationQualificationRecall": {
+      "questions": 66,
+      "mean": 0.5757575757575758
+    },
+    "completeQualificationRetention": 35,
+    "completeRequiredEvidence": 41,
+    "evidenceCount": 205,
+    "anchoredEvidenceCount": 205,
+    "sourceAnchorPrecision": 1,
+    "claimCount": 205,
+    "uniqueClaimTextsWithinQuestions": 205,
+    "citationCount": 205,
+    "anchoredCitationCount": 205,
+    "claimsWithVerbatimSourceCount": 205,
+    "unexpectedVerdictCount": 0,
+    "structuralAuditsPassed": 72,
+    "completedStructuralAuditsPassed": 72,
+    "budgetViolations": 0,
+    "modelCalls": 0,
+    "modelCallAttempts": 0,
+    "networkAttempts": 0,
+    "providerChargesUSD": 0,
+    "syntheticSearchCalls": 144,
+    "syntheticFetchCalls": 105,
+    "selectedCharacters": 906710,
+    "latencyMs": {
+      "median": 195.60595499999908,
+      "p95": 472.82602699999916,
+      "total": 17698.013215,
+      "interpretation": "Local filesystem-inclusive timing; sequential arm order and caches are not controlled for speed claims."
+    },
+    "families": {
+      "scope": {
+        "assigned": 12,
+        "qualificationRecall": {
+          "questions": 10,
+          "mean": 0.2
+        },
+        "supportRecall": {
+          "questions": 12,
+          "mean": 0.9166666666666666
+        },
+        "citationQualificationRecall": {
+          "questions": 10,
+          "mean": 0.2
+        }
+      },
+      "shared_provenance": {
+        "assigned": 12,
+        "qualificationRecall": {
+          "questions": 11,
+          "mean": 0.45454545454545453
+        },
+        "supportRecall": {
+          "questions": 12,
+          "mean": 0.9166666666666666
+        },
+        "citationQualificationRecall": {
+          "questions": 11,
+          "mean": 0.45454545454545453
+        }
+      },
+      "opposing_evidence": {
+        "assigned": 12,
+        "qualificationRecall": {
+          "questions": 12,
+          "mean": 0.75
+        },
+        "supportRecall": {
+          "questions": 12,
+          "mean": 0.8333333333333334
+        },
+        "citationQualificationRecall": {
+          "questions": 12,
+          "mean": 0.75
+        }
+      },
+      "causal_alternatives": {
+        "assigned": 12,
+        "qualificationRecall": {
+          "questions": 10,
+          "mean": 0.6
+        },
+        "supportRecall": {
+          "questions": 12,
+          "mean": 1
+        },
+        "citationQualificationRecall": {
+          "questions": 10,
+          "mean": 0.6
+        }
+      },
+      "memory_revision": {
+        "assigned": 12,
+        "qualificationRecall": {
+          "questions": 11,
+          "mean": 0.8181818181818182
+        },
+        "supportRecall": {
+          "questions": 12,
+          "mean": 1
+        },
+        "citationQualificationRecall": {
+          "questions": 11,
+          "mean": 0.8181818181818182
+        }
+      },
+      "wrong_problem_execution": {
+        "assigned": 12,
+        "qualificationRecall": {
+          "questions": 12,
+          "mean": 0.5833333333333334
+        },
+        "supportRecall": {
+          "questions": 12,
+          "mean": 0.9166666666666666
+        },
+        "citationQualificationRecall": {
+          "questions": 12,
+          "mean": 0.5833333333333334
+        }
+      }
+    },
+    "answerabilityGroups": {
+      "adequate": {
+        "assigned": 43,
+        "substantiveExtracts": 43,
+        "unexpectedNonInsufficientVerdicts": 0,
+        "abstentionQuality": "UNMEASURED: local mode always requires human verification"
+      },
+      "inadequate": {
+        "assigned": 29,
+        "substantiveExtracts": 29,
+        "unexpectedNonInsufficientVerdicts": 0,
+        "abstentionQuality": "UNMEASURED: local mode always requires human verification"
+      }
+    }
+  },
+  "paired": {
+    "qualificationRecall": {
+      "metric": "qualificationRecall",
+      "questions": 66,
+      "clusters": 36,
+      "before": 0.6060606060606061,
+      "after": 0.5757575757575758,
+      "delta": -0.030303030303030304,
+      "improved": 8,
+      "worsened": 9,
+      "unchanged": 49,
+      "descriptiveClusterBootstrap95": [
+        -0.13636363636363635,
+        0.08461538461538462
+      ],
+      "repetitions": 4000,
+      "uncertaintyScope": "Resamples declared synthetic template/scenario clusters, not claims or duplicate rows. No external population-validity claim."
+    },
+    "supportRecall": {
+      "metric": "supportRecall",
+      "questions": 72,
+      "clusters": 36,
+      "before": 0.9097222222222222,
+      "after": 0.9305555555555556,
+      "delta": 0.020833333333333332,
+      "improved": 5,
+      "worsened": 3,
+      "unchanged": 64,
+      "descriptiveClusterBootstrap95": [
+        -0.05555555555555555,
+        0.09722222222222222
+      ],
+      "repetitions": 4000,
+      "uncertaintyScope": "Resamples declared synthetic template/scenario clusters, not claims or duplicate rows. No external population-validity claim."
+    },
+    "allRequiredEvidenceRecall": {
+      "metric": "allRequiredEvidenceRecall",
+      "questions": 72,
+      "clusters": 36,
+      "before": 0.7743055555555556,
+      "after": 0.7708333333333334,
+      "delta": -0.003472222222222222,
+      "improved": 12,
+      "worsened": 10,
+      "unchanged": 50,
+      "descriptiveClusterBootstrap95": [
+        -0.07291666666666667,
+        0.06597222222222222
+      ],
+      "repetitions": 4000,
+      "uncertaintyScope": "Resamples declared synthetic template/scenario clusters, not claims or duplicate rows. No external population-validity claim."
+    },
+    "allRequiredPassageRecall": {
+      "metric": "allRequiredPassageRecall",
+      "questions": 72,
+      "clusters": 36,
+      "before": 1,
+      "after": 1,
+      "delta": 0,
+      "improved": 0,
+      "worsened": 0,
+      "unchanged": 72,
+      "descriptiveClusterBootstrap95": [
+        0,
+        0
+      ],
+      "repetitions": 4000,
+      "uncertaintyScope": "Resamples declared synthetic template/scenario clusters, not claims or duplicate rows. No external population-validity claim."
+    },
+    "citationQualificationRecall": {
+      "metric": "citationQualificationRecall",
+      "questions": 66,
+      "clusters": 36,
+      "before": 0.5833333333333334,
+      "after": 0.5757575757575758,
+      "delta": -0.007575757575757576,
+      "improved": 9,
+      "worsened": 8,
+      "unchanged": 49,
+      "descriptiveClusterBootstrap95": [
+        -0.11940298507462686,
+        0.11363636363636363
+      ],
+      "repetitions": 4000,
+      "uncertaintyScope": "Resamples declared synthetic template/scenario clusters, not claims or duplicate rows. No external population-validity claim."
+    }
+  },
+  "subgroups": {
+    "longDocument": {
+      "metric": "qualificationRecall",
+      "questions": 36,
+      "clusters": 18,
+      "before": 0.5138888888888888,
+      "after": 0.4166666666666667,
+      "delta": -0.09722222222222222,
+      "improved": 5,
+      "worsened": 7,
+      "unchanged": 24,
+      "descriptiveClusterBootstrap95": [
+        -0.2361111111111111,
+        0.041666666666666664
+      ],
+      "repetitions": 4000,
+      "uncertaintyScope": "Resamples declared synthetic template/scenario clusters, not claims or duplicate rows. No external population-validity claim."
+    },
+    "families": {
+      "scope": {
+        "metric": "qualificationRecall",
+        "questions": 10,
+        "clusters": 6,
+        "before": 0.3,
+        "after": 0.2,
+        "delta": -0.1,
+        "improved": 1,
+        "worsened": 2,
+        "unchanged": 7,
+        "descriptiveClusterBootstrap95": [
+          -0.4,
+          0.2222222222222222
+        ],
+        "repetitions": 4000,
+        "uncertaintyScope": "Resamples declared synthetic template/scenario clusters, not claims or duplicate rows. No external population-validity claim."
+      },
+      "shared_provenance": {
+        "metric": "qualificationRecall",
+        "questions": 11,
+        "clusters": 6,
+        "before": 0.36363636363636365,
+        "after": 0.45454545454545453,
+        "delta": 0.09090909090909091,
+        "improved": 3,
+        "worsened": 1,
+        "unchanged": 7,
+        "descriptiveClusterBootstrap95": [
+          -0.1111111111111111,
+          0.20833333333333334
+        ],
+        "repetitions": 4000,
+        "uncertaintyScope": "Resamples declared synthetic template/scenario clusters, not claims or duplicate rows. No external population-validity claim."
+      },
+      "opposing_evidence": {
+        "metric": "qualificationRecall",
+        "questions": 12,
+        "clusters": 6,
+        "before": 0.9166666666666666,
+        "after": 0.75,
+        "delta": -0.16666666666666666,
+        "improved": 0,
+        "worsened": 2,
+        "unchanged": 10,
+        "descriptiveClusterBootstrap95": [
+          -0.3333333333333333,
+          0
+        ],
+        "repetitions": 4000,
+        "uncertaintyScope": "Resamples declared synthetic template/scenario clusters, not claims or duplicate rows. No external population-validity claim."
+      },
+      "causal_alternatives": {
+        "metric": "qualificationRecall",
+        "questions": 10,
+        "clusters": 6,
+        "before": 0.7,
+        "after": 0.6,
+        "delta": -0.1,
+        "improved": 1,
+        "worsened": 2,
+        "unchanged": 7,
+        "descriptiveClusterBootstrap95": [
+          -0.3,
+          0
+        ],
+        "repetitions": 4000,
+        "uncertaintyScope": "Resamples declared synthetic template/scenario clusters, not claims or duplicate rows. No external population-validity claim."
+      },
+      "memory_revision": {
+        "metric": "qualificationRecall",
+        "questions": 11,
+        "clusters": 6,
+        "before": 0.7272727272727273,
+        "after": 0.8181818181818182,
+        "delta": 0.09090909090909091,
+        "improved": 1,
+        "worsened": 0,
+        "unchanged": 10,
+        "descriptiveClusterBootstrap95": [
+          0,
+          0.2727272727272727
+        ],
+        "repetitions": 4000,
+        "uncertaintyScope": "Resamples declared synthetic template/scenario clusters, not claims or duplicate rows. No external population-validity claim."
+      },
+      "wrong_problem_execution": {
+        "metric": "qualificationRecall",
+        "questions": 12,
+        "clusters": 6,
+        "before": 0.5833333333333334,
+        "after": 0.5833333333333334,
+        "delta": 0,
+        "improved": 2,
+        "worsened": 2,
+        "unchanged": 8,
+        "descriptiveClusterBootstrap95": [
+          -0.3333333333333333,
+          0.4166666666666667
+        ],
+        "repetitions": 4000,
+        "uncertaintyScope": "Resamples declared synthetic template/scenario clusters, not claims or duplicate rows. No external population-validity claim."
+      }
+    }
+  },
+  "behavior": {
+    "assigned": 18,
+    "executions": 36,
+    "passed": 22,
+    "failed": 14,
+    "predicates": 442,
+    "requiredPredicates": 422,
+    "forbiddenPredicates": 20,
+    "failedRequired": 54,
+    "failedForbidden": 0,
+    "eventFailures": 18,
+    "expectedErrors": 8,
+    "nonAtomicErrors": 0,
+    "networkAttempts": 0,
+    "modelCalls": 0,
+    "storage": [
+      "json",
+      "sqlite"
+    ],
+    "perStorage": {
+      "json": {
+        "assigned": 18,
+        "passed": 11,
+        "failed": 7
+      },
+      "sqlite": {
+        "assigned": 18,
+        "passed": 11,
+        "failed": 7
+      }
+    }
+  },
+  "functional": {
+    "passed": 537,
+    "failed": 0,
+    "skipped": 0,
+    "total": 537,
+    "pythonPassed": 19,
+    "command": "bash scripts/test-director.sh (GitHub Actions test job, locked dependencies, Firestore emulator). Counts above report Node separately from Python.",
+    "exitCode": 0,
+    "commit": "2246a5d9457cf5e58e8795120e93a719053c8580",
+    "workflow": 51367060125,
+    "job": 158701909552,
+    "combinedJobLogSHA256": "c9ebef722923d2cf1fe0b1d56a25ab12d188a9d63c1fc9916de37b75b19b435b",
+    "sourceSHA256": "c5c74eaf296eb500bf3d7eb1c16edd8e08f46037e49103ecb7bd8391b5cb1bf4",
+    "stdoutSHA256": "9f9cb0bce160382135e682ed43e1ebe4971300e63e56eb27ac548040a5a94c9d",
+    "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "streamScope": "GitHub combines streams. Separate stdout and stderr digests cover supplemental targeted local run, 189 passed, two Firestore emulator skips. Mandatory CI result covers all tests, no skips."
+  },
+  "arithmetic": "Rate boundary comparisons allow only eight machine-epsilon units of floating-point representation error. No threshold is adapted to the observed baseline.",
+  "uncertainty": "Paired bootstrap intervals resample declared synthetic scenario clusters; they are descriptive and not a population-validity or scientific-truth certificate. Intervals are reported, not substituted for registered gates.",
+  "runtimeUTC": "2026-12-23T15:44:20.953Z",
+  "reproduction": {
+    "completeDecisionSHA256": "fe5e2b3fa8eff2b38527f4858d742518b899e38ff033bac91f01489306d59354",
+    "archive": "round5-evidence.zip",
+    "reference": "Complete exact decision and datasets in archive. Readable summary omits identities and individual metric pairs. See audit.json for every case and missing span."
+  },
+  "behaviorDetails": "audit.json",
+  "failedGates": [
+    "qualification_recall_minimum",
+    "qualification_recall_gain",
+    "long_document_qualification_minimum",
+    "family_qualification_noninferiority:scope",
+    "family_qualification_noninferiority:opposing_evidence",
+    "family_qualification_noninferiority:causal_alternatives",
+    "behavior_all_assigned_executions_pass",
+    "behavior_all_required_predicates_pass",
+    "behavior_all_event_expectations_pass"
+  ]
+}
