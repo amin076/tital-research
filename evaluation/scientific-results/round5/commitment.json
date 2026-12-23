@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "round": 5,
+  "author": "/root/round5_author",
+  "separation": "Independent fresh-context author. Only aggregate counts and commitments received before freeze. No implementation or system results made available to the author.",
+  "retrieval": {
+    "file": "holdout.json",
+    "sha256": "876bc7facc20c72ee123d2180a5e28deab96959acc44add0fcd7cbe47ea5e383",
+    "questions": 72,
+    "families": 6
+  },
+  "behavior": {
+    "file": "engine-behavior-holdout.json",
+    "sha256": "1d4881b6816097a007ccbfac3a7b0d8b416b9e2342bd588d5bc1bd6eff04712b",
+    "scenarios": 18,
+    "clusters": 9,
+    "events": 244,
+    "restarts": 34,
+    "required": 211,
+    "forbidden": 10
+  },
+  "numeric": {
+    "file": "response-holdout.json",
+    "sha256": "74f6ad026b481f7a769606b81ec7e3fcc3e144bcf06d40ce198db185105f586a",
+    "cases": 48,
+    "families": 12
+  },
+  "manifestSHA256": "053830b64f3a61caa553c4edc80c25b0e069515b6e4d89c0ad1289348b99729a"
+}
