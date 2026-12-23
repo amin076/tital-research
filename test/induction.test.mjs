@@ -222,8 +222,28 @@ function nonlinear(base=spec()){
   return base;
 }
 const bend=x=>Math.exp(.31*(x-1)-.04*(x-1)**2);
-test('legacy forecast remains replayable while a new nonlinear protocol freezes before both challenges',()=>{
-  assert.equal(view(trained()).forecastSHA256,'c47a5af70585ace395582f4c303df26479b46b1629cd4bd42109d249b60b4f7a');
+test('historical registered arithmetic replays exactly and basic powers pin a single new identity',()=>{
+  // Both baselines were reproduced on 9be1bec with the two V8 pow modes.
+  // Each arithmetic mode must match its own exact pre-change forecast.
+  const legacy=new Map([
+    [0.08163265306122448,'c47a5af70585ace395582f4c303df26479b46b1629cd4bd42109d249b60b4f7a'],
+    [0.0816326530612245,'4ae37fbeec94a4b30d7fec77c81092f6f4a558c8ec583af085847027262a2304']
+  ]);
+  const c=trained();
+  assert.equal(view(c).forecastSHA256,legacy.get(Math.pow(3.5,-2)));
+  const s=nonlinear();
+  s.scaling.powerArithmetic='BASIC_POWERS_V1';
+  const fixed=trained(law,s);
+  assert.equal(view(fixed).forecastSHA256,'7d2392a1cb53ab9bec5c849ab0a375e3308876dff93d24c7e40f82b2c8f358b7');
+  const inverse=fixed.protocols.records[0].spec.hypotheses.find(h=>h.id==='power--2');
+  assert.equal(inverse.predictions.x5,1/(3.5*3.5));
+  inverse.predictions.x5=0.0816326530612245;
+  assert.throws(()=>validateProtocols(fixed),/Predictions differ/);
+  s.scaling.powers=[.37];
+  assert.throws(()=>proposeScaling(s),/default V3 power set/);
+});
+
+test('a new nonlinear protocol freezes before both challenges',()=>{
   for(const fn of [bend,x=>1+.27*Math.sin(1.41*(x-1)),x=>1+.4*Math.max(0,x-1.2)]){
     let c=trained(fn,nonlinear()),v=view(c);
     assert.ok(v.consensus.every(t=>t.value===null&&t.reason==='NEEDS_CHALLENGE'));

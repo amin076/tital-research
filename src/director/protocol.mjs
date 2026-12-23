@@ -16,6 +16,7 @@ const scalingBasis=z.strictObject({
   induction:inductionInput.optional(),
   discovery:z.literal('FROZEN_SHAPES_V1').optional(),
   sharedGainError:z.number().positive().lt(1).optional(),
+  powerArithmetic:z.literal('BASIC_POWERS_V1').optional(),
   powers:z.array(z.number().min(-12).max(12)).max(2).optional(),inputMetric:key,inputUnit:key,
   reference:z.strictObject({memberId:key,x:z.number().positive(),y:z.number().positive()}),
   levels:z.array(z.strictObject({observationId:key,x:z.number().positive()})).min(1).max(20)
@@ -73,6 +74,19 @@ export const scalingInput=protocolInput.omit({hypotheses:true}).extend({
   scaling:scalingBasis.extend({induction:z.union([inductionInput,plannedFit]).optional()})
 });
 
+// Keep native power arithmetic for unmarked historical registrations.
+// Engines can disagree on the last bit of e.g. 3.5 ** -2. New explicitly
+// marked designs use elementary operations for the default power basis.
+function basicPower(r,p){
+  if(p===0.5)return Math.sqrt(r);
+  if(p===0)return 1;
+  if(p===1)return r;
+  if(p===2)return r*r;
+  if(p===-1)return 1/r;
+  if(p===-2)return 1/(r*r);
+  throw Error('Unsupported basic power');
+}
+
 function scalingHypotheses(spec) {
   const {reference,levels,inputMetric,inputUnit}=spec.scaling;
   const source=spec.partitions.development.find(row=>row.id===reference.memberId);
@@ -86,6 +100,8 @@ function scalingHypotheses(spec) {
      spec.observations.some(o=>!byId.has(o.id)))
     throw Error('Scaling levels must match observation IDs exactly');
   const extended=spec.scaling.kind==='RATIO_SCALE_V3';
+  const basic=spec.scaling.powerArithmetic==='BASIC_POWERS_V1';
+  if(basic&&(!extended||spec.scaling.powers!==undefined))throw Error('Basic arithmetic requires the default V3 power set');
   if(spec.scaling.discovery&&(!extended||!spec.scaling.requireRuntimeSetting||
     new Set([reference.x,...levels.map(l=>l.x)]).size!==levels.length+1))
     throw Error('Discovery requires V3 measured, distinct, non-reference settings');
@@ -106,7 +122,7 @@ function scalingHypotheses(spec) {
     const predictions=Object.fromEntries(spec.observations.map(o=>{
       const ratio=byId.get(o.id)/reference.x;
       if(extended&&(!Number.isFinite(ratio)||ratio<=0))throw Error('Invalid scaling ratio');
-      const y=reference.y*(shape?shape(ratio):ratio**power);
+      const y=reference.y*(shape?shape(ratio):basic?basicPower(ratio,power):ratio**power);
       if(!Number.isFinite(y)||y<=0)throw Error('Scaling prediction outside numeric range');
       return [o.id,y];
     }));

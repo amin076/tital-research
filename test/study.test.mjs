@@ -251,6 +251,7 @@ test('report command survives a snapshot restore and never repairs a pending upl
 test('nonlinear studies resume a reservation, report agreement and close conflicts without unused probes',()=>{
   for(const [regime,seed,count] of [['nominal',0,5],['stationary',5,4]]){
     let state=initStudy({method:'switch',induction:'SEGMENTED_RESPONSE_V3',samples:1,seed,regime,policy:'spacing'},time);
+    assert.equal(state.companies[0].protocols.records[0].spec.scaling.powerArithmetic,'BASIC_POWERS_V1');
     for(let k=0;k<2*count;k++){
       const before=inspectStudy(state);
       assert.equal(before.phase,k%2?'MEASURE':'PLAN');

@@ -18,6 +18,7 @@ const grid=[.5,1.5,3.5,.75,1.25,1.75,2,2.25,2.5,2.75,3,3.25,4];
 const config=z.strictObject({
   method:z.enum(['oscillator','sensor','flexure','switch']),
   induction:z.literal('SEGMENTED_RESPONSE_V3').optional(),
+  powerArithmetic:z.literal('BASIC_POWERS_V1').optional(),
   samples:z.int().min(1).max(32),
   policy:z.enum(['spacing','coverage','feedback','adaptive']),
   regime:z.enum(['nominal','stationary','drift']),
@@ -59,11 +60,16 @@ function design(settings,i){
     method,asOf:stamp,maximumCost:5,maximumAttempts:5,partitions:{development:members,evaluation:[]},
     observations:levels.map(({observationId:id})=>({id,metric:m.output,unit:m.outUnit,cost:1,tolerance:.00001})),
     scaling:{kind:'RATIO_SCALE_V3',requireRuntimeSetting:true,reference:{x:1,y:m.reference,memberId:'anchor'},
+      ...(settings.powerArithmetic?{powerArithmetic:settings.powerArithmetic}:{}),
       levels,inputMetric:m.input,inputUnit:m.unit,induction}}).protocol;
 }
 
 export function initStudy(input,now){
-  const settings=config.parse(input);
+  const parsed=config.parse(input);
+  // The marker belongs to newly initialized V3 studies only. Restores use
+  // the exact setting, or absence thereof, in the original registration.
+  // Parse again so the hashed configuration uses the same field order on replay.
+  const settings=parsed.induction?config.parse({...parsed,powerArithmetic:'BASIC_POWERS_V1'}):parsed;
   const state={...createDirector({mode:'FIXTURE',limits:{tasksPerTick:1},now}),domain:'GENERAL',limits:limits(),
     reviewTasks:true,scientificControls:{schemaVersion:1,requireReviewedLineage:true},
     scienceLab:{version:2,runIds:[],pending:false,receipt:null,settings,settingsSHA256:hash(settings)}};
