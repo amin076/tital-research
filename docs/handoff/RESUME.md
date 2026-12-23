@@ -2,6 +2,8 @@
 
 ## Development after the catalogue
 
+24 December. [Package 15 development checks](../remaining-packages.md). All 180 transitions completed with 11 verified restores, eight pauses, 14 stale retries rejected and 90 readings. Monitor exit 2 signals hold. Registration at 38ab858 passed both workflows. Wait for separate independent authorship approval. No live integration, promotion, merge or deployment.
+
 24 December. [Package 14 registration](../../evaluation/scientific-results/round6/README.md) at source b8e8649. Package 13 integration passed both Actions workflows, 608 Node and 28 Python. Exact baseline and source preflight passed. A standalone known-answer smoke is excluded. No independent sixth decision or author commitment. Retain the fifth negative outcome. Continue release safeguards without deployment.
 
 24 December. [Package 13](../remaining-packages.md) adds strict archive reads and integrated Firestore emulator, synthetic Vertex and Storage contracts. Local smoke recovered one pending run without repeating its planner. Check the full Actions run on this commit for integration results. Live services remain unverified.

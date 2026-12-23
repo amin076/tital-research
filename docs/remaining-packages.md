@@ -54,3 +54,24 @@ The [17dd22a test failure](https://github.com/amin076/tital-research/actions/run
 [Integration tests](../test/integrated-boundaries.test.mjs) use a Firestore emulator, a synthetic planning reply through the Vertex adapter, create-only Storage requests to a test double, lost upload acknowledgement, retry and restoration in a fresh local store. Campaign revisions are also checked across handles. This does not exercise live service identities, billing, remote availability or a real model.
 
 [The download path](../src/director/research-store.mjs) requires a separate reader, a matching workspace and a trusted receipt. It requests the exact object generation, rejects redirects and unexpected generations, bounds the streamed response and verifies the digest before restoration. No expanded grant for the writer. No production operation.
+
+## 14. Independent evaluation
+
+[Registration, identity checks and single-attempt runner](../evaluation/scientific-results/round6/README.md) are prepared on the source tested in [the offline workflow](https://github.com/amin076/tital-research/actions/runs/51421294889) and [infrastructure workflow](https://github.com/amin076/tital-research/actions/runs/51421294922). The unmodified baseline and candidate completed a separate pipeline smoke with zero network and model attempts. Independent authorship and a real sixth decision are outstanding. The previous scientific decision remains negative.
+
+## 15. Operations and release checks
+
+[Operations monitor](../scripts/research-ops.mjs) reads a local SQLite director or campaign. It reports counts only and never prints questions, documents or credentials. Run one of the following checks.
+
+```sh
+node scripts/research-ops.mjs director /path/to/director.sqlite
+node scripts/research-ops.mjs campaign /path/to/study.sqlite
+node scripts/research-ops.mjs readiness
+node scripts/campaign-endurance.mjs /tmp/tital-new-soak.json
+```
+
+A warning starts at 80% of configured usage. Exit 2 marks a hold for a scheduler. Unit reservations are distinct from already consumed readings. Unconfirmed metering stays visible. The monitor is read-only. Enforcement remains in the engine and campaign admission logic. Estimates exclude infrastructure, taxes and invoices. These checks do not enable live use.
+
+[Endurance record](campaign-endurance.json). Three goals and 18 specimens over 180 half-day steps (90 simulated days). All 11 restores matched the interrupted state. All 11 shortened archives and 14 stale commands were rejected. Eight pauses and resumes preserved the remaining budget. Exactly 90 readings were charged, with no duplicate final action, model call or unexpected hold. This is a simulated horizon, not 90 days of observed uptime.
+
+The preflight checks the registered evaluator, source and scripts. A separate evidence check requires the original 77 named gates, numerical limits, matching source, decision and forecast identities. Missing evidence keeps a hold. Live integration validation and operator release authority remain outside this test. No production deployment, paid operation, merge or automatic release.

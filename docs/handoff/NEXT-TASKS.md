@@ -1,3 +1,9 @@
+# Remaining work after packages 6–15
+
+Read [the sequence and limits](../remaining-packages.md) and [independent protocol](../../evaluation/scientific-results/round6/README.md). Packages 6–12 have bounded development implementations. Package 13 passed synthetic integration using a Firestore emulator and mocked Vertex and Storage transports. No live verification. Package 14 has registration only. Obtain explicit authorization for fresh isolated authorship before collecting or opening any new holdout. Check for a committed attempt before work. Preserve the one-shot decision even on failure. Package 15 includes cost monitoring, recovery stress and offline release holds. Production, paid model use and merging remain outside authorization.
+
+Watch the 18 missed injected departures in the synthetic experience panel. Reassess unknown instruments, noisy and partial changes, correlated errors and variable-cost interventions with independent material. The historical fifth decision and five-reading development failure remain intact.
+
 # Development queue after round 5
 
 [Negative fifth decision and raw evidence](../../evaluation/scientific-results/round5/README.md). These instructions supersede the historical round 4 queue. Do not tune or retry on the fifth set. Keep all results, including the review-version conflicts. New development checks should use separate synthetic examples.

@@ -1,0 +1,157 @@
+{
+  "scope": "Simulated 12-hour ticks. Execution and recovery checks only, no claim of wall-clock uptime.",
+  "simulatedDays": 90,
+  "actions": 180,
+  "pauses": 8,
+  "staleTicksRejected": 14,
+  "schedule": [
+    "sensor",
+    "wave",
+    "sensor",
+    "wave",
+    "sensor",
+    "wave",
+    "sensor",
+    "wave",
+    "sensor",
+    "wave",
+    "sensor",
+    "flexure",
+    "wave",
+    "flexure",
+    "flexure",
+    "flexure",
+    "flexure",
+    "flexure"
+  ],
+  "recovered": [
+    {
+      "step": 1,
+      "phase": "MEASURE",
+      "spent": 0,
+      "revision": 3
+    },
+    {
+      "step": 18,
+      "phase": "PLAN",
+      "spent": 9,
+      "revision": 20
+    },
+    {
+      "step": 35,
+      "phase": "MEASURE",
+      "spent": 17,
+      "revision": 39
+    },
+    {
+      "step": 52,
+      "phase": "PLAN",
+      "spent": 26,
+      "revision": 58
+    },
+    {
+      "step": 69,
+      "phase": "MEASURE",
+      "spent": 34,
+      "revision": 75
+    },
+    {
+      "step": 86,
+      "phase": "PLAN",
+      "spent": 43,
+      "revision": 94
+    },
+    {
+      "step": 103,
+      "phase": "MEASURE",
+      "spent": 51,
+      "revision": 113
+    },
+    {
+      "step": 120,
+      "phase": "PLAN",
+      "spent": 60,
+      "revision": 132
+    },
+    {
+      "step": 137,
+      "phase": "MEASURE",
+      "spent": 68,
+      "revision": 149
+    },
+    {
+      "step": 154,
+      "phase": "PLAN",
+      "spent": 77,
+      "revision": 168
+    },
+    {
+      "step": 171,
+      "phase": "MEASURE",
+      "spent": 85,
+      "revision": 187
+    }
+  ],
+  "signals": {
+    "OK": 150,
+    "WARNING": 30
+  },
+  "final": {
+    "phase": "COMPLETE",
+    "next": null,
+    "revision": 196,
+    "goals": [
+      {
+        "id": "sensor",
+        "after": [],
+        "phase": "COMPLETE",
+        "completed": 6,
+        "cost": 30,
+        "score": 11,
+        "wait": 76,
+        "reserve": 0,
+        "started": false,
+        "corrective": false,
+        "blocked": 0,
+        "required": 0
+      },
+      {
+        "id": "wave",
+        "after": [],
+        "phase": "COMPLETE",
+        "completed": 6,
+        "cost": 30,
+        "score": 8,
+        "wait": 54,
+        "reserve": 0,
+        "started": false,
+        "corrective": false,
+        "blocked": 0,
+        "required": 0
+      },
+      {
+        "id": "flexure",
+        "after": [
+          "sensor"
+        ],
+        "phase": "COMPLETE",
+        "completed": 6,
+        "cost": 30,
+        "score": 2,
+        "wait": 0,
+        "reserve": 0,
+        "started": false,
+        "corrective": false,
+        "blocked": 0,
+        "required": 0
+      }
+    ],
+    "spent": 90,
+    "maximumCost": 90,
+    "reserved": 0,
+    "remaining": 0,
+    "completed": 3,
+    "modelCalls": 0,
+    "scientificStatus": "UNVERIFIED"
+  }
+}
