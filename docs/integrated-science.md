@@ -1,0 +1,56 @@
+# Scientific director and synthetic worker
+
+The general director has ten model role contracts. A live call can instantiate an isolated agent for one role. Roles can repeat or be skipped. They do not represent ten resident workers or ten independent votes. Search and fetch are tools. The synthetic worker supplies deterministic responses and never invokes a paid model.
+
+```mermaid
+flowchart TD
+    A[Question and conditions] --> B[Director and supervisor]
+    B --> C[Plan]
+    C --> D[Search and fetch tools]
+    D --> E[Extract passages and track origin]
+    E --> F[Pattern, theory and alternative]
+    F --> G[Design a falsifiable test]
+    G --> H[Claims, verification and audit]
+    H --> I[Reflection and unresolved questions]
+    I --> J[Versioned memory and review queue]
+    J -->|Eligible recall and corrective tasks| B
+    J -->|Optional reviewed premise pins| K[Registered protocol]
+    K --> L[Measurement and conformance]
+    L --> M[Receipt history and next observation]
+    M -->|Budget and admissibility| K
+    B --> N[(Firestore or local store)]
+    J --> N
+    M --> N
+    N -->|Synthetic workspace only| O[Immutable full snapshot]
+    O -->|Trusted receipt| P[Restore to empty local store]
+```
+
+## What runs
+
+- The existing web and CLI paths support general topics. The director selects work, reserves budgets, records interruptions and applies review policy. See [engine](../src/director/engine.mjs), [supervisor](../src/director/supervisor.mjs), [contracts](../src/director/contracts.mjs) and [memory](../src/director/memory.mjs).
+- The read-only action `research_agenda` previews the supervisor on a copy, returns experiment plans, held protocols, memory counts and eligible premise pins. It is available via the scientific action registry, HTTP and MCP. The next task is provisional until scheduled.
+- To bind prior knowledge, place the returned pin objects in `protocol.memoryBasis` before registration. The topic conditions must match. Approval must already exist at the protocol cutoff. A different review event, superseded version, disallowed scope or invalid dependency stops new use. Existing receipts and failed results survive. Unbound historical protocols have no inferred links. No model may approve its own work.
+- The [experimental worker](../src/director/science-cycle.mjs) uses one fixed synthetic circuit, one task per tick and up to three distinct measurements across ticks. This is a preconfigured simulation. It does not convert arbitrary papers into executable methods. General experiments still require registered inputs and reviewed execution. The worker leaves conclusions unverified and cannot release human gates.
+- The nominal planner remains available. The optional V3 interval planner compares candidate response ranges after allowing one common gain per candidate across readings. The synthetic lab uses this experimental design. A surviving candidate can still be wrong outside the registered family.
+
+## Recovery drill
+
+Run from the repository root with installed dependencies and Node 24. Use an empty working location.
+
+```sh
+node scripts/science-lab.mjs init output/lab.sqlite output/archive
+node scripts/science-lab.mjs tick output/lab.sqlite output/archive
+node scripts/science-lab.mjs status output/lab.sqlite output/archive
+```
+
+Each tick reopens the store. Other commands are pause, resume and backup. Restore with `node scripts/science-lab.mjs restore NEW_LOCAL_STATE SNAPSHOT_GZ TRUSTED_RECEIPT_JSON`. Preserve the trusted receipt separately. A checksum cannot authenticate two jointly replaced files. No cloud overwrite or automatic reset occurs. A lost acknowledgement can leave an extra immutable object. A retry archives current state before more research. Snapshot capacity is 32 MB uncompressed. Firestore retains the existing 7.5 MB atomic write guard. This full snapshot path suits bounded synthetic runs only.
+
+## Deployment boundary
+
+The normal worker and existing timer are unchanged. [Terraform](../infra/science-lab.tf) defaults to no lab resources. If explicitly provisioned, the separate job uses the same worker identity, existing private bucket and research-memory database in Sydney. Namespace isolation is logical, with no new IAM isolation. The timer defaults paused at a five-minute cadence. Initialization requires an explicit science-init invocation before science-tick. Other job arguments are science-status, science-pause, science-resume and science-backup.
+
+The Firestore root is generalDirectors/science-lab-synthetic. Runs are stored under runs with compressed chunks. The writer lease fences stale commits. Snapshot objects under science-lab/science-lab-synthetic are created with a zero-generation precondition. Object creation uses the worker identity. Recovery requires an authorized reader to obtain the trusted receipt and corresponding generation. Storage transport is mocked in CI, Firestore runs under its emulator. No live lab deployment or continuous operation has been verified. The existing web archive has a separate per-run backup path.
+
+## Evidence
+
+[Development results](science-design-results.json) cover 540 synthetic cases per arm. The fixed-cost control fills early stops with the largest remaining setting and spends two measurements per case. It found three wrong unique matches for the interval method and zero for nominal selection. Both selected the correct unique model 242 times. Conflict also occurs when a true response exceeds the assumed calibration range. No inference of general superiority follows. The generator emits all failure rows. The [capability ledger](scientific-capabilities.json) covers the fifteen research packages and outstanding validation.

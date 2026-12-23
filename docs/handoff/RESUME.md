@@ -1,5 +1,8 @@
 # Start here — 22 December 2026
 
+## Integration follow-up to 2fc60b4
+Start with [the runtime map](../integrated-science.md). The prior commit passed 395 CI tests including Firestore emulator plus Terraform checks and image build. Read the current head results independently. New read-only research_agenda, optional reviewed memory pins with approval cutoff and suspension, gain-aware proposals, local recovery CLI and full history checks. 109 focused local tests passed, Firestore reserved for CI. No change to frozen acceptance. See docs/science-design-results.json for equal-cost regression, 3 wrong unique vs 0 nominal. No promotion to general default. No fifth round, cloud activation, paid model or production changes.
+
 ## Integrated synthetic worker after a55d61b
 The ten role contracts and two retrieval tools remain. New science-cycle.mjs joins the bounded director, review-gated memory, supervisor and registered fixed circuit experiment. Firestore science-lab-synthetic + immutable full GCS archive, pending retry before new research, verified restore to empty local store only. Local JSON/SQLite tests passed including lost acknowledgement and pause. Check Actions for emulator and Terraform results. Optional infrastructure defaults off and timer paused. No deployment, paid execution, new independent round or real cloud validation. Production worker default stays separate. Failures and acceptance gates unchanged.
 

@@ -42,7 +42,7 @@ export function directorServer(path,{edit=false,execute=false}={}){
   // Reuse the validated read actions without a nested store lock. Scientific
   // writes remain on the authenticated HTTP transport or explicit CLI path.
   const scientific=scientificActions(path);
-  for(const name of ['research_memory','research_next_observation']){
+  for(const name of ['research_memory','research_agenda','research_next_observation']){
     const [inputSchema,action,description]=scientific[name];
     server.registerTool(name,{description,inputSchema,annotations:{readOnlyHint:true}},async input=>{
       try{return {content:[{type:'text',text:JSON.stringify(await action(input))}]};}

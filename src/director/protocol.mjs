@@ -1,6 +1,7 @@
 import {createHash} from 'node:crypto';
 import {isDeepStrictEqual} from 'node:util';
 import {z} from 'zod';
+import {memoryEligibility} from './memory.mjs';
 
 const text=z.string().trim().min(1).max(500), key=text.max(100), sha=z.string().regex(/^[a-f0-9]{64}$/);
 const member=z.strictObject({id:key,clusterId:key,sha256:sha,availableAt:z.iso.datetime()});
@@ -13,7 +14,12 @@ const scalingBasis=z.strictObject({
   reference:z.strictObject({memberId:key,x:z.number().positive(),y:z.number().positive()}),
   levels:z.array(z.strictObject({observationId:key,x:z.number().positive()})).min(1).max(20)
 });
+const memoryPin=z.strictObject({
+  nodeId:z.string().regex(/^MEMORY-[a-f0-9]{32}$/),version:z.int().positive(),
+  approvalEventId:text,approvedAt:z.iso.datetime(),lineageFingerprint:sha
+});
 export const protocolInput=z.strictObject({
+  memoryBasis:z.array(memoryPin).min(1).max(16).optional(),
   id:key,question:text,conditions:text,asOf:z.iso.datetime(),method:z.strictObject({id:key,implementationSHA256:sha}),
   observations:z.array(z.strictObject({id:key,metric:key,unit:key,cost:z.number().positive(),tolerance:z.number().nonnegative()})).min(1).max(20),
   hypotheses:z.array(z.strictObject({id:key,statement:text,predictions:z.record(key,z.number())})).min(2).max(8),
@@ -93,13 +99,16 @@ export function proposeScaling(input) {
   const design=scalingInput.parse(input);
   const protocol=protocolInput.parse({...design,hypotheses:scalingHypotheses(design)});
   validateSpecification(protocol);
-  const next=proposeObservation({spec:protocol,sha256:hash(protocol),cost:0,attempts:[]});
+  const draft={spec:protocol,sha256:hash(protocol),cost:0,attempts:[]};
+  const next=protocol.memoryBasis?{status:'CHECK_MEMORY_BEFORE_REGISTRATION'}:currentPlan({},draft);
   return {protocol,next,scientificStatus:'UNVERIFIED',
     falsifier:'A comparable response outside the registered absolute tolerance conflicts with that prediction.',
     limitations:design.scaling.kind==='RATIO_SCALE_V3'?'Registered powers and fixed affine and saturation shapes only. No uncertainty propagation or causal inference.':'Four fixed power laws on positive ratio scales. Treat the reference as fixed. No uncertainty propagation or causal inference.'};
 }
 
 function validateSpecification(spec) {
+  if(spec.memoryBasis?.some(pin=>Date.parse(pin.approvedAt)>Date.parse(spec.asOf)))throw Error('Memory review after protocol cutoff');
+  if(spec.memoryBasis&&!unique(spec.memoryBasis.map(ref=>ref.nodeId)))throw Error('Duplicate protocol memory basis');
   if(spec.scaling&&!isDeepStrictEqual(spec.hypotheses,scalingHypotheses(spec)))
     throw Error('Predictions differ from the declared scaling design');
   const observations=new Set(spec.observations.map(x=>x.id));
@@ -193,12 +202,39 @@ export function validateProtocols(company) {
   if(seen.size!==expectedEvents.size)throw Error('Incomplete stored protocol event history');
   return {valid:true,protocols:state.records.length,attempts};
 }
+// Bind an experiment to exact operator decisions. Corrections suspend new
+// use, while the historical ledger and idempotent receipt replay remain valid.
+export function protocolMemoryBasis(company,nodeId){
+  const node=company.scientificMemory?.nodes.find(n=>n.id===nodeId);
+  if(!node)throw Error('Missing protocol memory node');
+  const version=node.currentVersion,outcome=memoryEligibility(company,nodeId,version);
+  if(!outcome.eligible||outcome.effectiveReviewScope!=='SCIENTIFIC_CLAIM')
+    throw Error('Protocol requires current scientific review');
+  const approval=node.reviews.findLast(r=>r.version===version);
+  return memoryPin.parse({nodeId,version,approvalEventId:approval.eventId,approvedAt:approval.at,
+    lineageFingerprint:outcome.currentLineageBasis.fingerprint});
+}
+function blockedMemory(company,spec){
+  const blocked=[];
+  for(const pin of spec.memoryBasis??[]){
+    let current;
+    try{current=protocolMemoryBasis(company,pin.nodeId);}
+    catch{blocked.push({...pin,reason:'REVIEW_REQUIRED'});continue;}
+    if(!isDeepStrictEqual(pin,current))blocked.push({...pin,reason:'MEMORY_BASIS_CHANGED'});
+  }
+  return blocked;
+}
+function requireCurrentBasis(company,spec){
+  if(spec.memoryBasis&&(spec.conditions!==company.conditions||blockedMemory(company,spec).length))
+    throw Error('Protocol memory basis requires review');
+}
 export function registerProtocol(company,input,actor,now=Date.now()) {
   validateProtocols(company);
   const spec=protocolInput.parse(input), operator=text.parse(actor), at=stamp(now);
   validateSpecification(spec);
   const old=ledger(company).records.find(x=>x.id===spec.id), fingerprint=hash(spec);
   if(old) {if(old.sha256===fingerprint)return structuredClone(old);throw Error('Registered protocol is immutable; create a new version identifier');}
+  requireCurrentBasis(company,spec);
   const row={id:spec.id,sha256:fingerprint,spec:structuredClone(spec),registeredAt:at,actor:operator,attempts:[],cost:0};
   const state=structuredClone(ledger(company));state.records.push(row);state.events.push({type:'PROTOCOL_REGISTERED',id:row.id,sha256:fingerprint,actor:operator,at});
   validateProtocols({protocols:state});company.protocols=state;
@@ -207,14 +243,17 @@ export function registerProtocol(company,input,actor,now=Date.now()) {
 // A single survivor can still coincide with an unmodelled curve. Suggest an
 // unused setting away from previous observations on a dimensionless log scale.
 // This is a prospective challenge for review, never automatic confirmation.
-function scalingChallenge(protocol, measured, survivor) {
+function freshInput(protocol){
   const {spec}=protocol;
-  if(!spec.scaling||spec.scaling.kind==='RATIO_SCALE_V1')return null;
   const used=new Set();
   for(const attempt of protocol.attempts)markInputs(used,attempt);
   const calibration=spec.partitions.development.find(x=>x.id===spec.scaling.reference.memberId);
-  if(!spec.partitions.development.some(x=>x.clusterId!==calibration.clusterId&&x.sha256!==calibration.sha256&&
-      !used.has('cluster:'+x.clusterId)&&!used.has('content:'+x.sha256)&&Date.parse(x.availableAt)<=Date.parse(spec.asOf)))return null;
+  return spec.partitions.development.some(x=>x.clusterId!==calibration.clusterId&&x.sha256!==calibration.sha256&&
+      !used.has('cluster:'+x.clusterId)&&!used.has('content:'+x.sha256)&&Date.parse(x.availableAt)<=Date.parse(spec.asOf));
+}
+function scalingChallenge(protocol, measured, survivor) {
+  const {spec}=protocol;
+  if(!spec.scaling||spec.scaling.kind==='RATIO_SCALE_V1'||!freshInput(protocol))return null;
   const {reference,levels,inputMetric,inputUnit}=spec.scaling;
   const prior=[reference.x,...levels.filter(l=>measured.has(l.observationId)).map(l=>l.x)];
   const choices=[];
@@ -319,7 +358,7 @@ function gainSensitivity({spec,attempts}){
     a.receipt.partition==='development'&&a.receipt.inputData.length);
   return {
     scientificStatus:'UNVERIFIED',developmentAttemptIds:basis.map(a=>a.id),
-    scope:'One response gain relative to the reference across all development readings. Diagnostic only. Does not change nominal scoring or planning.',
+    scope:'One response gain relative to the reference across all development readings. Diagnostic only. Nominal scores are unchanged. Robust design uses interval separation.',
     hypotheses:spec.hypotheses.map(h=>({id:h.id,
       ...sensitivityBounds(spec,basis,1-error,1+error,receipt=>({
         prediction:gain=>gain*h.predictions[receipt.observationId],direction:1
@@ -327,14 +366,58 @@ function gainSensitivity({spec,attempts}){
     }))
   };
 }
+// A point estimate can discriminate two models even when their feasible
+// response intervals overlap. Retain both views and never relax scoring.
+function robustDesign(protocol,gain){
+  const {spec,cost,attempts}=protocol;
+  const possible=gain.hypotheses.filter(h=>h.status!=='CONFLICT');
+  const summary={possibleIds:possible.map(h=>h.id),requiresReview:true,scientificStatus:'UNVERIFIED'};
+  const stop=status=>({...summary,status});
+  if(possible.some(h=>h.status==='NUMERIC_LIMIT'))return stop('NUMERIC_LIMIT');
+  if(!possible.length)return stop('REVIEW_CONFLICTING_PREDICTIONS');
+  if(attempts.length>=spec.maximumAttempts||cost>=spec.maximumCost)return stop('BUDGET_EXHAUSTED');
+  if(!freshInput(protocol))return stop('NEEDS_FRESH_INPUT');
+  const measured=new Set(attempts.filter(a=>a.conformance==='MATCHES_REGISTERED_METADATA')
+    .map(a=>a.receipt.observationId));
+  if(possible.length===1){
+    const h=spec.hypotheses.find(h=>h.id===possible[0].id);
+    const challenge=scalingChallenge(protocol,measured,h);
+    return {...stop('REVIEW_SINGLE_REMAINING_HYPOTHESIS'),challenge};
+  }
+  const candidates=[];
+  for(const o of spec.observations){
+    if(measured.has(o.id)||cost+o.cost>spec.maximumCost)continue;
+    const intervals=possible.map(bound=>{
+      const y=spec.hypotheses.find(h=>h.id===bound.id).predictions[o.id];
+      return {id:bound.id,low:y*bound.lower-o.tolerance,high:y*bound.upper+o.tolerance};
+    });
+    if(intervals.some(r=>!Number.isFinite(r.high)||!Number.isFinite(r.low)))return stop('NUMERIC_LIMIT');
+    let pairs=0;
+    for(const [i,a] of intervals.entries())for(const b of intervals.slice(i+1)){
+      if(a.high<b.low||b.high<a.low)pairs++;
+    }
+    candidates.push({observationId:o.id,separatedPairs:pairs,score:pairs/o.cost,cost:o.cost,intervals});
+  }
+  candidates.sort((a,b)=>b.score-a.score||a.cost-b.cost||a.observationId.localeCompare(b.observationId));
+  if(!candidates.length)return stop('NO_ADMISSIBLE_OBSERVATION');
+  if(!candidates[0].separatedPairs)return stop('NEEDS_DISCRIMINATING_OBSERVATION');
+  return {...summary,status:'PROPOSED',...candidates[0]};
+}
 export function nextObservation(company,protocolId) {
   validateProtocols(company);
   const protocol=ledger(company).records.find(x=>x.id===key.parse(protocolId));
   if(!protocol)throw Error('Unknown protocol');
+  return currentPlan(company,protocol);
+}
+function currentPlan(company,protocol){
+  const blocked=blockedMemory(company,protocol.spec);
+  if(blocked.length||protocol.spec.memoryBasis&&protocol.spec.conditions!==company.conditions)
+    return {status:'REVIEW_PROTOCOL_BASIS',blocked,scientificStatus:'UNVERIFIED'};
   const plan=proposeObservation(protocol);
   if(protocol.spec.scaling?.kind!=='RATIO_SCALE_V3')return plan;
+  const gain=protocol.spec.scaling.sharedGainError?gainSensitivity(protocol):null;
   return {...plan,powerSensitivity:powerSensitivity(protocol),
-    ...(protocol.spec.scaling.sharedGainError?{gainSensitivity:gainSensitivity(protocol)}:{})};
+    ...(gain?{gainSensitivity:gain,robustDesign:robustDesign(protocol,gain)}:{})};
 
 }
 export function recordExecution(company,input,actor,now=Date.now()) {
@@ -344,6 +427,7 @@ export function recordExecution(company,input,actor,now=Date.now()) {
   if(!protocol)throw Error('Unknown protocol');
   const fingerprint=hash(receipt), previous=protocol.attempts.find(x=>x.id===receipt.id);
   if(previous) {if(previous.sha256===fingerprint)return structuredClone(previous);throw Error('Conflicting execution replay');}
+  requireCurrentBasis(company,protocol.spec);
   if(protocol.attempts.length>=protocol.spec.maximumAttempts||protocol.cost+receipt.cost>protocol.spec.maximumCost)throw Error('Registered experiment budget exceeded');
   const used=new Set();
   for(const attempt of protocol.attempts)markInputs(used,attempt);
@@ -357,5 +441,5 @@ export function recordExecution(company,input,actor,now=Date.now()) {
 export function protocolStatus(company) {
   validateProtocols(company);
   return ledger(company).records.map(p=>({id:p.id,sha256:p.sha256,registeredAt:p.registeredAt,attempts:p.attempts.length,cost:p.cost,
-    failures:p.attempts.filter(x=>x.receipt.exitCode!==0).length,needsReview:p.attempts.filter(x=>x.issues.length).length,next:proposeObservation(p)}));
+    failures:p.attempts.filter(x=>x.receipt.exitCode!==0).length,needsReview:p.attempts.filter(x=>x.issues.length).length,next:currentPlan(company,p)}));
 }

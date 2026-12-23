@@ -1,0 +1,95 @@
+{
+  "method": {
+    "id": "simulation",
+    "implementationSHA256": "b97739977a1fbeefdab602a72f49465b529ff5aa21551beaa525973e4e5f1f63"
+  },
+  "scope": "Development only. Shared final scoring, two measurements maximum per arm.",
+  "arms": {
+    "nominal": {
+      "cases": 540,
+      "cost": 714,
+      "correctUnique": 230,
+      "wrongUnique": 69,
+      "ambiguous": 23,
+      "conflict": 218,
+      "outsideWrongUnique": 63
+    },
+    "robust": {
+      "cases": 540,
+      "cost": 884,
+      "correctUnique": 242,
+      "wrongUnique": 3,
+      "ambiguous": 0,
+      "conflict": 295,
+      "outsideWrongUnique": 3
+    },
+    "nominalFixedCost": {
+      "cases": 540,
+      "cost": 1080,
+      "correctUnique": 242,
+      "wrongUnique": 0,
+      "ambiguous": 0,
+      "conflict": 298,
+      "outsideWrongUnique": 0
+    },
+    "robustFixedCost": {
+      "cases": 540,
+      "cost": 1080,
+      "correctUnique": 242,
+      "wrongUnique": 3,
+      "ambiguous": 0,
+      "conflict": 295,
+      "outsideWrongUnique": 3
+    }
+  },
+  "reproduce": "node scripts/science-design-development.mjs",
+  "fullOutputSHA256": "32d3fc6a4a58e6735159669259114bd44f0fb4a0d94fc6da79febf71184ed2ee",
+  "failureRows": 558,
+  "robustWrongUnique": [
+    {
+      "arm": "robust",
+      "bound": 0.01,
+      "law": "alias",
+      "shift": 0,
+      "noise": -0.005,
+      "settings": [
+        2,
+        3
+      ],
+      "ids": [
+        "proportional"
+      ],
+      "outcome": "wrongUnique"
+    },
+    {
+      "arm": "robust",
+      "bound": 0.01,
+      "law": "alias",
+      "shift": 0,
+      "noise": 0,
+      "settings": [
+        2,
+        3
+      ],
+      "ids": [
+        "proportional"
+      ],
+      "outcome": "wrongUnique"
+    },
+    {
+      "arm": "robust",
+      "bound": 0.01,
+      "law": "alias",
+      "shift": 0,
+      "noise": 0.005,
+      "settings": [
+        2,
+        3
+      ],
+      "ids": [
+        "proportional"
+      ],
+      "outcome": "wrongUnique"
+    }
+  ]
+}

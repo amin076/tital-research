@@ -232,3 +232,18 @@ test('gain cannot be refitted per observation or learned from evaluation data',(
     assert.equal(hypothesis.status,factor===1.03?'BOUNDED':'CONFLICT');
   }
 });
+
+test('shared gain changes the discriminating setting and can require abstention',()=>{
+  const d=input();
+  Object.assign(d.scaling,{kind:'RATIO_SCALE_V3',sharedGainError:.12});
+  d.scaling.levels[0].x=5.4;
+  const draft=proposeScaling(d);
+  assert.equal(draft.next.observationId,'near');
+  assert.equal(draft.next.robustDesign.observationId,'far');
+  const c={},p=registerProtocol(c,draft.protocol,'operator');
+  recordExecution(c,receipt(p,24),'operator');
+  assert.equal(nextObservation(c,p.id).robustDesign.status,'NEEDS_FRESH_INPUT');
+  d.scaling.levels[1].x=5.3;
+  d.scaling.sharedGainError=.4;
+  assert.equal(proposeScaling(d).next.robustDesign.status,'NEEDS_DISCRIMINATING_OBSERVATION');
+});

@@ -4,7 +4,7 @@ import {event,validateState} from './model.mjs';
 import {memoryEligibility,memoryStatus,recordMemory,reviewMemory,applySourceNotice,applyLineageReview} from './memory.mjs';
 import {lineageReviewGroups,sourceVersionStatus,sourceIndependence,sourceLineageBasis} from './provenance.mjs';
 import {configureAutonomy,planNext,synchronizeCorrections,supervisorStatus} from './supervisor.mjs';
-import {scalingInput,proposeScaling,protocolInput,executionInput,registerProtocol,recordExecution,nextObservation,protocolStatus} from './protocol.mjs';
+import {protocolMemoryBasis,scalingInput,proposeScaling,protocolInput,executionInput,registerProtocol,recordExecution,nextObservation,protocolStatus} from './protocol.mjs';
 
 const topicId=z.string().regex(/^CO-[a-f0-9-]{36}$/), sourceId=z.string().regex(/^SOURCE-[a-f0-9]{32}$/), nodeId=z.string().regex(/^MEMORY-[a-f0-9]{32}$/);
 const version=z.int().positive(), reason=z.string().trim().min(1).max(2000), eventId=z.string().trim().min(1).max(160);
@@ -40,6 +40,22 @@ export function scientificActions(path){
   return result;
  });
  return {
+  research_agenda:[z.strictObject({topicId}),access(false,(s,c)=>{
+    // Scheduling can enqueue repairs. Preview on a copy, so a read never
+    // authorizes a correction, an experiment, or a provider request.
+    const draft=structuredClone(s),topic=draft.companies.find(item=>item.id===c.id);
+    const schedule=planNext(draft,topic);
+    const protocols=protocolStatus(c);
+    const pins=[];
+    for(const node of c.scientificMemory?.nodes??[]){
+      const status=memoryEligibility(c,node.id);
+      if(status.eligible&&status.effectiveReviewScope==='SCIENTIFIC_CLAIM')
+        pins.push({kind:node.kind,text:node.versions.at(-1).text,pin:protocolMemoryBasis(c,node.id)});
+    }
+    return {schedule,protocols,pins,review:memoryStatus(c).counts,
+      blockedProtocols:protocols.filter(p=>p.next.status==='REVIEW_PROTOCOL_BASIS').map(p=>p.id),
+      scientificStatus:'UNVERIFIED',scope:'Read-only preview. Pins record reviewed premises, not tested conclusions.'};
+  }),'Preview manager decisions, corrections, experiment holds and exact reviewed memory references.'],
   research_memory:[z.strictObject({topicId,includeHistory:z.boolean().default(false)}),access(false,(_,company,input)=>({
    memory:memoryStatus(company),supervisor:supervisorStatus(company),protocols:protocolStatus(company),
    sources:(company.provenance?.sources??[]).map(s=>({id:s.id,url:s.url,currentVersion:s.latestVersion,status:sourceVersionStatus(company,{sourceId:s.id,version:s.latestVersion}),versions:s.versions})),
@@ -88,7 +104,7 @@ export function scientificActions(path){
   research_propose_scaling:[z.strictObject({topicId,design:scalingInput}),access(false,(_,c,i)=>{
    if(i.design.conditions!==c.conditions)throw Error('Use the fixed topic conditions');
    return proposeScaling(i.design);
-  }),'Draft four competing power laws and a discriminating measurement from a development reference. No registration or approval.'],
+  }),'Draft competing registered response models and a discriminating measurement from a development reference. No registration or approval.'],
   research_register_protocol:[z.strictObject({topicId,protocol:protocolInput}),access(true,(_,c,i,who)=>registerProtocol(c,i.protocol,actor(who))),'Register immutable conditions, methods, partitions, prediction contrasts and budgets before experiment outcomes.'],
   research_record_execution:[z.strictObject({topicId,execution:executionInput}),access(true,(_,c,i,who)=>recordExecution(c,i.execution,actor(who))),'Record an execution receipt and check registered metadata separately from scientific validity; does not run arbitrary code.'],
   research_next_observation:[z.strictObject({topicId,protocolId:z.string().min(1).max(100)}),access(false,(_,c,i)=>nextObservation(c,i.protocolId)),'Choose among registered observations by numerical prediction separation per declared cost; no truth probability is claimed.']

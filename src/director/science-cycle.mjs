@@ -57,7 +57,8 @@ function check(state){
 }
 function measure(topic,now){
   const p=topic.protocols.records[0],plan=nextObservation(topic,p.id);
-  const id=plan.status==='PROPOSED'?plan.observationId:plan.challenge?.observationId;
+  const proposal=plan.robustDesign??plan;
+  const id=proposal.status==='PROPOSED'?proposal.observationId:proposal.challenge?.observationId;
   if(!id||p.attempts.some(a=>a.conformance!=='MATCHES_REGISTERED_METADATA'))return null;
   const level=p.spec.scaling.levels.find(l=>l.observationId===id);
   const receipt={id:'reading-'+id,protocolId:p.id,protocolSHA256:p.sha256,observationId:id,

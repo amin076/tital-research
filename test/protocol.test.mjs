@@ -173,3 +173,53 @@ test('held-out values, nonconforming and input-free attempts cannot prune hypoth
   assert.deepEqual(plans[0].compatibleHypothesisIds,['a','b','c']);
   assert.deepEqual(plans[0].developmentAttemptIds,[]);
 });
+
+test('reviewed premises connect the manager to experimental holds without rewriting prior receipts',async t=>{
+ const {mkdtemp,rm,readFile}=await import('node:fs/promises');
+ const {withStore}=await import('../src/director/store.mjs');
+ const {createDirector}=await import('../src/director/model.mjs');
+ const {addTopic}=await import('../src/director/topics.mjs');
+ const {scientificActions}=await import('../src/director/research-controls.mjs');
+ const {configureAutonomy}=await import('../src/director/supervisor.mjs');
+ const {observeRunSources,recordMemory,reviewMemory,applySourceNotice}=await import('../src/director/memory.mjs');
+ const {protocolMemoryBasis}=await import('../src/director/protocol.mjs');
+ const dir=await mkdtemp('/tmp/tital-basis-');t.after(()=>rm(dir,{recursive:true,force:true}));
+ const path=dir+'/lab.json',state={...createDirector(),domain:'GENERAL'};
+ const c=addTopic(state,{name:'Flow',question:spec().question,conditions:spec().conditions},T);
+ configureAutonomy(state,c,{enabled:true},'operator',T);
+ const [ref]=observeRunSources(c,{id:'run',research:{snapshots:[{id:'sensor',url:'https://example.org/sensor',
+   content:'Synthetic flow reading.',publishDate:'2025-11-01'}]}},T).sources;
+ const premise=recordMemory(c,{kind:'claim',text:'Pressure fixed.',sourceRefs:[ref],verdict:'SUPPORTED'},T);
+ const review={nodeId:premise.nodeId,expectedVersion:1,decision:'APPROVE',actor:'operator',reason:'Checked conditions'};
+ assert.throws(()=>protocolMemoryBasis(c,premise.nodeId),/scientific review/);
+ reviewMemory(c,{...review,reviewScope:'SOURCE_PROVENANCE'},T);
+ assert.throws(()=>protocolMemoryBasis(c,premise.nodeId),/scientific review/);
+ const other=recordMemory(c,{kind:'claim',text:'Fluid unchanged.',sourceRefs:[ref],verdict:'SUPPORTED'},T);
+ reviewMemory(c,{...review,nodeId:other.nodeId},T);
+ const agenda=scientificActions(path).research_agenda[1];
+ const preview=async()=>{
+   await withStore(path,(_,save)=>save(state));
+   const before=await readFile(path,'utf8');
+   const data=await agenda({topicId:c.id});
+   assert.equal(await readFile(path,'utf8'),before);
+   return data;
+ };
+ const {pins}=await preview();
+ assert.equal(pins.length,1);
+ const input={...spec(),memoryBasis:[pins[0].pin]};
+ assert.throws(()=>registerProtocol(c,{...input,asOf:'2025-12-30T00:00:00Z'},'operator',T),/after protocol cutoff/);
+ assert.throws(()=>registerProtocol(c,{...input,conditions:'Different'},'operator',T),/basis/);
+ assert.throws(()=>registerProtocol(c,{...input,memoryBasis:[{...pins[0].pin,approvalEventId:'forged'}]},'operator',T),/basis/);
+ const p=registerProtocol(c,input,'operator',T);
+ const first=recordExecution(c,execution(p),'operator',T);
+ const original=structuredClone(c.protocols);
+ applySourceNotice(c,{sourceId:ref.sourceId,version:ref.version,kind:'CORRECTION',actor:'operator',reason:'Instrument corrected'},T+1);
+ const after=await preview();
+ assert.deepEqual(after.blockedProtocols,[p.id]);
+ assert.equal(after.pins.length,0);
+ assert.equal(nextObservation(c,p.id).status,'REVIEW_PROTOCOL_BASIS');
+ assert.deepEqual(recordExecution(c,execution(p),'operator',T+2),first);
+ assert.throws(()=>recordExecution(c,execution(p,{id:'second'}),'operator',T+2),/basis/);
+ assert.deepEqual(c.protocols,original);
+ assert.equal(validateProtocols(c).attempts,1);
+});

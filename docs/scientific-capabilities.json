@@ -68,13 +68,15 @@
       ],
       "before_status": "PROPOSED_NOT_IMPLEMENTED",
       "current_status": "PARTIAL_ENGINEERING_CONTROL",
-      "implemented": "Frozen method/implementation identity and receipts; process completion separated from conformance and scientific status.",
+      "implemented": "Frozen method/implementation identity and receipts; process completion separated from conformance and scientific status. The synthetic worker runs a fixed circuit method with recorded settings and a bounded receipt ledger.",
       "unproven_or_outstanding": "Receipt metadata cannot prove the program implements the claimed scientific method.",
       "implementation_files": [
-        "src/director/protocol.mjs"
+        "src/director/protocol.mjs",
+        "src/director/science-cycle.mjs"
       ],
       "behavioral_tests": [
-        "test/protocol.test.mjs"
+        "test/protocol.test.mjs",
+        "test/science-cycle.test.mjs"
       ]
     },
     {
@@ -130,16 +132,18 @@
       ],
       "before_status": "PROPOSED_NOT_IMPLEMENTED",
       "current_status": "PARTIAL_EMPIRICAL_VALIDATION",
-      "implemented": "Frozen paired retention comparisons under equal context/excerpt/source budgets with every attempted case/cost retained.",
+      "implemented": "Frozen paired retention comparisons under equal context/excerpt/source budgets with every attempted case/cost retained. Synthetic design comparison reports both equal caps and equal realized measurement counts, including regressions.",
       "unproven_or_outstanding": "Fixed-workflow and independent-model-answer baselines are not executed; paid model calls remain disabled.",
       "implementation_files": [
         "src/director/session.mjs",
         "evaluation/run.mjs",
         "evaluation/metrics.mjs",
-        "evaluation/scientific-compare.mjs"
+        "evaluation/scientific-compare.mjs",
+        "scripts/science-design-development.mjs"
       ],
       "behavioral_tests": [
-        "test/evaluation.test.mjs"
+        "test/evaluation.test.mjs",
+        "test/scaling.test.mjs"
       ]
     },
     {
@@ -156,20 +160,22 @@
       ],
       "before_status": "PROPOSED_NOT_IMPLEMENTED",
       "current_status": "IMPLEMENTED_STRUCTURAL_CONTROL",
-      "implemented": "Versioned source/node/lineage dependencies; transitive invalidation; current-reviewed recall; scope-compatible derived lessons; immutable approval history; historical negative feedback; equivalent-observation dedup and procedural learning.",
+      "implemented": "Versioned source/node/lineage dependencies; transitive invalidation; current-reviewed recall; scope-compatible derived lessons; immutable approval history; historical negative feedback; equivalent-observation dedup and procedural learning. Optional protocol memory pins bind version, approval identity, time and lineage. Invalid premises hold future observations.",
       "unproven_or_outstanding": "Cross-task scientific benefit of memory versus no-memory is not established.",
       "implementation_files": [
         "src/director/memory.mjs",
         "src/director/supervisor.mjs",
         "src/director/topics.mjs",
         "src/director/modes.mjs",
-        "src/director/research-controls.mjs"
+        "src/director/research-controls.mjs",
+        "src/director/protocol.mjs"
       ],
       "behavioral_tests": [
         "test/memory.test.mjs",
         "test/scientific-engine.test.mjs",
         "test/scientific-api.test.mjs",
-        "test/evidence-novelty.test.mjs"
+        "test/evidence-novelty.test.mjs",
+        "test/protocol.test.mjs"
       ]
     },
     {
@@ -182,7 +188,7 @@
       ],
       "before_status": "PARTLY_COVERED_BY_EXISTING_FUNCTIONAL_TESTS_SCIENTIFIC_GATE_PROPOSED",
       "current_status": "IMPLEMENTED_STRUCTURAL_CONTROL",
-      "implemented": "Persisted queues, explicit and legacy operator rejection, pause/admission precedence, budget enforcement, crash recovery, strict restored scientific settings and conservative novelty-based stagnation cooldown.",
+      "implemented": "Persisted queues, explicit and legacy operator rejection, pause/admission precedence, budget enforcement, crash recovery, strict restored scientific settings and conservative novelty-based stagnation cooldown. A separate opt-in synthetic job supports Firestore checkpoints and full snapshot retries with verified local recovery.",
       "unproven_or_outstanding": "Continuous cloud operation is not enabled or field-tested in this round.",
       "implementation_files": [
         "src/director/engine.mjs",
@@ -190,14 +196,16 @@
         "src/director/model.mjs",
         "src/director/topics.mjs",
         "src/director/modes.mjs",
-        "src/director/research-controls.mjs"
+        "src/director/research-controls.mjs",
+        "src/director/science-cycle.mjs"
       ],
       "behavioral_tests": [
         "test/director.test.mjs",
         "test/supervisor.test.mjs",
         "test/scientific-engine.test.mjs",
         "test/evidence-novelty.test.mjs",
-        "test/scientific-settings.test.mjs"
+        "test/scientific-settings.test.mjs",
+        "test/science-cycle.test.mjs"
       ]
     },
     {
@@ -352,7 +360,7 @@
       ],
       "before_status": "PROPOSED_NOT_IMPLEMENTED",
       "current_status": "IMPLEMENTED_BOUNDED_HEURISTIC",
-      "implemented": "Next registered observation uses numerical prediction separation per declared cost and admits indistinguishability.",
+      "implemented": "Next registered observation uses numerical prediction separation per declared cost and admits indistinguishability. An additional V3 design compares feasible response intervals under one bounded shared calibration gain. It remains experimental.",
       "unproven_or_outstanding": "Not a general learned expected-information-gain policy, and field utility is not proven.",
       "implementation_files": [
         "src/director/protocol.mjs",
@@ -360,7 +368,8 @@
       ],
       "behavioral_tests": [
         "test/protocol.test.mjs",
-        "test/supervisor.test.mjs"
+        "test/supervisor.test.mjs",
+        "test/scaling.test.mjs"
       ]
     }
   ]

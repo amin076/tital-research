@@ -63,6 +63,9 @@ for(const backend of ['json','sqlite','firestore']){
     assert.equal(objects.size,count);
     const bytes=objects.get(completed.receipt.name),state=verifyScienceSnapshot(bytes,completed.receipt);
     assert.equal(state.runs.length,1);
+    assert.equal(state.runs[0].research.snapshots.length,2);
+    assert.ok(state.runs[0].comparison.primary.prediction);
+    assert.ok(state.runs[0].comparison.primary.falsifier);
     assert.equal(state.runs[0].status,'AWAITING_HUMAN_REVIEW');
     assert.equal(state.companies[0].protocols.records[0].cost,3);
     assert.equal(state.companies[0].autonomy.outcomes.length,1);
@@ -86,4 +89,26 @@ test('lab refuses production addresses, stale receipts and fixture changes',asyn
   assert.equal((await scienceCycle(path,'status')).backupPending,true);
   await withStore(path,async(s,save)=>{s.mode='LIVE';await save(s);});
   await assert.rejects(scienceCycle(path,'tick'),/Unexpected/);
+});
+
+test('SQLite snapshot includes runs outside the five-row working set',async t=>{
+ const dir=await mkdtemp(join(tmpdir(),'tital-history-'));
+ t.after(()=>rm(dir,{recursive:true,force:true}));
+ const path=join(dir,'history.sqlite');
+ let bytes,now=Date.parse('2026-01-01T00:00:00Z');
+ const run=op=>scienceCycle(path,op,{clock:()=>now,upload:async(name,data)=>{
+   bytes=data;
+   return {name,size:data.length,generation:'1'};
+ }});
+ await run('init');
+ for(let i=0;i<8;i++){
+   await run('tick');
+   now+=32*86400000;
+ }
+ const last=await run('backup');
+ assert.ok(last.runs>5);
+ const state=verifyScienceSnapshot(bytes,last.receipt);
+ assert.equal(state.runs.length,last.runs);
+ assert.equal(state.companies[0].protocols.records[0].attempts.length,3);
+ assert.equal(new Set(state.runs.map(r=>r.id)).size,last.runs);
 });
