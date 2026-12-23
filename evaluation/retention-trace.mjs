@@ -54,7 +54,7 @@ export function summarizeTrace(rows){
 
 // Resolve gold only after both extractors have returned exact substrings.
 // A change can lose an independent qualification even if total hits rise.
-export function compareExcerpts(c,raw,select,policy=true){
+export function compareExcerpts(c,raw,select,policy=true,observe){
   const originals=raw.selections.map(s=>select(c.question,s.selectedText,{localRepetition:false}).map(x=>x.excerpt));
   const selections=raw.selections.map((s,index)=>{
     const peerExcerpts=['bounded','bridge'].includes(policy)?originals.flatMap((quotes,i)=>
@@ -67,6 +67,9 @@ export function compareExcerpts(c,raw,select,policy=true){
     }
     return {id:s.sourceId,before,after,same:JSON.stringify(s.excerpts)===JSON.stringify(before)};
   });
+  // Evaluation observers see a detached copy only after every choice is fixed.
+  if(observe)observe(structuredClone({id:c.id,targets:c.gold.requiredSpans,
+    documents:selections.map((s,i)=>({...s,text:raw.selections[i].selectedText}))}));
   const hits=c.gold.requiredSpans.map(({sourceId,text,kind},index)=>{
     const match=key=>selections.some(s=>s.id===sourceId&&s[key].some(q=>norm(q).includes(norm(text))));
     return {kind,index,before:match('before'),after:match('after')};
@@ -75,7 +78,7 @@ export function compareExcerpts(c,raw,select,policy=true){
     before:hits.every(x=>x.before),after:hits.every(x=>x.after),changes:hits.filter(x=>x.before!==x.after)};
 }
 
-export function auditExposed(root,select,policy=true){
+export function auditExposed(root,select,policy=true,observe){
   const output={scope:'Archived v13 exposed synthetic retention only. Anchored spans are not a judgement of scientific reasoning.',
     inputs:{},splits:{},misses:[]};
   let implementation;
@@ -98,7 +101,7 @@ export function auditExposed(root,select,policy=true){
       rawDigests.push([c.id,digest(data)]);
       const raw=JSON.parse(data);
       const row=receiptTrace(c,raw);
-      if(select)replay.push({split,...compareExcerpts(c,raw,select,policy)});
+      if(select)replay.push({split,...compareExcerpts(c,raw,select,policy,observe?row=>observe({...row,split}):undefined)});
       if(!row.retained)output.misses.push({split,...row});
       return row;
     });
