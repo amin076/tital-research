@@ -753,3 +753,38 @@ export function inspectRepeatedClaims(company) {
   return {scientificStatus:'UNVERIFIED',total,eligibleClaims,omitted:total-matches.length,matches,
     scope:'Review leads only. Exact normalized supported wording with an active reference and an inactive historical reference. The same version can cite both. Source groups use current hints. Dates do not establish precedence. A source change need not change this claim. No paraphrase detection, automatic invalidation or approval.'};
 }
+
+// The scoring authority lives outside answer generation. Re-check the
+// inventory under current memory before scoring. An empty list is explicit
+// and distinct from an absent or obsolete reference inventory.
+export function auditAnswerScope(company,{required,answer}){
+  validateMemory(company);
+  if(!Array.isArray(required)||!Array.isArray(answer))throw Error('Explicit answer and inventory required');
+  const reference=required.length?auditClaimBindings(company,required):{rows:[],intact:0};
+  const output=answer.length?auditClaimBindings(company,answer):{rows:[],intact:0,withCurrentReview:0};
+  const expected=new Map(required.map((c,i)=>[claimKey(c.text),reference.rows[i]]));
+  const emitted=new Map(answer.map((c,i)=>[claimKey(c.text),output.rows[i]]));
+  const missing=[],outside=[],matched=[];
+  for(const [key,row] of expected){
+    const candidate=emitted.get(key);
+    if(!candidate)missing.push(row.id);
+    else matched.push({required:row.id,answer:candidate.id,bound:candidate.bindingIntact});
+  }
+  for(const [key,row] of emitted)if(!expected.has(key))outside.push({id:row.id,bound:row.bindingIntact});
+  const blocked=reference.rows.filter(r=>!r.bindingIntact);
+  const rate=(n,d)=>d&&!blocked.length?n/d:null;
+  const intact=matched.filter(m=>m.bound).length;
+  return {
+    scientificStatus:'UNVERIFIED',
+    status:blocked.length?'INVALID_INVENTORY':
+      missing.length||outside.length||intact!==matched.length?'REVIEW_REQUIRED':
+      !expected.size?'NO_FINDINGS_EXPECTED':'INVENTORY_MATCH',
+    required:expected.size,emitted:emitted.size,matched,missing,outside,blocked,
+    statementRecall:rate(matched.length,expected.size),
+    boundRecall:rate(intact,expected.size),
+    answerBindingRate:rate(output.intact,emitted.size),
+    currentReviewMatches:output.withCurrentReview,
+    answerAudit:output.rows,
+    scope:'Caller supplies a closed reviewed inventory and decomposed answer. Exact normalized wording only. A different current scientific review for that wording may bind a response. Rates are null for zero denominators or invalid inventory. No verification of timing, decomposition, entailment or independent authorship.'
+  };
+}

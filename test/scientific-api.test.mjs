@@ -181,6 +181,12 @@ test('REST and MCP memory reads report the actual latest source version without 
     assert.equal(listed.find(t=>t.name===name)?.annotations?.readOnlyHint,false,name);
   const mcp=await h.call(c,'research_memory',{topicId:seed.company.id,includeHistory:true});
   assert.equal(mcp.isError,false);assert.deepEqual(mcp.body,result.body);
+  const request={topicId:seed.company.id,checkRepeats:true,answerScope:{required:[],answer:[]}};
+  const scored=await h.call(c,'research_memory',request);
+  assert.equal(scored.isError,false);
+  assert.equal(scored.body.scopeAudit.status,'NO_FINDINGS_EXPECTED');
+  assert.equal(scored.body.repeatedClaims.scientificStatus,'UNVERIFIED');
+  assert.deepEqual((await h.post('memory',request)).body,scored.body);
   assert.equal(await readFile(h.path,'utf8'),before,'Read-only requests must not persist migration or manager changes');
 });
 

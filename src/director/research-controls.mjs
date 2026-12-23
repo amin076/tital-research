@@ -1,7 +1,7 @@
 import {z} from 'zod';
 import {withStore} from './store.mjs';
 import {event,validateState} from './model.mjs';
-import {facetTokens,inspectRepeatedClaims,auditClaimBindings,compareClaimBindings,inspectMemoryFacets,memoryEligibility,memoryStatus,recordMemory,reviewMemory,applySourceNotice,applyLineageReview} from './memory.mjs';
+import {facetTokens,auditAnswerScope,inspectRepeatedClaims,auditClaimBindings,compareClaimBindings,inspectMemoryFacets,memoryEligibility,memoryStatus,recordMemory,reviewMemory,applySourceNotice,applyLineageReview} from './memory.mjs';
 import {lineageReviewGroups,sourceVersionStatus,sourceIndependence,sourceLineageBasis} from './provenance.mjs';
 import {configureAutonomy,planNext,synchronizeCorrections,supervisorStatus} from './supervisor.mjs';
 import {protocolMemoryBasis,scalingInput,proposeScaling,protocolInput,executionInput,registerProtocol,recordExecution,nextObservation,protocolStatus} from './protocol.mjs';
@@ -80,6 +80,7 @@ export function scientificActions(path){
       scientificStatus:'UNVERIFIED',scope:'Read-only preview. Pins record reviewed premises, not tested conclusions.'};
   }),'Preview manager decisions, corrections, experiment holds and exact reviewed memory references.'],
   research_memory:[z.strictObject({topicId,includeHistory:z.boolean().default(false),
+    answerScope:z.strictObject({required:z.array(clauseInput).max(32),answer:z.array(clauseInput).max(32)}).optional(),
     checkRepeats:z.boolean().optional(),
     bridge:z.strictObject({left:phrase,right:phrase,via:z.array(phrase).min(1).max(3),context:z.array(phrase).min(1).max(4)}).optional(),
     clauses:z.array(clauseInput).min(1).max(32).optional(),
@@ -88,13 +89,14 @@ export function scientificActions(path){
       phrases:z.array(z.string().trim().min(1).max(160)).min(1).max(6)})).min(1).max(8).optional()}),access(false,(_,company,input)=>({
    memory:memoryStatus(company),supervisor:supervisorStatus(company),protocols:protocolStatus(company),
    sources:(company.provenance?.sources??[]).map(s=>({id:s.id,url:s.url,currentVersion:s.latestVersion,status:sourceVersionStatus(company,{sourceId:s.id,version:s.latestVersion}),versions:s.versions})),
+   ...(input.answerScope?{scopeAudit:auditAnswerScope(company,input.answerScope)}:{}),
    ...(input.checkRepeats?{repeatedClaims:inspectRepeatedClaims(company)}:{}),
    ...(input.clauses?{citationAudit:auditClaimBindings(company,input.clauses)}:{}),
    ...(input.revision?{revisionAudit:compareClaimBindings(company,input.revision)}:{}),
    ...(input.bridge?{links:previewLinks(company,input.bridge)}:{}),
    ...(input.facets?{coverage:inspectMemoryFacets(company,input.facets)}:{}),
    ...(input.includeHistory?{history:company.scientificMemory,provenance:company.provenance}:{}),
-  })),'Inspect current validity, immutable memory/source versions and pending corrections. An optional bridge request previews untested research questions from reviewed co-mentions. checkRepeats flags exact restatements linked to inactive source versions. Optional clauses check exact reviewed citation bindings. A revision compares original and revised bindings including deletions. Optional facets return separate reviewed, attribution-only and warning pointers.'],
+  })),'Inspect current validity, immutable memory/source versions and pending corrections. An optional bridge request previews untested research questions from reviewed co-mentions. answerScope checks emitted clauses against a separate reviewed inventory. checkRepeats flags exact restatements linked to inactive source versions. Optional clauses check exact reviewed citation bindings. A revision compares original and revised bindings including deletions. Optional facets return separate reviewed, attribution-only and warning pointers.'],
   research_source_notice:[z.strictObject({topicId,sourceId,version,kind:z.enum(['CORRECTION','RETRACTION']),reason,eventId}),access(true,(s,c,i,who)=>{
    const result=applySourceNotice(c,{...i,actor:actor(who)});
    synchronizeCorrections(s,c);event(s,'SOURCE_NOTICE_RECORDED',{topicId:c.id,sourceId:i.sourceId,version:i.version,kind:i.kind,actor:who.actor},Date.now());
