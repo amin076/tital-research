@@ -448,3 +448,41 @@ test('preregistered adjustment remains conditional across competing graphs, inde
   const corrupt=state.protocols.records[0].spec.questionDesign.comparisons[0].adjustment;
   corrupt.graphs.pop();assert.throws(()=>preview(state),/identity changed/);
 });
+
+test('a duplicate explanation changes the raw vote but not the distinct-pattern comparison',()=>{
+  const simulate=n=>{
+    const d=designSpec(),c={};
+    const predictions=[[0,0],[1,0],...Array.from({length:n},()=>[0,1])];
+    d.hypotheses=predictions.map(([low,high],i)=>({id:'p'+i,statement:'Mechanism '+i,
+      predictions:i%2?{low,high}:{high,low}}));
+    d.questionDesign.targets=d.hypotheses.map((h,i)=>({hypothesisId:h.id,group:i?'effect':'null'}));
+    const p=registerProtocol(c,d,'reviewer',T),snapshot=structuredClone(c);
+    const out=comparePlan(c,p);
+    assert.deepEqual(c,snapshot);
+    return out;
+  };
+  const once=simulate(1);
+  assert.equal(once.patternAudit.planChanged,false);
+  assert.equal(once.steps[0].observationId,'low');
+  for(let n=2;n<=6;n++){
+    const raw=simulate(n),r=raw.patternAudit;
+    assert.equal(raw.steps[0].observationId,'high');
+    assert.equal(raw.separatedPairs,n);
+    assert.equal(r.planChanged,true);
+    assert.equal(r.patterns[2].length,n);
+    assert.equal(r.targetPairs,2);
+    assert.equal(r.projectedTotalCost,1);
+    assert.equal(r.separatedPairs,1);
+    assert.deepEqual(r.observationIds,['low']);
+  }
+});
+
+test('identical predictions in opposing groups retain an unresolved scientific question',()=>{
+  const d=designSpec(),c={};
+  d.hypotheses[4].predictions={...d.hypotheses[0].predictions};
+  const p=registerProtocol(c,d,'reviewer',T),plan=comparePlan(c,p);
+  assert.equal(plan.patternAudit.patterns.length,5);
+  assert.equal(plan.patternAudit.targetPairs,4);
+  assert.equal(plan.patternAudit.separatedPairs,3);
+  assert.deepEqual(plan.unresolved,[['h0','h4']]);
+});

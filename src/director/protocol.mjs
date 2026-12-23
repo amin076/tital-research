@@ -495,31 +495,56 @@ function portfolio(protocol,plan) {
   }
   // Maximum coverage with a budget and a cap on distinct development inputs.
   // Ties prefer lower cost, then fewer settings, then registration order.
-  let best={ids:[],mask:0,count:0,total:cost};
-  const suffix=Array(options.length+1).fill(0);
-  for(let j=options.length-1;j>=0;j--)suffix[j]=suffix[j+1]|options[j].mask;
   const size=bits=>{let n=0;for(;bits;bits&=bits-1)n++;return n;};
-  const picked=[];
-  function search(start,total,mask){
-    const count=size(mask);
-    if(count>best.count || count===best.count && (total<best.total ||
-       total===best.total&&picked.length<best.ids.length))
-      best={ids:[...picked],mask,count,total};
-    if(picked.length>=slots||size(mask|suffix[start])<best.count)return;
-    for(let j=start;j<options.length;j++){
-      const o=options[j],next=total+o.cost;
-      if(next>spec.maximumCost||(mask|o.mask)===mask)continue;
-      if(next<=total)throw Error('Unrepresentable incremental cost');
-      picked.push(o.id);search(j+1,next,mask|o.mask);picked.pop();
+  function solve(eligible){
+    let best={ids:[],mask:0,count:0,total:cost};
+    const suffix=Array(options.length+1).fill(0);
+    for(let j=options.length-1;j>=0;j--)suffix[j]=suffix[j+1]|(options[j].mask&eligible);
+    const picked=[];
+    function search(start,total,mask){
+      const count=size(mask);
+      if(count>best.count || count===best.count && (total<best.total ||
+         total===best.total&&picked.length<best.ids.length))
+        best={ids:[...picked],mask,count,total};
+      if(picked.length>=slots||size(mask|suffix[start])<best.count)return;
+      for(let j=start;j<options.length;j++){
+        const o=options[j],next=total+o.cost,combined=mask|(o.mask&eligible);
+        if(next>spec.maximumCost||combined===mask)continue;
+        if(next<=total)throw Error('Unrepresentable incremental cost');
+        picked.push(o.id);search(j+1,next,combined);picked.pop();
+      }
     }
+    search(0,cost,0);
+    return best;
   }
-  search(0,cost,0);
+  const best=solve((1<<pairs.length)-1);
+  // Multiple derivations can produce one prediction pattern. The second
+  // comparison removes multiplicity only within the same registered group.
+  // Keep the original estimand and every ID, even if the optimum changes.
+  const grouped=new Map();
+  for(const id of ids){
+    const h=spec.hypotheses.find(x=>x.id===id),g=gains.get(id);
+    const signature=JSON.stringify([classes.get(id),g?.lower??1,g?.upper??1,
+      spec.observations.map(o=>h.predictions[o.id])]);
+    if(!grouped.has(signature))grouped.set(signature,[]);
+    grouped.get(signature).push(id);
+  }
+  const patterns=[...grouped.values()],representatives=new Set(patterns.map(row=>row[0]));
+  const uniquePairs=pairs.reduce((mask,[a,b],i)=>representatives.has(a)&&representatives.has(b)?
+    mask|(1<<i):mask,0);
+  const alternative=patterns.length===ids.length?best:solve(uniquePairs);
+  const patternAudit={
+    scope:'One pair per distinct prediction pattern across target groups. Equal forecasts do not establish identical mechanisms or posterior weights.',
+    patterns,targetPairs:size(uniquePairs),originalPlanSeparated:size(best.mask&uniquePairs),
+    separatedPairs:alternative.count,projectedTotalCost:alternative.total,
+    observationIds:alternative.ids,planChanged:!isDeepStrictEqual(best.ids,alternative.ids)
+  };
   return {...result,status:best.count?'PROPOSED':'NEEDS_DISCRIMINATING_OBSERVATION',
     basis:plan.robustDesign?'SHARED_GAIN_INTERVALS':'NOMINAL_INTERVALS',
     targets:structuredClone(design.targets),developmentAttemptIds:[...(plan.gainSensitivity??plan).developmentAttemptIds],
     question:spec.question,conditions:spec.conditions,failureUpdate:design.failureUpdate,
     projectedTotalCost:best.total,steps:best.ids.map((observationId,i)=>({observationId,inputId:inputs[i]})),
-    separatedPairs:best.count,targetPairs:pairs.length,unresolved:pairs.filter((_,i)=>!(best.mask&(1<<i)))};
+    patternAudit,separatedPairs:best.count,targetPairs:pairs.length,unresolved:pairs.filter((_,i)=>!(best.mask&(1<<i)))};
 }
 
 // Match clusters to distinct artifacts. Simply taking the smaller of the
