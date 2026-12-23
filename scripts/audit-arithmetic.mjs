@@ -44,22 +44,35 @@ export function auditArithmetic({source,location,kind,reported,inputs,weights,co
     'RECONCILE':'NOT_RULED_OUT'};
 }
 
+function countRange(total,s){
+  if(typeof s!=='string'||!/^\d{1,3}(?:\.\d{1,9})?$/.test(s))throw Error('invalid percent');
+  const scale=10n**BigInt(s.split('.')[1]?.length??0),v=BigInt(s.replace('.',''));
+  if(v>100n*scale)throw Error('invalid percent');
+  const n=BigInt(total),d=200n*scale;
+  const low=v===0n?0n:((2n*v-1n)*n+d-1n)/d;
+  const high=v===100n*scale?n:((2n*v+1n)*n)/d;
+  return [Number(low),Number(high)];
+}
+
+// Conditional on a single unweighted binary rate. Never apply the
+// integrality constraint to a mean of rates with different denominators.
+export function auditRate({source,location,total,percent,aggregation}){
+  if(!identity(source)||!identity(location)||!Number.isSafeInteger(total)||total<1||
+     !['binary','unspecified','average'].includes(aggregation))throw Error('invalid rate provenance');
+  const [low,high]=countRange(total,percent);
+  const conditionalCounts=low>high?null:[low,high];
+  const status=aggregation==='average'?'NOT_APPLICABLE':aggregation==='unspecified'?
+    'NEED_AGGREGATION':conditionalCounts?'NOT_RULED_OUT':'RECONCILE';
+  return {source,location,total,percent,aggregation,conditionalCounts,status,scientificStatus:'UNVERIFIED'};
+}
+
 // Are two rounded accuracies and the directional disagreement counts
 // possible on the same binary decision set? Integer arithmetic includes
 // exact half-way ties on either side of a printed percentage.
 export function auditPairedCounts({source,location,total,baseline,candidate,gained,lost}){
   if(!identity(source)||!identity(location)||![total,gained,lost].every(Number.isSafeInteger)||
      total<1||gained<0||lost<0||gained>total-lost)throw Error('invalid paired counts');
-  function range(s){
-    if(typeof s!=='string'||!/^\d{1,3}(?:\.\d{1,9})?$/.test(s))throw Error('invalid percent');
-    const scale=10n**BigInt(s.split('.')[1]?.length??0),v=BigInt(s.replace('.',''));
-    if(v>100n*scale)throw Error('invalid percent');
-    const n=BigInt(total),d=200n*scale;
-    const low=v===0n?0n:((2n*v-1n)*n+d-1n)/d;
-    const high=v===100n*scale?n:((2n*v+1n)*n)/d;
-    return [Number(low),Number(high)];
-  }
-  const before=range(baseline),after=range(candidate);
+  const before=countRange(total,baseline),after=countRange(total,candidate);
   // Common successes plus losses recover the baseline. Add gains instead
   // to obtain candidate successes. The remaining rows must be failures.
   const lo=Math.max(0,before[0]-lost,after[0]-gained);

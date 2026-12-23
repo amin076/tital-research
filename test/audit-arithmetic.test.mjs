@@ -119,3 +119,21 @@ test('rounded pooled and equally weighted class results are feasible across the 
     }
   }
 });
+
+import {auditRate} from '../scripts/audit-arithmetic.mjs';
+test('a proportion of twenty binary outcomes does not round to 26 percent',()=>{
+  const entry={source:'496 v1',location:'Table 4',percent:'26',total:20};
+  assert.equal(auditRate({...entry,aggregation:'binary'}).status,'RECONCILE');
+  assert.equal(auditRate({...entry,aggregation:'unspecified'}).status,'NEED_AGGREGATION');
+  assert.equal(auditRate({...entry,aggregation:'average'}).status,'NOT_APPLICABLE');
+  assert.throws(()=>auditRate({...entry,aggregation:'binary',total:0}));
+  assert.throws(()=>auditRate({...entry,aggregation:'binary',percent:'100.01'}));
+});
+test('rate granularity matches exhaustive small denominators including either tie convention',()=>{
+  for(let total=1;total<=50;total++)for(let p=0;p<=100;p++){
+    const feasible=[];
+    for(let k=0;k<=total;k++)if(2*Math.abs(100*k-p*total)<=total)feasible.push(k);
+    const row=auditRate({source:'synthetic',location:'test',percent:String(p),total,aggregation:'binary'});
+    assert.deepEqual(row.conditionalCounts,feasible.length?[feasible[0],feasible.at(-1)]:null);
+  }
+});
