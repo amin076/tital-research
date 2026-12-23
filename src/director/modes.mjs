@@ -129,12 +129,12 @@ export function webAdapter(profile,env=process.env){
  const local=free&&!developer
  const neural=local&&env.TITAL_LOCAL_GENERATOR==='flan-t5-small'
  const policy=env.TITAL_LOCAL_EVIDENCE
- const contextual=['context-v1','coverage-v1'].includes(policy)
+ const contextual=['context-v1','coverage-v1','balanced-v1'].includes(policy)
  if(env.TITAL_LOCAL_EVIDENCE&&(!contextual||!local||neural))throw Error('Context policy requires the extractive local profile')
  return {...base,profile,local,neural,...(contextual?{evidencePolicy:policy}:{}),model:neural?'flan-t5-small':local?'local-extractive':model,location:neural?'server-cpu':base.location,
    localStep:contextual?(role,args,ctx)=>{
     if(role!=='extract')return localStep(role,args,ctx)
-    return localQuotes(ctx.question,args[1].content,{localRepetition:policy==='coverage-v1'?'coverage':'contextual',peerExcerpts:ctx.peerExcerpts??[]})
+    return localQuotes(ctx.question,args[1].content,{localRepetition:policy==='balanced-v1'?'balanced':policy==='coverage-v1'?'coverage':'contextual',peerExcerpts:ctx.peerExcerpts??[]})
    }:neural?async(role,args,ctx)=>{
     if(role!=='reflect')return localStep(role,args,ctx)
     const keys=await concepts(args[0].findings)

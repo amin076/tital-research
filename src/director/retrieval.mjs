@@ -737,16 +737,102 @@ function coverMissingTerms(doc,selected,accept){
   return [first,{...doc.describe({start:u.start,end:u.end}),signals:signals(u.text),partialSentence:false,detailRole:'query-coverage'}];
 }
 
+// Optional source-local evidence selection. Classify individual sentences
+// before ranking. Never manufacture a quote by splicing nonadjacent text.
+const teaching=/\b(?:exercise|worksheet|syllabus|tutorial|handbook|training|glossary|manual|example|guide|students?|classroom)\b|تمرین|آموزش|مثال/iu;
+const hypothetical=/\b(?:ask(?:s|ed)?|suggest(?:s|ed)?|define[sd]?|illustrate[sd]?|would|could|might|whether|how to|tells?\b.{0,60}\bhow|suppose|imagine|simulate|propos(?:e|ed|al))\b|می\s*پرس|آیا|فرض کنید|چگونه|پیشنهاد/iu;
+const directory=/\b(?:catalogue|catalog|index|directory|table of contents|contents page)\b|فهرست|نمایه/iu;
+const lookup=/\b(?:list(?:s|ed)?|include[sd]?|appear[sd]?|locate[sd]?|page|find|refer(?:s|red)?)\b|آمده است|مراجعه/iu;
+const warning=/\b(?:uncalibrated|unreliable|withdrawn|withdrew|replaced|erroneous|reversed|failed|rejected|except|lack(?:s|ed)?|no|not|never|only|absent|limited|excluded|restrict(?:s|ed)?|excludes?|cannot|unable|prevent(?:s|ed)?|inconclusive|without)\b|فقط|تنها|اصلاحیه|محدود|هیچ|نشد|نبود|نیست|نامعتبر/iu;
+const contrast=/\b(?:instead|whereas|unlike|repeat(?:ed)?|replicat(?:e|ed|ion)|in contrast|however|conversely|on the other hand|also changed|at the same time|simultaneous(?:ly)?|same (?:raw|source)|shared|reuse[sd]?|single (?:record|sample|source))\b|تکرار|برخلاف|همزمان|مشترک/iu;
+const observation=/\b(?:observed|measured|recorded|found|detected|obtained|showed|estimated|exceeded|increased|decreased|fell|rose|yielded|produced|remained|retained|confirmed|reported|reduced|reached|averaged)\b|اندازه\s*گیری شد|به دست آمد|درصد|برابر با/iu;
+const explicitEffect=/\b(?:observed|measured|found|recorded|detected|showed|increased|decreased|fell|rose|yielded|reached|averaged)\b|برابر با|کاهش یافت/iu;
+
+// A competing serial in the same series is a mismatch. A different series,
+// a year or a bare number alone cannot establish that. Keep comparisons
+// explicitly mentioning the requested serial. Matching is case-sensitive.
+function serials(text){
+  return Array.from(text.matchAll(/(?<![\p{L}\p{N}_])([A-Z]{1,8}[-_]?)\d{2,8}(?![\p{L}\p{N}_])/gu),m=>({key:m[1],id:m[0]}));
+}
+function balancing(doc,query,prior,accept){
+  const requested=serials(query);
+  const targets=new Set(requested.map(x=>x.id));
+  const prefixes=new Set(requested.map(x=>x.key));
+  const exact=s=>serials(s).some(x=>targets.has(x.id));
+  const mismatch=s=>!exact(s)&&serials(s).some(x=>prefixes.has(x.key));
+  const generic=new Set(['what','which','when','where','under','test','survey','study','result','report','value',
+    'measurement','experiment','observed','observation','different','condition','چگونه','نتیجه','آزمایش','گزارش','بررسی']);
+  const term=t=>t.length>=3&&/\p{L}/u.test(t)&&!generic.has(t);
+  const useful=u=>u.matchedTerms.filter(term);
+  const info=doc.units.map(u=>{
+    const s=u.text,heading=u.heading?.text??'';
+    const material=warning.test(s)||signals(s).length>0||contrast.test(s);
+    const measured=numericalInformation(s)===2||observation.test(s);
+    const recorded=explicitEffect.test(s)&&!/\b(?:would|could|might|if|to be|should be)\b/iu.test(s);
+    const prompt=teaching.test(s)&&hypothetical.test(s)&&!recorded;
+    const navigation=directory.test(s)&&lookup.test(s)&&!measured&&!material;
+    const offTopic=mismatch(s)||(!exact(s)&&mismatch(heading));
+    const reject=offTopic||prompt||navigation;
+    return {u,material,measured,reject,exact:exact(s)||exact(heading),terms:useful(u)};
+  });
+  const intersectsUnit=(row,item)=>intersects(row,item.u);
+  const clean=prior.filter(row=>!info.some(item=>item.reject&&intersectsUnit(row,item)));
+  const damaged=clean.length!==prior.length;
+  // Keep an intact, informative pair. In particular a new caveat must
+  // not push out a second measurement or approved contextual detail.
+  if(!damaged&&clean.length===2)return prior;
+  const offers=[];
+  const chosen=clean.slice();
+  const reference=new Set([...tokens(chosen[0]?.text??'')].filter(term));
+  for(const item of info){
+    const {u,material,measured}=item;
+    if(item.reject||u.text.length<10||u.text.length>EXCERPT_BUDGET||!accept(u.text)||
+        chosen.some(row=>intersects(row,u)||containsSentence(row.text,u.text)))continue;
+    const shared=[...u.terms].filter(t=>reference.has(t)&&!doc.terms.includes(t)&&
+      doc.vocabulary.get(t)<=Math.max(2,doc.units.length/3));
+    const linked=item.exact||item.terms.length>=2||shared.length>=2||
+      item.terms.length===1&&shared.length===1;
+    if(!linked||(!damaged&&!material))continue;
+    // If the selection is intact but has a slot left, add only a
+    // specifically linked qualification. Do not fill a slot by default.
+    if(!damaged&&!chosen.length&&!item.exact)continue;
+    let start=u.start;
+    const h=u.heading;
+    if(h&&(h.preserve||exact(h.text))&&h.group===u.group){
+      if(u.end-h.start>EXCERPT_BUDGET)continue;
+      start=h.start;
+    }
+    const row=doc.describe({start,end:u.end});
+    if(!accept(row.text)||chosen.some(r=>intersects(r,row))||
+       (start<u.start&&info.some(x=>x.reject&&intersectsUnit(row,x))))continue;
+    offers.push({...item,row:{...row,signals:signals(row.text),partialSentence:false,detailRole:'source-linked'},
+      score:Number(item.exact)*4+Number(measured)*2+Number(material)*2+
+        Math.min(4,item.terms.length)+Math.min(2,shared.length)});
+  }
+  while(chosen.length<2&&offers.length){
+    const needQualifier=chosen.length&& !chosen.some(row=>info.some(x=>x.material&&intersectsUnit(row,x)));
+    const score=x=>x.score+(needQualifier&&x.material?4:0);
+    offers.sort((a,b)=>score(b)-score(a)||a.u.start-b.u.start);
+    const next=offers.shift();
+    if(chosen.some(r=>intersects(r,next.row)||containsSentence(r.text,next.u.text)))continue;
+    if(!damaged&&offers.some(x=>score(x)===score(next)&&quoteKey(x.u.text)!==quoteKey(next.u.text)))break;
+    chosen.push(next.row);
+  }
+  return chosen;
+}
+
 /** At most two exact source spans. Metadata is retrieval evidence, not truth. */
 export function selectExcerpts(content, query, {accept = () => true, templateProfile, localRepetition = false, peerExcerpts = []} = {}) {
   const doc = index(content, query);
   const rows=foreground(doc,candidates(doc,accept));
-  if(['specific','contextual','coverage'].includes(localRepetition)){
+  if(['specific','contextual','coverage','balanced'].includes(localRepetition)){
     const selected=selectRanked(doc,query,rows,templateProfile,'bounded',peerExcerpts);
     const result=specificDetail(doc,rows,selected);
     if(localRepetition==='specific')return result;
     const contextual=contextualEvidence(doc,rows,result,peerExcerpts,accept,query);
-    return localRepetition==='coverage'?coverMissingTerms(doc,contextual,accept):contextual;
+    if(localRepetition==='contextual')return contextual;
+    const covered=coverMissingTerms(doc,contextual,accept);
+    return localRepetition==='balanced'?balancing(doc,query,covered,accept):covered;
   }
   return selectRanked(doc,query,rows,templateProfile,localRepetition,peerExcerpts);
 }

@@ -151,7 +151,7 @@ async function execute(s,company,gap,run,adapter,save,clock) {
   run.profile=adapter.profile
   if(company.historyTest)run.historyTest=company.historyTest
   const digests=new Set()
-  const scoped=['context-v1','coverage-v1'].includes(adapter.evidencePolicy);
+  const scoped=['context-v1','coverage-v1','balanced-v1'].includes(adapter.evidencePolicy);
   if(scoped&&(!adapter.local||adapter.profile!=='free'||adapter.neural||s.domain!=='GENERAL'))
     throw Error('Context policy requires local extraction');
   const panels=new Map();

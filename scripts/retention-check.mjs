@@ -16,7 +16,7 @@ const read=p=>JSON.parse(readFileSync(p));
 const pack=v=>JSON.stringify(v);
 const digest=v=>sha256(pack(v));
 const runner=join(root,'scripts/retention-runner.mjs');
-const policies=['context-v1','coverage-v1'];
+const policies=['context-v1','coverage-v1','balanced-v1'];
 export function assess(c,r,policy){
   assert.equal(r.id,c.id);
   assert.equal(r.policy,policy);
