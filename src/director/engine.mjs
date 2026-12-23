@@ -8,6 +8,7 @@ import * as core from '../core.mjs';
 import {isIP} from 'node:net';
 import {DAY,id,iso,norm,textField,event,validateState,selectTask,priority,chooseStrategy,addGap} from './model.mjs';
 import {passages} from './retrieval.mjs';
+import {readDocument,documentPassage,verifyReading} from './document.mjs';
 import {observeRunSources,rememberRun,reviewMemory,memoryStatus} from './memory.mjs';
 import {sourceIndependence} from './provenance.mjs';
 import {prepareAutonomy,synchronizeCorrections,recordOutcome,supervisorStatus} from './supervisor.mjs';
@@ -151,11 +152,14 @@ async function execute(s,company,gap,run,adapter,save,clock) {
   run.profile=adapter.profile
   if(company.historyTest)run.historyTest=company.historyTest
   const digests=new Set()
-  const scoped=['context-v1','coverage-v1','balanced-v1'].includes(adapter.evidencePolicy);
+  const documents=adapter.evidencePolicy==='document-v1';
+  const scoped=documents||['context-v1','coverage-v1','balanced-v1'].includes(adapter.evidencePolicy);
+  if(documents&&adapter.nano)throw Error('Document policy requires the local non-neural profile');
   if(scoped&&(!adapter.local||adapter.profile!=='free'||adapter.neural||s.domain!=='GENERAL'))
     throw Error('Context policy requires local extraction');
   const panels=new Map();
-  const fingerprint=content=>'EXACT_NFC_WS_V1:'+core.hash(content.normalize('NFC').replace(/\s+/gu,' ').trim());
+  // Layout and separators are meaningful in a structured table.
+  const fingerprint=content=>documents?'DOCUMENT:'+core.hash(content):'EXACT_NFC_WS_V1:'+core.hash(content.normalize('NFC').replace(/\s+/gu,' ').trim());
   if(scoped)run.evidencePolicy=adapter.evidencePolicy;
   const duplicate=()=>{run.duplicates=(run.duplicates??0)+1}
   run.revision=process.env.K_REVISION??null;
@@ -182,7 +186,9 @@ async function execute(s,company,gap,run,adapter,save,clock) {
       const panel=method==='extract'&&scoped?panels.get(args[1].id):null;
       if(method==='extract'&&scoped&&!panel)throw Error('Missing verified local panel');
       const payload=method==='extract'?[args[0],{...args[1],content:panel?.text??passages(args[1].content,gap.question)}]:args;
-      const local=await adapter.localStep?.(method,payload,panel?{...context,peerExcerpts:panel.peers}:context)
+      const localContext=panel?{...context,peerExcerpts:panel.peers,...(panel.reading?{reading:panel.reading}:{})}:
+        documents&&['pattern','claims'].includes(method)?{...context,readings:run.documentReadings}:context;
+      const local=await adapter.localStep?.(method,payload,localContext)
       if(method==='pattern'&&adapter.nano)run.deviceCalls=1
       if(local!==undefined)return adapter.local?validatedLocal(method,local):validated(method,local)
       return metered(s,run,usage,adapter,save,method,payload,context,BudgetError);
@@ -259,8 +265,12 @@ async function execute(s,company,gap,run,adapter,save,clock) {
         const key=fingerprint(content);
         if(seen.has(key))continue;
         seen.add(key);
-        const text=passages(content,gap.question),quote=localQuotes(gap.question,text)[0]?.excerpt;
-        const panel={text,questionId,sourceId,peers:[]};
+        const plan=documents?readDocument(content,gap.question):null;
+        if(plan)(run.documentReadings??=[]).push({snapshotId,sourceId,...plan});
+        const reading=plan&&plan.status!=='FALLBACK'?plan:null;
+        const text=reading?documentPassage(content,reading):passages(content,gap.question);
+        const quote=reading?null:localQuotes(gap.question,text)[0]?.excerpt;
+        const panel={text,questionId,sourceId,peers:[],reading};
         panels.set(snapshotId,panel);
         if(quote)primaries.push({questionId,sourceId,quote});
       }
@@ -323,6 +333,12 @@ async function execute(s,company,gap,run,adapter,save,clock) {
   if(hypothesis){
     const assessment=validateVerdict(run.comparison?.primaryReview??await governed.verify({text:hypothesis.statement,evidenceIds:[],prediction:hypothesis.prediction,falsifier:hypothesis.falsifier},research.evidence.filter(e=>e.status==='APPROVED')),research.evidence.filter(e=>e.status==='APPROVED'));
     run.hypothesisAssessment={hypothesisId:hypothesis.id,...assessment};
+  }
+  if(documents)for(const reading of run.documentReadings??[]){
+    if(reading.status!=='BOUND')continue;
+    const source=research.snapshots.find(d=>d.id===reading.snapshotId);
+    if(!source)throw Error('Missing document snapshot');
+    verifyReading(source,gap.question,reading,research.evidence,run.findings);
   }
   const progress=adapter.profile?newEvidence(company,run):null
   const fresh=!progress||progress.accepted.length>0

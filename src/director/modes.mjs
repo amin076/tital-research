@@ -2,6 +2,7 @@ import {spawnSync} from 'node:child_process'
 import {fileURLToPath} from 'node:url'
 import {generalAdapter} from './general.mjs'
 import {selectExcerpts} from './retrieval.mjs'
+import {documentQuotes} from './document.mjs'
 export function backtest(csv){
  const proc=spawnSync('python3',['-I',fileURLToPath(new URL('./backtest.py',import.meta.url))],
   {input:csv,encoding:'utf8',timeout:4000,maxBuffer:65536,env:{PATH:process.env.PATH}})
@@ -129,12 +130,31 @@ export function webAdapter(profile,env=process.env){
  const local=free&&!developer
  const neural=local&&env.TITAL_LOCAL_GENERATOR==='flan-t5-small'
  const policy=env.TITAL_LOCAL_EVIDENCE
- const contextual=['context-v1','coverage-v1','balanced-v1'].includes(policy)
+ const contextual=['context-v1','coverage-v1','balanced-v1','document-v1'].includes(policy)
  if(env.TITAL_LOCAL_EVIDENCE&&(!contextual||!local||neural))throw Error('Context policy requires the extractive local profile')
  return {...base,profile,local,neural,...(contextual?{evidencePolicy:policy}:{}),model:neural?'flan-t5-small':local?'local-extractive':model,location:neural?'server-cpu':base.location,
    localStep:contextual?(role,args,ctx)=>{
+    if(policy==='document-v1'){
+      if(role==='extract'&&ctx.reading)return documentQuotes(args[1].content,ctx.reading)
+      if(role==='pattern'||role==='claims'){
+        const evidence=role==='pattern'?args[0].evidence:args[1]
+        const linked=new Set(),claims=[]
+        for(const reading of ctx.readings??[]){
+          if(reading.status!=='BOUND')continue
+          const rows=evidence.filter(e=>e.snapshotId===reading.snapshotId)
+          if(!rows.length)continue
+          if(rows.length!==reading.spans.length)throw Error('Incomplete reading')
+          linked.add(reading.snapshotId)
+          claims.push({text:reading.interpretation,evidenceIds:rows.map(e=>e.id),confidence:'LOW',
+            uncertainty:'Linked source reading. Verify the subject, units, conditions and exclusions before review.'})
+        }
+        if(claims.length&&role==='pattern')return {pattern:claims[0].text,ids:claims[0].evidenceIds,
+          confounder:'Reported measurements may have different measurement conditions. No causal inference.'}
+        if(claims.length)return [...claims,...localStep('claims',[args[0],evidence.filter(e=>!linked.has(e.snapshotId))],ctx)].slice(0,8)
+      }
+    }
     if(role!=='extract')return localStep(role,args,ctx)
-    return localQuotes(ctx.question,args[1].content,{localRepetition:policy==='balanced-v1'?'balanced':policy==='coverage-v1'?'coverage':'contextual',peerExcerpts:ctx.peerExcerpts??[]})
+    return localQuotes(ctx.question,args[1].content,{localRepetition:['balanced-v1','document-v1'].includes(policy)?'balanced':policy==='coverage-v1'?'coverage':'contextual',peerExcerpts:ctx.peerExcerpts??[]})
    }:neural?async(role,args,ctx)=>{
     if(role!=='reflect')return localStep(role,args,ctx)
     const keys=await concepts(args[0].findings)
@@ -186,6 +206,15 @@ export function newEvidence(company,run){
  const accepted=[]
  const scope=words(run.context.question+' '+company.gaps[0].question)
  for(const f of run.findings){
+  // Count a verified binding as a single observation. A reused header
+  // cannot create novelty by itself. Approval remains a separate step.
+  const bound=run.documentReadings?.find(r=>r.status==='BOUND'&&r.interpretation===f.text&&
+    f.citations.every(c=>c.sha256===r.sourceSHA256))
+  if(bound){
+    const key='DOCUMENT_V1:'+fingerprint(f.text)
+    if(!seen.has(key)&&!previous.has(fingerprint(f.text))){seen.add(key);accepted.push(key)}
+    continue
+  }
   for(const cite of f.citations){
    const x=cite.excerpt
    if(junk.test(x)||x.length<24||overlap(scope,words(x))<1)continue
