@@ -1,4 +1,8 @@
-# Start here — 22 December 2026
+# Start here — 23 December 2026
+
+## Literature coverage and offline retrieval replay
+The legacy index has 1,000 arXiv identifiers in 20 fixed strata, 51 rows linked to method cards. The separate 186-card ledger claims zero full reads or reproductions. Never mark automated PDF scans as reviewed. Audit product identity separately from incidental mentions. Compare alternate discovery channels before adoption using scripts/evidence-replay.mjs and node --test test/evidence-replay.test.mjs. All five synthetic checks passed locally. The larger scratch run had 355 passes, 9 failures and 3 skips with missing dependencies. Consult Actions for the installed run.
+Preserve both counterexamples. Noisy fusion can displace the only useful result and source diversification can hide opposition inside one study. Track opposing recall and distinct relevant roots separately at matched retrieval cost and slots. Input IDs must be prefiltered for scope, currency and eligibility. No production ranking change or new independent round. Scientific acceptance remains open.
 
 ## 90-day simulated-clock follow-up
 At 3a176d0 the two MCP inventory checks failed because research_agenda was missing from their allowlists. Updated both to exact names and exercised its read-only contract. Check latest Actions. The SQLite development exercise (node scripts/science-endurance.mjs) used 2,160 hourly wakes, two simulated disconnects, ten paused wakes, 30 research runs recovered with 30 supervisor outcomes, three measurements and zero automatic approvals. Display 30 identical pending lessons as one group plus one claim. Keep all 31 decisions separate. This is simulated elapsed time with deterministic fixtures, not live uptime. See docs/integrated-science.md and docs/science-design-results.json.
