@@ -1,5 +1,8 @@
 # Development queue after round 4
 
+## Synthetic study after 37ee6ba
+The three additional adapters, probe feedback and recovery are operational in an isolated development workspace. Check docs/study-development.json before re-running. Next test a response to stale feedback against all three controls. Preserve the 21 drift cases that coverage alone detected. Do not reuse this panel as independent evidence. The curve-coincidence and evidence-retention diagnostics remain separate. Follow the newer status in RESUME.
+
 ## Integration priorities after 2fc60b4
 Keep the existing default planner. Address the three retained curve coincidences under an equal actual measurement budget without tuning the acceptance set. Extend tested method adapters beyond the fixed synthetic circuit and evaluate memory transfer. Resolve 007 only without falsifying duplication or inferring an approval. Keep field validation, paid calls, independent round 5 and deployment out of current development. The optional lab has no live service verification. Previous work below is historical when superseded by RESUME.
 

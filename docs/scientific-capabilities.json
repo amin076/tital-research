@@ -68,15 +68,17 @@
       ],
       "before_status": "PROPOSED_NOT_IMPLEMENTED",
       "current_status": "PARTIAL_ENGINEERING_CONTROL",
-      "implemented": "Frozen method/implementation identity and receipts; process completion separated from conformance and scientific status. The synthetic worker runs a fixed circuit method with recorded settings and a bounded receipt ledger.",
+      "implemented": "Frozen method/implementation identity and receipts; process completion separated from conformance and scientific status. The synthetic worker runs a fixed circuit method with recorded settings and a bounded receipt ledger. Three further fixed local methods execute input-specific readings in a recoverable study.",
       "unproven_or_outstanding": "Receipt metadata cannot prove the program implements the claimed scientific method.",
       "implementation_files": [
         "src/director/protocol.mjs",
-        "src/director/science-cycle.mjs"
+        "src/director/science-cycle.mjs",
+        "src/director/study.mjs"
       ],
       "behavioral_tests": [
         "test/protocol.test.mjs",
-        "test/science-cycle.test.mjs"
+        "test/science-cycle.test.mjs",
+        "test/study.test.mjs"
       ]
     },
     {
@@ -89,15 +91,19 @@
       ],
       "before_status": "PROPOSED_NOT_IMPLEMENTED",
       "current_status": "IMPLEMENTED_BOUNDED_CONTROL",
-      "implemented": "Existing rival/falsifier workflow plus registered numerical prediction contrasts under identical conditions.",
+      "implemented": "Existing rival/falsifier workflow plus registered numerical prediction contrasts under identical conditions. An opt-in sparse response grammar proposes rival expressions from declared fit rows, freezes predictions and retains unresolved or contradicted cases.",
       "unproven_or_outstanding": "Open-ended quality and completeness of generated rival explanations remain unmeasured.",
       "implementation_files": [
         "src/director/topics.mjs",
-        "src/director/protocol.mjs"
+        "src/director/protocol.mjs",
+        "src/director/study.mjs",
+        "src/director/induction.mjs"
       ],
       "behavioral_tests": [
         "test/general-director.test.mjs",
-        "test/protocol.test.mjs"
+        "test/protocol.test.mjs",
+        "test/study.test.mjs",
+        "test/induction.test.mjs"
       ]
     },
     {
@@ -110,13 +116,17 @@
       ],
       "before_status": "PROPOSED_NOT_IMPLEMENTED",
       "current_status": "IMPLEMENTED_STRUCTURAL_CONTROL",
-      "implemented": "Immutable registration; data-ID, cluster and exact-content split disjointness; versions, timestamps and fitting boundaries.",
+      "implemented": "Immutable registration; data-ID, cluster and exact-content split disjointness; versions, timestamps and fitting boundaries. Later probes require the prefix receipt digest, a disjoint declared setting and runtime input checks.",
       "unproven_or_outstanding": "Requires truthful input provenance and correctly chosen independent units.",
       "implementation_files": [
-        "src/director/protocol.mjs"
+        "src/director/protocol.mjs",
+        "src/director/study.mjs",
+        "src/director/induction.mjs"
       ],
       "behavioral_tests": [
-        "test/protocol.test.mjs"
+        "test/protocol.test.mjs",
+        "test/study.test.mjs",
+        "test/induction.test.mjs"
       ]
     },
     {
@@ -132,18 +142,21 @@
       ],
       "before_status": "PROPOSED_NOT_IMPLEMENTED",
       "current_status": "PARTIAL_EMPIRICAL_VALIDATION",
-      "implemented": "Frozen paired retention comparisons under equal context/excerpt/source budgets with every attempted case/cost retained. Synthetic design comparison reports both equal caps and equal realized measurement counts, including regressions.",
+      "implemented": "Frozen paired retention comparisons under equal context/excerpt/source budgets with every attempted case/cost retained. Synthetic design comparison reports both equal caps and equal realized measurement counts, including regressions. The exposed synthetic study compares spacing, coverage and outcome feedback on the same fitted forecasts with five readings each. Failures are retained.",
       "unproven_or_outstanding": "Fixed-workflow and independent-model-answer baselines are not executed; paid model calls remain disabled.",
       "implementation_files": [
         "src/director/session.mjs",
         "evaluation/run.mjs",
         "evaluation/metrics.mjs",
         "evaluation/scientific-compare.mjs",
-        "scripts/science-design-development.mjs"
+        "scripts/science-design-development.mjs",
+        "src/director/study.mjs",
+        "scripts/study-development.mjs"
       ],
       "behavioral_tests": [
         "test/evaluation.test.mjs",
-        "test/scaling.test.mjs"
+        "test/scaling.test.mjs",
+        "test/study.test.mjs"
       ]
     },
     {
@@ -160,7 +173,7 @@
       ],
       "before_status": "PROPOSED_NOT_IMPLEMENTED",
       "current_status": "IMPLEMENTED_STRUCTURAL_CONTROL",
-      "implemented": "Versioned source/node/lineage dependencies; transitive invalidation; current-reviewed recall; scope-compatible derived lessons; immutable approval history; historical negative feedback; equivalent-observation dedup and procedural learning. Optional protocol memory pins bind version, approval identity, time and lineage. Invalid premises hold future observations.",
+      "implemented": "Versioned source/node/lineage dependencies; transitive invalidation; current-reviewed recall; scope-compatible derived lessons; immutable approval history; historical negative feedback; equivalent-observation dedup and procedural learning. Optional protocol memory pins bind version, approval identity, time and lineage. Invalid premises hold future observations. Past forecast failures can change the next synthetic probe. Withdrawal blocks continued use. Under changing faults the procedure also loses some control successes.",
       "unproven_or_outstanding": "Cross-task scientific benefit of memory versus no-memory is not established.",
       "implementation_files": [
         "src/director/memory.mjs",
@@ -168,14 +181,16 @@
         "src/director/topics.mjs",
         "src/director/modes.mjs",
         "src/director/research-controls.mjs",
-        "src/director/protocol.mjs"
+        "src/director/protocol.mjs",
+        "src/director/study.mjs"
       ],
       "behavioral_tests": [
         "test/memory.test.mjs",
         "test/scientific-engine.test.mjs",
         "test/scientific-api.test.mjs",
         "test/evidence-novelty.test.mjs",
-        "test/protocol.test.mjs"
+        "test/protocol.test.mjs",
+        "test/study.test.mjs"
       ]
     },
     {
@@ -188,7 +203,7 @@
       ],
       "before_status": "PARTLY_COVERED_BY_EXISTING_FUNCTIONAL_TESTS_SCIENTIFIC_GATE_PROPOSED",
       "current_status": "IMPLEMENTED_STRUCTURAL_CONTROL",
-      "implemented": "Persisted queues, explicit and legacy operator rejection, pause/admission precedence, budget enforcement, crash recovery, strict restored scientific settings and conservative novelty-based stagnation cooldown. A separate opt-in synthetic job supports Firestore checkpoints and full snapshot retries with verified local recovery.",
+      "implemented": "Persisted queues, explicit and legacy operator rejection, pause/admission precedence, budget enforcement, crash recovery, strict restored scientific settings and conservative novelty-based stagnation cooldown. A separate opt-in synthetic job supports Firestore checkpoints and full snapshot retries with verified local recovery. Reservations survive restart and upload retries. Finite studies stop at budget or on invalidated history.",
       "unproven_or_outstanding": "Continuous cloud operation is not enabled or field-tested in this round.",
       "implementation_files": [
         "src/director/engine.mjs",
@@ -197,7 +212,8 @@
         "src/director/topics.mjs",
         "src/director/modes.mjs",
         "src/director/research-controls.mjs",
-        "src/director/science-cycle.mjs"
+        "src/director/science-cycle.mjs",
+        "src/director/study.mjs"
       ],
       "behavioral_tests": [
         "test/director.test.mjs",
@@ -205,7 +221,8 @@
         "test/scientific-engine.test.mjs",
         "test/evidence-novelty.test.mjs",
         "test/scientific-settings.test.mjs",
-        "test/science-cycle.test.mjs"
+        "test/science-cycle.test.mjs",
+        "test/study.test.mjs"
       ]
     },
     {
@@ -360,16 +377,20 @@
       ],
       "before_status": "PROPOSED_NOT_IMPLEMENTED",
       "current_status": "IMPLEMENTED_BOUNDED_HEURISTIC",
-      "implemented": "Next registered observation uses numerical prediction separation per declared cost and admits indistinguishability. An additional V3 design compares feasible response intervals under one bounded shared calibration gain. It remains experimental.",
+      "implemented": "Next registered observation uses numerical prediction separation per declared cost and admits indistinguishability. An additional V3 design compares feasible response intervals under one bounded shared calibration gain. It remains experimental. The study ranks remaining probes using spacing, exposure counts or smoothed prior failures with exploration.",
       "unproven_or_outstanding": "Not a general learned expected-information-gain policy, and field utility is not proven.",
       "implementation_files": [
         "src/director/protocol.mjs",
-        "src/director/supervisor.mjs"
+        "src/director/supervisor.mjs",
+        "src/director/study.mjs",
+        "src/director/induction.mjs"
       ],
       "behavioral_tests": [
         "test/protocol.test.mjs",
         "test/supervisor.test.mjs",
-        "test/scaling.test.mjs"
+        "test/scaling.test.mjs",
+        "test/study.test.mjs",
+        "test/induction.test.mjs"
       ]
     }
   ]

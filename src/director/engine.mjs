@@ -383,6 +383,7 @@ async function execute(s,company,gap,run,adapter,save,clock) {
 }
 export async function tick(s,adapter,checkpoint,{clock=Date.now,onlyGapId}={}) {
   validateState(s);if(s.paused)return {reason:'PAUSED',runs:[]};
+  if(s.scienceLab?.version===2)throw Error('Use the registered study worker');
   if((s.domain==='GENERAL')!==(adapter?.domain==='GENERAL'))throw Error('Research domain mismatch');
   if(!adapter||adapter.mode!==s.mode)throw new Error('Explicit matching adapter mode required');
   if(typeof checkpoint!=='function')throw new Error('Durable checkpoint callback required');

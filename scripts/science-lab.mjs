@@ -15,15 +15,26 @@ if(command==='restore'){
     await writeFile(target,bytes,{flag:'wx',mode:0o600,flush:true});
     return {name,generation:'1',size:bytes.length};
   };
-  const result=await scienceCycle(path,command,{upload});
-  if(command!=='status'&&result.receipt&&!result.backupPending){
-    if(!/^science-lab\/local\/[a-f0-9-]{36}-[a-f0-9]{64}\.json\.gz$/.test(result.receipt.name))throw Error('Unexpected local archive name');
-    const target=join(archive,result.receipt.name);
-    verifyScienceSnapshot(await readFile(target),result.receipt);
-    try{await writeFile(target+'.receipt.json',JSON.stringify(result.receipt),{flag:'wx',mode:0o600,flush:true});}
-    catch(e){
-      if(e.code!=='EEXIST'||await readFile(target+'.receipt.json','utf8')!==JSON.stringify(result.receipt))throw e;
+  const study=command==='init-study'?JSON.parse(receiptPath):undefined;
+  const run=async op=>{
+    const result=await scienceCycle(path,op,{upload,study});
+    if(op!=='status'&&result.receipt&&!result.backupPending){
+      if(!/^science-lab\/local\/[a-f0-9-]{36}-[a-f0-9]{64}\.json\.gz$/.test(result.receipt.name))throw Error('Unexpected local archive name');
+      const target=join(archive,result.receipt.name);
+      verifyScienceSnapshot(await readFile(target),result.receipt);
+      try{await writeFile(target+'.receipt.json',JSON.stringify(result.receipt),{flag:'wx',mode:0o600,flush:true});}
+      catch(e){
+        if(e.code!=='EEXIST'||await readFile(target+'.receipt.json','utf8')!==JSON.stringify(result.receipt))throw e;
+      }
     }
+    return result;
+  };
+  let result=await run(command==='run-study'?'status':command);
+  if(command==='run-study'){
+    if(!result.settings)throw Error('Expected a study workspace');
+    const steps=10*result.settings.samples+1;
+    for(let i=0;i<steps&&(result.backupPending||['PLAN','MEASURE'].includes(result.phase));i++)
+      result=await run('tick');
   }
   console.log(JSON.stringify(result));
 }

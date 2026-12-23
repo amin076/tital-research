@@ -1,4 +1,5 @@
 import {z} from 'zod';
+import {studyStatus} from './study.mjs';
 import {withStore} from './store.mjs';
 import {event,validateState} from './model.mjs';
 import {facetTokens,auditAnswerScope,inspectRepeatedClaims,auditClaimBindings,compareClaimBindings,inspectMemoryFacets,memoryEligibility,memoryStatus,recordMemory,reviewMemory,applySourceNotice,applyLineageReview} from './memory.mjs';
@@ -52,6 +53,7 @@ function reviewGroups(rows,company){
 }
 
 export function scientificActions(path){
+ const manual=c=>{if(c.study)throw Error('Only the study worker can append experiments');return c;};
  const access=(write,fn)=>async(input,identity)=>withStore(path,async(state,save)=>{
   validateState(state);
   const company=state?.companies.find(c=>c.id===input.topicId);
@@ -64,6 +66,11 @@ export function scientificActions(path){
   research_agenda:[z.strictObject({topicId}),access(false,(s,c)=>{
     // Scheduling can enqueue repairs. Preview on a copy, so a read never
     // authorizes a correction, an experiment, or a provider request.
+    if(s.scienceLab?.version===2){
+      const study=studyStatus(s);
+      return {study,schedule:{action:study.phase},protocols:protocolStatus(c),pins:[],
+        review:memoryStatus(c).counts,scientificStatus:'UNVERIFIED',scope:'Only the study reservation determines the next measured input.'};
+    }
     const draft=structuredClone(s),topic=draft.companies.find(item=>item.id===c.id);
     const schedule=planNext(draft,topic);
     const protocols=protocolStatus(c),memory=memoryStatus(c);
@@ -136,13 +143,13 @@ export function scientificActions(path){
    synchronizeCorrections(s,c);return {result,memory:memoryStatus(c)};
   }),'Propose a replacement memory version with explicit current evidence. This does not approve it or delete old history.'],
   research_autonomy:[z.strictObject({topicId,enabled:z.boolean().optional(),paused:z.boolean().optional(),maxUnproductiveRuns:z.int().min(1).max(20).optional(),maxCorrectionTasks:z.int().min(1).max(100).optional()}),access(true,(s,c,{topicId:_,...settings},who)=>configureAutonomy(s,c,settings,actor(who))),'Configure bounded autonomous task selection, correction handling and stagnation cooldown.'],
-  research_plan_next:[z.strictObject({topicId}),access(true,(s,c)=>planNext(s,c)),'Persist corrective work and explain the next bounded action without making a provider call.'],
+  research_plan_next:[z.strictObject({topicId}),access(true,(s,c)=>planNext(s,manual(c))),'Persist corrective work and explain the next bounded action without making a provider call.'],
   research_propose_scaling:[z.strictObject({topicId,design:scalingInput}),access(false,(_,c,i)=>{
    if(i.design.conditions!==c.conditions)throw Error('Use the fixed topic conditions');
    return proposeScaling(i.design);
   }),'Draft competing registered response models and a discriminating measurement from a development reference. No registration or approval.'],
-  research_register_protocol:[z.strictObject({topicId,protocol:protocolInput}),access(true,(_,c,i,who)=>registerProtocol(c,i.protocol,actor(who))),'Register immutable conditions, methods, partitions, prediction contrasts and budgets before experiment outcomes.'],
-  research_record_execution:[z.strictObject({topicId,execution:executionInput}),access(true,(_,c,i,who)=>recordExecution(c,i.execution,actor(who))),'Record an execution receipt and check registered metadata separately from scientific validity; does not run arbitrary code.'],
+  research_register_protocol:[z.strictObject({topicId,protocol:protocolInput}),access(true,(_,c,i,who)=>registerProtocol(manual(c),i.protocol,actor(who))),'Register immutable conditions, methods, partitions, prediction contrasts and budgets before experiment outcomes.'],
+  research_record_execution:[z.strictObject({topicId,execution:executionInput}),access(true,(_,c,i,who)=>recordExecution(manual(c),i.execution,actor(who))),'Record an execution receipt and check registered metadata separately from scientific validity; does not run arbitrary code.'],
   research_next_observation:[z.strictObject({topicId,protocolId:z.string().min(1).max(100),comparePortfolio:z.boolean().optional()}),access(false,(_,c,i)=>nextObservation(c,i.protocolId,{comparePortfolio:i.comparePortfolio})),'Choose among registered observations by numerical prediction separation per declared cost; comparePortfolio optionally previews a budgeted set for registered question groups. No truth probability is claimed.']
  };
 }

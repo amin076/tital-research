@@ -12,6 +12,7 @@ import {configureAutonomy,planNext,validateAutonomy,supervisorStatus} from './su
 import {validateMemory,memoryStatus} from './memory.mjs';
 import {validateProvenance} from './provenance.mjs';
 import {proposeScaling,registerProtocol,recordExecution,nextObservation,validateProtocols} from './protocol.mjs';
+import {initStudy,inspectStudy,advanceStudy,studyStatus} from './study.mjs';
 import {withStore} from './store.mjs';
 
 const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
@@ -48,6 +49,7 @@ function initialize(now){
 }
 function check(state){
   validateState(state);
+  if(state.scienceLab?.version===2)return inspectStudy(state);
   const lab=state.scienceLab,c=state.companies[0];
   if(state.mode!=='FIXTURE'||state.domain!=='GENERAL'||lab?.version!==1||
      !state.scientificControls?.requireReviewedLineage||state.reviewTasks!==true||
@@ -112,15 +114,15 @@ export async function restoreScienceSnapshot(path,bytes,receipt){
     return {restoredRuns:state.runs.length,scientificStatus:'UNVERIFIED'};
   });
 }
-export async function scienceCycle(path,command,{clock=Date.now,upload}={}){
-  if(!['init','tick','pause','resume','status','backup'].includes(command))throw Error('Unknown science command');
+export async function scienceCycle(path,command,{clock=Date.now,upload,study}={}){
+  if(!['init','init-study','tick','pause','resume','status','backup'].includes(command))throw Error('Unknown science command');
   const cloud=path.startsWith('firestore:');
   if(cloud&&!/^firestore:science-lab-[a-z0-9-]{1,48}$/.test(path))throw Error('Isolated synthetic workspace required');
   if(cloud&&command!=='status'&&!upload)throw Error('Archive required');
   return withStore(path,async(state,save,readRun)=>{
-    if(command==='init'){
+    if(command==='init'||command==='init-study'){
       if(state)throw Error('Workspace already initialized');
-      state=initialize(clock());
+      state=command==='init-study'?initStudy(study,clock()):initialize(clock());
     }
     if(!state)throw Error('Explicit science-init required');
     const c=check(state),lab=state.scienceLab;
@@ -141,12 +143,16 @@ export async function scienceCycle(path,command,{clock=Date.now,upload}={}){
       await save(state);
     }
     let work='NONE',reading=null;
-    if(command==='init'||command==='backup'||command==='pause'||command==='resume'){
+    if(command==='init'||command==='init-study'||command==='backup'||command==='pause'||command==='resume'){
       if(command==='pause'||command==='resume')state.paused=command==='pause';
       if(command==='backup'&&!upload)throw Error('Archive required');
       await checkpoint();
     }else if(command==='tick'){
       if(lab.pending&&upload)work='BACKUP_RETRY';
+      else if(lab.version===2){
+        ({work,reading=null}=advanceStudy(state,c,clock()));
+        if(['RESERVED','MEASURED'].includes(work))await checkpoint();
+      }
       else if(state.paused||c.autonomy?.paused||!c.autonomy?.enabled)work='PAUSED';
       else{
         const before=JSON.stringify(c);
@@ -163,6 +169,8 @@ export async function scienceCycle(path,command,{clock=Date.now,upload}={}){
       }
     }
     if(command!=='status')await archive();
+    if(lab.version===2)return {...studyStatus(state),work,reading,paused:state.paused,
+      backupPending:lab.pending,receipt:lab.receipt};
     const memory=memoryStatus(c),protocol=c.protocols.records[0];
     return {work,reading,paused:state.paused,runs:lab.runIds.length,attempts:protocol.attempts.length,
       review:memory.counts,supervisor:supervisorStatus(c).phase,scientificStatus:'UNVERIFIED',

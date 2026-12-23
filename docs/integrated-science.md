@@ -280,3 +280,27 @@ Set `scaling.induction` to `{"kind":"SPARSE_RESPONSE_V1","fitIds":["x0","x1","x2
 The existing protocol registration, execution and next-observation actions expose [bounded induction](../src/director/induction.mjs). The director proposes real-valued coefficients on products and pairs of dimensionless linear, inverse, logarithmic, root, rational and hinge terms, plus a fitted power. Knots come from the declared grid. Reject ill-conditioned fits, nonpositive outputs and training residuals outside the registered tolerances. A rejected fit only rules out the estimated coefficients. This is neither a search over all functions nor a confidence interval.
 
 Use the returned induction object for the setting and fittedOnIds. After the fit, pin its forecastSHA256 to every new execution. The digest commits to the training receipts, ordered coefficients and numerical forecasts. A wrong condition, version, fitting lineage, setting, cost or evaluation input stops induction. Scoring new observations only eliminates candidates. Identical numerical vectors count once for experimental design, with all underlying explanations retained. Select by separated forecast pairs per cost, preserving the budget for two tests, with log spacing as a tie-breaker. Even a single remaining expression is unverified. Protocols remain subject to exact scientific memory pins and operator review. Test with `node --test test/induction.test.mjs`.
+
+## Durable synthetic series and feedback
+
+Use a new local file and archive directory. This is a finite, opt-in synthetic worker.
+
+```sh
+node scripts/science-lab.mjs init-study demo.sqlite vault '{"method":"sensor","samples":10,"regime":"stationary","seed":3,"policy":"feedback"}'
+node scripts/science-lab.mjs run-study demo.sqlite vault
+node scripts/science-lab.mjs status demo.sqlite vault
+```
+
+The CLI also supports tick, pause, resume, backup and restore to a fresh local path with a trusted receipt. An interrupted run-study can restart at the same path. Each of 1–32 specimens has a separate predeclared protocol. One tick reserves a setting, another records a simulated reading. The worker checks the procedure, prior decisions and source bindings on resume. Backup failure retries the pending state. The general worker cannot execute a study. The three fixed adapters are sensor, oscillator and flexure. Only the oscillator uses an ideal physical law. The other two are illustrative response functions. These do not validate real instruments or structural designs.
+
+Each normalized series has a supplied anchor and three fitting measurements followed by two different challenges. The anchor is given to all policies, excluded from measured cost. No challenge result changes the fitted expressions. The last two settings can depend on earlier results. A trial writes a versioned source, an insufficient-evidence claim and a dependent lesson. All start pending. Procedural priorities use only earlier completed trials' probe identities and failure indicators within the same study. They do not import unreviewed assertions into answers. Corrections, withdrawals or rejection of the linked result hold further work. The worker cannot adjudicate an invalidation.
+
+Run `node scripts/study-development.mjs` to reproduce [the development ledger](study-development.json). Spacing uses frozen forecast separation and spacing, coverage breaks ties in favor of less sampled settings, feedback ranks by (failures + 1)/(visits + 2) and reserves the first challenge of every fourth specimen for exploration. A failure means every original expression missed at that probe. Priority is a heuristic. Each comparison checks identical fit receipts and forecast hashes and charges five units per arm. The evaluator sees the scenario. Selection receives no generator parameters. Ten seeds cover all ten possible challenge locations for a narrow simulated bias. Drift moves it after five specimens. Each clean control uses one seed per method.
+
+| Scenario | Specimens per arm | Spacing conflicts | Coverage conflicts | Feedback conflicts |
+| --- | ---: | ---: | ---: | ---: |
+| Clean | 30 | 0 | 0 | 0 |
+| Stationary | 300 | 60 | 60 | 240 |
+| Moving | 300 | 60 | 60 | 138 |
+
+There were 9,450 readings across 1,890 trials. In the moving series, feedback found 99 departures missed by coverage and missed 21 found by coverage. It detected only 48 of 150 in the second half. All 1,182 missed detections across arms are indexed in 579 rows. Detecting a departure establishes neither its cause nor the true model. These deterministic series share a design and measurements. There is no independent sample, noisy field validation, transfer between domains or scientific acceptance.

@@ -2,6 +2,8 @@
 
 ## Development after the catalogue
 
+After 37ee6ba (both workflows green), three additional adapters share one resumable study protocol. 152 local tests passed, 2 emulator-only skips. See docs/study-development.json and docs/integrated-science.md. Across 1,890 synthetic trials, feedback detected 240/300 stationary and 138/300 moving departures. Changing faults cost 21 detections retained by coverage. No claim approvals, field operation, independent round or deployment.
+
 Opt-in SPARSE_RESPONSE_V1 on top of the existing scaling protocol, introduced after f379159. See integrated-science.md. 65 targeted tests passed locally. Packaging locally cannot resolve zod/package.json in the recovered partial dependency. Check Actions with actual dependencies. Preserve the original round 4 failure. No change to the default planner.
 
 ## Full main-text register (separate from automated coverage)

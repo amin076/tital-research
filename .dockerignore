@@ -48,3 +48,4 @@
 !src/director/research-controls.mjs
 !src/director/backtest.py
 !src/director/science-cycle.mjs
+!src/director/study.mjs
