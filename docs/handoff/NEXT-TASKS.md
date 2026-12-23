@@ -1,5 +1,8 @@
 # Development queue after round 4
 
+## Learning and retrieval after 84b9d96
+Completed the equal-cost adaptive comparison and additional preface guard. Do not repeat the catalogue or score the exposed specimens as fresh. Priority gaps are summary of unresolved competing explanations, dependence and drift safeguards, plus ten missing excerpt cases. Keep source and condition mismatches explicit. The optional reset regressed in 15 moving cases. Preserve the failure IDs in docs/study-adaptive.json and docs/detail-development.json. Neither option changes the default. No broader acceptance decision.
+
 ## Synthetic study after 37ee6ba
 The three additional adapters, probe feedback and recovery are operational in an isolated development workspace. Check docs/study-development.json before re-running. Next test a response to stale feedback against all three controls. Preserve the 21 drift cases that coverage alone detected. Do not reuse this panel as independent evidence. The curve-coincidence and evidence-retention diagnostics remain separate. Follow the newer status in RESUME.
 

@@ -590,10 +590,49 @@ function measurementBridge(rows,original,peers){
   return [first,alternatives[0]];
 }
 
+// A document preface is sometimes selected for restating the question.
+// In an opt-in pass, allow one corroborating method detail to replace only
+// a bibliographic introduction. Never rank on rarity alone.
+function specificDetail(doc,rows,selected){
+  const [first,second]=selected;
+  if(!first||!second||doc.units.length<20||second.start>100)return selected;
+  const intro=/\b(?:edition|supplement|foreword|preface|introduction)\b/iu;
+  const meta=/\b(?:prepared for|accompanies|introduces|supporting documentation|published by|publication|table of contents)\b/iu;
+  if(!intro.test(second.text)||!meta.test(second.text))return selected;
+  const body=second.text.replace(/\b(?:19|20)\d\d\s+(?:reader\s+)?(?:edition|supplement)\b/giu,'')
+    .replace(/\b(?:chapter|section|reference|entry|note|page)\s+\d+\b/giu,'');
+  const finding=/\b(?:assigned|allocated|control group|randomly|measured|observed|effect|difference|detected|indicates?|found|confirms?|estimate[ds]?|concluded|increased|decreased|excluded|included|sample size)\b/iu;
+  if(numericalInformation(body)||measurementUnit.test(body)||second.signals.length||finding.test(body))return selected;
+  const layout=/\b(?:administrative|typography|editorial|layout|index|catalogue|filing|edition|archive|printing|printed|pagination|inventory|clerk|handbook|contents|appendix|readers?|publication|headings?|references?|navigation|illustrations?|glossary|tutorial|example|cover|title|spine|page|receipt|binder|delivery|office)\b/iu;
+  const operation=/\b(?:used|measured|observed|converted|recorded|calculated|excluded|included|assigned|allocated|compared|drawn|collected|divided|ignored|derived|counted|produced|occur(?:s|red)?|scored|applied|tested|estimated)\b/iu;
+  const hypothetical=/\b(?:propos(?:ed|al)|plan(?:ned)?|imaginary|hypothetical|would|could|should|may|might|if|instructions?|illustrative|no record|no evidence)\b/iu;
+  const anchors=new Set([...doc.terms,...tokens(first.seedText)]);
+  const pool=[];
+  for(const row of rows){
+    if(row.partialSentence||intersects(row,first)||intersects(row,second)||row.repetitions>1)continue;
+    const t=row.seedText;
+    if(t.length<40||!operation.test(t)||layout.test(t)||hypothetical.test(row.text))continue;
+    const terms=[...tokens(t)].filter(w=>w.length>=3&&/\p{L}/u.test(w));
+    if(!terms.some(w=>anchors.has(w)&&doc.vocabulary.get(w)<=doc.units.length/3))continue;
+    const rare=terms.filter(w=>doc.vocabulary.get(w)===1);
+    if(rare.length<3||rare.length*3<terms.length)continue;
+    pool.push(row);
+  }
+  if(!pool.length||pool.some(r=>!intersects(r,pool[0])))return selected;
+  return [first,pool[0]];
+}
+
 /** At most two exact source spans. Metadata is retrieval evidence, not truth. */
 export function selectExcerpts(content, query, {accept = () => true, templateProfile, localRepetition = false, peerExcerpts = []} = {}) {
   const doc = index(content, query);
   const rows=foreground(doc,candidates(doc,accept));
+  if(localRepetition==='specific'){
+    const selected=selectRanked(doc,query,rows,templateProfile,'bounded',peerExcerpts);
+    return specificDetail(doc,rows,selected);
+  }
+  return selectRanked(doc,query,rows,templateProfile,localRepetition,peerExcerpts);
+}
+function selectRanked(doc,query,rows,templateProfile,localRepetition,peerExcerpts){
   if(![true,false,'secondary','guarded','role','assignment','observed','bridge','bounded'].includes(localRepetition))throw Error('Invalid repetition policy');
   const rankedRows=rankEvidence(doc,rows,templateProfile);
   if(!localRepetition||!rankedRows.length)return chooseExcerpts(doc,rankedRows);

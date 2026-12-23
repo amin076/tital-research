@@ -2,6 +2,8 @@
 
 ## Development after the catalogue
 
+Both workflows on 84b9d96 passed (519 Node tests including the Firestore emulator, 17 Python). Adaptive and specific are now development options. The paired drift comparison gained 36 and lost 15 versus feedback (159/300 vs 138/300). Previews recovered 278/288 complete sets of spans versus bounded 275. The broader candidate lost five cases and was discarded. Check docs/study-adaptive.json and docs/detail-development.json, including failures. 19 local Python tests passed. Recheck Actions for this head. No independent round or acceptance change.
+
 After 37ee6ba (both workflows green), three additional adapters share one resumable study protocol. 152 local tests passed, 2 emulator-only skips. See docs/study-development.json and docs/integrated-science.md. Across 1,890 synthetic trials, feedback detected 240/300 stationary and 138/300 moving departures. Changing faults cost 21 detections retained by coverage. No claim approvals, field operation, independent round or deployment.
 
 Opt-in SPARSE_RESPONSE_V1 on top of the existing scaling protocol, introduced after f379159. See integrated-science.md. 65 targeted tests passed locally. Packaging locally cannot resolve zod/package.json in the recovered partial dependency. Check Actions with actual dependencies. Preserve the original round 4 failure. No change to the default planner.

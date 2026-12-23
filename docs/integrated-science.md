@@ -304,3 +304,17 @@ Run `node scripts/study-development.mjs` to reproduce [the development ledger](s
 | Moving | 300 | 60 | 60 | 138 |
 
 There were 9,450 readings across 1,890 trials. In the moving series, feedback found 99 departures missed by coverage and missed 21 found by coverage. It detected only 48 of 150 in the second half. All 1,182 missed detections across arms are indexed in 579 rows. Detecting a departure establishes neither its cause nor the true model. These deterministic series share a design and measurements. There is no independent sample, noisy field validation, transfer between domains or scientific acceptance.
+
+## Responding to stale priorities and retrieving methods
+
+Select `"policy":"adaptive"` at initialization. If a setting that previously rejected every frozen candidate later leaves at least one candidate, the next specimen rebuilds the priority window from the entire contradictory specimen. A null outcome does not trigger it. The reservation records the triggering observations, specimen indices and the full preceding receipt history digest. Old claims are retained. Earlier measurements and rankings are still verified on restart. In noise, one such change can be accidental and discard useful signal.
+
+Run `node scripts/study-development.mjs --adaptive` for [all four arms](study-adaptive.json). This repeats the same controls and checks fit and forecast identity under all four policies. Do not add these repeated rows to the earlier study as independent evidence. Each arm has 630 specimens and 3,150 measurements. Adaptive detected 0/30 clean controls, 240/300 stationary departures and 159/300 moving departures. After the move this was 69/150, up from 48/150. It uniquely detected 36 and lost 15 relative to feedback, with 126 missed by both. Each of the 1,383 misses across policies is indexed. The code has no access to the known movement time when selecting a probe. This deterministic test is favorable to forgetting because it has no random noise.
+
+Run `node scripts/detail-development.mjs /path/to/recovered-archive` for the final exposed selector. This needs the original archived files outside the repository. The script verifies the source set and applies both policies before scoring. See [the comparison with rejected iterations](detail-development.json). Using the same 458 source selections for 288 cases, at most two original substrings per document and 480 characters per substring:
+
+- Archived replay recovered 267 complete cases. The previous bounded policy recovered 275.
+- The rejected broad layout heuristic recovered 270, losing five required items. Limiting replacement to opening publication material recovered 278, but also replaced one preface with an unhelpful passage about formatting. Both diagnostic logs are preserved.
+- The final specific policy retains the original first quote and protects quantitative or qualified introductions. It rejects competing, hypothetical or layout-only candidates. Three secondary replacements recovered method or scope details. Complete cases reached 278 with no lost required spans. Total excerpt characters changed from 208,045 to 208,024. Ten cases still miss evidence. All 24 repetition controls remained complete. The number-matching stress test still retrieved only four relevant extras across its 28 variations.
+
+This is an optional selector. The exposed scores do not measure accuracy of answers, inference or publication quality. Engineering regression checks verify ledger arithmetic separately in `scripts/test_study_ledgers.py`.

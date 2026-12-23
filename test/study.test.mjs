@@ -142,3 +142,31 @@ test('automatic CLI resumes from disk and all three clean methods retain an unve
     assert.equal(run('run-study').receipt.sha,done.receipt.sha);
   }
 });
+
+test('adaptive priority forgets contradicted rankings without erasing receipts or depending on check order',()=>{
+  const plan={options:['a','b','c'].map(observationId=>({observationId})),checks:[]};
+  const earlier={receipts:['one'],checks:[{observationId:'a',allFailed:true},{observationId:'c',allFailed:false}]};
+  const later={receipts:['two'],checks:[{observationId:'b',allFailed:false},{observationId:'a',allFailed:false}]};
+  const history=[earlier,later];
+  const untouched=structuredClone(history);
+  const pick=h=>selectStudyProbe(plan,'adaptive',h);
+  assert.equal(pick([earlier]).observationId,'a');
+  const chosen=pick(history);
+  assert.deepEqual(chosen.resets,[{index:1,observationIds:['a']}]);
+  assert.equal(chosen.observationId,'c');
+  assert.deepEqual(pick([earlier,{...later,checks:[...later.checks].reverse()}]),chosen);
+  assert.deepEqual(history,untouched);
+  assert.notEqual(pick([later]).historySHA256,chosen.historySHA256);
+  assert.equal(pick([earlier,{...later,checks:[{observationId:'a',allFailed:null}]}]).resets.length,0);
+});
+
+test('a stale ranking reset is part of a replayable reservation',()=>{
+  const state=initStudy({...config,policy:'adaptive',samples:10,regime:'drift'},time);
+  for(let k=0;k<100;k++)advanceStudy(state,inspectStudy(state),time+k);
+  const copy=JSON.parse(JSON.stringify(state));
+  assert.equal(inspectStudy(copy).phase,'COMPLETE');
+  const choice=copy.companies.flatMap(c=>c.study.choices).find(x=>x.resets?.length);
+  assert.ok(choice);
+  choice.resets=[];
+  assert.throws(()=>inspectStudy(copy),/decision/);
+});

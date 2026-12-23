@@ -14,7 +14,7 @@
       ],
       "before_status": "PROPOSED_NOT_IMPLEMENTED",
       "current_status": "PARTIAL_ENGINEERING_CONTROL",
-      "implemented": "Bounded support/qualification retention, source versions, fixed task conditions and protocol condition/unit checks.",
+      "implemented": "Bounded support/qualification retention, source versions, fixed task conditions and protocol condition/unit checks. An optional exact-span selector can replace a publication preface with a distinctive method detail.",
       "unproven_or_outstanding": "General claim-scope entailment across population/year/conditions is not scientifically validated.",
       "implementation_files": [
         "src/director/retrieval.mjs",
@@ -26,7 +26,8 @@
       "behavioral_tests": [
         "test/retrieval.test.mjs",
         "test/protocol.test.mjs",
-        "test/scientific-engine.test.mjs"
+        "test/scientific-engine.test.mjs",
+        "test/detail.test.mjs"
       ]
     },
     {
@@ -156,7 +157,8 @@
       "behavioral_tests": [
         "test/evaluation.test.mjs",
         "test/scaling.test.mjs",
-        "test/study.test.mjs"
+        "test/study.test.mjs",
+        "scripts/test_study_ledgers.py"
       ]
     },
     {
@@ -377,7 +379,7 @@
       ],
       "before_status": "PROPOSED_NOT_IMPLEMENTED",
       "current_status": "IMPLEMENTED_BOUNDED_HEURISTIC",
-      "implemented": "Next registered observation uses numerical prediction separation per declared cost and admits indistinguishability. An additional V3 design compares feasible response intervals under one bounded shared calibration gain. It remains experimental. The study ranks remaining probes using spacing, exposure counts or smoothed prior failures with exploration.",
+      "implemented": "Next registered observation uses numerical prediction separation per declared cost and admits indistinguishability. An additional V3 design compares feasible response intervals under one bounded shared calibration gain. It remains experimental. The study ranks remaining probes using spacing, exposure counts or smoothed prior failures with exploration. An adaptive challenger can reset priorities on a contradicted failure history while retaining the full ledger.",
       "unproven_or_outstanding": "Not a general learned expected-information-gain policy, and field utility is not proven.",
       "implementation_files": [
         "src/director/protocol.mjs",

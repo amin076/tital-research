@@ -7,7 +7,7 @@ const extra='The sensor in the chamber was sent to another building during the s
 const generic=i=>'Catalogue '+i+' contains the index of written sheets delivered to the regional collection.';
 // Repeating a true measurement may make it look like layout. Change one
 // variable at a time, while preserving all words in the two required spans.
-const policies=[false,true,'secondary','guarded','role','assignment','observed','bridge','bounded'];
+const policies=[false,true,'secondary','guarded','role','assignment','observed','bridge','bounded','specific'];
 const out={scope:'Exposed synthetic development, exact sentence retention only',policies,cases:{}};
 for(const repeated of ['measurement','background'])for(const count of [2,4,8,16])for(const order of [0,1,2]){
  const target=repeated==='measurement'?other:extra;

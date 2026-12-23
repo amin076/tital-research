@@ -18,7 +18,7 @@ const grid=[.5,1.5,3.5,.75,1.25,1.75,2,2.25,2.5,2.75,3,3.25,4];
 const config=z.strictObject({
   method:z.enum(['oscillator','sensor','flexure']),
   samples:z.int().min(1).max(32),
-  policy:z.enum(['spacing','coverage','feedback']),
+  policy:z.enum(['spacing','coverage','feedback','adaptive']),
   regime:z.enum(['nominal','stationary','drift']),
   seed:z.int().min(0).max(999)
 });
@@ -79,23 +79,36 @@ export function selectStudyProbe(plan,policy,history){
   if(plan.status==='FIT')return {observationId:plan.observationId,rule:'DECLARED_FIT'};
   if(!plan.options?.length)throw Error('No eligible probe');
   const stats=new Map();
-  if(policy!=='spacing')for(const prior of history)for(const row of prior.checks){
-    if(row.allFailed===null)continue;
-    const a=stats.get(row.observationId)??{n:0,failed:0};
-    a.n++;a.failed+=Number(row.allFailed);
-    stats.set(row.observationId,a);
+  const resets=[];
+  if(policy!=='spacing')for(const [index,prior] of history.entries()){
+    // In the adaptive variant a previously failing probe passing again
+    // invalidates the ranking window. Rebuild from the whole conflicting
+    // specimen so that the order of its two tests cannot affect the reset.
+    if(policy==='adaptive'){
+      const changed=prior.checks.filter(r=>r.allFailed===false&&stats.get(r.observationId)?.failed>0);
+      if(changed.length){
+        resets.push({index,observationIds:changed.map(r=>r.observationId).sort()});
+        stats.clear();
+      }
+    }
+    for(const row of prior.checks){
+      if(row.allFailed===null)continue;
+      const a=stats.get(row.observationId)??{n:0,failed:0};
+      a.n++;a.failed+=Number(row.allFailed);
+      stats.set(row.observationId,a);
+    }
   }
   const choices=plan.options.map(o=>{
     const {n,failed}=stats.get(o.observationId)??{n:0,failed:0};
     return {observationId:o.observationId,n,failed,priority:(failed+1)/(n+2)};
   });
   if(policy==='coverage')choices.sort((a,b)=>a.n-b.n);
-  if(policy==='feedback'){
+  if(policy==='feedback'||policy==='adaptive'){
     // Preserve an exploration slot every fourth specimen.
     const explore=history.length%4===3&&!plan.checks.length;
     choices.sort((a,b)=>explore?a.n-b.n:b.priority-a.priority||a.n-b.n);
   }
-  return {observationId:choices[0].observationId,rule:policy,choices,
+  return {observationId:choices[0].observationId,rule:policy,choices,...(policy==='adaptive'?{resets}:{}),
     historySHA256:hash(policy==='spacing'?[]:history.map(h=>h.receipts))};
 }
 
