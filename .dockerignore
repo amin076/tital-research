@@ -44,6 +44,7 @@
 !src/director/supervisor.mjs
 !src/director/protocol.mjs
 !src/director/induction.mjs
+!src/director/transfer.mjs
 !src/director/causal-audit.mjs
 !src/director/research-controls.mjs
 !src/director/backtest.py
