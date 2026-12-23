@@ -1,0 +1,241 @@
+{
+  "scope": "Synthetic lineage development cases. A dependency warning is not a reviewed attribution.",
+  "sourceSHA256": "d251a86d3b6a8f588ced70529556611507ae705b865b3ea88c33243f48189070",
+  "scriptSHA256": "9ea698b8fe8edde2a8ff5d29d2c84f2f81db89101709d9157676cb451fb530ca",
+  "passed": 13,
+  "total": 27,
+  "failed": [
+    "reflowed-measurements",
+    "reprinted-body",
+    "doi-alias",
+    "doi-prefix",
+    "multi-language",
+    "persian-study",
+    "shared-method-reference",
+    "example-in-code",
+    "labeled-source-link",
+    "positive-versus-doi",
+    "positive-versus-copy",
+    "unselected-link",
+    "reviewed-join",
+    "reviewed-join-conflict"
+  ],
+  "rows": [
+    {
+      "id": "exact-copy",
+      "expected": "DEPENDENT",
+      "status": "DEPENDENT",
+      "independent": false,
+      "reviewedSharedOrigin": false,
+      "pass": true
+    },
+    {
+      "id": "different-hosts",
+      "expected": "UNKNOWN",
+      "status": "UNKNOWN",
+      "independent": false,
+      "reviewedSharedOrigin": false,
+      "pass": true
+    },
+    {
+      "id": "different-units",
+      "expected": "UNKNOWN",
+      "status": "UNKNOWN",
+      "independent": false,
+      "reviewedSharedOrigin": false,
+      "pass": true
+    },
+    {
+      "id": "opposite-sign",
+      "expected": "UNKNOWN",
+      "status": "UNKNOWN",
+      "independent": false,
+      "reviewedSharedOrigin": false,
+      "pass": true
+    },
+    {
+      "id": "reflowed-measurements",
+      "expected": "DEPENDENT",
+      "status": "UNKNOWN",
+      "independent": false,
+      "reviewedSharedOrigin": false,
+      "pass": false
+    },
+    {
+      "id": "reprinted-body",
+      "expected": "DEPENDENT",
+      "status": "UNKNOWN",
+      "independent": false,
+      "reviewedSharedOrigin": false,
+      "pass": false
+    },
+    {
+      "id": "common-disclaimer",
+      "expected": "UNKNOWN",
+      "status": "UNKNOWN",
+      "independent": false,
+      "reviewedSharedOrigin": false,
+      "pass": true
+    },
+    {
+      "id": "doi-alias",
+      "expected": "DEPENDENT",
+      "status": "UNKNOWN",
+      "independent": false,
+      "reviewedSharedOrigin": false,
+      "pass": false
+    },
+    {
+      "id": "doi-prefix",
+      "expected": "DEPENDENT",
+      "status": "UNKNOWN",
+      "independent": false,
+      "reviewedSharedOrigin": false,
+      "pass": false
+    },
+    {
+      "id": "multi-language",
+      "expected": "DEPENDENT",
+      "status": "UNKNOWN",
+      "independent": false,
+      "reviewedSharedOrigin": false,
+      "pass": false
+    },
+    {
+      "id": "persian-study",
+      "expected": "DEPENDENT",
+      "status": "UNKNOWN",
+      "independent": false,
+      "reviewedSharedOrigin": false,
+      "pass": false
+    },
+    {
+      "id": "different-kind",
+      "expected": "UNKNOWN",
+      "status": "UNKNOWN",
+      "independent": false,
+      "reviewedSharedOrigin": false,
+      "pass": true
+    },
+    {
+      "id": "sensitive-accession",
+      "expected": "UNKNOWN",
+      "status": "UNKNOWN",
+      "independent": false,
+      "reviewedSharedOrigin": false,
+      "pass": true
+    },
+    {
+      "id": "shared-method-reference",
+      "expected": "UNKNOWN",
+      "status": "DEPENDENT",
+      "independent": false,
+      "reviewedSharedOrigin": false,
+      "pass": false
+    },
+    {
+      "id": "example-in-code",
+      "expected": "UNKNOWN",
+      "status": "DEPENDENT",
+      "independent": false,
+      "reviewedSharedOrigin": false,
+      "pass": false
+    },
+    {
+      "id": "labeled-source-link",
+      "expected": "DEPENDENT",
+      "status": "UNKNOWN",
+      "independent": false,
+      "reviewedSharedOrigin": false,
+      "pass": false
+    },
+    {
+      "id": "unlabeled-source-link",
+      "expected": "UNKNOWN",
+      "status": "UNKNOWN",
+      "independent": false,
+      "reviewedSharedOrigin": false,
+      "pass": true
+    },
+    {
+      "id": "similar-address",
+      "expected": "UNKNOWN",
+      "status": "UNKNOWN",
+      "independent": false,
+      "reviewedSharedOrigin": false,
+      "pass": true
+    },
+    {
+      "id": "different-sets",
+      "expected": "REVIEWED_INDEPENDENT",
+      "status": "REVIEWED_INDEPENDENT",
+      "independent": true,
+      "reviewedSharedOrigin": false,
+      "pass": true
+    },
+    {
+      "id": "positive-versus-doi",
+      "expected": "NEEDS_REVIEW",
+      "status": "REVIEWED_INDEPENDENT",
+      "independent": true,
+      "reviewedSharedOrigin": false,
+      "pass": false
+    },
+    {
+      "id": "positive-versus-copy",
+      "expected": "NEEDS_REVIEW",
+      "status": "REVIEWED_INDEPENDENT",
+      "independent": true,
+      "reviewedSharedOrigin": false,
+      "pass": false
+    },
+    {
+      "id": "unselected-link",
+      "expected": "DEPENDENT",
+      "status": "UNKNOWN",
+      "independent": false,
+      "reviewedSharedOrigin": false,
+      "pass": false
+    },
+    {
+      "id": "reviewed-join",
+      "expected": "DEPENDENT",
+      "status": "UNKNOWN",
+      "independent": false,
+      "reviewedSharedOrigin": false,
+      "pass": false
+    },
+    {
+      "id": "reviewed-join-conflict",
+      "expected": "NEEDS_REVIEW",
+      "status": "REVIEWED_INDEPENDENT",
+      "independent": true,
+      "reviewedSharedOrigin": false,
+      "pass": false
+    },
+    {
+      "id": "reviewed-separate",
+      "expected": "UNKNOWN",
+      "status": "UNKNOWN",
+      "independent": false,
+      "reviewedSharedOrigin": false,
+      "pass": true
+    },
+    {
+      "id": "withdrawn-bridge",
+      "expected": "DEPENDENT",
+      "status": "DEPENDENT",
+      "independent": false,
+      "reviewedSharedOrigin": false,
+      "pass": true
+    },
+    {
+      "id": "nontransitive",
+      "expected": "UNKNOWN",
+      "status": "UNKNOWN",
+      "independent": false,
+      "reviewedSharedOrigin": false,
+      "pass": true
+    }
+  ]
+}
