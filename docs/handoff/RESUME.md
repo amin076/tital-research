@@ -2,6 +2,8 @@
 
 ## Development after the catalogue
 
+24 December. [Packages 6 and 7](../remaining-packages.md) add opt-in cross-graph adjustment and intervention design in registered contrasts. All 41 local tests passed including 96 budget and target sets. No causal approval. Continue with learning, transfer and drift, packages 8–10.
+
 24 December. Package 5 replay repair after [594/595 on Node 22](https://github.com/amin076/tital-research/actions/runs/51397222685). Both native inverse-square encodings were reproduced on pre-package code. New V3 studies pin BASIC_POWERS_V1. Corrected the configuration ordering failure and tested both V8 modes. Unmarked protocols retain historical arithmetic and need a compatible runtime. Diagnostic replay reproduced every stored result apart from the expected source code digest change.
 
 24 December. [Package 5 development](../law-package-5.md). Replayed the 263/288 five-reading arm before a separately budgeted diagnostic. [Trace](../law-active.json) 19 extra readings, 379 total, 286/288 including 142/144 inside and 144/144 outside. Two threshold disagreements remain. Do not overwrite the five-reading extrapolation failure. Synthetic checks include restart, stale forecast rejection, reservation of a separate budget and an omitted smooth rival that defeats model agreement. Local tests passed 119 Node plus 28 Python with emulator coverage deferred to Actions. Keep V3 optional. No independent acceptance or promotion.
