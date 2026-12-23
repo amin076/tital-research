@@ -1,5 +1,5 @@
 import {createHash} from 'node:crypto';
-import {lineageReviewGroups,observeSource,sourceNotice,sourceVersionStatus,validateProvenance,canonicalSourceUrl,provenanceReferenceKey,reviewSourceLineage,sourceLineageBasis,validateSourceLineageBasis} from './provenance.mjs';
+import {sourceDependenceGroups,lineageReviewGroups,observeSource,sourceNotice,sourceVersionStatus,validateProvenance,canonicalSourceUrl,provenanceReferenceKey,reviewSourceLineage,sourceLineageBasis,validateSourceLineageBasis} from './provenance.mjs';
 
 const clone = value => structuredClone(value);
 const digest = value => createHash('sha256').update(value).digest('hex');
@@ -508,6 +508,59 @@ export function recallMemory(company,question,{limit=5}={}) {
   return {claims,lessons,avoid,scope:'Reviewed versioned memory with active dependencies; not a calibrated truth estimate'};
 }
 
+// Group current source versions *before* truncating any facet or comparing
+// review classes. The components include possible dependence via sources that
+// do not themselves match the query. They cannot certify independence.
+function facetInventory(company) {
+  const component=new Map(), active=new Map();
+  sourceDependenceGroups(company).forEach(({sourceIds},i)=>{
+    for(const id of sourceIds)component.set(id,i);
+  });
+  function collect(bucket,node,row) {
+    const origins=new Set();
+    for(const ref of row.sourceRefs) {
+      const key=provenanceReferenceKey(ref);
+      if(!active.has(key))active.set(key,sourceVersionStatus(company,ref).active);
+      if(active.get(key)){
+        bucket.active.add(key);
+        const id=component.get(ref.sourceId);
+        if(id===undefined)throw Error('Missing source component');
+        bucket.origins.add(id);origins.add(id);
+      }else bucket.inactive.add(key);
+    }
+    bucket.rows.push({pointer:{nodeId:node.id,version:row.version},origins});
+  }
+  function summarize(bucket) {
+    const covered=new Set(), selected=new Set(), items=[];
+    // Prefer unseen origins, break ties by ledger order. Always fill the
+    // remaining slots, including source-less warnings. No score is a vote.
+    while(items.length<5&&items.length<bucket.rows.length){
+      let best,score=-1;
+      for(const row of bucket.rows){
+        if(selected.has(row))continue;
+        let gain=0;
+        for(const id of row.origins)if(!covered.has(id))gain++;
+        if(gain>score){score=gain;best=row;}
+      }
+      for(const id of best.origins)covered.add(id);
+      selected.add(best);items.push(best.pointer);
+    }
+    return {total:bucket.rows.length,items,omitted:bucket.rows.length-items.length,
+      activeSourceVersions:bucket.active.size,inactiveSourceVersions:bucket.inactive.size,
+      dependencyGroups:bucket.origins.size,displayedGroups:covered.size};
+  }
+  function finish({id,groups}){
+    const {reviewed,conflict,blocked}=groups;
+    const overlap=[...reviewed.origins].filter(k=>conflict.origins.has(k)).length;
+    return {id,groups:Object.fromEntries(Object.entries(groups).map(([k,g])=>[k,summarize(g)])),
+      sharedReviewedConflictGroups:overlap,
+      action:conflict.rows.length?'REVIEW_CONFLICT':
+        blocked.rows.length?'CHECK_BLOCKED':
+        reviewed.rows.length?'INSPECT_MATCHES':'SEEK_EVIDENCE'};
+  }
+  return {collect,finish};
+}
+
 // Read-only inspection of operator-supplied facets. Keep an independent
 // queue per facet and review class so an abundance of common matches cannot
 // crowd out a rare warning. These are pointers, never evidence approvals.
@@ -526,9 +579,9 @@ export function inspectMemoryFacets(company,facets) {
     const phrases=facet.phrases.map(p=>tokenize(text(p,'facet phrase',160)));
     if(phrases.some(p=>!p.some(t=>/[\p{L}\p{N}]/u.test(t))))throw Error('Empty facet');
     return {id,phrases,groups:Object.fromEntries(['reviewed','attribution','conflict','blocked'].map(k=>
-      [k,{total:0,items:[]}]))};
+      [k,{rows:[],active:new Set(),inactive:new Set(),origins:new Set()}]))};
   });
-  const cache=new Map();
+  const cache=new Map(),inventory=facetInventory(company);
   for(const node of stateOf(company).nodes){
     if(node.kind!=='claim'||statusOf(node)==='REJECTED')continue;
     const row=versionOf(node),tokens=tokenize(row.text);
@@ -540,18 +593,11 @@ export function inspectMemoryFacets(company,facets) {
       status.reasons.includes('CONFLICTING_ACTIVE_OBSERVATIONS');
     const group=!status.eligible?(conflict?'conflict':'blocked'):
       status.effectiveReviewScope==='SOURCE_PROVENANCE'?'attribution':'reviewed';
-    for(const {groups} of matches){
-      const bucket=groups[group];
-      bucket.total++;
-      if(bucket.items.length<5)bucket.items.push({nodeId:node.id,version:row.version});
-    }
+    for(const {groups} of matches)inventory.collect(groups[group],node,row);
   }
   return {scientificStatus:'UNVERIFIED',
-    scope:'Current claim pointers matching every supplied phrase. Case-sensitive. Not entailment. Conflicts and blocked records are for review only. Up to five pointers per group.',
-    facets:searches.map(({id,groups})=>({id,groups,
-      action:groups.conflict.total?'REVIEW_CONFLICT':
-        groups.blocked.total?'CHECK_BLOCKED':
-        groups.reviewed.total?'INSPECT_MATCHES':'SEEK_EVIDENCE'}))};
+    scope:'Current exact phrase pointers, case sensitive. At most five per class. Groups count possible dependency among active source versions, including intermediaries. They do not establish independent evidence or entailment. Warnings remain review-only.',
+    facets:searches.map(inventory.finish)};
 }
 
 // An identity audit of atomic statements supplied by the caller. A verified

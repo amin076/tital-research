@@ -1,0 +1,511 @@
+{
+  "scope": "Retrospective exposed synthetic cases. Policies share inputs. Uniform averages six ordered continuations per start. No independence, release or generalization claim.",
+  "correctUniqueInSetToGenerated": {
+    "source": {
+      "widest": [
+        10,
+        12
+      ],
+      "ordered": [
+        8,
+        12
+      ],
+      "reverse": [
+        10,
+        12
+      ],
+      "uniform": [
+        56,
+        72
+      ]
+    },
+    "target": {
+      "widest": [
+        47,
+        72
+      ],
+      "ordered": [
+        53,
+        72
+      ],
+      "reverse": [
+        47,
+        72
+      ],
+      "uniform": [
+        294,
+        432
+      ]
+    },
+    "counts": {
+      "same": 0,
+      "reversed": 5,
+      "tieSource": 0,
+      "tieTarget": 0,
+      "tieBoth": 1,
+      "unavailable": 0
+    },
+    "strict": 5,
+    "total": 6,
+    "strictReversalRate": 1,
+    "pairs": [
+      {
+        "methods": [
+          "widest",
+          "ordered"
+        ],
+        "before": 1,
+        "after": -1,
+        "status": "reversed"
+      },
+      {
+        "methods": [
+          "widest",
+          "reverse"
+        ],
+        "before": 0,
+        "after": 0,
+        "status": "tieBoth"
+      },
+      {
+        "methods": [
+          "widest",
+          "uniform"
+        ],
+        "before": 1,
+        "after": -1,
+        "status": "reversed"
+      },
+      {
+        "methods": [
+          "ordered",
+          "reverse"
+        ],
+        "before": -1,
+        "after": 1,
+        "status": "reversed"
+      },
+      {
+        "methods": [
+          "ordered",
+          "uniform"
+        ],
+        "before": -1,
+        "after": 1,
+        "status": "reversed"
+      },
+      {
+        "methods": [
+          "reverse",
+          "uniform"
+        ],
+        "before": 1,
+        "after": -1,
+        "status": "reversed"
+      }
+    ]
+  },
+  "wrongUniqueGeneratedToOutside": {
+    "source": {
+      "widest": [
+        4,
+        72
+      ],
+      "ordered": [
+        0,
+        72
+      ],
+      "reverse": [
+        4,
+        72
+      ],
+      "uniform": [
+        16,
+        432
+      ]
+    },
+    "target": {
+      "widest": [
+        4,
+        54
+      ],
+      "ordered": [
+        28,
+        54
+      ],
+      "reverse": [
+        5,
+        54
+      ],
+      "uniform": [
+        74,
+        324
+      ]
+    },
+    "counts": {
+      "same": 0,
+      "reversed": 5,
+      "tieSource": 1,
+      "tieTarget": 0,
+      "tieBoth": 0,
+      "unavailable": 0
+    },
+    "strict": 5,
+    "total": 6,
+    "strictReversalRate": 1,
+    "pairs": [
+      {
+        "methods": [
+          "widest",
+          "ordered"
+        ],
+        "before": 1,
+        "after": -1,
+        "status": "reversed"
+      },
+      {
+        "methods": [
+          "widest",
+          "reverse"
+        ],
+        "before": 0,
+        "after": -1,
+        "status": "tieSource"
+      },
+      {
+        "methods": [
+          "widest",
+          "uniform"
+        ],
+        "before": 1,
+        "after": -1,
+        "status": "reversed"
+      },
+      {
+        "methods": [
+          "ordered",
+          "reverse"
+        ],
+        "before": -1,
+        "after": 1,
+        "status": "reversed"
+      },
+      {
+        "methods": [
+          "ordered",
+          "uniform"
+        ],
+        "before": -1,
+        "after": 1,
+        "status": "reversed"
+      },
+      {
+        "methods": [
+          "reverse",
+          "uniform"
+        ],
+        "before": 1,
+        "after": -1,
+        "status": "reversed"
+      }
+    ]
+  },
+  "completeCaseToCluster": {
+    "source": {
+      "role": [
+        270,
+        288
+      ],
+      "assignment": [
+        272,
+        288
+      ],
+      "observed": [
+        273,
+        288
+      ],
+      "bridge": [
+        275,
+        288
+      ],
+      "bounded": [
+        275,
+        288
+      ]
+    },
+    "target": {
+      "role": [
+        128,
+        144
+      ],
+      "assignment": [
+        130,
+        144
+      ],
+      "observed": [
+        131,
+        144
+      ],
+      "bridge": [
+        133,
+        144
+      ],
+      "bounded": [
+        133,
+        144
+      ]
+    },
+    "counts": {
+      "same": 9,
+      "reversed": 0,
+      "tieSource": 0,
+      "tieTarget": 0,
+      "tieBoth": 1,
+      "unavailable": 0
+    },
+    "strict": 9,
+    "total": 10,
+    "strictReversalRate": 0,
+    "pairs": [
+      {
+        "methods": [
+          "role",
+          "assignment"
+        ],
+        "before": -1,
+        "after": -1,
+        "status": "same"
+      },
+      {
+        "methods": [
+          "role",
+          "observed"
+        ],
+        "before": -1,
+        "after": -1,
+        "status": "same"
+      },
+      {
+        "methods": [
+          "role",
+          "bridge"
+        ],
+        "before": -1,
+        "after": -1,
+        "status": "same"
+      },
+      {
+        "methods": [
+          "role",
+          "bounded"
+        ],
+        "before": -1,
+        "after": -1,
+        "status": "same"
+      },
+      {
+        "methods": [
+          "assignment",
+          "observed"
+        ],
+        "before": -1,
+        "after": -1,
+        "status": "same"
+      },
+      {
+        "methods": [
+          "assignment",
+          "bridge"
+        ],
+        "before": -1,
+        "after": -1,
+        "status": "same"
+      },
+      {
+        "methods": [
+          "assignment",
+          "bounded"
+        ],
+        "before": -1,
+        "after": -1,
+        "status": "same"
+      },
+      {
+        "methods": [
+          "observed",
+          "bridge"
+        ],
+        "before": -1,
+        "after": -1,
+        "status": "same"
+      },
+      {
+        "methods": [
+          "observed",
+          "bounded"
+        ],
+        "before": -1,
+        "after": -1,
+        "status": "same"
+      },
+      {
+        "methods": [
+          "bridge",
+          "bounded"
+        ],
+        "before": 0,
+        "after": 0,
+        "status": "tieBoth"
+      }
+    ]
+  },
+  "completeCaseToSpan": {
+    "source": {
+      "role": [
+        270,
+        288
+      ],
+      "assignment": [
+        272,
+        288
+      ],
+      "observed": [
+        273,
+        288
+      ],
+      "bridge": [
+        275,
+        288
+      ],
+      "bounded": [
+        275,
+        288
+      ]
+    },
+    "target": {
+      "role": [
+        674,
+        697
+      ],
+      "assignment": [
+        676,
+        697
+      ],
+      "observed": [
+        677,
+        697
+      ],
+      "bridge": [
+        679,
+        697
+      ],
+      "bounded": [
+        679,
+        697
+      ]
+    },
+    "counts": {
+      "same": 9,
+      "reversed": 0,
+      "tieSource": 0,
+      "tieTarget": 0,
+      "tieBoth": 1,
+      "unavailable": 0
+    },
+    "strict": 9,
+    "total": 10,
+    "strictReversalRate": 0,
+    "pairs": [
+      {
+        "methods": [
+          "role",
+          "assignment"
+        ],
+        "before": -1,
+        "after": -1,
+        "status": "same"
+      },
+      {
+        "methods": [
+          "role",
+          "observed"
+        ],
+        "before": -1,
+        "after": -1,
+        "status": "same"
+      },
+      {
+        "methods": [
+          "role",
+          "bridge"
+        ],
+        "before": -1,
+        "after": -1,
+        "status": "same"
+      },
+      {
+        "methods": [
+          "role",
+          "bounded"
+        ],
+        "before": -1,
+        "after": -1,
+        "status": "same"
+      },
+      {
+        "methods": [
+          "assignment",
+          "observed"
+        ],
+        "before": -1,
+        "after": -1,
+        "status": "same"
+      },
+      {
+        "methods": [
+          "assignment",
+          "bridge"
+        ],
+        "before": -1,
+        "after": -1,
+        "status": "same"
+      },
+      {
+        "methods": [
+          "assignment",
+          "bounded"
+        ],
+        "before": -1,
+        "after": -1,
+        "status": "same"
+      },
+      {
+        "methods": [
+          "observed",
+          "bridge"
+        ],
+        "before": -1,
+        "after": -1,
+        "status": "same"
+      },
+      {
+        "methods": [
+          "observed",
+          "bounded"
+        ],
+        "before": -1,
+        "after": -1,
+        "status": "same"
+      },
+      {
+        "methods": [
+          "bridge",
+          "bounded"
+        ],
+        "before": 0,
+        "after": 0,
+        "status": "tieBoth"
+      }
+    ]
+  }
+}
