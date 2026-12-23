@@ -5,12 +5,14 @@ import assert from 'node:assert/strict';
 import {join,resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {spawnSync} from 'node:child_process';
+import {challenges} from './retention-challenges.mjs';
 import {panel} from './retention-panel.mjs';
 import {scoreCase} from '../evaluation/metrics.mjs';
 import {sha256,sourceIdentity} from '../evaluation/identity.mjs';
 
 const root=fileURLToPath(new URL('../',import.meta.url));
-const cases=panel();
+const stress=process.argv.includes('--contrast');
+const cases=stress?challenges():panel();
 const bytes=JSON.stringify(cases.map(({id,question,sources})=>({id,question,sources})));
 const read=p=>JSON.parse(readFileSync(p));
 const pack=v=>JSON.stringify(v);
@@ -68,9 +70,9 @@ function summarize(rows){
 }
 export function compare(out,arms=policies){
   assert.equal(readFileSync(join(out,'input.json'),'utf8'),bytes);
-  const report={scope:'Synthetic development only. 24 questions with four related variants each. A relevant citation contains an entire required observation in its own source. Precision does not measure semantic truth. Every case has one explicitly irrelevant source.',
+  const report={scope:'Synthetic development only. Related layouts per question. A relevant citation contains an entire required observation in its own source. Precision does not measure semantic truth. Every case has one explicitly irrelevant source.',
     inputSHA256:sha256(bytes),annotationsSHA256:digest(cases.map(c=>c.gold)),node:process.version,
-    panelSHA256:sha256(readFileSync(join(root,'scripts/retention-panel.mjs'))),runnerSHA256:sha256(readFileSync(runner)),
+    topics:new Set(cases.map(c=>c.clusterId)).size, panelSHA256:sha256(readFileSync(join(root,stress?'scripts/retention-challenges.mjs':'scripts/retention-panel.mjs'))),runnerSHA256:sha256(readFileSync(runner)),
     scorerSHA256:sha256(readFileSync(fileURLToPath(import.meta.url))),arms:{},comparison:{}};
   let reference;
   for(const arm of arms){

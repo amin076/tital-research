@@ -739,10 +739,10 @@ function coverMissingTerms(doc,selected,accept){
 
 // Optional source-local evidence selection. Classify individual sentences
 // before ranking. Never manufacture a quote by splicing nonadjacent text.
-const teaching=/\b(?:exercise|worksheet|syllabus|tutorial|handbook|training|glossary|manual|example|guide|students?|classroom)\b|تمرین|آموزش|مثال/iu;
+const teaching=/\b(?:exercise|workshop|worksheet|syllabus|tutorial|handbook|training|glossary|manual|example|guide|students?|classroom)\b|تمرین|آموزش|مثال/iu;
 const hypothetical=/\b(?:ask(?:s|ed)?|suggest(?:s|ed)?|define[sd]?|illustrate[sd]?|would|could|might|whether|how to|tells?\b.{0,60}\bhow|suppose|imagine|simulate|propos(?:e|ed|al))\b|می\s*پرس|آیا|فرض کنید|چگونه|پیشنهاد/iu;
-const directory=/\b(?:catalogue|catalog|index|directory|table of contents|contents page)\b|فهرست|نمایه/iu;
-const lookup=/\b(?:list(?:s|ed)?|include[sd]?|appear[sd]?|locate[sd]?|page|find|refer(?:s|red)?)\b|آمده است|مراجعه/iu;
+const directory=/\b(?:catalogue|catalog|index|directory|timetable|table of contents|contents page)\b|فهرست|نمایه/iu;
+const lookup=/\b(?:list(?:s|ed)?|include[sd]?|appear[sd]?|locate[sd]?|page|find|refer(?:s|red)?)\b|آمده است|مراجعه|اشاره دارد/iu;
 const warning=/\b(?:uncalibrated|unreliable|withdrawn|withdrew|replaced|erroneous|reversed|failed|rejected|except|lack(?:s|ed)?|no|not|never|only|absent|limited|excluded|restrict(?:s|ed)?|excludes?|cannot|unable|prevent(?:s|ed)?|inconclusive|without)\b|فقط|تنها|اصلاحیه|محدود|هیچ|نشد|نبود|نیست|نامعتبر/iu;
 const contrast=/\b(?:instead|whereas|unlike|repeat(?:ed)?|replicat(?:e|ed|ion)|in contrast|however|conversely|on the other hand|also changed|at the same time|simultaneous(?:ly)?|same (?:raw|source)|shared|reuse[sd]?|single (?:record|sample|source))\b|تکرار|برخلاف|همزمان|مشترک/iu;
 const observation=/\b(?:observed|measured|recorded|found|detected|obtained|showed|estimated|exceeded|increased|decreased|fell|rose|yielded|produced|remained|retained|confirmed|reported|reduced|reached|averaged)\b|اندازه\s*گیری شد|به دست آمد|درصد|برابر با/iu;
@@ -754,7 +754,42 @@ const explicitEffect=/\b(?:observed|measured|found|recorded|detected|showed|incr
 function serials(text){
   return Array.from(text.matchAll(/(?<![\p{L}\p{N}_])([A-Z]{1,8}[-_]?)\d{2,8}(?![\p{L}\p{N}_])/gu),m=>({key:m[1],id:m[0]}));
 }
+// Bind only explicit named sites to their own label. Do not treat a lone
+// capitalized name, a unit, or a shared year as evidence of identity.
+function sites(text){
+  const names=new Map();
+  function add(role,value){
+    if(!names.has(role))names.set(role,new Set());
+    names.get(role).add(value);
+  }
+  for(const [,role,name] of text.matchAll(/\b([Ss]ite|[Ss]tation|[Gg]auge|[Ll]ocation|[Bb]asin)\s+(\p{Lu}[\p{L}-]{2,})(?![\p{L}\p{N}])/gu)){
+    if(!/^(?:The|For|And|Only|Was|With|May|From|After|Before)$/u.test(name))add(role.toLowerCase(),name);
+  }
+  for(const [,role,name] of text.matchAll(/(?:^|\s)(ایستگاه|پایگاه)\s+([\p{Script=Arabic}‌]{3,})/gu)){
+    if(!/^(?:دیگر|اول|دوم|برای|مورد|ثبت|گزارش|بررسی|آزمایش|داده|اندازه|بود|است|قرار|مختلف|هواشناسی)$/u.test(name))add(role,name);
+  }
+  return names;
+}
+function siteConflict(wanted,body,heading){
+  if(!wanted.size)return false;
+  const observed=sites(body),context=sites(heading);
+  for(const [role,names] of wanted){
+    const other=observed.get(role)??context.get(role);
+    if(other&&![...other].some(n=>names.has(n)))return true;
+  }
+  return false;
+}
+function nonObservation(s,material,measured){
+  const conditional=/\b(?:would|could|might|if|can be|to be|should be|will be)\b/iu.test(s);
+  const prospective=/\b(?:planned|proposed|projected|future|draft)\b.{0,90}\b(?:propos\w*|would|will|should|to test|to assess)\b|\b(?:aims?|intend[s]?|plans?) to (?:test|estimate|measure|compare|assess)\b/iu.test(s);
+  const prompt=teaching.test(s)&&hypothetical.test(s)||/[?؟]$/u.test(s)||
+    /\b(?:question for discussion|consider whether)\b/iu.test(s);
+  const observed=explicitEffect.test(s)&&!conditional;
+  if((prompt||prospective)&&!observed)return true;
+  return directory.test(s)&&lookup.test(s)&&!measured&&!material;
+}
 function balancing(doc,query,prior,accept){
+  const wanted=sites(query);
   const requested=serials(query);
   const targets=new Set(requested.map(x=>x.id));
   const prefixes=new Set(requested.map(x=>x.key));
@@ -768,11 +803,8 @@ function balancing(doc,query,prior,accept){
     const s=u.text,heading=u.heading?.text??'';
     const material=warning.test(s)||signals(s).length>0||contrast.test(s);
     const measured=numericalInformation(s)===2||observation.test(s);
-    const recorded=explicitEffect.test(s)&&!/\b(?:would|could|might|if|to be|should be)\b/iu.test(s);
-    const prompt=teaching.test(s)&&hypothetical.test(s)&&!recorded;
-    const navigation=directory.test(s)&&lookup.test(s)&&!measured&&!material;
-    const offTopic=mismatch(s)||(!exact(s)&&mismatch(heading));
-    const reject=offTopic||prompt||navigation;
+    const offTopic=mismatch(s)||(!exact(s)&&mismatch(heading))||siteConflict(wanted,s,heading);
+    const reject=offTopic||nonObservation(s,material,measured);
     return {u,material,measured,reject,exact:exact(s)||exact(heading),terms:useful(u)};
   });
   const intersectsUnit=(row,item)=>intersects(row,item.u);
@@ -790,7 +822,11 @@ function balancing(doc,query,prior,accept){
         chosen.some(row=>intersects(row,u)||containsSentence(row.text,u.text)))continue;
     const shared=[...u.terms].filter(t=>reference.has(t)&&!doc.terms.includes(t)&&
       doc.vocabulary.get(t)<=Math.max(2,doc.units.length/3));
+    // A mixed quote can contain a useful short correction right next to
+    // discarded editorial text. Recover its exact sentence from that quote.
+    const inPrior=prior.some(r=>u.start>=r.start&&u.end<=r.end);
     const linked=item.exact||item.terms.length>=2||shared.length>=2||
+      inPrior&&(measured||material)&&u.matchedTerms.some(term=>/\p{L}/u.test(term))||
       item.terms.length===1&&shared.length===1;
     if(!linked||(!damaged&&!material))continue;
     // If the selection is intact but has a slot left, add only a
@@ -806,7 +842,7 @@ function balancing(doc,query,prior,accept){
     if(!accept(row.text)||chosen.some(r=>intersects(r,row))||
        (start<u.start&&info.some(x=>x.reject&&intersectsUnit(row,x))))continue;
     offers.push({...item,row:{...row,signals:signals(row.text),partialSentence:false,detailRole:'source-linked'},
-      score:Number(item.exact)*4+Number(measured)*2+Number(material)*2+
+      score:Number(inPrior)*2+Number(item.exact)*4+Number(measured)*2+Number(material)*2+
         Math.min(4,item.terms.length)+Math.min(2,shared.length)});
   }
   while(chosen.length<2&&offers.length){
