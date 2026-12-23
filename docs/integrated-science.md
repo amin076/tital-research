@@ -254,3 +254,9 @@ Protocol members and execution inputs may declare ancestorSHA256s, a sorted list
 ## Physical constraints and discretization
 
 A declared transformation must act on both the input and the response. Preserve the quantity measured, its domain, numerical scheme and step length. The derivations in literature/078-transfer.md and scripts/symmetry_audit.py give exact development checks. Counting free coefficients with and without a reflection tests whether a constraint was implicit. The oscillator separates phase area, the original energy and a step-dependent quadratic invariant. It would be incorrect to treat these as interchangeable checks on a scientific simulator. Reproduce with `python3 scripts/symmetry_audit.py` and compare to `docs/symmetry-audit.json`.
+
+## Separate the forecast from the name of the law
+
+Section 8 of catalogue 737 motivates crossing the law family and the range of observed inputs. The four-level synthetic roster and original tolerance are unchanged. Reproduce with `node scripts/discovery-development.mjs | node scripts/probe-transfer.mjs`. On an archived stream, the replay verifies the candidate list against the current protocol, fixes every prediction, then joins the omitted setting from other exposed orders in that same deterministic panel. No additional attempt enters the protocol. All 1,242 schedules reuse 69 panels, including duplicate orders, so the rows are not independent.
+
+Of 525 singletons matching the generator family, 36 miss the omitted probe, all extrapolations. Of 135 wrong singletons, 39 hit within tolerance and 96 miss. Even restricted to the exhaustive uniform schedules the counts are 24 misses with the right name and 26 hits with the wrong name. In the full replay, 54 unobserved bends were labelled linear and all 54 missed. The omitted probe is a useful falsifier, yet passing it is insufficient to identify a mechanism. See docs/probe-transfer.json for all discrepancies. No threshold or promotion changed.
