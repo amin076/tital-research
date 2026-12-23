@@ -1,0 +1,97 @@
+{
+  "scope": "Targeted package 1 routing probe. Only layouts where at least one source entered the new parser. The unmodified reporter stopped on d089 when findings were absent. The diagnostic replay serialized missing findings as an empty array. No gate change.",
+  "sourceSHA256": "5ddafe11db55ac611c2195c3e20bb374350887f9104914169ddf463a1e6ff977",
+  "inputSHA256": "03c61d5ea8cf5feb9ed03b33a720b3293d62db5a6910de984be6c8b3894ef35e",
+  "rows": [
+    {
+      "id": "d089",
+      "status": "NO_EVIDENCE",
+      "readings": [
+        "REVIEW_CORRECTION",
+        "NO_BOUND_OBSERVATION"
+      ],
+      "citations": 0,
+      "networkAttempts": 0,
+      "modelAttempts": 0
+    },
+    {
+      "id": "d090",
+      "status": "NO_EVIDENCE",
+      "readings": [
+        "REVIEW_CORRECTION",
+        "NO_BOUND_OBSERVATION"
+      ],
+      "citations": 0,
+      "networkAttempts": 0,
+      "modelAttempts": 0
+    },
+    {
+      "id": "d091",
+      "status": "NO_EVIDENCE",
+      "readings": [
+        "NO_BOUND_OBSERVATION",
+        "REVIEW_CORRECTION",
+        "NO_BOUND_OBSERVATION"
+      ],
+      "citations": 0,
+      "networkAttempts": 0,
+      "modelAttempts": 0
+    },
+    {
+      "id": "d092",
+      "status": "NO_EVIDENCE",
+      "readings": [
+        "NO_BOUND_OBSERVATION",
+        "NO_BOUND_OBSERVATION",
+        "REVIEW_CORRECTION"
+      ],
+      "citations": 0,
+      "networkAttempts": 0,
+      "modelAttempts": 0
+    },
+    {
+      "id": "d117",
+      "status": "NO_EVIDENCE",
+      "readings": [
+        "AMBIGUOUS_QUESTION",
+        "AMBIGUOUS_QUESTION"
+      ],
+      "citations": 0,
+      "networkAttempts": 0,
+      "modelAttempts": 0
+    },
+    {
+      "id": "d118",
+      "status": "NO_EVIDENCE",
+      "readings": [
+        "AMBIGUOUS_QUESTION",
+        "AMBIGUOUS_QUESTION"
+      ],
+      "citations": 0,
+      "networkAttempts": 0,
+      "modelAttempts": 0
+    },
+    {
+      "id": "d125",
+      "status": "NO_EVIDENCE",
+      "readings": [
+        "NO_BOUND_OBSERVATION",
+        "NO_BOUND_OBSERVATION"
+      ],
+      "citations": 0,
+      "networkAttempts": 0,
+      "modelAttempts": 0
+    },
+    {
+      "id": "d126",
+      "status": "NO_EVIDENCE",
+      "readings": [
+        "NO_BOUND_OBSERVATION",
+        "NO_BOUND_OBSERVATION"
+      ],
+      "citations": 0,
+      "networkAttempts": 0,
+      "modelAttempts": 0
+    }
+  ]
+}

@@ -2,6 +2,8 @@
 
 ## Development after the catalogue
 
+24 December. [Package 2 routing regression](../document-routing-probe.json). Quote packing, explicit reversal handling and review-only comparisons are in place. New tests cover distant footnotes, scope, directional statements and unit conversions. Eight package 1 layouts entered the measurement path and lost all evidence despite correct behavior on the new panel. These concern correction history, conditional applicability or context. Keep the new path opt-in. Repair intent routing and rerun both panels before any recommendation.
+
 24 December. [Package 2 initial candidate](../document-first.json). The optional document-v1 local adapter now interprets bounded quantities and exact source spans. Full development cycles scored 60/72. Twelve footnoted cases correctly parsed a value but included another condition of the same subject in a quotation. Treat them as failures. All 24 ambiguity cases abstained. Do not promote this initial candidate. Default and registered evaluator unchanged.
 
 24 December. [Package 2 development control](../document-control.json) on f98b366. 96 synthetic layouts including four table formats and scoped English and Persian prose. The balanced-v1 control attached every required span to one claim for 8/48 tables and 16/24 prose cases, including 0/32 long layouts. It returned no evidence in 17/24 unanswerable cases. This checks attachment of spans, not numeric interpretation. No changes to package 1, existing evaluation, independent decisions or deployment. The panel is development material.

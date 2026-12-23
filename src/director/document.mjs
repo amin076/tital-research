@@ -8,11 +8,16 @@ import {EXCERPT_BUDGET,PASSAGE_BOUNDARY} from './retrieval.mjs';
 
 const hash=s=>createHash('sha256').update(s).digest('hex');
 const rejected=reason=>({status:'ABSTAIN',reason});
-const unsafe=s=>/(?:ignore|disregard|override)\b.{0,80}\binstructions?|previous prompt|system prompt|دستورالعمل.{0,32}نادیده|https?:\/\/|<\/?[a-z]|[‌\u202a-\u202e\u2066-\u2069]/iu.test(s.replaceAll('‌',''))||s.includes('[passage boundary]');
+const unsafe=s=>/(?:ignore|disregard|override)\b.{0,80}\binstructions?|previous prompt|system prompt|دستورالعمل.{0,32}نادیده|https?:\/\/|<\/?[a-z]|[\u202a-\u202e\u2066-\u2069]/iu.test(s)||s.includes('[passage boundary]');
 const forecast=/\b(?:predicted|expected|projected|forecast|proposed|planned|estimated target|modelled|simulated|target|aims?|would|will|plan to|predicts?)\b|پیش[ ‌]بینی|پیشنهاد|قرار است|شبیه[ ‌]سازی/iu;
 const denied=/\b(?:not|never|no|neither|withdrawn|invalid|invalidated|retracted|superseded|discarded|unmeasured)\b|نشد|نبود|نیست|نگرفت|نشده|باطل|پس گرفته/iu;
 const withdrawn=/\b(?:withdrawn|invalidated|retracted|superseded|discarded|erratum|correction)\b|اصلاحیه|باطل|پس گرفته/iu;
 const limitation=/\b(?:excludes?|excluded|unusable|limited|only|however|except|blocked|uncalibrated|unreliable|during|applies to|apply to|caveat|restricted|uncertain|without|not|bias|failed|despite)\b|فقط|تنها|حذف|محدود|با این حال|مگر|نشد/iu;
+const unobserved=/\b(?:not|never) (?:actually )?(?:observed|measured|recorded|tested|collected)\b|اندازه[ ‌]گیری نشد|ثبت نشد/iu;
+function requestedCondition(query){
+  const phrase=/\bunder (?:the )?([^?.,]{1,60}?) conditions?\b/iu.exec(query)??/در شرایط (.+?)(?: چقدر| چه | بود|[؟?]|$)/u.exec(query);
+  return phrase?words(phrase[1]):null;
+}
 const refs=text=>[...new Set(digits(text).match(/(?<![\p{L}\p{N}])\p{L}{1,10}[-_]?\d{1,9}(?![\p{L}\p{N}])/gu)??[])];
 const span=(start,end)=>({start,end});
 function linesOf(text){
@@ -79,8 +84,16 @@ function tables(doc,ctx){
   const {lines,content}=doc,{metric,question,subjects}=ctx;
   const found=[];
   let structured=false;
+  const sections=[];
   for(let i=0;i<lines.length;i++){
-    const title=lines[i],style=dataFormat(title.raw);
+    const title=lines[i];
+    const depth=!title.blocked&&/^(#{1,6})\s/u.exec(title.raw)?.[1].length;
+    if(depth){
+      sections.length=depth;
+      sections[depth-1]=title.raw;
+      continue;
+    }
+    const style=dataFormat(title.raw);
     if(!style||title.blocked)continue;
     const headers=fields(title,style);
     if(!headers||!headers.some(isSubject))continue;
@@ -103,7 +116,8 @@ function tables(doc,ctx){
     }
     const caption=lines[i-1];
     const captioned=caption&&!caption.blocked&&/^(?:#{1,6}\s|Table\s|جدول\s)/iu.test(caption.raw);
-    const latest=[];
+    const latest=[],otherConditions=[];
+    const context=[...sections,captioned?caption.raw:''].join(' ');
     for(;pos<lines.length&&consecutive(lines[pos-1],lines[pos],content);pos++){
       const row=lines[pos];
       if(/^(?:#{1,6}\s|\[[^\]]+\]\s)/u.test(row.raw))break;
@@ -113,9 +127,13 @@ function tables(doc,ctx){
       const subject=values[key];
       if(!subject||!(subjects.length?subjects.includes(digits(subject)):includesPhrase(question,words(subject))))continue;
       const constraints=conditions.map(j=>({label:headers[j],value:values[j]}));
-      if(!constraints.every(x=>x.value&&includesPhrase(question,words(x.value))))continue;
+      if(!constraints.every(x=>x.value&&includesPhrase(question,words(x.value)))||
+          ctx.condition&&!constraints.some(x=>words(x.value)===ctx.condition)){
+        otherConditions.push(span(row.start,row.end));
+        continue;
+      }
       if(!values.every(safeField)||values.some(v=>denied.test(v))||
-         captioned&&(forecast.test(caption.raw)||withdrawn.test(caption.raw)||unsafe(caption.raw)))
+         forecast.test(context)||denied.test(context)||withdrawn.test(context)||unsafe(context))
         return rejected('UNTRUSTED_ROW');
       const m=/\s*(\[\^?[\p{L}\p{N}]{1,16}\])$/u.exec(values[col]);
       const raw=m?values[col].slice(0,m.index):values[col];
@@ -134,17 +152,40 @@ function tables(doc,ctx){
           if(note.raw.startsWith(item.marker))notes.push(note);
         }
         if(notes.length!==1||notes[0].blocked||unsafe(notes[0].raw)||
-          withdrawn.test(notes[0].raw)||notes[0].raw.length<=item.marker.length+1)
+          withdrawn.test(notes[0].raw)||unobserved.test(notes[0].raw)||forecast.test(notes[0].raw)||notes[0].raw.length<=item.marker.length+1)
           return rejected('UNRESOLVED_FOOTNOTE');
         const note=notes[0];
         item.parts.push(span(note.start,note.end));
         item.fact.note=note.raw;
       }
-      found.push(item);
+      // Check the following note block and the first plain paragraph for an
+      // explicit reversal, even when a marker was omitted from the cell.
+      for(let n=pos;n<lines.length;n++){
+        const tail=lines[n];
+        if(tail.blocked||/^#{1,6}\s/u.test(tail.raw))break;
+        const ids=refs(tail.raw);
+        if((!ids.length||ids.includes(digits(item.fact.subject)))&&
+            (withdrawn.test(tail.raw)||unobserved.test(tail.raw)))return rejected('REVIEW_CORRECTION');
+        if(!/^\[[^\]]+\]/u.test(tail.raw))break;
+      }
+      found.push({...item,avoid:otherConditions});
     }
     i=pos-1;
   }
   return {structured,found};
+}
+
+// Only explicit qualitative observations. In particular "no evidence of a
+// rise" is not evidence of a fall, and "no detected change" is not equality.
+const directional=/\b(?:direction|trend|rise|fall|increase|decrease|change[ds]?|higher|lower)\b|روند|جهت تغییر|افزایش|کاهش|چه تغییری/iu;
+function direction(text){
+  if(/\b(?:may|might|could|expected|if|assume|potentially|suggests?|no evidence|not measured|uncertain|insignificant)\b|شاید|ممکن|نشد.{0,20}اندازه/iu.test(text))return null;
+  const unchanged=/\b(?:no (?:detectable|significant|measurable|observed) change|remained unchanged)\b|تغییر (?:معنادار|محسوس)ی? (?:مشاهده|ثبت) نشد/iu.test(text);
+  const increase=/\b(?:rose|increased|grew|was higher)\b|افزایش یافت|بیشتر شد/iu.test(text);
+  const decrease=/\b(?:fell|declined|decreased|was lower)\b|کاهش یافت|کمتر شد/iu.test(text);
+  if(Number(increase)+Number(decrease)+Number(unchanged)!==1||!unchanged&&denied.test(text))return null;
+  if(/\b(?:rate of|uncertainty in|error in|limit for)\b|نرخ تغییر|خطای/iu.test(text))return null;
+  return unchanged?'NO_CHANGE_DETECTED':increase?'INCREASE':'DECREASE';
 }
 
 // A section boundary resets the active subject. A sentence inherits a
@@ -153,41 +194,62 @@ const sentence=new Intl.Segmenter('en',{granularity:'sentence'});
 const asserted=/\b(?:was|were|is|are|recorded|observed|measured|reached|averaged|returned|found|reported|yielded|equalled|equals)\b|شد|بود|است|برابر|ثبت|اندازه/iu;
 function prose(doc,ctx){
   const found=[];
-  let heading=null,active=null;
+  let heading=null,active=null,displaced=false;
+  const hierarchy=[];
+  const avoid=[];
   for(const line of doc.lines){
-    if(line.blocked){heading=null;active=null;continue;}
+    if(line.blocked){active=null;continue;}
     if(/^#{1,6}\s+/u.test(line.raw)){
-      heading=line;
+      const depth=line.raw.match(/^#+/u)[0].length;
+      while(hierarchy.length&&hierarchy.at(-1).depth>=depth)hierarchy.pop();
+      hierarchy.push({...line,depth});
+      displaced=false;
+      heading=hierarchy.findLast(x=>refs(x.raw).length)??line;
       active=null;
       continue;
     }
     if(line.raw.includes('|')||line.raw.includes('\t')){active=null;continue;}
     const head=heading?.raw??'';
+    const branch=hierarchy.map(h=>h.raw).join(' ');
     for(const chunk of sentence.segment(line.raw)){
       const text=chunk.segment.trim();
       const start=line.start+chunk.index+chunk.segment.indexOf(text);
       const local=refs(text),ids=local.length?local:refs(head);
       const subject=ctx.subjects[0];
-      if(ids.length!==1||ids[0]!==subject){active=null;continue;}
-      if(unsafe(text)||unsafe(head))return rejected('UNSAFE_CONTEXT');
-      if(withdrawn.test(text)||withdrawn.test(head))return rejected('REVIEW_CORRECTION');
-      if(forecast.test(text)||forecast.test(head)||/[?؟]$/u.test(text)){active=null;continue;}
+      if(local.length)displaced=local.length!==1||local[0]!==subject;
+      // Only a qualification or reversal may refer back to an unheaded
+      // observation. A new measurement still needs its own subject or heading.
+      const followUp=active&&!local.length&&!ids.length;
+      if(!followUp&&(displaced||ids.length!==1||ids[0]!==subject)){active=null;continue;}
+      if(unsafe(text)||unsafe(branch))return rejected('UNSAFE_CONTEXT');
+      if(withdrawn.test(text)||withdrawn.test(branch))return rejected('REVIEW_CORRECTION');
       const range=span(start,start+text.length);
+      if(forecast.test(text)||forecast.test(branch)||/[?؟]$/u.test(text)){
+        avoid.push(range);active=null;continue;
+      }
+      if(active&&unobserved.test(text))
+        return rejected('DENIED_OBSERVATION');
       const names=metrics(text);
-      if(names.includes(ctx.metric)&&names.length===1&&asserted.test(text)&&!denied.test(text)){
-        const result=proseQuantity(text,ctx.metric);
-        if(result){
+      const fromHead=!names.length&&metrics(head).length===1&&metrics(head)[0]===ctx.metric;
+      if(!followUp&&(fromHead||names.includes(ctx.metric)&&names.length===1)){
+        const trend=ctx.trend?direction(text):null;
+        const result=ctx.trend?null:asserted.test(text)&&!denied.test(text)&&
+          !directional.test(text)&&!/\b(?:might|may|could|if|assuming|suggests|assumed|approximately|uncertainty|error)\b|احتمال|اگر|حدود/iu.test(text)?
+          proseQuantity(text,ctx.metric):null;
+        if((result||trend)&&(!ctx.condition||includesPhrase(words(text),ctx.condition))){
           const parts=[];
-          if(!local.length)parts.push(span(heading.start,heading.end));
+          if(!local.length||fromHead)parts.push(span(heading.start,heading.end));
           parts.push(range);
-          active={parts,fact:{kind:'PROSE',subject,conditions:[],...result,statement:text}};
+          const fact=result?{kind:'PROSE',...result}:{kind:'DIRECTION',metric:ctx.metric,direction:trend};
+          active={parts,avoid,fact:{...fact,subject,conditions:[],statement:text}};
           found.push(active);
           continue;
         }
       }
       if(active&&limitation.test(text)){
         active.parts.push(range);
-        active.fact.note=text;
+        active.fact.note=[active.fact.note,text].filter(Boolean).join(' ');
+        continue;
       }
       active=null;
     }
@@ -197,8 +259,8 @@ function prose(doc,ctx){
 
 // A heading, observation and note may use only two actual source slices.
 // Never concatenate them to fabricate a continuous quotation.
-function pack(content,parts){
-  const ok=({start,end})=>end-start>=10&&end-start<=EXCERPT_BUDGET&&
+function pack(content,parts,avoid=[]){
+  const ok=({start,end})=>!avoid.some(r=>r.start<end&&r.end>start)&&end-start>=10&&end-start<=EXCERPT_BUDGET&&
     !unsafe(content.slice(start,end))&&!/~~~|\x60\x60\x60/u.test(content.slice(start,end));
   if(parts.length<=2&&parts.every(ok))return parts;
   const ways=[];
@@ -214,11 +276,13 @@ function pack(content,parts){
   return ways.sort((a,b)=>cost(a)-cost(b))[0];
 }
 function describe(fact,persian){
+  if(fact.kind==='DIRECTION')return [fact.subject,fact.statement,fact.note].filter(Boolean).join(persian?'، ':' · ');
   const value=(fact.relation==='='?'':fact.relation+' ')+fact.canonical+
     (fact.uncertainty===null?'':' ± '+fact.uncertainty)+' '+fact.unit;
   const conditions=fact.conditions.map(x=>x.label+' '+x.value);
-  const label=fact.header??fact.metric;
-  return [fact.subject,...conditions,label,'→ '+value,fact.note].filter(Boolean).join(persian?'، ':' · ');
+  const label=fact.header??fact.statement;
+  const component=fact.kind==='TABLE'?label+' = '+fact.raw:label;
+  return [fact.subject,...conditions,component,'→ '+value,fact.note].filter(Boolean).join(persian?'، ':' · ');
 }
 
 export function readDocument(content,query){
@@ -226,10 +290,12 @@ export function readDocument(content,query){
   const fallback={status:'FALLBACK',reason:'UNSTRUCTURED'};
   if(!names.length)return fallback;
   if(names.length!==1||subjects.length>1)return rejected('AMBIGUOUS_QUESTION');
-  const ctx={metric:names[0],question:words(query),subjects};
+  const ctx={metric:names[0],question:words(query),subjects,trend:directional.test(query),condition:requestedCondition(query)};
+  if(forecast.test(query))return rejected('NOT_AN_OBSERVATION_QUERY');
   const doc={content,lines:linesOf(content)};
   const table=tables(doc,ctx);
   if(table.status)return table;
+  if(table.structured&&ctx.trend)return rejected('UNRESOLVED_COMPARISON');
   let candidates=table.found;
   if(!table.structured){
     if(subjects.length!==1)return fallback;
@@ -237,8 +303,8 @@ export function readDocument(content,query){
     if(candidates.status)return candidates;
   }
   if(candidates.length!==1)return rejected(candidates.length?'AMBIGUOUS_MATCH':'NO_BOUND_OBSERVATION');
-  const {parts,fact}=candidates[0];
-  const spans=pack(content,parts);
+  const {parts,fact,avoid}=candidates[0];
+  const spans=pack(content,parts,avoid);
   if(!spans)return rejected('QUOTE_BUDGET');
   const interpretation=describe(fact,/[\u0600-\u06ff]/u.test(query));
   if(interpretation.length>480)return rejected('INTERPRETATION_BUDGET');
@@ -276,4 +342,39 @@ export function verifyReading(snapshot,query,reading,evidence,findings){
       throw Error('Document citation changed');
   });
   return true;
+}
+
+// Review aids only. Overlap is purely arithmetic on the quoted ± ranges.
+// Unknown error models, sampling conditions and source lineage prevent any
+// claim about statistical significance or independent replication.
+function contrast(a,b){
+  if(a.subject!==b.subject||a.metric!==b.metric||a.note!==b.note||
+    !isDeepStrictEqual(a.conditions,b.conditions))return 'CONTEXT_MISMATCH';
+  if(a.direction||b.direction){
+    if(!a.direction||!b.direction)return 'NOT_COMPARABLE';
+    if(a.direction===b.direction)return 'SAME_REPORTED_DIRECTION';
+    return [a.direction,b.direction].includes('NO_CHANGE_DETECTED')?
+      'NOT_COMPARABLE':'OPPOSITE_REPORTED_DIRECTIONS';
+  }
+  if(a.unit!==b.unit||a.relation!=='='||b.relation!=='=')return 'NOT_COMPARABLE';
+  if(a.uncertainty===null||b.uncertainty===null){
+    if(a.uncertainty!==b.uncertainty)return 'NOT_COMPARABLE';
+    return a.canonical===b.canonical?'SAME_REPORTED_VALUE':'DIFFERENT_REPORTED_VALUES';
+  }
+  const decimals=[a.canonical,b.canonical,a.uncertainty,b.uncertainty].map(x=>x.split('.'));
+  const places=Math.max(...decimals.map(([,tail])=>tail?.length??0));
+  const [x,y,dx,dy]=decimals.map(([whole,tail=''])=>BigInt(whole+tail.padEnd(places,'0')));
+  return x+dx<y-dy||y+dy<x-dx?'DISJOINT_REPORTED_RANGES':'OVERLAPPING_REPORTED_RANGES';
+}
+
+export function compareDocumentReadings(readings){
+  const rows=readings.filter(r=>r.status==='BOUND');
+  const comparisons=[];
+  for(let i=0;i<rows.length;i++)for(const b of rows.slice(i+1)){
+    const a=rows[i];
+    if(a.sourceId===b.sourceId||a.sourceSHA256===b.sourceSHA256)continue;
+    comparisons.push({snapshots:[a.snapshotId,b.snapshotId],relation:contrast(a.fact,b.fact),
+      humanStatus:'PENDING',independence:'UNVERIFIED'});
+  }
+  return comparisons;
 }

@@ -8,7 +8,7 @@ import * as core from '../core.mjs';
 import {isIP} from 'node:net';
 import {DAY,id,iso,norm,textField,event,validateState,selectTask,priority,chooseStrategy,addGap} from './model.mjs';
 import {passages} from './retrieval.mjs';
-import {readDocument,documentPassage,verifyReading} from './document.mjs';
+import {readDocument,documentPassage,verifyReading,compareDocumentReadings} from './document.mjs';
 import {observeRunSources,rememberRun,reviewMemory,memoryStatus} from './memory.mjs';
 import {sourceIndependence} from './provenance.mjs';
 import {prepareAutonomy,synchronizeCorrections,recordOutcome,supervisorStatus} from './supervisor.mjs';
@@ -340,6 +340,7 @@ async function execute(s,company,gap,run,adapter,save,clock) {
     if(!source)throw Error('Missing document snapshot');
     verifyReading(source,gap.question,reading,research.evidence,run.findings);
   }
+  if(documents)run.documentComparisons=compareDocumentReadings(run.documentReadings??[]);
   const progress=adapter.profile?newEvidence(company,run):null
   const fresh=!progress||progress.accepted.length>0
   const accept=adapter.profile?qualityGate(company,run):()=>true

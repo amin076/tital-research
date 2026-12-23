@@ -103,12 +103,13 @@ const proseValue=new RegExp('(?<![\\p{L}\\p{N}.,+\\-±])(?:<=|>=|[<>≤≥=])?\\
   '(?:\\s*±\\s*'+numeric+')?\\s*(?:'+unitList+')(?![\\p{L}\\p{N}/])','gu');
 export function proseQuantity(sentence,metric){
   const s=digits(sentence);
+  if(/\b(?:less than|more than|at most|at least|above|below|under|over|about|around|nearly|roughly|up to|between|from|exceed(?:ed|s)?)\b|حداقل|حداکثر|دست کم|کمتر از|بیشتر از|بین /iu.test(s))return null;
   const matches=[...s.matchAll(proseValue)];
   if(matches.length!==1)return null;
   const m=matches[0],raw=m[0].trim(),index=m.index+m[0].indexOf(raw);
   // Avoid interpreting a range end, the tail of scientific notation,
   // an uncertainty alone, or an incomplete product as a measurement.
-  if(/(?:\d\s*(?:[-–—]|to|تا)|±|[eE][+-]?)\s*$/u.test(s.slice(0,index).trim())||
-    /^\s*(?:±|\/|\^|[²³]|per\b)/u.test(s.slice(index+raw.length)))return null;
+  if(/(?:\d\s*(?:[-–—]|to|تا|and|و)|±|\d[eE][+-]?)\s*$/u.test(s.slice(0,index).trim())||
+    /^\s*(?:±|\/|\^|[²³]|per\b|[·×*]|[-–—]\s*\d|to\s+\d|تا\s+\d)/u.test(s.slice(index+raw.length)))return null;
   return quantity(sentence.slice(index,index+raw.length),metric);
 }
