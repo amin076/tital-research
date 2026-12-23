@@ -137,3 +137,32 @@ test('rate granularity matches exhaustive small denominators including either ti
     assert.deepEqual(row.conditionalCounts,feasible.length?[feasible[0],feasible.at(-1)]:null);
   }
 });
+
+import {jointBounds} from '../scripts/audit-arithmetic.mjs';
+test('stage accuracy does not determine end-to-end success',()=>{
+  const stage=(name,passed,cohort='a')=>({name,passed,assessed:100,cohort});
+  const input={source:'synthetic',location:'stage',total:100,stages:[stage('plan',90),stage('method',78)]};
+  assert.deepEqual(jointBounds(input).possible,[68,78]);
+  assert.equal(jointBounds({...input,reported:79}).status,'RECONCILE');
+  assert.equal(jointBounds({...input,reported:68}).status,'NOT_RULED_OUT');
+  for(const c of ['b',null]){
+    assert.equal(jointBounds({...input,stages:[...input.stages,stage('run',99,c)]}).possible,null);
+  }
+  assert.throws(()=>jointBounds({...input,stages:[stage('a',0),stage('a',1)]}));
+  assert.throws(()=>jointBounds({...input,stages:[stage('a',101)]}));
+  assert.deepEqual(jointBounds({...input,stages:[{...stage('replay',62),assessed:71}]}).possible,[62,91]);
+});
+test('all triples of three-subject stage masks agree with sharp intersection bounds',()=>{
+  const count=x=>x.toString(2).split('1').length-1;
+  const seen=new Map();
+  for(let i=0;i<8;i++)for(let j=0;j<8;j++)for(let k=0;k<8;k++){
+    const key=[i,j,k].map(count).join();
+    if(!seen.has(key))seen.set(key,[]);
+    seen.get(key).push(count(i&j&k));
+  }
+  for(const [key,values] of seen){
+    const stages=key.split(',').map((n,i)=>({name:String(i),cohort:'fixed',assessed:3,passed:Number(n)}));
+    assert.deepEqual(jointBounds({source:'synthetic',location:'grid',total:3,stages}).possible,
+      [Math.min(...values),Math.max(...values)]);
+  }
+});

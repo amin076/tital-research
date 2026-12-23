@@ -148,3 +148,28 @@ export function auditF1({source,location,precision,recall,f1,aggregation}){
     aggregation==='pooled'?pooled.status:sameWeights.status;
   return {...result,pooled,sameWeights,status};
 }
+
+// Sharp bounds for an intersection of binary outcomes. For nested filters
+// where each denominator is already conditional these constraints do not apply.
+export function jointBounds({source,location,total,stages,reported=null}){
+  if(!identity(source)||!identity(location)||!Number.isSafeInteger(total)||total<1||
+     !Array.isArray(stages)||!stages.length||stages.length>10000||
+     (reported!==null&&(!Number.isSafeInteger(reported)||reported<0||reported>total)))
+    throw Error('invalid joint audit');
+  const ids=new Set(),cohorts=new Set();
+  let low=total,high=total;
+  for(const {name,cohort,passed,assessed} of stages){
+    if(!identity(name)||ids.has(name)||!(cohort===null||identity(cohort))||
+       ![passed,assessed].every(Number.isSafeInteger)||passed<0||passed>assessed||assessed>total)
+      throw Error('invalid stage counts');
+    ids.add(name);cohorts.add(cohort);
+    // Worst case all failures (including missing) cover different subjects.
+    // Best case all known failure sets nest and every missing value passes.
+    low=Math.max(0,low-(total-passed));
+    high=Math.min(high,total-(assessed-passed));
+  }
+  const matched=cohorts.size===1&&!cohorts.has(null);
+  return {source,location,total,stages,reported,possible:matched?[low,high]:null,
+    status:!matched?'NEED_COMMON_COHORT':reported===null?'BOUNDED':
+      reported<low||reported>high?'RECONCILE':'NOT_RULED_OUT',scientificStatus:'UNVERIFIED'};
+}
