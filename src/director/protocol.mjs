@@ -1,3 +1,4 @@
+import {adjustmentDesign,auditAdjustment} from './causal-audit.mjs';
 import {createHash} from 'node:crypto';
 import {isDeepStrictEqual} from 'node:util';
 import {z} from 'zod';
@@ -23,7 +24,7 @@ export const protocolInput=z.strictObject({
   questionDesign:z.strictObject({
     mechanism:text,assumption:text,falsifier:text,failureUpdate:text,
     targets:z.array(z.strictObject({hypothesisId:key,group:key})).min(2).max(8),
-    comparisons:z.array(z.strictObject({id:key,baselineId:key,treatmentId:key})).min(1).max(20).optional()
+    comparisons:z.array(z.strictObject({id:key,baselineId:key,treatmentId:key,adjustment:adjustmentDesign.optional()})).min(1).max(20).optional()
   }).optional(),
   memoryBasis:z.array(memoryPin).min(1).max(16).optional(),
   id:key,question:text,conditions:text,asOf:z.iso.datetime(),method:z.strictObject({id:key,implementationSHA256:sha}),
@@ -128,7 +129,8 @@ function validateSpecification(spec) {
     if(!unique(comparisons.map(c=>c.id))||!unique(comparisons.map(c=>JSON.stringify([c.baselineId,c.treatmentId].sort()))))
       throw Error('Duplicate registered comparison');
     const settings=new Map(spec.scaling?.levels.map(l=>[l.observationId,l.x]));
-    for(const {baselineId,treatmentId} of comparisons){
+    for(const {baselineId,treatmentId,adjustment} of comparisons){
+      if(adjustment)auditAdjustment(adjustment);
       const a=spec.observations.find(o=>o.id===baselineId),b=spec.observations.find(o=>o.id===treatmentId);
       if(!a||!b||a===b||a.unit!==b.unit||a.metric!==b.metric)
         throw Error('A comparison needs distinct observations with the same metric and unit');
@@ -606,11 +608,11 @@ function developmentFeedback(protocol,plan) {
 function contrastAudit({spec,attempts}) {
   const eligible=attempts.filter(a=>a.conformance==='MATCHES_REGISTERED_METADATA'&&
     a.receipt.partition==='development'&&a.receipt.inputData.length);
-  const rows=spec.questionDesign.comparisons.map(({id,baselineId,treatmentId})=>{
+  const rows=spec.questionDesign.comparisons.map(({id,baselineId,treatmentId,adjustment})=>{
     const arms=[baselineId,treatmentId].map(observationId=>({
       observationId,readings:eligible.filter(a=>a.receipt.observationId===observationId)
     }));
-    const row={id,arms:arms.map(a=>({observationId:a.observationId,attemptIds:a.readings.map(r=>r.id)}))};
+    const row={id,...(adjustment?{adjustmentAudit:auditAdjustment(adjustment)}:{}),arms:arms.map(a=>({observationId:a.observationId,attemptIds:a.readings.map(r=>r.id)}))};
     if(arms.some(a=>!a.readings.length))return {...row,status:'MISSING_ARM'};
     if(arms.some(a=>a.readings.length>1))return {...row,status:'UNPLANNED_REPLICATION'};
     const [a,b]=arms.map(arm=>arm.readings[0].receipt);

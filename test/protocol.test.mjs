@@ -420,3 +420,31 @@ test('comparison registration rejects unit drift, missing controls and reversed 
    assert.throws(()=>registerProtocol({},d,'operator',T),/comparison/);
  }
 });
+
+test('preregistered adjustment remains conditional across competing graphs, independent of readings',()=>{
+  const d=pairedSpec(),c={};
+  const common={observed:['pressure','flow','valve'],latent:['drift'],adjust:['valve'],
+    exposure:'pressure',outcome:'flow',graphs:[
+      {id:'common',basis:'Valve drives both variables',edges:[['valve','pressure'],['valve','flow']]},
+      {id:'downstream',basis:'Valve responds to pressure',edges:[['pressure','valve'],['valve','flow']]},
+      {id:'hidden',basis:'Separate unmeasured drift',edges:[['drift','pressure'],['drift','flow']]}]};
+  d.questionDesign.comparisons[0].adjustment=common;
+  const broken=structuredClone(d);broken.questionDesign.comparisons[0].adjustment.adjust=['drift'];
+  assert.throws(()=>registerProtocol(c,broken,'operator',T));assert.deepEqual(c,{});
+  const p=registerProtocol(c,d,'operator',T);
+  const preview=state=>nextObservation(state,p.id,{comparePortfolio:true}).contrastAudit.rows[0];
+  const before=preview(c);
+  assert.equal(before.status,'MISSING_ARM');
+  const audit=before.adjustmentAudit;
+  assert.equal(audit.status,'DEPENDS_ON_GRAPH');
+  assert.deepEqual(audit.results.map(x=>x.meetsCriterion),[true,false,false]);
+  assert.equal(audit.scientificStatus,'UNVERIFIED');
+  for(const [i,observationId] of ['low','high'].entries())recordExecution(c,execution(p,{
+    id:'reading'+i,observationId,partition:'development',inputData:[d.partitions.development[i]],
+    result:{metric:'flow',unit:'L/s',value:i+1}}),'operator',T);
+  const state=JSON.parse(JSON.stringify(c));
+  const after=preview(state);
+  assert.equal(after.delta,1);assert.deepEqual(after.adjustmentAudit,audit);
+  const corrupt=state.protocols.records[0].spec.questionDesign.comparisons[0].adjustment;
+  corrupt.graphs.pop();assert.throws(()=>preview(state),/identity changed/);
+});

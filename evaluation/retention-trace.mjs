@@ -1,3 +1,4 @@
+import {auditChanges} from './change-audit.mjs';
 // Read only archived, exposed development artifacts. This is a structural
 // receipt diagnostic. Never import the labels into a search or planning step.
 import {readFileSync} from 'node:fs';
@@ -68,7 +69,7 @@ export function compareExcerpts(c,raw,select,policy=true){
     const match=key=>selections.some(s=>s.id===sourceId&&s[key].some(q=>norm(q).includes(norm(text))));
     return {kind,index,before:match('before'),after:match('after')};
   });
-  return {id:c.id,documents:selections.length,baselineDifferences:selections.filter(s=>!s.same).length,
+  return {id:c.id,family:c.family,clusterId:c.clusterId,hits,documents:selections.length,baselineDifferences:selections.filter(s=>!s.same).length,
     before:hits.every(x=>x.before),after:hits.every(x=>x.after),changes:hits.filter(x=>x.before!==x.after)};
 }
 
@@ -109,7 +110,8 @@ export function auditExposed(root,select,policy=true){
     baselineDifferences:replay.reduce((n,r)=>n+r.baselineDifferences,0),
     beforeComplete:replay.filter(r=>r.before).length,afterComplete:replay.filter(r=>r.after).length,
     gains:replay.filter(r=>!r.before&&r.after).length,losses:replay.filter(r=>r.before&&!r.after).length,
-    changedSpans:replay.filter(r=>r.changes.length)};
+    changeAudit:auditChanges(replay),
+    changedSpans:replay.filter(r=>r.changes.length).map(({hits,family,clusterId,...entry})=>entry)};
   return {...output,implementation,all:summarizeTrace(all)};
 }
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url))
