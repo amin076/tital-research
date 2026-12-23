@@ -1,0 +1,210 @@
+{
+  "scope": "Examples and conditional counterexamples for catalogue 737 v6. No performance inference.",
+  "zeroBased": [
+    {
+      "n": 1,
+      "printed": {
+        "outside": 1,
+        "fourthPowerIdentity": null
+      },
+      "corrected": {
+        "outside": 0,
+        "fourthPowerIdentity": true
+      }
+    },
+    {
+      "n": 2,
+      "printed": {
+        "outside": 2,
+        "fourthPowerIdentity": null
+      },
+      "corrected": {
+        "outside": 0,
+        "fourthPowerIdentity": true
+      }
+    },
+    {
+      "n": 3,
+      "printed": {
+        "outside": 3,
+        "fourthPowerIdentity": null
+      },
+      "corrected": {
+        "outside": 0,
+        "fourthPowerIdentity": true
+      }
+    },
+    {
+      "n": 4,
+      "printed": {
+        "outside": 4,
+        "fourthPowerIdentity": null
+      },
+      "corrected": {
+        "outside": 0,
+        "fourthPowerIdentity": true
+      }
+    },
+    {
+      "n": 5,
+      "printed": {
+        "outside": 5,
+        "fourthPowerIdentity": null
+      },
+      "corrected": {
+        "outside": 0,
+        "fourthPowerIdentity": true
+      }
+    },
+    {
+      "n": 6,
+      "printed": {
+        "outside": 6,
+        "fourthPowerIdentity": null
+      },
+      "corrected": {
+        "outside": 0,
+        "fourthPowerIdentity": true
+      }
+    },
+    {
+      "n": 7,
+      "printed": {
+        "outside": 7,
+        "fourthPowerIdentity": null
+      },
+      "corrected": {
+        "outside": 0,
+        "fourthPowerIdentity": true
+      }
+    },
+    {
+      "n": 8,
+      "printed": {
+        "outside": 8,
+        "fourthPowerIdentity": null
+      },
+      "corrected": {
+        "outside": 0,
+        "fourthPowerIdentity": true
+      }
+    },
+    {
+      "n": 9,
+      "printed": {
+        "outside": 9,
+        "fourthPowerIdentity": null
+      },
+      "corrected": {
+        "outside": 0,
+        "fourthPowerIdentity": true
+      }
+    },
+    {
+      "n": 10,
+      "printed": {
+        "outside": 10,
+        "fourthPowerIdentity": null
+      },
+      "corrected": {
+        "outside": 0,
+        "fourthPowerIdentity": true
+      }
+    }
+  ],
+  "dimensions": {
+    "quarterTurn": [
+      2,
+      4
+    ],
+    "withMirror": [
+      1,
+      2
+    ]
+  },
+  "mirror": {
+    "input": [
+      1,
+      0,
+      0,
+      0
+    ],
+    "transformedInputOutput": [
+      0,
+      1
+    ],
+    "transformedOutput": [
+      0,
+      -1
+    ]
+  },
+  "table23": {
+    "parts": [
+      12312,
+      736,
+      718,
+      1254,
+      1272
+    ],
+    "sum": 16292,
+    "table": 16292,
+    "prose": 16712
+  },
+  "oscillator": [
+    {
+      "h": "1",
+      "state": [
+        "1/2",
+        "-3/4"
+      ],
+      "determinant": "1",
+      "initial": "1/2",
+      "energy": "13/32",
+      "modifiedChange": "0"
+    },
+    {
+      "h": "1/2",
+      "state": [
+        "7/8",
+        "-15/32"
+      ],
+      "determinant": "1",
+      "initial": "1/2",
+      "energy": "1009/2048",
+      "modifiedChange": "0"
+    },
+    {
+      "h": "1/4",
+      "state": [
+        "31/32",
+        "-63/256"
+      ],
+      "determinant": "1",
+      "initial": "1/2",
+      "energy": "65473/131072",
+      "modifiedChange": "0"
+    },
+    {
+      "h": "1/8",
+      "state": [
+        "127/128",
+        "-255/2048"
+      ],
+      "determinant": "1",
+      "initial": "1/2",
+      "energy": "4194049/8388608",
+      "modifiedChange": "0"
+    },
+    {
+      "h": "1/16",
+      "state": [
+        "511/512",
+        "-1023/16384"
+      ],
+      "determinant": "1",
+      "initial": "1/2",
+      "energy": "268434433/536870912",
+      "modifiedChange": "0"
+    }
+  ]
+}
