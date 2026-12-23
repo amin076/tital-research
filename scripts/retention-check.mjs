@@ -53,6 +53,7 @@ export function assess(c,r,policy){
   return {complete:score.completed&&A.finding&&B.finding,support:A.finding,qualification:B.finding,
     long:score.longDocument,split:c.split,opposition:c.family.endsWith('opposition'),family:c.family,
     missed:[missing(A),missing(B)],completed:score.completed,structural:score.structuralAuditPassed,
+    modelCalls:r.modelCalls,modelAttempts:r.modelAttempts,networkAttempts:r.networkAttempts,providerUSD:r.modelCost,
     evidence:r.evidence.length,cited:cites.length,relevant:cites.filter(hit).length,
     negativeSource:cites.filter(e=>e.sourceId===c.gold.negative).length,
     boilerplate:cites.filter(e=>e.excerpt.includes(c.gold.boiler)).length,
@@ -63,7 +64,7 @@ export function assess(c,r,policy){
 function summarize(rows){
   const sum=k=>rows.reduce((n,r)=>n+Number(r[k]),0);
   const totals=Object.fromEntries(['completed','structural','complete','support','qualification','cited','relevant',
-    'negativeSource','boilerplate','evidence'].map(k=>[k,sum(k)]));
+    'negativeSource','boilerplate','evidence','modelCalls','networkAttempts','modelAttempts','providerUSD'].map(k=>[k,sum(k)]));
   return {n:rows.length,...totals,precision:totals.cited?totals.relevant/totals.cited:null,
     negativeDocumentsQuoted:rows.filter(r=>r.negativeSource).length,
     misses:Object.fromEntries(['execution','passage','excerpt','citation'].map(k=>[k,rows.flatMap(r=>r.missed).filter(x=>x===k).length]))};
@@ -108,4 +109,14 @@ if(process.argv[1]===fileURLToPath(import.meta.url)){
   assert.equal((await sourceIdentity(root)).repositorySourceSHA256,before);
   writeFileSync(join(out,'report.json'),JSON.stringify({...report,sourceSHA256:before},null,2)+'\n',{flag:'wx'});
   for(const [policy,s] of Object.entries(report.arms))console.log(policy,s.all);
+  const arm=report.arms['balanced-v1'], delta=report.comparison['balanced-v1'];
+  // Development invariants only. The full report survives a failure.
+  assert.equal(arm.all.completed,arm.all.n);
+  assert.equal(arm.all.structural,arm.all.n);
+  assert.equal(delta.changedPassage,0);
+  assert.deepEqual(delta.support_lost,[]);
+  assert.deepEqual(delta.qualification_lost,[]);
+  assert.equal(arm.all.negativeSource,0);
+  assert.equal(arm.all.boilerplate,0);
+  assert.equal(arm.all.complete,arm.all.n);
 }

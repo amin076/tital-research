@@ -740,19 +740,19 @@ function coverMissingTerms(doc,selected,accept){
 // Optional source-local evidence selection. Classify individual sentences
 // before ranking. Never manufacture a quote by splicing nonadjacent text.
 const teaching=/\b(?:exercise|workshop|worksheet|syllabus|tutorial|handbook|training|glossary|manual|example|guide|students?|classroom)\b|تمرین|آموزش|مثال/iu;
-const hypothetical=/\b(?:ask(?:s|ed)?|suggest(?:s|ed)?|define[sd]?|illustrate[sd]?|would|could|might|whether|how to|tells?\b.{0,60}\bhow|suppose|imagine|simulate|propos(?:e|ed|al))\b|می\s*پرس|آیا|فرض کنید|چگونه|پیشنهاد/iu;
+const hypothetical=/\b(?:ask(?:s|ed)?|suggest(?:s|ed)?|define[sd]?|illustrates?|would|could|might|whether|how to|tells?\b.{0,60}\bhow|suppose|imagine|simulate|propos(?:e|ed|al))\b|می\s*پرس|آیا|فرض کنید|چگونه|پیشنهاد/iu;
 const directory=/\b(?:catalogue|catalog|index|directory|timetable|table of contents|contents page)\b|فهرست|نمایه/iu;
-const lookup=/\b(?:list(?:s|ed)?|include[sd]?|appear[sd]?|locate[sd]?|page|find|refer(?:s|red)?)\b|آمده است|مراجعه|اشاره دارد/iu;
+const lookup=/\b(?:list(?:s|ed)?|include[sd]?|appear[sd]?|locate[sd]?|find|refer(?:s|red)?)\b|آمده است|مراجعه|اشاره دارد/iu;
 const warning=/\b(?:uncalibrated|unreliable|withdrawn|withdrew|replaced|erroneous|reversed|failed|rejected|except|lack(?:s|ed)?|no|not|never|only|absent|limited|excluded|restrict(?:s|ed)?|excludes?|cannot|unable|prevent(?:s|ed)?|inconclusive|without)\b|فقط|تنها|اصلاحیه|محدود|هیچ|نشد|نبود|نیست|نامعتبر/iu;
 const contrast=/\b(?:instead|whereas|unlike|repeat(?:ed)?|replicat(?:e|ed|ion)|in contrast|however|conversely|on the other hand|also changed|at the same time|simultaneous(?:ly)?|same (?:raw|source)|shared|reuse[sd]?|single (?:record|sample|source))\b|تکرار|برخلاف|همزمان|مشترک/iu;
 const observation=/\b(?:observed|measured|recorded|found|detected|obtained|showed|estimated|exceeded|increased|decreased|fell|rose|yielded|produced|remained|retained|confirmed|reported|reduced|reached|averaged)\b|اندازه\s*گیری شد|به دست آمد|درصد|برابر با/iu;
-const explicitEffect=/\b(?:observed|measured|found|recorded|detected|showed|increased|decreased|fell|rose|yielded|reached|averaged)\b|برابر با|کاهش یافت/iu;
 
 // A competing serial in the same series is a mismatch. A different series,
 // a year or a bare number alone cannot establish that. Keep comparisons
 // explicitly mentioning the requested serial. Matching is case-sensitive.
+const serialPattern=/(?<![\p{L}\p{N}_])([A-Z]{1,8}[-_]?)\d{2,8}(?![\p{L}\p{N}_])/gu;
 function serials(text){
-  return Array.from(text.matchAll(/(?<![\p{L}\p{N}_])([A-Z]{1,8}[-_]?)\d{2,8}(?![\p{L}\p{N}_])/gu),m=>({key:m[1],id:m[0]}));
+  return Array.from(text.matchAll(serialPattern),m=>({key:m[1],id:m[0]}));
 }
 // Bind only explicit named sites to their own label. Do not treat a lone
 // capitalized name, a unit, or a shared year as evidence of identity.
@@ -779,14 +779,24 @@ function siteConflict(wanted,body,heading){
   }
   return false;
 }
+function hasAmount(s){
+  // Serial digits are not amounts. Do not strip anything from the quote.
+  const body=s.replace(serialPattern,' ');
+  return /\p{N}/u.test(body)||!body.matchAll(quantityPattern).next().done;
+}
 function nonObservation(s,material,measured){
   const conditional=/\b(?:would|could|might|if|can be|to be|should be|will be)\b/iu.test(s);
   const prospective=/\b(?:planned|proposed|projected|future|draft)\b.{0,90}\b(?:propos\w*|would|will|should|to test|to assess)\b|\b(?:aims?|intend[s]?|plans?) to (?:test|estimate|measure|compare|assess)\b/iu.test(s);
   const prompt=teaching.test(s)&&hypothetical.test(s)||/[?؟]$/u.test(s)||
     /\b(?:question for discussion|consider whether)\b/iu.test(s);
-  const observed=explicitEffect.test(s)&&!conditional;
-  if((prompt||prospective)&&!observed)return true;
-  return directory.test(s)&&lookup.test(s)&&!measured&&!material;
+  const unexecuted=/\b(?:will|would|intends? to|plans? to)\s+(?:\w+ly\s+)?(?:test|study|evaluate|compare|assess|investigate|measure|record|estimate|research|analy[sz]e|simulate)\b/iu.test(s);
+  const observed=observation.test(s)&&!conditional&&!unexecuted;
+  if((prompt||prospective||unexecuted)&&!observed)return true;
+  // The title of a list is not enough. A count, an attribution or a
+  // negative observation within a catalogue may itself answer the query.
+  if(!directory.test(s)||!lookup.test(s)||measured||material)return false;
+  if(hasAmount(s)||/\b(?:transcription|derived|copied|duplicate|acquired|sampled|originated)\b/iu.test(s))return false;
+  return /\b(?:catalogue|catalog|index|directory|timetable|table of contents)\b.{0,70}\b(?:list(?:s|ed)?|include[sd]?|locate[sd]?|refer(?:s|red)?)\b|\b(?:appear[sd]?|locate[sd]?|find)\b.{0,40}\b(?:catalogue|catalog|index|directory|table of contents)\b|فهرست|نمایه/iu.test(s);
 }
 function balancing(doc,query,prior,accept){
   const wanted=sites(query);
@@ -802,7 +812,7 @@ function balancing(doc,query,prior,accept){
   const info=doc.units.map(u=>{
     const s=u.text,heading=u.heading?.text??'';
     const material=warning.test(s)||signals(s).length>0||contrast.test(s);
-    const measured=numericalInformation(s)===2||observation.test(s);
+    const measured=numericalInformation(s.replace(serialPattern,' '))===2||observation.test(s);
     const offTopic=mismatch(s)||(!exact(s)&&mismatch(heading))||siteConflict(wanted,s,heading);
     const reject=offTopic||nonObservation(s,material,measured);
     return {u,material,measured,reject,exact:exact(s)||exact(heading),terms:useful(u)};
@@ -810,9 +820,19 @@ function balancing(doc,query,prior,accept){
   const intersectsUnit=(row,item)=>intersects(row,item.u);
   const clean=prior.filter(row=>!info.some(item=>item.reject&&intersectsUnit(row,item)));
   const damaged=clean.length!==prior.length;
-  // Keep an intact, informative pair. In particular a new caveat must
-  // not push out a second measurement or approved contextual detail.
-  if(!damaged&&clean.length===2)return prior;
+  // Reserve a competing observation only over a redundant pointer.
+  // Keep the existing two slots whenever either the link or redundancy
+  // is ambiguous. A matching number on its own never establishes a link.
+  const full=clean.length===2;
+  if(full){
+    const [first,other]=clean;
+    if(!exact(first.text)||other.partialSentence||other.detailRole||
+      other.matchedTerms.some(t=>!first.matchedTerms.includes(t))||
+      !/\b(?:lists?|outlines?|summari[sz]es?|points? to|refers? to|links? to)\b/iu.test(other.text)||
+      info.some(item=>intersectsUnit(other,item)&&(item.material||item.measured||
+        hasAmount(item.u.text)||serials(item.u.text).some(x=>!targets.has(x.id)))))return prior;
+    clean.pop();
+  }
   const offers=[];
   const chosen=clean.slice();
   const reference=new Set([...tokens(chosen[0]?.text??'')].filter(term));
@@ -825,10 +845,17 @@ function balancing(doc,query,prior,accept){
     // A mixed quote can contain a useful short correction right next to
     // discarded editorial text. Recover its exact sentence from that quote.
     const inPrior=prior.some(r=>u.start>=r.start&&u.end<=r.end);
-    const linked=item.exact||item.terms.length>=2||shared.length>=2||
+    // An anaphoric condition in the same original excerpt may have no
+    // repeated query words. Bind locally, never across sections or peers.
+    const anaphora=inPrior&&/^(?:both|these|those|their|the same|neither|it|they)\b|^(?:هر دو|این|آنها)/iu.test(u.text)&&
+      prior.some(row=>row.start<=u.start&&row.end>=u.end&&info.some(other=>
+        other!==item&&!other.reject&&other.u.section===u.section&&other.u.group===u.group&&
+        other.u.start>=row.start&&other.u.end<=row.end&&(other.exact||other.terms.length>=2)));
+    const linked=anaphora||item.exact||item.terms.length>=2||shared.length>=2||
       inPrior&&(measured||material)&&u.matchedTerms.some(term=>/\p{L}/u.test(term))||
       item.terms.length===1&&shared.length===1;
     if(!linked||(!damaged&&!material))continue;
+    if(full&&(!item.exact||intersects(prior[1],u)))continue;
     // If the selection is intact but has a slot left, add only a
     // specifically linked qualification. Do not fill a slot by default.
     if(!damaged&&!chosen.length&&!item.exact)continue;
@@ -845,6 +872,7 @@ function balancing(doc,query,prior,accept){
       score:Number(inPrior)*2+Number(item.exact)*4+Number(measured)*2+Number(material)*2+
         Math.min(4,item.terms.length)+Math.min(2,shared.length)});
   }
+  if(full&&offers.length!==1)return prior;
   while(chosen.length<2&&offers.length){
     const needQualifier=chosen.length&& !chosen.some(row=>info.some(x=>x.material&&intersectsUnit(row,x)));
     const score=x=>x.score+(needQualifier&&x.material?4:0);
@@ -854,7 +882,7 @@ function balancing(doc,query,prior,accept){
     if(!damaged&&offers.some(x=>score(x)===score(next)&&quoteKey(x.u.text)!==quoteKey(next.u.text)))break;
     chosen.push(next.row);
   }
-  return chosen;
+  return full&&chosen.length<2?prior:chosen;
 }
 
 /** At most two exact source spans. Metadata is retrieval evidence, not truth. */

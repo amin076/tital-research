@@ -2,6 +2,8 @@
 
 [Negative fifth decision and raw evidence](../../evaluation/scientific-results/round5/README.md). These instructions supersede the historical round 4 queue. Do not tune or retry on the fifth set. Keep all results, including the review-version conflicts. New development checks should use separate synthetic examples.
 
+[Package 1 development](../retention-package-1.md) covers the two panels and historical passage regression. Keep balanced-v1 optional. Check future work on different data, especially ambiguous place names, unnamed entities, paraphrases, densely competing observations, tables and multilingual text. The next package in the user's 15-part plan is semantic interpretation of documents and tables. The versioning and transfer priorities below remain open. A separate decision is required for any future blind round.
+
 Development update. The guarded coverage-v1 and conditional transfer options now exist. They have no independent acceptance result. The archive-based review audit distinguishes expected refusals, unexpected refusals and historical decisions. Use new development material to test these remaining issues.
 
 1. Locate complementary qualifications under unchanged excerpt budgets. Preserve support and assess precision on irrelevant passages.
