@@ -290,3 +290,44 @@ test('witness outside the family survives restart, skips held-out outcomes and c
   assert.equal(nextObservation(c,p.id).familyWitness,undefined);
   assert.equal(before,JSON.stringify(c));
 });
+
+test('four requested settings held at one value keep three failures and only one usable observation',()=>{
+  const d=input(),values=[2,3,4,5];
+  d.scaling.kind='RATIO_SCALE_V3';d.scaling.requireRuntimeSetting=true;
+  d.scaling.levels=values.map(x=>({observationId:'x'+x,x}));
+  d.observations=values.map(x=>({id:'x'+x,unit:'s',metric:'time',cost:1,tolerance:.01}));
+  d.partitions.development=[member('anchor'),...values.map(x=>member('trial'+x))];
+  d.maximumAttempts=4;
+  const c={},p=registerProtocol(c,proposeScaling(d).protocol,'operator');
+  for(const x of values){
+    const a=recordExecution(c,{...receipt(p,12),cost:1,id:'trial'+x,inputData:[member('trial'+x)],
+      observationId:'x'+x,setting:{metric:'distance',unit:'m',value:x},
+      runtimeSetting:{metric:'distance',unit:'m',value:2}},'operator');
+    if(x===2)assert.equal(a.conformance,'MATCHES_REGISTERED_METADATA');
+    else {assert.deepEqual(a.issues,['RUNTIME_SETTING_MISMATCH']);assert.deepEqual(a.consistency,[]);}
+  }
+  const state=JSON.parse(JSON.stringify(c));
+  const out=nextObservation(state,p.id,{comparePortfolio:true});
+  assert.equal(out.status,'BUDGET_EXHAUSTED');
+  assert.equal(state.protocols.records[0].cost,4);
+  assert.deepEqual(out.settingCoverage.covered,['x2']);
+  assert.equal(out.settingCoverage.distinctValues,1);
+  assert.deepEqual(out.settingCoverage.remaining,['x3','x4','x5']);
+  assert.deepEqual(out.settingCoverage.mismatches,['trial3','trial4','trial5']);
+  assert.deepEqual(out.feedback.development.map(r=>r.attemptId),['trial2']);
+  assert.equal(out.scientificStatus??out.settingCoverage.scientificStatus,'UNVERIFIED');
+});
+test('declared runtime capture requires a reading, excludes held-out input and retains bad units',()=>{
+  for(const runtimeSetting of [undefined,{metric:'distance',unit:'mm',value:10},{metric:'length',unit:'m',value:10}]){
+    const d=input();d.scaling.requireRuntimeSetting=true;
+    const c={},p=registerProtocol(c,proposeScaling(d).protocol,'operator');
+    const r=recordExecution(c,{...receipt(p,24),...(runtimeSetting?{runtimeSetting}:{})},'operator');
+    assert.deepEqual(r.issues,[runtimeSetting?'RUNTIME_SETTING_MISMATCH':'NO_RUNTIME_SETTING']);
+    assert.equal(nextObservation(c,p.id).compatibleHypothesisIds.length,4);
+    recordExecution(c,{...receipt(p,15),id:'held',partition:'evaluation',inputData:[member('reserve')],
+      runtimeSetting:{metric:'distance',unit:'m',value:10}},'operator');
+    const out=nextObservation(c,p.id,{comparePortfolio:true});
+    assert.deepEqual(out.settingCoverage.covered,[]);
+    assert.equal(out.feedback.excludedEvaluation,1);
+  }
+});

@@ -1,7 +1,7 @@
 import {z} from 'zod';
 import {withStore} from './store.mjs';
 import {event,validateState} from './model.mjs';
-import {inspectMemoryFacets,memoryEligibility,memoryStatus,recordMemory,reviewMemory,applySourceNotice,applyLineageReview} from './memory.mjs';
+import {auditClaimBindings,inspectMemoryFacets,memoryEligibility,memoryStatus,recordMemory,reviewMemory,applySourceNotice,applyLineageReview} from './memory.mjs';
 import {lineageReviewGroups,sourceVersionStatus,sourceIndependence,sourceLineageBasis} from './provenance.mjs';
 import {configureAutonomy,planNext,synchronizeCorrections,supervisorStatus} from './supervisor.mjs';
 import {protocolMemoryBasis,scalingInput,proposeScaling,protocolInput,executionInput,registerProtocol,recordExecution,nextObservation,protocolStatus} from './protocol.mjs';
@@ -75,13 +75,18 @@ export function scientificActions(path){
       scientificStatus:'UNVERIFIED',scope:'Read-only preview. Pins record reviewed premises, not tested conclusions.'};
   }),'Preview manager decisions, corrections, experiment holds and exact reviewed memory references.'],
   research_memory:[z.strictObject({topicId,includeHistory:z.boolean().default(false),
+    clauses:z.array(z.strictObject({id:z.string().trim().min(1).max(80),text:z.string().trim().min(1).max(5000),
+      pin:z.strictObject({nodeId,version,approvalEventId:z.string().min(1).max(500),approvedAt:z.iso.datetime(),
+        lineageFingerprint:z.string().regex(/^[a-f0-9]{64}$/)}).optional(),
+      sourceRefs:z.array(sourceRef).max(32)})).min(1).max(32).optional(),
     facets:z.array(z.strictObject({id:z.string().trim().min(1).max(80),
       phrases:z.array(z.string().trim().min(1).max(160)).min(1).max(6)})).min(1).max(8).optional()}),access(false,(_,company,input)=>({
    memory:memoryStatus(company),supervisor:supervisorStatus(company),protocols:protocolStatus(company),
    sources:(company.provenance?.sources??[]).map(s=>({id:s.id,url:s.url,currentVersion:s.latestVersion,status:sourceVersionStatus(company,{sourceId:s.id,version:s.latestVersion}),versions:s.versions})),
+   ...(input.clauses?{citationAudit:auditClaimBindings(company,input.clauses)}:{}),
    ...(input.facets?{coverage:inspectMemoryFacets(company,input.facets)}:{}),
    ...(input.includeHistory?{history:company.scientificMemory,provenance:company.provenance}:{}),
-  })),'Inspect current validity, immutable memory/source versions and pending corrections. Optional facets return separate reviewed, attribution-only and warning pointers.'],
+  })),'Inspect current validity, immutable memory/source versions and pending corrections. Optional clauses check exact reviewed citation bindings. Optional facets return separate reviewed, attribution-only and warning pointers.'],
   research_source_notice:[z.strictObject({topicId,sourceId,version,kind:z.enum(['CORRECTION','RETRACTION']),reason,eventId}),access(true,(s,c,i,who)=>{
    const result=applySourceNotice(c,{...i,actor:actor(who)});
    synchronizeCorrections(s,c);event(s,'SOURCE_NOTICE_RECORDED',{topicId:c.id,sourceId:i.sourceId,version:i.version,kind:i.kind,actor:who.actor},Date.now());

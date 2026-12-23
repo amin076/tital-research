@@ -9,6 +9,7 @@ const member=z.strictObject({id:key,clusterId:key,sha256:sha,availableAt:z.iso.d
 // Only the registered development datum is available to this generator.
 const scalingBasis=z.strictObject({
   kind:z.enum(['RATIO_SCALE_V1','RATIO_SCALE_V2','RATIO_SCALE_V3']),
+  requireRuntimeSetting:z.literal(true).optional(),
   sharedGainError:z.number().positive().lt(1).optional(),
   powers:z.array(z.number().min(-12).max(12)).max(2).optional(),inputMetric:key,inputUnit:key,
   reference:z.strictObject({memberId:key,x:z.number().positive(),y:z.number().positive()}),
@@ -36,7 +37,8 @@ export const executionInput=z.strictObject({
   inputData:z.array(z.strictObject({id:key,clusterId:key,sha256:sha,availableAt:z.iso.datetime()})).max(10000),
   result:z.strictObject({metric:key,unit:key,value:z.number()}).nullable(),
   fittedOnIds:z.array(key).max(10000).default([]),
-  setting:z.strictObject({metric:key,unit:key,value:z.number().positive()}).optional()
+  setting:z.strictObject({metric:key,unit:key,value:z.number().positive()}).optional(),
+  runtimeSetting:z.strictObject({metric:key,unit:key,value:z.number()}).optional()
 });
 const hash=value=>createHash('sha256').update(JSON.stringify(value)).digest('hex');
 const unique=values=>new Set(values).size===values.length;
@@ -165,11 +167,17 @@ function assessExecution(protocol,receipt,used) {
     if(!level||receipt.setting?.metric!==spec.scaling.inputMetric||
        receipt.setting?.unit!==spec.scaling.inputUnit||receipt.setting?.value!==level.x)
       issues.push('SCALING_SETTING_MISMATCH');
+    // Preserve an unsuccessful measurement instead of silently treating
+    // a requested input as the actual value observed in the computation.
+    if(spec.scaling.requireRuntimeSetting&&!receipt.runtimeSetting)issues.push('NO_RUNTIME_SETTING');
+    if(receipt.runtimeSetting&&(!level||receipt.runtimeSetting.metric!==spec.scaling.inputMetric||
+       receipt.runtimeSetting.unit!==spec.scaling.inputUnit||receipt.runtimeSetting.value!==level.x))
+      issues.push('RUNTIME_SETTING_MISMATCH');
     if(!receipt.fittedOnIds.includes(ref))issues.push('SCALING_REFERENCE_NOT_DECLARED');
     if(!receipt.inputData.length||receipt.inputData.some(x=>x.id===ref||x.clusterId===calibration.clusterId||x.sha256===calibration.sha256))
       issues.push('SCALING_REQUIRES_NEW_OBSERVATION');
   }
-  if(!spec.scaling&&receipt.setting)issues.push('UNREGISTERED_SETTING');
+  if(!spec.scaling&&(receipt.setting||receipt.runtimeSetting))issues.push('UNREGISTERED_SETTING');
   const conformance=issues.length?'NEEDS_REVIEW':'MATCHES_REGISTERED_METADATA';
   const consistency=conformance==='MATCHES_REGISTERED_METADATA'?spec.hypotheses.map(h=>({hypothesisId:h.id,
     result:Math.abs(receipt.result.value-h.predictions[observation.id])<=observation.tolerance?'CONSISTENT':'INCONSISTENT'})):[];
@@ -581,6 +589,20 @@ function developmentFeedback(protocol,plan) {
     }:{})};
 }
 
+// Distinguish planned, observed and admissible coverage. Missing levels
+// can be intentional for an adaptive design. This is not a completion gate.
+function settingCoverage({spec,attempts}){
+  const rows=attempts.filter(a=>a.receipt.partition==='development');
+  const matching=rows.filter(a=>a.conformance==='MATCHES_REGISTERED_METADATA'&&a.receipt.runtimeSetting);
+  const covered=new Set(matching.map(a=>a.receipt.observationId));
+  const unrecorded=rows.filter(a=>!a.receipt.runtimeSetting).map(a=>a.id);
+  const mismatches=rows.filter(a=>a.issues.includes('RUNTIME_SETTING_MISMATCH')).map(a=>a.id);
+  return {required:!!spec.scaling.requireRuntimeSetting,unrecorded,mismatches,
+    covered:[...covered],distinctValues:new Set(matching.map(a=>a.receipt.runtimeSetting.value)).size,
+    remaining:spec.scaling.levels.map(l=>l.observationId).filter(id=>!covered.has(id)),
+    scientificStatus:'UNVERIFIED',scope:'Development only. Reported run-time values do not authenticate the instrument or establish a baseline.'};
+}
+
 export function nextObservation(company,protocolId,{comparePortfolio=false}={}) {
   validateProtocols(company);
   const protocol=ledger(company).records.find(x=>x.id===key.parse(protocolId));
@@ -588,7 +610,9 @@ export function nextObservation(company,protocolId,{comparePortfolio=false}={}) 
   const plan=currentPlan(company,protocol);
   if(!comparePortfolio)return plan;
   const witness=familyWitness(protocol,plan);
-  return {...plan,portfolio:portfolio(protocol,plan),feedback:developmentFeedback(protocol,plan),...(witness?{familyWitness:witness}:{})};
+  return {...plan,portfolio:portfolio(protocol,plan),feedback:developmentFeedback(protocol,plan),
+    ...(protocol.spec.scaling&&plan.status!=='REVIEW_PROTOCOL_BASIS'?{settingCoverage:settingCoverage(protocol)}:{}),
+    ...(witness?{familyWitness:witness}:{})};
 }
 function currentPlan(company,protocol){
   const blocked=blockedMemory(company,protocol.spec);

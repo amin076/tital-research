@@ -553,3 +553,67 @@ export function inspectMemoryFacets(company,facets) {
         groups.blocked.total?'CHECK_BLOCKED':
         groups.reviewed.total?'INSPECT_MATCHES':'SEEK_EVIDENCE'}))};
 }
+
+// An identity audit of atomic statements supplied by the caller. A verified
+// binding preserves an earlier review, it cannot establish entailment anew.
+// Keep the original source list intact, including unknown and extra entries.
+export function auditClaimBindings(company,clauses) {
+  validateMemory(company);
+  if(!Array.isArray(clauses)||!clauses.length||clauses.length>32)throw Error('Invalid clause count');
+  const nodes=new Map(stateOf(company).nodes.map(n=>[n.id,n]));
+  const byText=new Map(),cache=new Map(),ids=new Set(),seen=new Set();
+  for(const node of nodes.values()){
+    if(node.kind!=='claim')continue;
+    const key=claimKey(versionOf(node).text);
+    if(!byText.has(key))byText.set(key,[]);
+    byText.get(key).push(node);
+  }
+  const rows=clauses.map(clause=>{
+    const id=text(clause.id,'clause id',80),key=claimKey(text(clause.text,'clause'));
+    if(ids.has(id)||seen.has(key))throw Error('Duplicate clause or identifier');
+    ids.add(id);seen.add(key);
+    const {pin,sourceRefs:refs}=clause;
+    if(!Array.isArray(refs)||refs.length>32||refs.some(r=>!r||typeof r.sourceId!=='string'||
+      !r.sourceId.trim()||!Number.isSafeInteger(r.version)||r.version<1))throw Error('Invalid clause references');
+    const current=(byText.get(key)??[]).filter(n=>{
+      const e=eligibility(company,n,undefined,cache);
+      return e.eligible&&e.effectiveReviewScope==='SCIENTIFIC_CLAIM';
+    });
+    const issues=[];
+    const node=pin&&nodes.get(pin.nodeId);
+    const record=node?.kind==='claim'&&node.versions.find(v=>v.version===pin.version);
+    if(!pin)issues.push('NO_REVIEW_PIN');
+    else if(!record)issues.push('UNKNOWN_CLAIM_VERSION');
+    else{
+      if(claimKey(record.text)!==key)issues.push('STATEMENT_CHANGED');
+      if(node.currentVersion!==pin.version)issues.push('STALE_VERSION');
+      const e=eligibility(company,node,pin.version,cache);
+      if(!e.eligible)issues.push('REVIEW_BLOCKED');
+      if(e.effectiveReviewScope!=='SCIENTIFIC_CLAIM')issues.push('ATTRIBUTION_ONLY');
+      const last=node.reviews.findLast(r=>r.version===pin.version);
+      if(last?.decision!=='APPROVE'||pin.approvalEventId!==last.eventId||
+        pin.approvedAt!==last.at||pin.lineageFingerprint!==e.currentLineageBasis.fingerprint)
+        issues.push('REVIEW_CHANGED');
+    }
+    const expected=new Set((record?.sourceRefs??[]).map(provenanceReferenceKey));
+    const supplied=new Set();
+    const citations=refs.map(ref=>{
+      const k=provenanceReferenceKey(ref);
+      const status=supplied.has(k)?'DUPLICATE':!record?'UNRESOLVED':
+        expected.has(k)?'IN_RECORDED_SET':'OUTSIDE_RECORDED_SET';
+      supplied.add(k);
+      return {sourceId:ref.sourceId,version:ref.version,status};
+    });
+    const missing=(record?.sourceRefs??[]).filter(r=>!supplied.has(provenanceReferenceKey(r))).map(clone);
+    if(!refs.length)issues.push('UNCITED');
+    if(missing.length)issues.push('INCOMPLETE_SOURCE_SET');
+    if(citations.some(c=>c.status!=='IN_RECORDED_SET'))issues.push('UNMATCHED_CITATION');
+    return {id,reviewedElsewhereOrHere:current.length>0,issues,citations,missing,
+      bindingIntact:issues.length===0&&current.includes(node)};
+  });
+  return {scientificStatus:'UNVERIFIED',status:rows.every(r=>r.bindingIntact)?'BINDINGS_INTACT':'REVIEW_REQUIRED',
+    clauses:rows.length,withCurrentReview:rows.filter(r=>r.reviewedElsewhereOrHere).length,
+    withCitations:rows.filter(r=>r.citations.length).length,intact:rows.filter(r=>r.bindingIntact).length,
+    references:rows.reduce((n,r)=>n+r.citations.length,0),rows,
+    scope:'Exact reviewed claim, approval, lineage and source-set identity only. Does not check passage entailment, clause decomposition or completeness of the supplied statements.'};
+}

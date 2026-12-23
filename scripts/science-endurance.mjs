@@ -38,6 +38,10 @@ try{
   assert.equal(last.runs,state.runs.length);
   assert.equal(last.runs,company.autonomy.outcomes.length);
   assert.equal(attempts,3);
+  assert.equal(last.next.settingCoverage.required,true);
+  assert.equal(last.next.settingCoverage.distinctValues,3);
+  assert.deepEqual(last.next.settingCoverage.mismatches,[]);
+  assert.equal(last.next.familyWitness.status,"UNIQUE_ONLY_WITHIN_NOMINAL_SET");
   assert.equal(counts.lost,2);
   assert.equal(counts.PAUSED,10);
   assert.equal(last.review.APPROVED,0);

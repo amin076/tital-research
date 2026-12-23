@@ -56,6 +56,10 @@ for(const backend of ['json','sqlite','firestore']){
     await run('tick');
     const completed=await run('tick');
     assert.equal(completed.attempts,3);
+    assert.equal(completed.next.settingCoverage.required,true);
+    assert.equal(completed.next.settingCoverage.distinctValues,3);
+    assert.deepEqual(completed.next.settingCoverage.mismatches,[]);
+    assert.equal(completed.next.familyWitness.status,'UNIQUE_ONLY_WITHIN_NOMINAL_SET');
     assert.equal(completed.next.status,'BUDGET_EXHAUSTED');
     assert.equal(completed.scientificStatus,'UNVERIFIED');
     const count=objects.size;

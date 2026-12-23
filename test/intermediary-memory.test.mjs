@@ -91,3 +91,53 @@ test('operator may attribute exact copies without approving independence or an u
   assert.equal(recallMemory(saved,'records').claims.length,0);
   assert.equal(recallMemory(saved,'records').lessons.length,0);
 });
+
+import {auditClaimBindings} from '../src/director/memory.mjs';
+import {protocolMemoryBasis} from '../src/director/protocol.mjs';
+test('swapping the two citations in a fully reviewed answer cannot borrow support',()=>{
+ const [c,a,b]=reports(['At ten seconds the sensor had 12 pulses.','At twenty seconds it had 21 pulses.']);
+ function clause(id,text,r){
+   const claim=recordMemory(c,{kind:'claim',text,verdict:'SUPPORTED',sourceRefs:[r]},1200);
+   approve(c,claim);
+   return {id,text,pin:protocolMemoryBasis(c,claim.nodeId),sourceRefs:[{sourceId:r.sourceId,version:r.version}]};
+ }
+ const x=clause('first','12 pulses at 10 s.',a),y=clause('second','21 pulses at 20 s.',b);
+ const original=JSON.stringify(c);
+ assert.equal(auditClaimBindings(c,[x,y]).intact,2);
+ const swapped=[{...x,sourceRefs:y.sourceRefs},{...y,sourceRefs:x.sourceRefs}];
+ const report=auditClaimBindings(c,swapped);
+ assert.equal(report.withCurrentReview,2);
+ assert.equal(report.withCitations,2);
+ assert.equal(report.intact,0);
+ assert.equal(report.status,'REVIEW_REQUIRED');
+ assert.deepEqual(auditClaimBindings(JSON.parse(original),swapped),report);
+ assert.equal(JSON.stringify(c),original);
+ const empty=auditClaimBindings({},[{id:'open',text:x.text,sourceRefs:[]}]);
+ assert.equal(empty.withCurrentReview,0);
+ assert.equal(empty.intact,0);
+ assert.equal(empty.status,'REVIEW_REQUIRED');
+ assert.throws(()=>auditClaimBindings(c,[]));
+});
+test('a full reviewed source set survives reordering but no omission, padding or duplicate',()=>{
+ const [c,a,b]=reports(['Shared record part A.','Shared record part B.']);
+ applyLineageReview(c,{sourceIds:[a.sourceId,b.sourceId],expectedVersions:[a,b],
+    relation:'SHARED_ORIGIN',originId:'study',actor:'operator',reason:'Two parts of a study'},1100);
+ const text='The two logs cover the same trial.';
+ const claim=recordMemory(c,{kind:'claim',text,verdict:'SUPPORTED',sourceRefs:[a,b]},1200);
+ approve(c,claim);
+ const pin=protocolMemoryBasis(c,claim.nodeId);
+ const audit=sourceRefs=>auditClaimBindings(c,[{id:'trial',text,pin,sourceRefs}]);
+ assert.equal(audit([b,a]).intact,1);
+ for(const refs of [[a],[b],[a,b,a],[a,b,{sourceId:'unknown',version:1}],[]]){
+   const result=audit(refs);
+   assert.equal(result.intact,0);
+   assert.equal(result.references,refs.length);
+   assert.equal(result.rows[0].citations.length,refs.length);
+ }
+ reviewMemory(c,{nodeId:claim.nodeId,expectedVersion:1,decision:'APPROVE',actor:'operator',
+   eventId:'other',reason:'New decision on the same version'},1500);
+ const out=audit([a,b]);
+ assert.equal(out.withCurrentReview,1);
+ assert.equal(out.intact,0);
+ assert.ok(out.rows[0].issues.includes('REVIEW_CHANGED'));
+});

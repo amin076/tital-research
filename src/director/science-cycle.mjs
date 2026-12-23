@@ -19,15 +19,22 @@ const stamp='2025-01-01T00:00:00Z';
 const question='How does current change with resistance at fixed terminal voltage?';
 const conditions='Ideal resistor, fixed 12 V, synthetic DC measurements';
 const simulate=ohms=>12/ohms;
-const method={id:'ideal-dc-v1',implementationSHA256:sha(simulate.toString())};
+// Preserve the original computation and digest for restored v1 snapshots.
+const legacyMethod={id:'ideal-dc-v1',implementationSHA256:sha(simulate.toString())};
+const measuredCurrent=ohms=>({
+  runtimeSetting:{metric:'resistance',unit:'ohm',value:ohms},
+  value:12/ohms
+});
+const measuredMethod={id:'ideal-dc-v2',implementationSHA256:sha(measuredCurrent.toString())};
 const settings=[['anchor',3],['double',6],['partial',4.5],['triple',9]];
-const members=settings.map(([id,x])=>({id,clusterId:id,availableAt:stamp,sha256:sha(JSON.stringify({id,x,method}))}));
-function design(){
+const membersFor=method=>settings.map(([id,x])=>({id,clusterId:id,availableAt:stamp,sha256:sha(JSON.stringify({id,x,method}))}));
+function design(legacy=false){
+  const method=legacy?legacyMethod:measuredMethod,members=membersFor(method);
   const levels=settings.slice(1).map(([observationId,x])=>({observationId,x}));
   return proposeScaling({id:'synthetic-circuit',question,conditions,asOf:stamp,method,
     maximumAttempts:3,maximumCost:3,partitions:{development:members,evaluation:[]},
     observations:levels.map(({observationId:id})=>({id,metric:'current',unit:'A',tolerance:.01,cost:1})),
-    scaling:{kind:'RATIO_SCALE_V3',sharedGainError:.03,inputMetric:'resistance',inputUnit:'ohm',
+    scaling:{kind:'RATIO_SCALE_V3',...(legacy?{}:{requireRuntimeSetting:true}),sharedGainError:.03,inputMetric:'resistance',inputUnit:'ohm',
       reference:{memberId:'anchor',x:3,y:4},levels}}).protocol;
 }
 function initialize(now){
@@ -51,7 +58,7 @@ function check(state){
      state.runs.length+(state.archivedRuns??0)!==lab.runIds.length)
     throw Error('Unexpected synthetic workspace');
   validateAutonomy(c);validateMemory(c);validateProvenance(c);validateProtocols(c);
-  if(c.protocols.records.length!==1||!isDeepStrictEqual(c.protocols.records[0].spec,design()))
+  if(c.protocols.records.length!==1||!isDeepStrictEqual(c.protocols.records[0].spec,design(c.protocols.records[0].spec.method.id===legacyMethod.id)))
     throw Error('Unregistered synthetic experiment');
   return c;
 }
@@ -61,11 +68,14 @@ function measure(topic,now){
   const id=proposal.status==='PROPOSED'?proposal.observationId:proposal.challenge?.observationId;
   if(!id||p.attempts.some(a=>a.conformance!=='MATCHES_REGISTERED_METADATA'))return null;
   const level=p.spec.scaling.levels.find(l=>l.observationId===id);
+  const method=p.spec.method,members=membersFor(method);
+  const sample=method.id===legacyMethod.id?{value:simulate(level.x)}:measuredCurrent(level.x);
   const receipt={id:'reading-'+id,protocolId:p.id,protocolSHA256:p.sha256,observationId:id,
     methodId:method.id,implementationSHA256:method.implementationSHA256,conditions,
     partition:'development',exitCode:0,cost:1,inputData:[members.find(m=>m.id===id)],
     fittedOnIds:['anchor'],setting:{metric:'resistance',unit:'ohm',value:level.x},
-    result:{metric:'current',unit:'A',value:simulate(level.x)}};
+    ...(sample.runtimeSetting?{runtimeSetting:sample.runtimeSetting}:{}),
+    result:{metric:'current',unit:'A',value:sample.value}};
   return recordExecution(topic,receipt,'fixture-operator',now).id;
 }
 const maxBytes=32000000;
@@ -156,6 +166,6 @@ export async function scienceCycle(path,command,{clock=Date.now,upload}={}){
     const memory=memoryStatus(c),protocol=c.protocols.records[0];
     return {work,reading,paused:state.paused,runs:lab.runIds.length,attempts:protocol.attempts.length,
       review:memory.counts,supervisor:supervisorStatus(c).phase,scientificStatus:'UNVERIFIED',
-      next:nextObservation(c,protocol.id),backupPending:lab.pending,receipt:lab.receipt};
+      next:nextObservation(c,protocol.id,{comparePortfolio:true}),backupPending:lab.pending,receipt:lab.receipt};
   });
 }
