@@ -1,0 +1,2999 @@
+{
+  "scope": "Exploratory development after inspecting failures. Same five inputs and four targets. No blind validation.",
+  "sourceSHA256": "08cce8a986e27f22eb84fb0946e33acc4b880101991d9ee59545ec210b87eb59",
+  "designScriptSHA256": "8e383186f16693296a33ed6f7cb6cf23ee6e7f52a66201b178dd905dc6eeba90",
+  "scriptSHA256": "a4a87104736362d2ad3174ca35c2d98135cd6ec5811771dfbefe1611d2cf2c11",
+  "workerSHA256": "15f945580ff1a0d421d06152b6455a88b3f39642135bd3353b747a979b630a31",
+  "originalInputsSHA256": "bee5ad42d8e8e5d7f7f32ddd35077028b01248e3794b878ecb5003113979fd01",
+  "answersSHA256": "bea34ca5f0f5fa5f9d9edb67b1a4e5f0524ee3196671b5d85994cab241c8d1b5",
+  "inputsSHA256": "cc1de94c7ecdac634602a75d9568f8ab7e297bbeb3b03f4e5781a0602ed50306",
+  "target": 0.9,
+  "tolerancePerReference": 1e-05,
+  "orderWithinFive": {
+    "0": [
+      0,
+      4,
+      2,
+      1,
+      3
+    ],
+    "1": [
+      0,
+      4,
+      2,
+      1,
+      3
+    ],
+    "2": [
+      0,
+      4,
+      2,
+      1,
+      3
+    ],
+    "3": [
+      0,
+      4,
+      2,
+      1,
+      3
+    ]
+  },
+  "failureFields": [
+    "family",
+    "profile",
+    "target",
+    "status",
+    "survivors",
+    "forecast",
+    "truth"
+  ],
+  "arms": [
+    {
+      "kind": "SPARSE_RESPONSE_V1",
+      "groups": {
+        "all": {
+          "total": 288,
+          "correct": 64,
+          "wrong": 0,
+          "abstained": 224,
+          "accuracy": 0.2222222222222222
+        },
+        "interpolation": {
+          "total": 144,
+          "correct": 36,
+          "wrong": 0,
+          "abstained": 108,
+          "accuracy": 0.25
+        },
+        "scale_power": {
+          "total": 16,
+          "correct": 16,
+          "wrong": 0,
+          "abstained": 0,
+          "accuracy": 1.0
+        },
+        "extrapolation": {
+          "total": 144,
+          "correct": 28,
+          "wrong": 0,
+          "abstained": 116,
+          "accuracy": 0.19444444444444445
+        },
+        "mixed_log": {
+          "total": 16,
+          "correct": 12,
+          "wrong": 0,
+          "abstained": 4,
+          "accuracy": 0.75
+        },
+        "reciprocal": {
+          "total": 16,
+          "correct": 12,
+          "wrong": 0,
+          "abstained": 4,
+          "accuracy": 0.75
+        },
+        "quadratic": {
+          "total": 16,
+          "correct": 12,
+          "wrong": 0,
+          "abstained": 4,
+          "accuracy": 0.75
+        },
+        "shifted_power": {
+          "total": 16,
+          "correct": 0,
+          "wrong": 0,
+          "abstained": 16,
+          "accuracy": 0.0
+        },
+        "relaxation": {
+          "total": 16,
+          "correct": 0,
+          "wrong": 0,
+          "abstained": 16,
+          "accuracy": 0.0
+        },
+        "growth": {
+          "total": 16,
+          "correct": 0,
+          "wrong": 0,
+          "abstained": 16,
+          "accuracy": 0.0
+        },
+        "curved_log": {
+          "total": 16,
+          "correct": 0,
+          "wrong": 0,
+          "abstained": 16,
+          "accuracy": 0.0
+        },
+        "log_power": {
+          "total": 16,
+          "correct": 0,
+          "wrong": 0,
+          "abstained": 16,
+          "accuracy": 0.0
+        },
+        "saturation": {
+          "total": 16,
+          "correct": 0,
+          "wrong": 0,
+          "abstained": 16,
+          "accuracy": 0.0
+        },
+        "rational_quadratic": {
+          "total": 16,
+          "correct": 0,
+          "wrong": 0,
+          "abstained": 16,
+          "accuracy": 0.0
+        },
+        "offset_pole": {
+          "total": 16,
+          "correct": 0,
+          "wrong": 0,
+          "abstained": 16,
+          "accuracy": 0.0
+        },
+        "root_shift": {
+          "total": 16,
+          "correct": 0,
+          "wrong": 0,
+          "abstained": 16,
+          "accuracy": 0.0
+        },
+        "root_curvature": {
+          "total": 16,
+          "correct": 0,
+          "wrong": 0,
+          "abstained": 16,
+          "accuracy": 0.0
+        },
+        "inverse_root": {
+          "total": 16,
+          "correct": 0,
+          "wrong": 0,
+          "abstained": 16,
+          "accuracy": 0.0
+        },
+        "logistic": {
+          "total": 16,
+          "correct": 0,
+          "wrong": 0,
+          "abstained": 16,
+          "accuracy": 0.0
+        },
+        "oscillation": {
+          "total": 16,
+          "correct": 0,
+          "wrong": 0,
+          "abstained": 16,
+          "accuracy": 0.0
+        },
+        "threshold": {
+          "total": 16,
+          "correct": 12,
+          "wrong": 0,
+          "abstained": 4,
+          "accuracy": 0.75
+        }
+      },
+      "goals": {
+        "all": false,
+        "interpolation": false,
+        "extrapolation": false
+      },
+      "predictionsSHA256": "457a76fb3e1925b68fa08bd14c89dee100d1ac74d65f639da12645222b992f1b",
+      "failures": [
+        [
+          "mixed_log",
+          0,
+          2,
+          "AMBIGUOUS",
+          2,
+          null,
+          0.9727371938315048
+        ],
+        [
+          "reciprocal",
+          0,
+          2,
+          "AMBIGUOUS",
+          4,
+          null,
+          1.27
+        ],
+        [
+          "quadratic",
+          0,
+          2,
+          "AMBIGUOUS",
+          2,
+          null,
+          0.95426875
+        ],
+        [
+          "shifted_power",
+          0,
+          0,
+          "CONFLICT",
+          0,
+          null,
+          0.9837834478594477
+        ],
+        [
+          "shifted_power",
+          0,
+          1,
+          "CONFLICT",
+          0,
+          null,
+          1.023636995216209
+        ],
+        [
+          "shifted_power",
+          0,
+          2,
+          "CONFLICT",
+          0,
+          null,
+          0.9595857302144475
+        ],
+        [
+          "shifted_power",
+          0,
+          3,
+          "CONFLICT",
+          0,
+          null,
+          1.0553755732813
+        ],
+        [
+          "relaxation",
+          0,
+          0,
+          "CONFLICT",
+          0,
+          null,
+          0.9844790332296456
+        ],
+        [
+          "relaxation",
+          0,
+          1,
+          "CONFLICT",
+          0,
+          null,
+          1.0239633645678676
+        ],
+        [
+          "relaxation",
+          0,
+          2,
+          "CONFLICT",
+          0,
+          null,
+          0.9657482598226385
+        ],
+        [
+          "relaxation",
+          0,
+          3,
+          "CONFLICT",
+          0,
+          null,
+          1.0527254916659554
+        ],
+        [
+          "growth",
+          0,
+          0,
+          "CONFLICT",
+          0,
+          null,
+          0.9672483415560369
+        ],
+        [
+          "growth",
+          0,
+          1,
+          "CONFLICT",
+          0,
+          null,
+          1.0669456139210736
+        ],
+        [
+          "growth",
+          0,
+          2,
+          "CONFLICT",
+          0,
+          null,
+          0.9347277206160275
+        ],
+        [
+          "growth",
+          0,
+          3,
+          "CONFLICT",
+          0,
+          null,
+          1.2026169812848726
+        ],
+        [
+          "curved_log",
+          0,
+          0,
+          "CONFLICT",
+          0,
+          null,
+          0.9621373817891169
+        ],
+        [
+          "curved_log",
+          0,
+          1,
+          "CONFLICT",
+          0,
+          null,
+          1.0457537528477503
+        ],
+        [
+          "curved_log",
+          0,
+          2,
+          "CONFLICT",
+          0,
+          null,
+          0.9145997418616699
+        ],
+        [
+          "curved_log",
+          0,
+          3,
+          "CONFLICT",
+          0,
+          null,
+          1.022104002190743
+        ],
+        [
+          "log_power",
+          0,
+          0,
+          "CONFLICT",
+          0,
+          null,
+          0.9672274100231126
+        ],
+        [
+          "log_power",
+          0,
+          1,
+          "CONFLICT",
+          0,
+          null,
+          1.0620398666182267
+        ],
+        [
+          "log_power",
+          0,
+          2,
+          "CONFLICT",
+          0,
+          null,
+          0.9508562676792685
+        ],
+        [
+          "log_power",
+          0,
+          3,
+          "CONFLICT",
+          0,
+          null,
+          1.160078610904947
+        ],
+        [
+          "saturation",
+          0,
+          0,
+          "CONFLICT",
+          0,
+          null,
+          0.8499056603773584
+        ],
+        [
+          "saturation",
+          0,
+          1,
+          "CONFLICT",
+          0,
+          null,
+          1.1440000000000001
+        ],
+        [
+          "saturation",
+          0,
+          2,
+          "CONFLICT",
+          0,
+          null,
+          0.5257352941176471
+        ],
+        [
+          "saturation",
+          0,
+          3,
+          "CONFLICT",
+          0,
+          null,
+          1.2533045977011492
+        ],
+        [
+          "rational_quadratic",
+          0,
+          0,
+          "CONFLICT",
+          0,
+          null,
+          1.0288086694990524
+        ],
+        [
+          "rational_quadratic",
+          0,
+          1,
+          "CONFLICT",
+          0,
+          null,
+          0.9217761579425838
+        ],
+        [
+          "rational_quadratic",
+          0,
+          2,
+          "CONFLICT",
+          0,
+          null,
+          1.0479228204842714
+        ],
+        [
+          "rational_quadratic",
+          0,
+          3,
+          "CONFLICT",
+          0,
+          null,
+          0.7423151361582261
+        ],
+        [
+          "offset_pole",
+          0,
+          0,
+          "CONFLICT",
+          0,
+          null,
+          0.9638220435656473
+        ],
+        [
+          "offset_pole",
+          0,
+          1,
+          "CONFLICT",
+          0,
+          null,
+          1.056113612746796
+        ],
+        [
+          "offset_pole",
+          0,
+          2,
+          "CONFLICT",
+          0,
+          null,
+          0.9195230998509687
+        ],
+        [
+          "offset_pole",
+          0,
+          3,
+          "CONFLICT",
+          0,
+          null,
+          1.1280583029672044
+        ],
+        [
+          "root_shift",
+          0,
+          0,
+          "CONFLICT",
+          0,
+          null,
+          0.9832090316916338
+        ],
+        [
+          "root_shift",
+          0,
+          1,
+          "CONFLICT",
+          0,
+          null,
+          1.0318914671611545
+        ],
+        [
+          "root_shift",
+          0,
+          2,
+          "CONFLICT",
+          0,
+          null,
+          0.9656603957913983
+        ],
+        [
+          "root_shift",
+          0,
+          3,
+          "CONFLICT",
+          0,
+          null,
+          1.0883473710171767
+        ],
+        [
+          "root_curvature",
+          0,
+          0,
+          "CONFLICT",
+          0,
+          null,
+          0.972481876437808
+        ],
+        [
+          "root_curvature",
+          0,
+          1,
+          "CONFLICT",
+          0,
+          null,
+          1.084553364293339
+        ],
+        [
+          "root_curvature",
+          0,
+          2,
+          "CONFLICT",
+          0,
+          null,
+          0.9568829604502319
+        ],
+        [
+          "root_curvature",
+          0,
+          3,
+          "CONFLICT",
+          0,
+          null,
+          1.3218263879950347
+        ],
+        [
+          "inverse_root",
+          0,
+          0,
+          "CONFLICT",
+          0,
+          null,
+          1.0170777197596292
+        ],
+        [
+          "inverse_root",
+          0,
+          1,
+          "CONFLICT",
+          0,
+          null,
+          0.9690941652527747
+        ],
+        [
+          "inverse_root",
+          0,
+          2,
+          "CONFLICT",
+          0,
+          null,
+          1.0355607461569956
+        ],
+        [
+          "inverse_root",
+          0,
+          3,
+          "CONFLICT",
+          0,
+          null,
+          0.918824289588161
+        ],
+        [
+          "logistic",
+          0,
+          0,
+          "CONFLICT",
+          0,
+          null,
+          0.9206173791653545
+        ],
+        [
+          "logistic",
+          0,
+          1,
+          "CONFLICT",
+          0,
+          null,
+          1.1535752453358328
+        ],
+        [
+          "logistic",
+          0,
+          2,
+          "CONFLICT",
+          0,
+          null,
+          0.8401331996229886
+        ],
+        [
+          "logistic",
+          0,
+          3,
+          "CONFLICT",
+          0,
+          null,
+          1.4142659229731385
+        ],
+        [
+          "oscillation",
+          0,
+          0,
+          "CONFLICT",
+          0,
+          null,
+          0.9857413326110241
+        ],
+        [
+          "oscillation",
+          0,
+          1,
+          "CONFLICT",
+          0,
+          null,
+          1.027420991075886
+        ],
+        [
+          "oscillation",
+          0,
+          2,
+          "CONFLICT",
+          0,
+          null,
+          0.9714755202697569
+        ],
+        [
+          "oscillation",
+          0,
+          3,
+          "CONFLICT",
+          0,
+          null,
+          1.0694524364358213
+        ],
+        [
+          "threshold",
+          0,
+          1,
+          "AMBIGUOUS",
+          3,
+          null,
+          1.028125
+        ],
+        [
+          "mixed_log",
+          1,
+          2,
+          "AMBIGUOUS",
+          2,
+          null,
+          7.034728831410332
+        ],
+        [
+          "reciprocal",
+          1,
+          2,
+          "AMBIGUOUS",
+          4,
+          null,
+          10.586153846153847
+        ],
+        [
+          "quadratic",
+          1,
+          2,
+          "AMBIGUOUS",
+          2,
+          null,
+          6.59888152
+        ],
+        [
+          "shifted_power",
+          1,
+          0,
+          "CONFLICT",
+          0,
+          null,
+          6.644302704591628
+        ],
+        [
+          "shifted_power",
+          1,
+          1,
+          "CONFLICT",
+          0,
+          null,
+          7.6444849722651
+        ],
+        [
+          "shifted_power",
+          1,
+          2,
+          "CONFLICT",
+          0,
+          null,
+          6.186580775000678
+        ],
+        [
+          "shifted_power",
+          1,
+          3,
+          "CONFLICT",
+          0,
+          null,
+          8.736088218480548
+        ],
+        [
+          "relaxation",
+          1,
+          0,
+          "CONFLICT",
+          0,
+          null,
+          6.610269863395052
+        ],
+        [
+          "relaxation",
+          1,
+          1,
+          "CONFLICT",
+          0,
+          null,
+          7.530640318971758
+        ],
+        [
+          "relaxation",
+          1,
+          2,
+          "CONFLICT",
+          0,
+          null,
+          6.032429073933096
+        ],
+        [
+          "relaxation",
+          1,
+          3,
+          "CONFLICT",
+          0,
+          null,
+          8.0060170852619
+        ],
+        [
+          "growth",
+          1,
+          0,
+          "CONFLICT",
+          0,
+          null,
+          6.5726043158239325
+        ],
+        [
+          "growth",
+          1,
+          1,
+          "CONFLICT",
+          0,
+          null,
+          7.9542800037824595
+        ],
+        [
+          "growth",
+          1,
+          2,
+          "CONFLICT",
+          0,
+          null,
+          6.127030116189388
+        ],
+        [
+          "growth",
+          1,
+          3,
+          "CONFLICT",
+          0,
+          null,
+          10.178830771308592
+        ],
+        [
+          "curved_log",
+          1,
+          0,
+          "CONFLICT",
+          0,
+          null,
+          6.461953355210079
+        ],
+        [
+          "curved_log",
+          1,
+          1,
+          "CONFLICT",
+          0,
+          null,
+          7.417498634234199
+        ],
+        [
+          "curved_log",
+          1,
+          2,
+          "CONFLICT",
+          0,
+          null,
+          5.679213694341178
+        ],
+        [
+          "curved_log",
+          1,
+          3,
+          "CONFLICT",
+          0,
+          null,
+          5.588277549779989
+        ],
+        [
+          "log_power",
+          1,
+          0,
+          "CONFLICT",
+          0,
+          null,
+          6.646495807758902
+        ],
+        [
+          "log_power",
+          1,
+          1,
+          "CONFLICT",
+          0,
+          null,
+          8.02347419666015
+        ],
+        [
+          "log_power",
+          1,
+          2,
+          "CONFLICT",
+          0,
+          null,
+          7.063505654333497
+        ],
+        [
+          "log_power",
+          1,
+          3,
+          "CONFLICT",
+          0,
+          null,
+          10.214325002334048
+        ],
+        [
+          "saturation",
+          1,
+          0,
+          "CONFLICT",
+          0,
+          null,
+          5.671478873239437
+        ],
+        [
+          "saturation",
+          1,
+          1,
+          "CONFLICT",
+          0,
+          null,
+          8.543104838709677
+        ],
+        [
+          "saturation",
+          1,
+          2,
+          "CONFLICT",
+          0,
+          null,
+          3.1275728155339806
+        ],
+        [
+          "saturation",
+          1,
+          3,
+          "CONFLICT",
+          0,
+          null,
+          9.911999999999999
+        ],
+        [
+          "rational_quadratic",
+          1,
+          0,
+          "CONFLICT",
+          0,
+          null,
+          7.3376915727136405
+        ],
+        [
+          "rational_quadratic",
+          1,
+          1,
+          "CONFLICT",
+          0,
+          null,
+          5.8446902483664385
+        ],
+        [
+          "rational_quadratic",
+          1,
+          2,
+          "CONFLICT",
+          0,
+          null,
+          7.425500799111179
+        ],
+        [
+          "rational_quadratic",
+          1,
+          3,
+          "CONFLICT",
+          0,
+          null,
+          3.546029160598567
+        ],
+        [
+          "offset_pole",
+          1,
+          0,
+          "CONFLICT",
+          0,
+          null,
+          6.490320716555909
+        ],
+        [
+          "offset_pole",
+          1,
+          1,
+          "CONFLICT",
+          0,
+          null,
+          7.702556249263753
+        ],
+        [
+          "offset_pole",
+          1,
+          2,
+          "CONFLICT",
+          0,
+          null,
+          5.696126415885891
+        ],
+        [
+          "offset_pole",
+          1,
+          3,
+          "CONFLICT",
+          0,
+          null,
+          8.455353176366058
+        ],
+        [
+          "root_shift",
+          1,
+          0,
+          "CONFLICT",
+          0,
+          null,
+          6.775913222584835
+        ],
+        [
+          "root_shift",
+          1,
+          1,
+          "CONFLICT",
+          0,
+          null,
+          7.433854989169482
+        ],
+        [
+          "root_shift",
+          1,
+          2,
+          "CONFLICT",
+          0,
+          null,
+          6.517146614892134
+        ],
+        [
+          "root_shift",
+          1,
+          3,
+          "CONFLICT",
+          0,
+          null,
+          8.206436498261592
+        ],
+        [
+          "root_curvature",
+          1,
+          0,
+          "CONFLICT",
+          0,
+          null,
+          6.626194231985657
+        ],
+        [
+          "root_curvature",
+          1,
+          1,
+          "CONFLICT",
+          0,
+          null,
+          8.122226418907564
+        ],
+        [
+          "root_curvature",
+          1,
+          2,
+          "CONFLICT",
+          0,
+          null,
+          6.385626985660844
+        ],
+        [
+          "root_curvature",
+          1,
+          3,
+          "CONFLICT",
+          0,
+          null,
+          11.12879364531484
+        ],
+        [
+          "inverse_root",
+          1,
+          0,
+          "CONFLICT",
+          0,
+          null,
+          7.231497569460869
+        ],
+        [
+          "inverse_root",
+          1,
+          1,
+          "CONFLICT",
+          0,
+          null,
+          6.591465675801988
+        ],
+        [
+          "inverse_root",
+          1,
+          2,
+          "CONFLICT",
+          0,
+          null,
+          7.518627843668821
+        ],
+        [
+          "inverse_root",
+          1,
+          3,
+          "CONFLICT",
+          0,
+          null,
+          5.970922946930729
+        ],
+        [
+          "logistic",
+          1,
+          0,
+          "CONFLICT",
+          0,
+          null,
+          6.062417877893729
+        ],
+        [
+          "logistic",
+          1,
+          1,
+          "CONFLICT",
+          0,
+          null,
+          8.86717478404026
+        ],
+        [
+          "logistic",
+          1,
+          2,
+          "CONFLICT",
+          0,
+          null,
+          5.057961651232553
+        ],
+        [
+          "logistic",
+          1,
+          3,
+          "CONFLICT",
+          0,
+          null,
+          11.651386437905417
+        ],
+        [
+          "oscillation",
+          1,
+          0,
+          "CONFLICT",
+          0,
+          null,
+          6.664525607421685
+        ],
+        [
+          "oscillation",
+          1,
+          1,
+          "CONFLICT",
+          0,
+          null,
+          7.655037531926693
+        ],
+        [
+          "oscillation",
+          1,
+          2,
+          "CONFLICT",
+          0,
+          null,
+          6.320275791238253
+        ],
+        [
+          "oscillation",
+          1,
+          3,
+          "CONFLICT",
+          0,
+          null,
+          8.259402261508491
+        ],
+        [
+          "threshold",
+          1,
+          1,
+          "AMBIGUOUS",
+          3,
+          null,
+          7.27405
+        ],
+        [
+          "mixed_log",
+          2,
+          2,
+          "AMBIGUOUS",
+          2,
+          null,
+          0.0868341079593271
+        ],
+        [
+          "reciprocal",
+          2,
+          2,
+          "AMBIGUOUS",
+          4,
+          null,
+          0.1275851851851852
+        ],
+        [
+          "quadratic",
+          2,
+          2,
+          "AMBIGUOUS",
+          2,
+          null,
+          0.0781254768
+        ],
+        [
+          "shifted_power",
+          2,
+          0,
+          "CONFLICT",
+          0,
+          null,
+          0.07341590512730199
+        ],
+        [
+          "shifted_power",
+          2,
+          1,
+          "CONFLICT",
+          0,
+          null,
+          0.09514446551155276
+        ],
+        [
+          "shifted_power",
+          2,
+          2,
+          "CONFLICT",
+          0,
+          null,
+          0.06620371765089486
+        ],
+        [
+          "shifted_power",
+          2,
+          3,
+          "CONFLICT",
+          0,
+          null,
+          0.12878077568111287
+        ],
+        [
+          "relaxation",
+          2,
+          0,
+          "CONFLICT",
+          0,
+          null,
+          0.07170632055518011
+        ],
+        [
+          "relaxation",
+          2,
+          1,
+          "CONFLICT",
+          0,
+          null,
+          0.0898406474064843
+        ],
+        [
+          "relaxation",
+          2,
+          2,
+          "CONFLICT",
+          0,
+          null,
+          0.0562530399165005
+        ],
+        [
+          "relaxation",
+          2,
+          3,
+          "CONFLICT",
+          0,
+          null,
+          0.0961093699215072
+        ],
+        [
+          "growth",
+          2,
+          0,
+          "CONFLICT",
+          0,
+          null,
+          0.07439781957886289
+        ],
+        [
+          "growth",
+          2,
+          1,
+          "CONFLICT",
+          0,
+          null,
+          0.09331927094227517
+        ],
+        [
+          "growth",
+          2,
+          2,
+          "CONFLICT",
+          0,
+          null,
+          0.06813061248384329
+        ],
+        [
+          "growth",
+          2,
+          3,
+          "CONFLICT",
+          0,
+          null,
+          0.12725928694757657
+        ],
+        [
+          "curved_log",
+          2,
+          0,
+          "CONFLICT",
+          0,
+          null,
+          0.07234134178560969
+        ],
+        [
+          "curved_log",
+          2,
+          1,
+          "CONFLICT",
+          0,
+          null,
+          0.08226128917826002
+        ],
+        [
+          "curved_log",
+          2,
+          2,
+          "CONFLICT",
+          0,
+          null,
+          0.059397858567935134
+        ],
+        [
+          "curved_log",
+          2,
+          3,
+          "CONFLICT",
+          0,
+          null,
+          0.040457664025757865
+        ],
+        [
+          "log_power",
+          2,
+          0,
+          "CONFLICT",
+          0,
+          null,
+          0.07634052842152922
+        ],
+        [
+          "log_power",
+          2,
+          1,
+          "CONFLICT",
+          0,
+          null,
+          0.09666390123950339
+        ],
+        [
+          "log_power",
+          2,
+          2,
+          "CONFLICT",
+          0,
+          null,
+          0.09324663365699787
+        ],
+        [
+          "log_power",
+          2,
+          3,
+          "CONFLICT",
+          0,
+          null,
+          0.1430239853251138
+        ],
+        [
+          "saturation",
+          2,
+          0,
+          "CONFLICT",
+          0,
+          null,
+          0.06321304347826087
+        ],
+        [
+          "saturation",
+          2,
+          1,
+          "CONFLICT",
+          0,
+          null,
+          0.10282926829268291
+        ],
+        [
+          "saturation",
+          2,
+          2,
+          "CONFLICT",
+          0,
+          null,
+          0.03255
+        ],
+        [
+          "saturation",
+          2,
+          3,
+          "CONFLICT",
+          0,
+          null,
+          0.12614392523364487
+        ],
+        [
+          "rational_quadratic",
+          2,
+          0,
+          "CONFLICT",
+          0,
+          null,
+          0.08373185685042663
+        ],
+        [
+          "rational_quadratic",
+          2,
+          1,
+          "CONFLICT",
+          0,
+          null,
+          0.06249384826181174
+        ],
+        [
+          "rational_quadratic",
+          2,
+          2,
+          "CONFLICT",
+          0,
+          null,
+          0.08191950004201447
+        ],
+        [
+          "rational_quadratic",
+          2,
+          3,
+          "CONFLICT",
+          0,
+          null,
+          0.030649338337869682
+        ],
+        [
+          "offset_pole",
+          2,
+          0,
+          "CONFLICT",
+          0,
+          null,
+          0.07280252803767272
+        ],
+        [
+          "offset_pole",
+          2,
+          1,
+          "CONFLICT",
+          0,
+          null,
+          0.08874068818730046
+        ],
+        [
+          "offset_pole",
+          2,
+          2,
+          "CONFLICT",
+          0,
+          null,
+          0.05757570468627281
+        ],
+        [
+          "offset_pole",
+          2,
+          3,
+          "CONFLICT",
+          0,
+          null,
+          0.09662049365587308
+        ],
+        [
+          "root_shift",
+          2,
+          0,
+          "CONFLICT",
+          0,
+          null,
+          0.07704128763202235
+        ],
+        [
+          "root_shift",
+          2,
+          1,
+          "CONFLICT",
+          0,
+          null,
+          0.08593951361277302
+        ],
+        [
+          "root_shift",
+          2,
+          2,
+          "CONFLICT",
+          0,
+          null,
+          0.07329502029469669
+        ],
+        [
+          "root_shift",
+          2,
+          3,
+          "CONFLICT",
+          0,
+          null,
+          0.09680330572867851
+        ],
+        [
+          "root_curvature",
+          2,
+          0,
+          "CONFLICT",
+          0,
+          null,
+          0.07499367439991189
+        ],
+        [
+          "root_curvature",
+          2,
+          1,
+          "CONFLICT",
+          0,
+          null,
+          0.09518991543225575
+        ],
+        [
+          "root_curvature",
+          2,
+          2,
+          "CONFLICT",
+          0,
+          null,
+          0.07137676933008386
+        ],
+        [
+          "root_curvature",
+          2,
+          3,
+          "CONFLICT",
+          0,
+          null,
+          0.13641963495039852
+        ],
+        [
+          "inverse_root",
+          2,
+          0,
+          "CONFLICT",
+          0,
+          null,
+          0.08307233947813494
+        ],
+        [
+          "inverse_root",
+          2,
+          1,
+          "CONFLICT",
+          0,
+          null,
+          0.0744709823334255
+        ],
+        [
+          "inverse_root",
+          2,
+          2,
+          "CONFLICT",
+          0,
+          null,
+          0.08731834678901203
+        ],
+        [
+          "inverse_root",
+          2,
+          3,
+          "CONFLICT",
+          0,
+          null,
+          0.06611344469927503
+        ],
+        [
+          "logistic",
+          2,
+          0,
+          "CONFLICT",
+          0,
+          null,
+          0.06474503964587863
+        ],
+        [
+          "logistic",
+          2,
+          1,
+          "CONFLICT",
+          0,
+          null,
+          0.11104384426280822
+        ],
+        [
+          "logistic",
+          2,
+          2,
+          "CONFLICT",
+          0,
+          null,
+          0.047771759493807346
+        ],
+        [
+          "logistic",
+          2,
+          3,
+          "CONFLICT",
+          0,
+          null,
+          0.14750691770893723
+        ],
+        [
+          "oscillation",
+          2,
+          0,
+          "CONFLICT",
+          0,
+          null,
+          0.07337222037815919
+        ],
+        [
+          "oscillation",
+          2,
+          1,
+          "CONFLICT",
+          0,
+          null,
+          0.09285615307786353
+        ],
+        [
+          "oscillation",
+          2,
+          2,
+          "CONFLICT",
+          0,
+          null,
+          0.06672995175440342
+        ],
+        [
+          "oscillation",
+          2,
+          3,
+          "CONFLICT",
+          0,
+          null,
+          0.09096921250302253
+        ],
+        [
+          "threshold",
+          2,
+          1,
+          "AMBIGUOUS",
+          3,
+          null,
+          0.08189199999999999
+        ],
+        [
+          "mixed_log",
+          3,
+          2,
+          "AMBIGUOUS",
+          2,
+          null,
+          117.43221457932577
+        ],
+        [
+          "reciprocal",
+          3,
+          2,
+          "AMBIGUOUS",
+          4,
+          null,
+          169.42857142857144
+        ],
+        [
+          "quadratic",
+          3,
+          2,
+          "AMBIGUOUS",
+          2,
+          null,
+          101.415232
+        ],
+        [
+          "shifted_power",
+          3,
+          0,
+          "CONFLICT",
+          0,
+          null,
+          88.53276992265535
+        ],
+        [
+          "shifted_power",
+          3,
+          1,
+          "CONFLICT",
+          0,
+          null,
+          132.0085515021628
+        ],
+        [
+          "shifted_power",
+          3,
+          2,
+          "CONFLICT",
+          0,
+          null,
+          77.05162489396832
+        ],
+        [
+          "shifted_power",
+          3,
+          3,
+          "CONFLICT",
+          0,
+          null,
+          221.52136766407756
+        ],
+        [
+          "relaxation",
+          3,
+          0,
+          "CONFLICT",
+          0,
+          null,
+          84.14866216095665
+        ],
+        [
+          "relaxation",
+          3,
+          1,
+          "CONFLICT",
+          0,
+          null,
+          117.34248019779716
+        ],
+        [
+          "relaxation",
+          3,
+          2,
+          "CONFLICT",
+          0,
+          null,
+          48.064041958462
+        ],
+        [
+          "relaxation",
+          3,
+          3,
+          "CONFLICT",
+          0,
+          null,
+          125.8868020980074
+        ],
+        [
+          "growth",
+          3,
+          0,
+          "CONFLICT",
+          0,
+          null,
+          91.97071268504975
+        ],
+        [
+          "growth",
+          3,
+          1,
+          "CONFLICT",
+          0,
+          null,
+          120.47836412601649
+        ],
+        [
+          "growth",
+          3,
+          2,
+          "CONFLICT",
+          0,
+          null,
+          82.33285069907168
+        ],
+        [
+          "growth",
+          3,
+          3,
+          "CONFLICT",
+          0,
+          null,
+          178.21134652475453
+        ],
+        [
+          "curved_log",
+          3,
+          0,
+          "CONFLICT",
+          0,
+          null,
+          88.48288610665018
+        ],
+        [
+          "curved_log",
+          3,
+          1,
+          "CONFLICT",
+          0,
+          null,
+          99.4778648889342
+        ],
+        [
+          "curved_log",
+          3,
+          2,
+          "CONFLICT",
+          0,
+          null,
+          66.83439652041326
+        ],
+        [
+          "curved_log",
+          3,
+          3,
+          "CONFLICT",
+          0,
+          null,
+          28.235981546505627
+        ],
+        [
+          "log_power",
+          3,
+          0,
+          "CONFLICT",
+          0,
+          null,
+          95.6193281821231
+        ],
+        [
+          "log_power",
+          3,
+          1,
+          "CONFLICT",
+          0,
+          null,
+          128.7169982607356
+        ],
+        [
+          "log_power",
+          3,
+          2,
+          "CONFLICT",
+          0,
+          null,
+          136.09771412271584
+        ],
+        [
+          "log_power",
+          3,
+          3,
+          "CONFLICT",
+          0,
+          null,
+          230.631208252812
+        ],
+        [
+          "saturation",
+          3,
+          0,
+          "CONFLICT",
+          0,
+          null,
+          78.8119266055046
+        ],
+        [
+          "saturation",
+          3,
+          1,
+          "CONFLICT",
+          0,
+          null,
+          132.33018867924528
+        ],
+        [
+          "saturation",
+          3,
+          2,
+          "CONFLICT",
+          0,
+          null,
+          39.38983050847458
+        ],
+        [
+          "saturation",
+          3,
+          3,
+          "CONFLICT",
+          0,
+          null,
+          168.8682505399568
+        ],
+        [
+          "rational_quadratic",
+          3,
+          0,
+          "CONFLICT",
+          0,
+          null,
+          104.71631496837102
+        ],
+        [
+          "rational_quadratic",
+          3,
+          1,
+          "CONFLICT",
+          0,
+          null,
+          72.5776292681425
+        ],
+        [
+          "rational_quadratic",
+          3,
+          2,
+          "CONFLICT",
+          0,
+          null,
+          98.60451731747752
+        ],
+        [
+          "rational_quadratic",
+          3,
+          3,
+          "CONFLICT",
+          0,
+          null,
+          29.23828638520247
+        ],
+        [
+          "offset_pole",
+          3,
+          0,
+          "CONFLICT",
+          0,
+          null,
+          89.11644236395553
+        ],
+        [
+          "offset_pole",
+          3,
+          1,
+          "CONFLICT",
+          0,
+          null,
+          112.30474555001486
+        ],
+        [
+          "offset_pole",
+          3,
+          2,
+          "CONFLICT",
+          0,
+          null,
+          58.06729939603106
+        ],
+        [
+          "offset_pole",
+          3,
+          3,
+          "CONFLICT",
+          0,
+          null,
+          122.27190378907605
+        ],
+        [
+          "root_shift",
+          3,
+          0,
+          "CONFLICT",
+          0,
+          null,
+          95.72356031824141
+        ],
+        [
+          "root_shift",
+          3,
+          1,
+          "CONFLICT",
+          0,
+          null,
+          108.91739989551714
+        ],
+        [
+          "root_shift",
+          3,
+          2,
+          "CONFLICT",
+          0,
+          null,
+          89.7552226892675
+        ],
+        [
+          "root_shift",
+          3,
+          3,
+          "CONFLICT",
+          0,
+          null,
+          125.61050911448453
+        ],
+        [
+          "root_curvature",
+          3,
+          0,
+          "CONFLICT",
+          0,
+          null,
+          92.65781132748604
+        ],
+        [
+          "root_curvature",
+          3,
+          1,
+          "CONFLICT",
+          0,
+          null,
+          122.52130426991054
+        ],
+        [
+          "root_curvature",
+          3,
+          2,
+          "CONFLICT",
+          0,
+          null,
+          86.66994865580573
+        ],
+        [
+          "root_curvature",
+          3,
+          3,
+          "CONFLICT",
+          0,
+          null,
+          184.17632855500187
+        ],
+        [
+          "inverse_root",
+          3,
+          0,
+          "CONFLICT",
+          0,
+          null,
+          104.46748916101866
+        ],
+        [
+          "inverse_root",
+          3,
+          1,
+          "CONFLICT",
+          0,
+          null,
+          91.81269484575331
+        ],
+        [
+          "inverse_root",
+          3,
+          2,
+          "CONFLICT",
+          0,
+          null,
+          111.41412945539662
+        ],
+        [
+          "inverse_root",
+          3,
+          3,
+          "CONFLICT",
+          0,
+          null,
+          79.61117322505041
+        ],
+        [
+          "logistic",
+          3,
+          0,
+          "CONFLICT",
+          0,
+          null,
+          77.30703758950303
+        ],
+        [
+          "logistic",
+          3,
+          1,
+          "CONFLICT",
+          0,
+          null,
+          147.30947508553217
+        ],
+        [
+          "logistic",
+          3,
+          2,
+          "CONFLICT",
+          0,
+          null,
+          50.97419327517323
+        ],
+        [
+          "logistic",
+          3,
+          3,
+          "CONFLICT",
+          0,
+          null,
+          192.08060281243425
+        ],
+        [
+          "oscillation",
+          3,
+          0,
+          "CONFLICT",
+          0,
+          null,
+          87.9674552822695
+        ],
+        [
+          "oscillation",
+          3,
+          1,
+          "CONFLICT",
+          0,
+          null,
+          123.1206207367818
+        ],
+        [
+          "oscillation",
+          3,
+          2,
+          "CONFLICT",
+          0,
+          null,
+          76.27938188313831
+        ],
+        [
+          "oscillation",
+          3,
+          3,
+          "CONFLICT",
+          0,
+          null,
+          98.7312690178994
+        ],
+        [
+          "threshold",
+          3,
+          1,
+          "AMBIGUOUS",
+          3,
+          null,
+          100.47249999999998
+        ]
+      ]
+    },
+    {
+      "kind": "COMPOSED_RESPONSE_V2",
+      "groups": {
+        "all": {
+          "total": 288,
+          "correct": 263,
+          "wrong": 0,
+          "abstained": 25,
+          "accuracy": 0.9131944444444444
+        },
+        "interpolation": {
+          "total": 144,
+          "correct": 137,
+          "wrong": 0,
+          "abstained": 7,
+          "accuracy": 0.9513888888888888
+        },
+        "scale_power": {
+          "total": 16,
+          "correct": 16,
+          "wrong": 0,
+          "abstained": 0,
+          "accuracy": 1.0
+        },
+        "extrapolation": {
+          "total": 144,
+          "correct": 126,
+          "wrong": 0,
+          "abstained": 18,
+          "accuracy": 0.875
+        },
+        "mixed_log": {
+          "total": 16,
+          "correct": 12,
+          "wrong": 0,
+          "abstained": 4,
+          "accuracy": 0.75
+        },
+        "reciprocal": {
+          "total": 16,
+          "correct": 12,
+          "wrong": 0,
+          "abstained": 4,
+          "accuracy": 0.75
+        },
+        "quadratic": {
+          "total": 16,
+          "correct": 12,
+          "wrong": 0,
+          "abstained": 4,
+          "accuracy": 0.75
+        },
+        "shifted_power": {
+          "total": 16,
+          "correct": 16,
+          "wrong": 0,
+          "abstained": 0,
+          "accuracy": 1.0
+        },
+        "relaxation": {
+          "total": 16,
+          "correct": 16,
+          "wrong": 0,
+          "abstained": 0,
+          "accuracy": 1.0
+        },
+        "growth": {
+          "total": 16,
+          "correct": 16,
+          "wrong": 0,
+          "abstained": 0,
+          "accuracy": 1.0
+        },
+        "curved_log": {
+          "total": 16,
+          "correct": 16,
+          "wrong": 0,
+          "abstained": 0,
+          "accuracy": 1.0
+        },
+        "log_power": {
+          "total": 16,
+          "correct": 16,
+          "wrong": 0,
+          "abstained": 0,
+          "accuracy": 1.0
+        },
+        "saturation": {
+          "total": 16,
+          "correct": 16,
+          "wrong": 0,
+          "abstained": 0,
+          "accuracy": 1.0
+        },
+        "rational_quadratic": {
+          "total": 16,
+          "correct": 16,
+          "wrong": 0,
+          "abstained": 0,
+          "accuracy": 1.0
+        },
+        "offset_pole": {
+          "total": 16,
+          "correct": 13,
+          "wrong": 0,
+          "abstained": 3,
+          "accuracy": 0.8125
+        },
+        "root_shift": {
+          "total": 16,
+          "correct": 13,
+          "wrong": 0,
+          "abstained": 3,
+          "accuracy": 0.8125
+        },
+        "root_curvature": {
+          "total": 16,
+          "correct": 16,
+          "wrong": 0,
+          "abstained": 0,
+          "accuracy": 1.0
+        },
+        "inverse_root": {
+          "total": 16,
+          "correct": 13,
+          "wrong": 0,
+          "abstained": 3,
+          "accuracy": 0.8125
+        },
+        "logistic": {
+          "total": 16,
+          "correct": 16,
+          "wrong": 0,
+          "abstained": 0,
+          "accuracy": 1.0
+        },
+        "oscillation": {
+          "total": 16,
+          "correct": 16,
+          "wrong": 0,
+          "abstained": 0,
+          "accuracy": 1.0
+        },
+        "threshold": {
+          "total": 16,
+          "correct": 12,
+          "wrong": 0,
+          "abstained": 4,
+          "accuracy": 0.75
+        }
+      },
+      "goals": {
+        "all": true,
+        "interpolation": true,
+        "extrapolation": false
+      },
+      "predictionsSHA256": "9f89d9cb37aae3d73b49d7bb361573f7660027ecba496924ab30e0e7598b09c3",
+      "failures": [
+        [
+          "mixed_log",
+          0,
+          2,
+          "AMBIGUOUS",
+          2,
+          null,
+          0.9727371938315048
+        ],
+        [
+          "reciprocal",
+          0,
+          2,
+          "AMBIGUOUS",
+          8,
+          null,
+          1.27
+        ],
+        [
+          "quadratic",
+          0,
+          2,
+          "AMBIGUOUS",
+          2,
+          null,
+          0.95426875
+        ],
+        [
+          "root_shift",
+          0,
+          1,
+          "AMBIGUOUS",
+          5,
+          null,
+          1.0318914671611545
+        ],
+        [
+          "root_shift",
+          0,
+          2,
+          "AMBIGUOUS",
+          5,
+          null,
+          0.9656603957913983
+        ],
+        [
+          "root_shift",
+          0,
+          3,
+          "AMBIGUOUS",
+          5,
+          null,
+          1.0883473710171767
+        ],
+        [
+          "inverse_root",
+          0,
+          1,
+          "AMBIGUOUS",
+          5,
+          null,
+          0.9690941652527747
+        ],
+        [
+          "inverse_root",
+          0,
+          2,
+          "AMBIGUOUS",
+          5,
+          null,
+          1.0355607461569956
+        ],
+        [
+          "inverse_root",
+          0,
+          3,
+          "AMBIGUOUS",
+          5,
+          null,
+          0.918824289588161
+        ],
+        [
+          "threshold",
+          0,
+          1,
+          "AMBIGUOUS",
+          3,
+          null,
+          1.028125
+        ],
+        [
+          "mixed_log",
+          1,
+          2,
+          "AMBIGUOUS",
+          2,
+          null,
+          7.034728831410332
+        ],
+        [
+          "reciprocal",
+          1,
+          2,
+          "AMBIGUOUS",
+          8,
+          null,
+          10.586153846153847
+        ],
+        [
+          "quadratic",
+          1,
+          2,
+          "AMBIGUOUS",
+          2,
+          null,
+          6.59888152
+        ],
+        [
+          "threshold",
+          1,
+          1,
+          "AMBIGUOUS",
+          3,
+          null,
+          7.27405
+        ],
+        [
+          "mixed_log",
+          2,
+          2,
+          "AMBIGUOUS",
+          2,
+          null,
+          0.0868341079593271
+        ],
+        [
+          "reciprocal",
+          2,
+          2,
+          "AMBIGUOUS",
+          8,
+          null,
+          0.1275851851851852
+        ],
+        [
+          "quadratic",
+          2,
+          2,
+          "AMBIGUOUS",
+          2,
+          null,
+          0.0781254768
+        ],
+        [
+          "threshold",
+          2,
+          1,
+          "AMBIGUOUS",
+          3,
+          null,
+          0.08189199999999999
+        ],
+        [
+          "mixed_log",
+          3,
+          2,
+          "AMBIGUOUS",
+          2,
+          null,
+          117.43221457932577
+        ],
+        [
+          "reciprocal",
+          3,
+          2,
+          "AMBIGUOUS",
+          8,
+          null,
+          169.42857142857144
+        ],
+        [
+          "quadratic",
+          3,
+          2,
+          "AMBIGUOUS",
+          2,
+          null,
+          101.415232
+        ],
+        [
+          "offset_pole",
+          3,
+          0,
+          "AMBIGUOUS",
+          3,
+          null,
+          89.11644236395553
+        ],
+        [
+          "offset_pole",
+          3,
+          2,
+          "AMBIGUOUS",
+          3,
+          null,
+          58.06729939603106
+        ],
+        [
+          "offset_pole",
+          3,
+          3,
+          "AMBIGUOUS",
+          3,
+          null,
+          122.27190378907605
+        ],
+        [
+          "threshold",
+          3,
+          1,
+          "AMBIGUOUS",
+          3,
+          null,
+          100.47249999999998
+        ]
+      ]
+    },
+    {
+      "kind": "SEGMENTED_RESPONSE_V3",
+      "groups": {
+        "all": {
+          "total": 288,
+          "correct": 263,
+          "wrong": 0,
+          "abstained": 25,
+          "accuracy": 0.9131944444444444
+        },
+        "interpolation": {
+          "total": 144,
+          "correct": 137,
+          "wrong": 0,
+          "abstained": 7,
+          "accuracy": 0.9513888888888888
+        },
+        "scale_power": {
+          "total": 16,
+          "correct": 16,
+          "wrong": 0,
+          "abstained": 0,
+          "accuracy": 1.0
+        },
+        "extrapolation": {
+          "total": 144,
+          "correct": 126,
+          "wrong": 0,
+          "abstained": 18,
+          "accuracy": 0.875
+        },
+        "mixed_log": {
+          "total": 16,
+          "correct": 12,
+          "wrong": 0,
+          "abstained": 4,
+          "accuracy": 0.75
+        },
+        "reciprocal": {
+          "total": 16,
+          "correct": 12,
+          "wrong": 0,
+          "abstained": 4,
+          "accuracy": 0.75
+        },
+        "quadratic": {
+          "total": 16,
+          "correct": 12,
+          "wrong": 0,
+          "abstained": 4,
+          "accuracy": 0.75
+        },
+        "shifted_power": {
+          "total": 16,
+          "correct": 16,
+          "wrong": 0,
+          "abstained": 0,
+          "accuracy": 1.0
+        },
+        "relaxation": {
+          "total": 16,
+          "correct": 16,
+          "wrong": 0,
+          "abstained": 0,
+          "accuracy": 1.0
+        },
+        "growth": {
+          "total": 16,
+          "correct": 16,
+          "wrong": 0,
+          "abstained": 0,
+          "accuracy": 1.0
+        },
+        "curved_log": {
+          "total": 16,
+          "correct": 16,
+          "wrong": 0,
+          "abstained": 0,
+          "accuracy": 1.0
+        },
+        "log_power": {
+          "total": 16,
+          "correct": 16,
+          "wrong": 0,
+          "abstained": 0,
+          "accuracy": 1.0
+        },
+        "saturation": {
+          "total": 16,
+          "correct": 16,
+          "wrong": 0,
+          "abstained": 0,
+          "accuracy": 1.0
+        },
+        "rational_quadratic": {
+          "total": 16,
+          "correct": 16,
+          "wrong": 0,
+          "abstained": 0,
+          "accuracy": 1.0
+        },
+        "offset_pole": {
+          "total": 16,
+          "correct": 13,
+          "wrong": 0,
+          "abstained": 3,
+          "accuracy": 0.8125
+        },
+        "root_shift": {
+          "total": 16,
+          "correct": 13,
+          "wrong": 0,
+          "abstained": 3,
+          "accuracy": 0.8125
+        },
+        "root_curvature": {
+          "total": 16,
+          "correct": 16,
+          "wrong": 0,
+          "abstained": 0,
+          "accuracy": 1.0
+        },
+        "inverse_root": {
+          "total": 16,
+          "correct": 13,
+          "wrong": 0,
+          "abstained": 3,
+          "accuracy": 0.8125
+        },
+        "logistic": {
+          "total": 16,
+          "correct": 16,
+          "wrong": 0,
+          "abstained": 0,
+          "accuracy": 1.0
+        },
+        "oscillation": {
+          "total": 16,
+          "correct": 16,
+          "wrong": 0,
+          "abstained": 0,
+          "accuracy": 1.0
+        },
+        "threshold": {
+          "total": 16,
+          "correct": 12,
+          "wrong": 0,
+          "abstained": 4,
+          "accuracy": 0.75
+        }
+      },
+      "goals": {
+        "all": true,
+        "interpolation": true,
+        "extrapolation": false
+      },
+      "predictionsSHA256": "fda8444773b449171643eae224dbd1ede35bce6733160b80cfa24ce1c9748ead",
+      "failures": [
+        [
+          "mixed_log",
+          0,
+          2,
+          "AMBIGUOUS",
+          2,
+          null,
+          0.9727371938315048
+        ],
+        [
+          "reciprocal",
+          0,
+          2,
+          "AMBIGUOUS",
+          8,
+          null,
+          1.27
+        ],
+        [
+          "quadratic",
+          0,
+          2,
+          "AMBIGUOUS",
+          2,
+          null,
+          0.95426875
+        ],
+        [
+          "root_shift",
+          0,
+          1,
+          "AMBIGUOUS",
+          5,
+          null,
+          1.0318914671611545
+        ],
+        [
+          "root_shift",
+          0,
+          2,
+          "AMBIGUOUS",
+          5,
+          null,
+          0.9656603957913983
+        ],
+        [
+          "root_shift",
+          0,
+          3,
+          "AMBIGUOUS",
+          5,
+          null,
+          1.0883473710171767
+        ],
+        [
+          "inverse_root",
+          0,
+          1,
+          "AMBIGUOUS",
+          5,
+          null,
+          0.9690941652527747
+        ],
+        [
+          "inverse_root",
+          0,
+          2,
+          "AMBIGUOUS",
+          5,
+          null,
+          1.0355607461569956
+        ],
+        [
+          "inverse_root",
+          0,
+          3,
+          "AMBIGUOUS",
+          5,
+          null,
+          0.918824289588161
+        ],
+        [
+          "threshold",
+          0,
+          1,
+          "AMBIGUOUS",
+          4,
+          null,
+          1.028125
+        ],
+        [
+          "mixed_log",
+          1,
+          2,
+          "AMBIGUOUS",
+          2,
+          null,
+          7.034728831410332
+        ],
+        [
+          "reciprocal",
+          1,
+          2,
+          "AMBIGUOUS",
+          8,
+          null,
+          10.586153846153847
+        ],
+        [
+          "quadratic",
+          1,
+          2,
+          "AMBIGUOUS",
+          2,
+          null,
+          6.59888152
+        ],
+        [
+          "threshold",
+          1,
+          1,
+          "AMBIGUOUS",
+          4,
+          null,
+          7.27405
+        ],
+        [
+          "mixed_log",
+          2,
+          2,
+          "AMBIGUOUS",
+          2,
+          null,
+          0.0868341079593271
+        ],
+        [
+          "reciprocal",
+          2,
+          2,
+          "AMBIGUOUS",
+          8,
+          null,
+          0.1275851851851852
+        ],
+        [
+          "quadratic",
+          2,
+          2,
+          "AMBIGUOUS",
+          2,
+          null,
+          0.0781254768
+        ],
+        [
+          "threshold",
+          2,
+          1,
+          "AMBIGUOUS",
+          4,
+          null,
+          0.08189199999999999
+        ],
+        [
+          "mixed_log",
+          3,
+          2,
+          "AMBIGUOUS",
+          2,
+          null,
+          117.43221457932577
+        ],
+        [
+          "reciprocal",
+          3,
+          2,
+          "AMBIGUOUS",
+          8,
+          null,
+          169.42857142857144
+        ],
+        [
+          "quadratic",
+          3,
+          2,
+          "AMBIGUOUS",
+          2,
+          null,
+          101.415232
+        ],
+        [
+          "offset_pole",
+          3,
+          0,
+          "AMBIGUOUS",
+          3,
+          null,
+          89.11644236395553
+        ],
+        [
+          "offset_pole",
+          3,
+          2,
+          "AMBIGUOUS",
+          3,
+          null,
+          58.06729939603106
+        ],
+        [
+          "offset_pole",
+          3,
+          3,
+          "AMBIGUOUS",
+          3,
+          null,
+          122.27190378907605
+        ],
+        [
+          "threshold",
+          3,
+          1,
+          "AMBIGUOUS",
+          4,
+          null,
+          100.47249999999998
+        ]
+      ]
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-import {inductionInput,validateInduction,inductionIssues,inductionPreview} from './induction.mjs';
+import {inductionInput,selectFitTriple,validateInduction,inductionIssues,inductionPreview} from './induction.mjs';
 import {adjustmentDesign,auditAdjustment} from './causal-audit.mjs';
 import {createHash} from 'node:crypto';
 import {isDeepStrictEqual} from 'node:util';
@@ -66,7 +66,12 @@ function ledger(company) {
   if(!company||typeof company!=='object'||Array.isArray(company))throw Error('Invalid protocol topic');
   return company.protocols??{schemaVersion:1,records:[],events:[]};
 }
-export const scalingInput=protocolInput.omit({hypotheses:true}).extend({scaling:scalingBasis});
+const plannedFit=inductionInput.omit({fitIds:true}).extend({
+  kind:z.literal('SEGMENTED_RESPONSE_V3'),panelIds:z.array(key).min(5).max(20)
+});
+export const scalingInput=protocolInput.omit({hypotheses:true}).extend({
+  scaling:scalingBasis.extend({induction:z.union([inductionInput,plannedFit]).optional()})
+});
 
 function scalingHypotheses(spec) {
   const {reference,levels,inputMetric,inputUnit}=spec.scaling;
@@ -113,11 +118,23 @@ function scalingHypotheses(spec) {
 /** Read-only candidate protocol. No measurements are executed or approved. */
 export function proposeScaling(input) {
   const design=scalingInput.parse(input);
+  let fitDesign;
+  if(design.scaling.induction?.panelIds){
+    const {panelIds,...fixed}=design.scaling.induction;
+    const choices=design.scaling.levels.filter(l=>panelIds.includes(l.observationId));
+    if(choices.length!==panelIds.length)throw Error('Expected distinct registered panel IDs');
+    fitDesign=selectFitTriple(choices,design.scaling.reference.x,ids=>{
+      const cost=design.observations.filter(o=>ids.includes(o.id)).reduce((a,o)=>a+o.cost,0);
+      const rest=design.observations.filter(o=>!ids.includes(o.id)).map(o=>o.cost).sort((a,b)=>a-b);
+      return cost+rest[0]+rest[1]<=design.maximumCost;
+    });
+    design.scaling.induction={...fixed,fitIds:fitDesign.fitIds};
+  }
   const protocol=protocolInput.parse({...design,hypotheses:scalingHypotheses(design)});
   validateSpecification(protocol);
   const draft={spec:protocol,sha256:hash(protocol),cost:0,attempts:[]};
   const next=protocol.memoryBasis?{status:'CHECK_MEMORY_BEFORE_REGISTRATION'}:currentPlan({},draft);
-  return {protocol,next,scientificStatus:'UNVERIFIED',
+  return {protocol,next,...(fitDesign?{fitDesign}:{}),scientificStatus:'UNVERIFIED',
     falsifier:'A comparable response outside the registered absolute tolerance conflicts with that prediction.',
     limitations:design.scaling.induction?'Bounded sparse regression. Frozen development forecasts only. No identification or scientific approval.':design.scaling.kind==='RATIO_SCALE_V3'?'Registered powers and fixed affine and saturation shapes only. No uncertainty propagation or causal inference.':'Four fixed power laws on positive ratio scales. Treat the reference as fixed. No uncertainty propagation or causal inference.'};
 }

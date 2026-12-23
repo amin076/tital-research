@@ -6,7 +6,7 @@ import {z} from 'zod';
 import {transferInput,validateTransfer,transferPreview} from './transfer.mjs';
 
 export const inductionInput=z.strictObject({
-  kind:z.enum(['SPARSE_RESPONSE_V1','COMPOSED_RESPONSE_V2']),
+  kind:z.enum(['SPARSE_RESPONSE_V1','COMPOSED_RESPONSE_V2','SEGMENTED_RESPONSE_V3']),
   fitIds:z.array(z.string().trim().min(1).max(100)).min(3).max(8),
   transfer:transferInput.optional()
 });
@@ -161,6 +161,52 @@ function compose(grid,indices,ratios,scale,consider,rejected){
   }
 }
 
+// An anchored plateau and a single free change of slope. Split only on
+// the fit coordinates. Two distinct active readings are necessary to
+// estimate both slope and intercept. A lone spike cannot locate the knot.
+function segmented(grid,indices,ratios,scale,consider,rejected){
+  for(const direction of [1,-1]){
+    const distance=r=>direction*(r-1);
+    const rows=indices.map((idx,i)=>({x:distance(grid[idx]),y:ratios[i]-1})).sort((a,b)=>b.x-a.x);
+    for(let count=2;count<=rows.length&&rows[count-1].x>0;count++){
+      const active=rows.slice(0,count);
+      const beta=fit([active.map(p=>p.x),active.map(()=>1)],active.map(p=>p.y));
+      if(!beta){rejected.singular++;continue;}
+      const [slope,offset]=beta,knot=-offset/slope;
+      if(!Number.isFinite(knot)||!Number.isFinite(slope)||Math.abs(slope)<1e-10||
+         knot<Math.max(0,rows[count]?.x??0)||knot>=rows[count-1].x){
+        rejected.degenerate++;continue;
+      }
+      const term=direction===1?'r-1':'1-r';
+      const values=grid.map(r=>scale*(1+slope*Math.max(0,distance(r)-knot)));
+      consider('1+b0*max(0,('+term+')-b1)',values,[slope,knot],['free-knot',term]);
+    }
+  }
+}
+
+// D-optimal subset for a reference-anchored local quadratic. The determinant
+// of the information matrix is the sum of squared two-row minors. Pick
+// three fit inputs without inspecting any response, leaving two checks.
+// The registered protocol contains exact IDs, never an unresolved policy.
+export function selectFitTriple(levels,referenceX,affordable=()=>true){
+  if(levels.length<5||levels.length>20||new Set(levels.map(l=>l.observationId)).size!==levels.length)
+    throw Error('Expected a panel of 5 to 20 distinct settings');
+  const data=levels.map(l=>({...l,u:l.x/referenceX-1})).sort((a,b)=>a.u-b.u);
+  const minor=(a,b)=>(a.u*b.u*(b.u-a.u))**2;
+  // Prefer a bracketed reference if the panel and the budget allow it.
+  let best=null;
+  for(const [i,a] of data.entries())for(let j=i+1;j<data.length;j++)for(let k=j+1;k<data.length;k++){
+    const b=data[j],c=data[k],score=minor(a,b)+minor(a,c)+minor(b,c);
+    const fitIds=[a,b,c].map(l=>l.observationId);
+    const bracketed=a.u<0&&c.u>0;
+    if(!Number.isFinite(score)||score<=0||!affordable(fitIds))continue;
+    if(!best||bracketed&&!best.bracketed||bracketed===best.bracketed&&score>best.score)
+      best={kind:'ANCHORED_QUADRATIC_DESIGN',bracketed,score,fitIds};
+  }
+  if(!best)throw Error('No feasible fit triple and two challenges');
+  return best;
+}
+
 // Agreement is a conditional numerical summary of the surviving set.
 // Even a single remaining family does not establish the true mechanism.
 function summarizeRivals(live,targets,settings,measured,checks,transfer){
@@ -211,7 +257,8 @@ export function freezeInduction(protocol,prefix) {
   if(power?.every(Number.isFinite))consider('r^b0',grid.map(r=>reference.y*r**power[0]),power,['power']);
   else rejected.domain++;
   for(const [i,left] of terms.entries())for(const right of terms.slice(i+1))tryTerms([left,right]);
-  if(induction.kind==='COMPOSED_RESPONSE_V2')compose(grid,indices,ratios,reference.y,consider,rejected);
+  if(induction.kind==='SEGMENTED_RESPONSE_V3')segmented(grid,indices,ratios,reference.y,consider,rejected);
+  if(induction.kind!=='SPARSE_RESPONSE_V1')compose(grid,indices,ratios,reference.y,consider,rejected);
   return {kind:induction.kind,protocolSHA256:protocol.sha256,fit:rows.map(a=>({id:a.id,sha256:a.sha256})),
     convention:'Generated expressions give y/y0 at r=x/x0. Fixed reference, no gain or correlated error inference.',
     rejected,families};
@@ -280,10 +327,10 @@ export function inductionPreview(protocol){
     return cost<=spec.maximumCost;
   }):[];
   const measured=[spec.scaling.reference.x,...used.map(id=>settings.get(id))];
-  const composed=spec.scaling.induction.kind==='COMPOSED_RESPONSE_V2';
+  const composed=spec.scaling.induction.kind!=='SPARSE_RESPONSE_V1';
   const transfer=spec.scaling.induction.transfer?transferPreview(protocol,frozen):null;
   const conflict=composed&&transfer?.status==='CONFLICT';
-  const options=composed&&!live.length||conflict?[]:design(live,available,settings,measured);
+  const options=(composed&&!live.length)||conflict?[]:design(live,available,settings,measured);
   const status=conflict?'TRANSFER_CONFLICT':!live.length?'CONFLICT':checks.length<2?'NEEDS_CHALLENGE':
     live.length===1?'SINGLE_UNVERIFIED':'AMBIGUOUS';
   const summary=composed?{consensus:summarizeRivals(live,remaining,settings,measured,checks,transfer),

@@ -2,6 +2,8 @@
 
 ## Development after the catalogue
 
+24 December. Package 5 development. [Fixed sequence](../law-results.json) still 252/288. [Experimental order](../law-design.json) chooses three fit settings by a reference-anchored quadratic information determinant before outcomes. Same five readings and targets. V1 64/288, V2 and segmented V3 both 263/288 (137/144 inside, 126/144 outside). Extrapolation failed 90%. Do not credit the free-knot extension with gains from design. Automatic synthetic studies now support SEGMENTED_RESPONSE_V3 and early conflict. 82 local focused passes, one emulator-only skip. Any extra measurement must have its own explicit budget and result.
+
 24 December. Package 5 first nonlinear attempt on the fixed panel. [Results](../law-first.json) 252/288, including 134/144 interpolation and 118/144 extrapolation. Overall and outside goals failed. There were 20 disagreements and 16 conflicts on threshold profiles. Keep this result. Check the fit geometry and the effect of a separately registered experimental design without changing decision tolerances, history or control.
 
 24 December. Package 5 paired control on ca6d1901. See docs/law-control.json and scripts/law-development.py. The frozen SPARSE_RESPONSE_V1 development control scored 52/288 (32/144 inside and 20/144 outside measured settings), 236 abstentions retained as misses. Keep all conditions and denominators fixed. Package 4 passed both workflows (588 Node, 26 Python).

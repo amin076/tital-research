@@ -98,6 +98,7 @@ export function studyReport(state){
     const proposal=followUp(p,v);
     const models=v.frozen.families.filter(m=>v.remaining.includes(m.id));
     const group={panelSHA256:key,status:v.status,conditions:p.spec.conditions,citations:[citation],
+      ...(v.consensus?{consensus:v.consensus}:{}),
       initial:v.frozen.families.length,remaining:models.map(({id,expression,coefficients})=>({id,expression,coefficients})),
       exactPredictionVectors:new Set(models.map(m=>JSON.stringify(m.predictions))).size,
       checks:v.checks.map(x=>({observationId:x.observationId,rejected:x.rejected.length}))};
