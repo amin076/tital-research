@@ -103,3 +103,116 @@ test('budget reserves the second challenge and rejects unsupported gain combinat
     d=>d.scaling.levels[1].x=.5,d=>d.partitions.development.pop(),d=>d.scaling.requireRuntimeSetting=undefined])
     assert.throws(()=>{const d=spec();edit(d);start(d)});
 });
+
+function bounded(curvature=0,measurementError=0){
+  const s=spec();
+  s.scaling.induction.transfer={kind:'BOUNDED_CURVATURE_V1',domain:[.5,4],
+    maximumAbsoluteSecondDerivative:curvature,measurementError,
+    justification:'Synthetic calibration and analytic bound on the complete domain',
+    assumptionSHA256:digest('fixed synthetic calibration and design')};
+  return s;
+}
+
+test('only a registered transfer design adds bounds, without altering the rival set or cost',()=>{
+  const f=x=>1+(x-1)/4;
+  const reference=view(trained(f)),c=trained(f,bounded()),p=view(c);
+  assert.equal(reference.transfer,undefined);
+  assert.deepEqual(reference.frozen.families,p.frozen.families);
+  assert.deepEqual(p.options,reference.options);
+  assert.equal(p.transfer.scientificStatus,'UNVERIFIED');
+  assert.equal(p.transfer.status,'CONDITIONAL_ONLY');
+  assert.equal(p.transfer.targets.length,4);
+  const t=p.transfer.targets.find(t=>t.observationId==='x6');
+  assert.deepEqual([t.lower,t.upper,t.midpoint,t.midpointError],['7/4','7/4','7/4','0']);
+  assert.ok(t.frozenRivals>0);
+  assert.equal(t.rivalStatus,'CONDITIONAL_BOUND');
+  const saved=JSON.parse(JSON.stringify(c));
+  assert.deepEqual(view(saved).transfer,p.transfer);
+  measure(saved,f);
+  const after=view(saved);
+  assert.equal(after.forecastSHA256,p.forecastSHA256);
+  assert.equal(after.transfer.targets.filter(t=>t.measured).length,1);
+  const strip=rows=>rows.map(({measured,...rest})=>rest);
+  assert.deepEqual(strip(after.transfer.targets),strip(p.transfer.targets));
+  assert.equal(saved.protocols.records[0].cost,4);
+});
+
+test('two-sided curvature bound covers a quadratic even without a selectable law',()=>{
+  const s=bounded(2);
+  const c=trained(x=>1+(x-1)**2,s);
+  const p=view(c);
+  assert.equal(p.transfer.status,'CONDITIONAL_ONLY');
+  const target=p.transfer.targets.find(t=>t.observationId==='x6');
+  assert.equal(target.upper,'10');
+  assert.equal(target.midpointWithinTolerance,false);
+  assert.notEqual(target.rivalStatus,'CONDITIONAL_BOUND');
+  // A symmetric quartic unexpectedly admitted two rival fits on the
+  // symmetric prefix. Preserve it as a separate ambiguity regression.
+  const quartic=view(trained(x=>1+((x-1)**4)/32,bounded(4)));
+  assert.equal(quartic.frozen.families.length,2);
+  assert.ok(quartic.transfer.targets.every(t=>t.rivalStatus==='NOT_CERTIFIED'));
+  const absent=view(trained(x=>1+(x-1)/8+((x-1)**4)/32,bounded(4)));
+  assert.equal(absent.frozen.families.length,0);
+  assert.equal(absent.transfer.targets.length,4);
+  assert.ok(absent.transfer.targets.every(t=>t.rivalStatus==='ABSTAIN'&&t.allRivalsError===null));
+});
+
+test('measurement error, extrapolation and exact decimal threshold edges are conservative',()=>{
+  const s=bounded(0,.01);
+  for(const o of s.observations)o.tolerance=.01;
+  const p=view(trained(x=>x,s));
+  const inside=p.transfer.targets.find(t=>t.observationId==='x4');
+  const outside=p.transfer.targets.find(t=>t.observationId==='x6');
+  assert.equal(inside.midpointError,'1/100');
+  assert.equal(inside.midpointWithinTolerance,true);
+  assert.equal(outside.midpointError,'1/40');
+  assert.equal(outside.midpointWithinTolerance,false);
+  assert.equal(outside.rivalStatus,'NOT_CERTIFIED');
+  s.observations[4].tolerance=.009999999999999998;
+  assert.equal(view(trained(x=>x,s)).transfer.targets.find(t=>t.observationId==='x4').midpointWithinTolerance,false);
+});
+
+test('inconsistent assumptions suppress every certificate, including after restart',()=>{
+  const impossible=view(trained(x=>x*x,bounded(0)));
+  assert.equal(impossible.transfer.status,'CONFLICT');
+  assert.deepEqual(impossible.transfer.targets,[]);
+  const c=trained(x=>x,bounded(0)),original=view(c);
+  measure(c,()=>123);
+  const v=view(JSON.parse(JSON.stringify(c)));
+  assert.equal(v.transfer.status,'CONFLICT');
+  assert.equal(v.transfer.conflicts[0].reason,'CHALLENGE_INCONSISTENT');
+  assert.equal(v.forecastSHA256,original.forecastSHA256);
+  assert.deepEqual(v.transfer.targets,[]);
+  assert.equal(v.scientificStatus,'UNVERIFIED');
+});
+
+test('transfer assumptions are scoped, distinct from readings and bound to protocol identity',()=>{
+  for(const invalid of [{domain:[.5,3.99]},{measurementError:-1},{maximumAbsoluteSecondDerivative:-1},
+    {justification:' '},{assumptionSHA256:digest('x2')},{assumptionSHA256:'unversioned'},{curvatureFromAnswers:true}]){
+    const s=bounded();
+    Object.assign(s.scaling.induction.transfer,invalid);
+    assert.throws(()=>start(s));
+  }
+  const c=trained(x=>x,bounded());
+  c.protocols.records[0].spec.scaling.induction.transfer.measurementError=.1;
+  assert.throws(()=>validateProtocols(c));
+  const failed=trained(x=>x,bounded());
+  measure(failed,x=>x,{exitCode:1});
+  assert.equal(view(failed).transfer,undefined);
+});
+
+test('two noisy checks can contradict one another while each agrees with the fixed prefix',()=>{
+  const c=trained(()=>1,bounded(0,.01)),p=view(c);
+  for(const [id,y] of [['x3',.98],['x4',1.02]]){
+    const {spec}=c.protocols.records[0];
+    const setting={metric:'input',unit:'A',value:spec.scaling.levels.find(l=>l.observationId===id).x};
+    const receipt=measure(c,()=>y,{id:'requested-'+id,observationId:id,setting,runtimeSetting:setting,
+      inputData:[spec.partitions.development.find(m=>m.id===id)]});
+    assert.equal(receipt.conformance,'MATCHES_REGISTERED_METADATA');
+    if(id==='x3')assert.equal(view(c).transfer.status,'CONDITIONAL_ONLY');
+  }
+  const q=view(c);
+  assert.equal(p.forecastSHA256,q.forecastSHA256);
+  assert.equal(q.transfer.conflicts[0].reason,'MEASUREMENTS_MUTUALLY_INCONSISTENT');
+  assert.deepEqual(q.transfer.targets,[]);
+});

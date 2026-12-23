@@ -3,10 +3,12 @@
 // can enter this grammar. Later measurements may eliminate, never refit.
 import {createHash} from 'node:crypto';
 import {z} from 'zod';
+import {transferInput,validateTransfer,transferPreview} from './transfer.mjs';
 
 export const inductionInput=z.strictObject({
   kind:z.literal('SPARSE_RESPONSE_V1'),
-  fitIds:z.array(z.string().trim().min(1).max(100)).min(3).max(8)
+  fitIds:z.array(z.string().trim().min(1).max(100)).min(3).max(8),
+  transfer:transferInput.optional()
 });
 
 const sha=x=>createHash('sha256').update(JSON.stringify(x)).digest('hex');
@@ -22,6 +24,7 @@ export function validateInduction(spec){
      !s.requireRuntimeSetting||new Set(fitIds).size!==fitIds.length||
      new Set([s.reference.x,...s.levels.map(l=>l.x)]).size!==all.length+1||
      fitIds.some(k=>!all.includes(k)))throw Error('Requires distinct V3 settings, actual inputs and a fixed reference');
+  if(s.induction.transfer)validateTransfer(spec);
   const dev=new Map(spec.partitions.development.map(m=>[m.id,m]));
   const inputs=[s.reference.memberId,...all].map(id=>dev.get(id));
   if(inputs.some(m=>!m||Date.parse(m.availableAt)>Date.parse(spec.asOf))||
@@ -172,7 +175,8 @@ export function inductionPreview(protocol){
   const options=design(live,available,settings,[spec.scaling.reference.x,...used.map(id=>settings.get(id))]);
   const status=!live.length?'CONFLICT':checks.length<2?'NEEDS_CHALLENGE':
     live.length===1?'SINGLE_UNVERIFIED':'AMBIGUOUS';
-  return {...base,status,frozen,forecastSHA256:sha(frozen),checks,remaining:live.map(h=>h.id),
+  const transfer=spec.scaling.induction.transfer?transferPreview(protocol,frozen):null;
+  return {...base,...(transfer?{transfer}:{}),status,frozen,forecastSHA256:sha(frozen),checks,remaining:live.map(h=>h.id),
     fittedOnIds:[spec.scaling.reference.memberId,...fitIds],options,observationId:options[0]?.observationId??null,
     nextQuestion:!live.length?'Which assumption, calibration or family failed?':
       live.length===1?'Does an omitted mechanism match these settings?':'Which new setting can separate the remaining laws?'};
