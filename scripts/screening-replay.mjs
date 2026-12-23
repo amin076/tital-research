@@ -122,3 +122,27 @@ export function planMeasurements(hypotheses,proposals,budget) {
   search(0,[],0,0n);
   return {...best,unresolved:hypotheses.length*(hypotheses.length-1)/2-best.pairs};
 }
+
+// Advisory screening only. Omitted votes are unknown. An entire panel can
+// be wrong, so unanimous negatives remain visible to subsequent audits.
+export function triage(ids,panels) {
+  const corpus=new Set(ids.map(key));
+  if(corpus.size!==ids.length||!panels.length) throw Error('invalid corpus or panel');
+  const names=new Set();
+  for(const {name,votes} of panels){
+    if(names.has(key(name))||!votes||Array.isArray(votes)||typeof votes!=='object')
+      throw Error('invalid panel');
+    names.add(name);
+    for(const [id,decision] of Object.entries(votes))
+      if(!corpus.has(id)||![true,false,null].includes(decision)) throw Error('invalid decision');
+  }
+  return ids.map(id=>{
+    const include=[],exclude=[],unknown=[];
+    for(const {name,votes} of panels){
+      const v=Object.hasOwn(votes,id)?votes[id]:null;
+      (v===true?include:v===false?exclude:unknown).push(name);
+    }
+    const action=include.length?'screen':unknown.length?'resolve':'defer-for-audit';
+    return {id,action,include,exclude,unknown};
+  });
+}

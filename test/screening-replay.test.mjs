@@ -94,3 +94,20 @@ test('small plans match independent enumeration with unknowns and overlapping ou
     assert.deepEqual([actual.pairs,actual.cost],[expected,atCost]);
   }
 });
+import {triage} from '../scripts/screening-replay.mjs';
+test('preserve minority inclusion, missing votes and unanimous false negatives',()=>{
+  const ids=['a','b','c','d'];
+  const r=triage(ids,[{name:'one',votes:{a:false,b:false,c:false,d:null}},
+    {name:'two',votes:{a:false,b:false,c:false,d:false}},
+    {name:'three',votes:{a:true,c:false}}]);
+  assert.deepEqual(r.map(x=>x.id),ids);
+  assert.deepEqual(r.map(x=>x.action),['screen','resolve','defer-for-audit','resolve']);
+  assert.deepEqual(r[0].include,['three']);
+  assert.deepEqual(r[1].unknown,['three']);
+});
+test('reject non-boolean decisions, unknown candidates and duplicate panels',()=>{
+  const p={name:'one',votes:{a:true}};
+  assert.throws(()=>triage(['a'],[p,p]));
+  assert.throws(()=>triage(['b'],[p]));
+  assert.throws(()=>triage(['a'],[{...p,votes:{a:'false'}}]));
+});
