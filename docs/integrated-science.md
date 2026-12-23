@@ -113,3 +113,11 @@ The new localQuotes option uses four-word sequences occurring in more than one p
 | Also protect numerical and explicitly qualified second quotes | 270 | 3 | 0 | 24 |
 
 The repetition stress varies placement, copy count and whether repeated language is a measurement or background. It was introduced after inspecting gains, then used for development. All alternatives remain exposed. Preserve the failed settings and test independent contexts and lost, unlabelled facts before considering any change to ordinary use. Ranking improvement cannot grant scientific approval.
+
+## Evidence review before updating memory
+
+[264 and 282](handoff/literature/030-gaps.md) motivate keeping retained, delivered, used and outcome events distinct. The sign audit in scripts/audit-arithmetic.mjs accepts matched binary marginal counts, an explicitly chosen tail and a strict significance threshold. If the matched outcomes are unavailable it bounds all possible pairings. A feasible value cannot prove exchangeability, independence, appropriate multiplicity handling or even correct pairing. No automatic approval follows.
+
+Recalculation from 264, §5.3 and Table 3. With 39/50 successes at baseline, the least attainable one-sided exact tail for 47, 48 and 49 successes respectively is 1/256, 1/512 and 1/1024. For a strict .001 threshold the first two need reconciliation. The third requires the actual pairing. Two-sided, all three need reconciliation. This refers only to the evaluation split. The separate noisy-write results use other cases. Distinguish unsupported significance from absence of measured improvement. The small-data test enumerates all pairings and sign flips through eight tasks.
+
+[641](handoff/literature/027-civil.md) motivates storing an abstract, table and conclusion as separate claims. [491](handoff/literature/029.md) motivates contrasting neutral transformations against changed-truth controls. [35](handoff/literature/028-science.md) explicitly mentions Elicit on p. 5 and reference 112. These examples cannot establish an implementation or current vendor configuration. Keep disagreement available to a reviewer and retain minority losses even when the overall count improves.

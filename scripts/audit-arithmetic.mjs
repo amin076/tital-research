@@ -68,3 +68,41 @@ export function auditPairedCounts({source,location,total,baseline,candidate,gain
     commonSuccesses:lo>hi?null:[lo,hi],status:lo>hi?'RECONCILE':'NOT_RULED_OUT',
     scientificStatus:'UNVERIFIED'};
 }
+
+// Conditional exact sign test for binary paired outcomes, ties removed.
+// Given positive net d, discordance can be d, d+2, ... . The binomial
+// tail cannot shrink on adding one gain and one loss at fixed d. Its
+// change is (P(X=k-1) - P(X=k))/4, where k is the previous win count.
+// Evaluate only both feasible endpoints unless actual wins are supplied.
+// Compare the fractions as integers. Never infer independence or approval.
+export function auditPairedSign({source,location,total,baseline,candidate,gained,lost,
+                                sides,lessThan}){
+  if(!identity(source)||!identity(location)||![total,baseline,candidate].every(Number.isSafeInteger)||
+     total<1||total>10000||Math.min(baseline,candidate)<0||Math.max(baseline,candidate)>total||
+     ![1,2].includes(sides)||typeof lessThan!=='string'||!/^0\.\d{1,12}$/.test(lessThan)||
+     !Number(lessThan))throw Error('invalid paired sign inputs');
+  const delta=candidate-baseline, paired=gained!==undefined||lost!==undefined;
+  if(paired&&(![gained,lost].every(Number.isSafeInteger)||gained<0||lost<0||
+    lost>baseline||gained>total-baseline||gained-lost!==delta))throw Error('inconsistent paired outcomes');
+  const direction=sides===1?'candidate higher':'different', net=Math.abs(delta);
+  const result={source,location,total,baseline,candidate,sides,direction,lessThan,
+    scientificStatus:'UNVERIFIED',pairing:paired?'observed':'bounded'};
+  const denominator=10n**BigInt(lessThan.length-2),numerator=BigInt(lessThan.slice(2));
+  function point(n){
+    const m=(n-net)/2,den=1n<<BigInt(n);
+    let mass=1n,tail=1n;
+    for(let i=1;i<=m;i++){
+      mass=(mass*BigInt(n+1-i))/BigInt(i);
+      tail+=mass;
+    }
+    // If the candidate lost, include the observed value in the upper tail.
+    const doubled=2n*tail;
+    const num=sides===2?(doubled>den?den:doubled):delta<0?den-tail+mass:tail;
+    return {discordant:n,fraction:num+'/'+den,below:num*denominator<numerator*den};
+  }
+  const min=paired?gained+lost:net,max=paired?min:Math.min(baseline+candidate,2*total-baseline-candidate);
+  // A tie in the margins can mean zero to many balanced discordances.
+  const a=point(min),b=point(max);
+  const [lower,upper]=sides===1&&delta<=0?[b,a]:[a,b];
+  return {...result,lower,upper,status:!lower.below?'RECONCILE':!upper.below?'NEED_PAIRS':'NOT_RULED_OUT'};
+}

@@ -51,3 +51,43 @@ test('paired count bounds agree with independent enumeration on small population
    assert.deepEqual(result.commonSuccesses,rows.length?[rows[0],rows.at(-1)]:null);
  }
 });
+
+import {auditPairedSign} from '../scripts/audit-arithmetic.mjs';
+test('a strict tail claim is bounded even with missing per-case labels',()=>{
+ const f=patch=>auditPairedSign({source:'synthetic',location:'transfer',total:50,
+   baseline:39,candidate:47,sides:1,lessThan:'0.001',...patch});
+ assert.equal(f({}).lower.fraction,'1/256');
+ assert.equal(f({}).status,'RECONCILE');
+ assert.equal(f({sides:2}).lower.fraction,'2/256');
+ assert.equal(f({candidate:49}).status,'NEED_PAIRS');
+ assert.equal(f({candidate:49,sides:2}).status,'RECONCILE');
+ assert.equal(f({candidate:49,lost:0,gained:10}).status,'NOT_RULED_OUT');
+ assert.equal(f({lessThan:'0.00390625'}).status,'RECONCILE');
+ assert.equal(f({gained:9,lost:1}).lower.fraction,'11/1024');
+ assert.equal(f({baseline:0,candidate:0}).lower.fraction,'1/1');
+ assert.equal(f({}).scientificStatus,'UNVERIFIED');
+ for(const patch of [{lost:0},{gained:12,lost:4},{sides:3},{total:10001},{lessThan:0.001},{lessThan:'0.0'}])
+   assert.throws(()=>f(patch));
+});
+test('endpoint bounds include exactly the extrema from enumerating all pairings and sign flips',()=>{
+ for(let total=1;total<=8;total++)for(let baseline=0;baseline<=total;baseline++)
+ for(let candidate=0;candidate<=total;candidate++)for(let sides=1;sides<=2;sides++){
+   const input={source:'synthetic',location:'table',total,baseline,candidate,sides,lessThan:'0.25'};
+   const grid=[];
+   for(let same=Math.max(0,candidate+baseline-total);same<=Math.min(candidate,baseline);same++){
+     const gained=candidate-same,lost=baseline-same,n=gained+lost;
+     let count=0;
+     for(let mask=0;mask<2**n;mask++){
+       const k=mask.toString(2).split('1').length-1;
+       if(sides===1?k>=gained:Math.abs(2*k-n)>=Math.abs(gained-lost))count++;
+     }
+     const exact=auditPairedSign({...input,gained,lost});
+     assert.equal(exact.lower.fraction,count+'/'+2**n);
+     grid.push(count/2**n);
+   }
+   const get=p=>{const [a,b]=p.fraction.split('/');return a/b};
+   const r=auditPairedSign(input);
+   assert.equal(get(r.lower),Math.min(...grid));
+   assert.equal(get(r.upper),Math.max(...grid));
+ }
+});
