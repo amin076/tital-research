@@ -133,3 +133,7 @@ The [classical back-door criterion](https://jmlr.csail.mit.edu/papers/volume9/sh
 [346](handoff/literature/033-more.md), [156 and 168](handoff/literature/031-more.md) motivate a paired breakdown. [Descriptive results](retention-changes.json) are produced from the same frozen excerpt inputs as retention-trace.json. Compare the changeAudit field of the three exposed replays. A recovered fraction has denominator equal to previously failed items. Empty denominators are null. Assess each required span even inside a still-incomplete case. A cluster requires every one of its cases and is keyed within split.
 
 The guarded policy preserved 267/267 complete cases but repaired only 3/21 incomplete ones. It recovered 0/7 causal-alternative errors and 0/2 opposing-evidence errors. Unprotected second-slot changes recovered 2/7 and 0/2 respectively. The both-slot policy gained one and lost one opposing case, leaving its aggregate unchanged. No holdout success, semantic understanding or independent sampling is claimed.
+
+### Isolated runtime check
+
+A passing local analysis test is insufficient for a newly imported dependency. The staged import failed on 2037bd7. The package test now checks same-directory module dependencies against the Docker COPY list as well as each module against the build context. Keep the original isolated staged import and actual offline image checks.

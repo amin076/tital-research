@@ -24,3 +24,17 @@ test('allowlisted runtime staging imports retrieval and scientific control depen
     {cwd:target,encoding:'utf8',timeout:15000,env:{PATH:process.env.PATH}});
   assert.equal(imported.status,0,imported.stderr);
 });
+
+test('scientific runtime imports are included in both image manifests',async()=>{
+  const allow=(await readFile('.dockerignore','utf8')).split(/\r?\n/u);
+  const recipe=(await readFile('deploy/v2/Dockerfile','utf8')).split(/\r?\n/u)
+    .filter(line=>line.startsWith('COPY ')).flatMap(line=>line.split(/\s+/u).slice(1,-1));
+  const runtime=recipe.filter(path=>path.startsWith('src/director/')&&path.endsWith('.mjs'));
+  assert.ok(runtime.includes('src/director/protocol.mjs'));
+  for(const file of runtime){
+    assert.ok(allow.includes('!'+file),file+' must be in the build context');
+    const source=await readFile(file,'utf8');
+    for(const [,name] of source.matchAll(/\b(?:from\s*|import\s*\(?\s*)['"]\.\/([\w.-]+\.mjs)['"]/gu))
+      assert.ok(runtime.includes('src/director/'+name),file+' imports '+name+' outside the runtime image');
+  }
+});
