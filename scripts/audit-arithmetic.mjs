@@ -106,3 +106,32 @@ export function auditPairedSign({source,location,total,baseline,candidate,gained
   const [lower,upper]=sides===1&&delta<=0?[b,a]:[a,b];
   return {...result,lower,upper,status:!lower.below?'RECONCILE':!upper.below?'NEED_PAIRS':'NOT_RULED_OUT'};
 }
+
+// Displayed percentages, nearest rounding. Pooled counts imply H(P,R).
+// For identical class/fold weights but separate averaging, concavity
+// gives mean(H) <= H(mean P, mean R). H >= P+R-100 pointwise.
+// These necessary bounds cannot reconstruct a confusion matrix.
+export function auditF1({source,location,precision,recall,f1,aggregation}){
+  if(!identity(source)||!identity(location)||
+    !['pooled','sameWeights','unspecified'].includes(aggregation))
+    throw Error('invalid metric provenance');
+  const result={source,location,precision,recall,f1,aggregation,scientificStatus:'UNVERIFIED'};
+  function percent(s){
+    const [a,b]=interval(s);
+    if(Number(s)<0||Number(s)>100)throw Error('invalid percent');
+    return [Math.max(0,a),Math.min(100,b)];
+  }
+  const ranges=[precision,recall,f1].map(x=>x===null?null:percent(x));
+  if(ranges.includes(null))return {...result,status:'MISSING_COMPONENTS'};
+  const [[p,P],[r,R],[a,b]]=ranges;
+  function h(x,y){return x+y===0?0:2*x*y/(x+y)}
+  const top=h(P,R);
+  function check(low){
+    const slack=Number.EPSILON*100*16;
+    return {possible:[low,top],status:b<low-slack||a>top+slack?'RECONCILE':'NOT_RULED_OUT'};
+  }
+  const pooled=check(h(p,r)),sameWeights=check(Math.max(0,p+r-100));
+  const status=aggregation==='unspecified'?'NEED_AGGREGATION':
+    aggregation==='pooled'?pooled.status:sameWeights.status;
+  return {...result,pooled,sameWeights,status};
+}

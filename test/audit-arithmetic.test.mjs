@@ -91,3 +91,31 @@ test('endpoint bounds include exactly the extrema from enumerating all pairings 
    assert.equal(get(r.upper),Math.max(...grid));
  }
 });
+
+import {auditF1} from '../scripts/audit-arithmetic.mjs';
+test('do not infer pooled F1 from averages or unknown aggregation',()=>{
+  const check=patch=>auditF1({source:'synthetic',location:'row',precision:'50.0',recall:'50.0',
+    f1:'20.0',aggregation:'unspecified',...patch});
+  assert.equal(check({}).status,'NEED_AGGREGATION');
+  assert.equal(check({}).scientificStatus,'UNVERIFIED');
+  assert.equal(check({aggregation:'pooled'}).status,'RECONCILE');
+  assert.equal(check({aggregation:'sameWeights'}).status,'NOT_RULED_OUT');
+  assert.equal(check({precision:'80.00',recall:'80.00',f1:'55'}).sameWeights.status,'RECONCILE');
+  assert.equal(check({f1:'50.1'}).pooled.status,'NOT_RULED_OUT');
+  assert.equal(check({f1:'50.2'}).sameWeights.status,'RECONCILE');
+  assert.equal(check({f1:null}).status,'MISSING_COMPONENTS');
+  for(const patch of [{recall:'-0.1'},{precision:100},{f1:'101'},{aggregation:'macro'}])
+    assert.throws(()=>check(patch));
+});
+test('rounded pooled and equally weighted class results are feasible across the percentage grid',()=>{
+  const h=(p,r)=>p+r?2*p*r/(p+r):0;
+  for(let p=0;p<=100;p+=5)for(let r=0;r<=100;r+=5){
+    const metric={source:'synthetic',location:'grid',precision:p.toFixed(2),recall:r.toFixed(2)};
+    assert.equal(auditF1({...metric,aggregation:'pooled',f1:h(p,r).toFixed(2)}).status,'NOT_RULED_OUT');
+    for(let q=0;q<=100;q+=20){
+      const v=auditF1({...metric,aggregation:'sameWeights',precision:((p+q)/2).toFixed(1),
+        recall:((r+100-q)/2).toFixed(2),f1:((h(p,r)+h(q,100-q))/2).toFixed(2)});
+      assert.equal(v.status,'NOT_RULED_OUT');
+    }
+  }
+});
