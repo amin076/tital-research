@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {mkdtempSync,readFileSync,writeFileSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
+import {createHash} from 'node:crypto';
 import {spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {webAdapter} from '../src/director/modes.mjs';
@@ -31,6 +32,15 @@ test('the document policy is opt-in and restricted to non-neural local extractio
   assert.throws(()=>webAdapter('free',{...config,TITAL_LOCAL_GENERATOR:'flan-t5-small'}),/local profile/u);
   assert.throws(()=>webAdapter('free',{...config,TITAL_FREE_TIER_CONFIRMED:'yes',TITAL_FREE_GEMINI_KEY:'fake'}),/local profile/u);
   assert.equal(readDocument('A qualitative discussion of light.','What is refraction?').status,'FALLBACK');
+});
+
+test('questions about validity and corrections retain the narrative path without rescuing failed numerical lookups',()=>{
+  const content=h+'Pressure was recorded. The measurement was withdrawn.';
+  for(const request of ['Why was pressure measured for EF-27?', 'Under which conditions was pressure measured for EF-27?',
+    'Does the pressure hold under higher temperature?', 'What is the revised pressure for EF-27?',
+    'دلیل اصلاحیه فشار نمونه EF-27 چه بود؟','فشار نمونه EF-27 در چه شرایطی ثبت شد؟'])
+    assert.equal(readDocument(content,request).reason,'CONTEXT_QUESTION',request);
+  assert.equal(readDocument(content,q).status,'ABSTAIN');
 });
 
 test('all fixed development cases preserve offsets, values, exclusions and quotation budgets',()=>{
@@ -189,4 +199,36 @@ test('an offline child gets no labels and takes real long, table, prose and refu
   const child=spawnSync(process.execPath,[worker,input,out,'document-v1'],{env:{PATH:process.env.PATH},encoding:'utf8'});
   assert.equal(child.status,0,child.stderr);
   for(const c of cases)assert.ok(assessDocument(c,load(join(out,c.id+'.json')),'document-v1').passed,c.id);
+});
+
+test('frozen control, failed attempts and development outcomes use matching materials',()=>{
+  const digest=s=>createHash('sha256').update(s).digest('hex');
+  const receipt=name=>load(new URL('../docs/document-'+name+'.json',import.meta.url));
+  const control=receipt('control'),first=receipt('first'),last=receipt('results');
+  for(const r of [control,first,last]){
+    assert.equal(digest(stripped(panel)),r.inputSHA256);
+    assert.equal(digest(JSON.stringify(panel.map(c=>c.key))),r.answersSHA256);
+    assert.deepEqual(control.arms['balanced-v1'],r.arms['balanced-v1']);
+    assert.equal(r.modelAndNetworkAttempts,0);
+    for(const k of ['panel','check','worker'])
+      assert.equal(digest(readFileSync(new URL('../scripts/document-'+k+'.mjs',import.meta.url))),r.scripts[k]);
+  }
+  assert.equal(first.arms['document-v1'].completeReadings,60);
+  assert.equal(first.arms['document-v1'].failed.length,12);
+  const result=last.arms['document-v1'];
+  assert.equal(result.completeReadings,72);
+  assert.equal(result.positive.contaminant,0);
+  assert.equal(result.long.jointCitations,32);
+  assert.equal(result.negative.abstained,24);
+  assert.deepEqual(result.failed,[]);
+  const probe=receipt('routing-probe');
+  assert.equal(probe.rows.length,8);
+  assert.ok(probe.rows.every(r=>r.status==='NO_EVIDENCE'&&r.citations===0));
+  for(const [suite,n] of [['main',96],['contrast',32]]){
+    const report=receipt('regression-'+suite);
+    assert.equal(report.sourceSHA256,last.sourceSHA256);
+    assert.equal(report.all.complete,n);
+    assert.equal(report.all.negativeSource,0);
+    assert.equal(report.balancedCasesSHA256,report.documentCasesSHA256);
+  }
 });

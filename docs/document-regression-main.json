@@ -1,0 +1,37 @@
+{
+  "scope": "Package 1 synthetic development regression for document-v1",
+  "contrast": false,
+  "topics": 24,
+  "node": "v24.24.0",
+  "inputSHA256": "20307afbf2c1c97470b6e98e5314d4843d8208d4ab35e502919ca3bad0d53cad",
+  "sourceSHA256": "c6f0e9255014f95739b5031ac7a6ae24eb02fa72a3ae43f74cf9d64ebbeb4b82",
+  "balancedCasesSHA256": "df05f676f9e43153bd777e018212442cb135b2e5af4bf8044da27c0ad66c21b8",
+  "documentCasesSHA256": "df05f676f9e43153bd777e018212442cb135b2e5af4bf8044da27c0ad66c21b8",
+  "all": {
+    "n": 96,
+    "completed": 96,
+    "structural": 96,
+    "complete": 96,
+    "support": 96,
+    "qualification": 96,
+    "cited": 192,
+    "relevant": 192,
+    "negativeSource": 0,
+    "boilerplate": 0,
+    "evidence": 192,
+    "modelCalls": 0,
+    "networkAttempts": 0,
+    "modelAttempts": 0,
+    "providerUSD": 0,
+    "precision": 1,
+    "negativeDocumentsQuoted": 0,
+    "misses": {
+      "execution": 0,
+      "passage": 0,
+      "excerpt": 0,
+      "citation": 0
+    }
+  },
+  "failed": [],
+  "negatives": []
+}

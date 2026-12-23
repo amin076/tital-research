@@ -285,10 +285,16 @@ function describe(fact,persian){
   return [fact.subject,...conditions,component,'→ '+value,fact.note].filter(Boolean).join(persian?'، ':' · ');
 }
 
+// Questions about provenance, applicability, corrections or experimental
+// design need the source narrative, often including incompatible versions.
+// Leave those to evidence retention. Never downgrade a failed value lookup
+// to an unverified numeric guess.
+const contextQuery=/\b(?:why|whether|explain|applicability|validity|replication|correction|corrected|revision|revised|amended|retracted|superseded|limitations?|which conditions?|what conditions?|under what|under which|how was|how were|hold (?:at|for|under)|apply (?:at|to|under))\b|چرا|چگونه|آیا|چه شرایط|کدام شرایط|چه زمانی|اصلاح[ ‌]?(?:یه|شده|شد)|بازنگری|ابطال|محدودیت|تکرارپذیری/iu;
 export function readDocument(content,query){
   const names=metrics(query),subjects=refs(query);
   const fallback={status:'FALLBACK',reason:'UNSTRUCTURED'};
   if(!names.length)return fallback;
+  if(contextQuery.test(query))return {status:'FALLBACK',reason:'CONTEXT_QUESTION'};
   if(names.length!==1||subjects.length>1)return rejected('AMBIGUOUS_QUESTION');
   const ctx={metric:names[0],question:words(query),subjects,trend:directional.test(query),condition:requestedCondition(query)};
   if(forecast.test(query))return rejected('NOT_AN_OBSERVATION_QUERY');

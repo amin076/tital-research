@@ -2,6 +2,8 @@
 
 ## Development after the catalogue
 
+24 December. [Package 2 development result](../document-package-2.md) supersedes the attempts below. Opt-in document-v1 now binds measured values, scope and limitations to verified quotations and records review-only comparisons. Final synthetic receipts cover 72/72 complete readings across 20 positive topics, including all 32 long layouts, plus 24/24 abstentions. Package 1 output digests reproduced on all 128 layouts after resolving the eight routing losses. No scientific promotion. Preserve the failed attempts, default profile and negative round 5 decision. See [queue](NEXT-TASKS.md) for remaining work.
+
 24 December. [Package 2 routing regression](../document-routing-probe.json). Quote packing, explicit reversal handling and review-only comparisons are in place. New tests cover distant footnotes, scope, directional statements and unit conversions. Eight package 1 layouts entered the measurement path and lost all evidence despite correct behavior on the new panel. These concern correction history, conditional applicability or context. Keep the new path opt-in. Repair intent routing and rerun both panels before any recommendation.
 
 24 December. [Package 2 initial candidate](../document-first.json). The optional document-v1 local adapter now interprets bounded quantities and exact source spans. Full development cycles scored 60/72. Twelve footnoted cases correctly parsed a value but included another condition of the same subject in a quotation. Treat them as failures. All 24 ambiguity cases abstained. Do not promote this initial candidate. Default and registered evaluator unchanged.
