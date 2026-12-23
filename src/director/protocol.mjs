@@ -22,7 +22,8 @@ const memoryPin=z.strictObject({
 export const protocolInput=z.strictObject({
   questionDesign:z.strictObject({
     mechanism:text,assumption:text,falsifier:text,failureUpdate:text,
-    targets:z.array(z.strictObject({hypothesisId:key,group:key})).min(2).max(8)
+    targets:z.array(z.strictObject({hypothesisId:key,group:key})).min(2).max(8),
+    comparisons:z.array(z.strictObject({id:key,baselineId:key,treatmentId:key})).min(1).max(20).optional()
   }).optional(),
   memoryBasis:z.array(memoryPin).min(1).max(16).optional(),
   id:key,question:text,conditions:text,asOf:z.iso.datetime(),method:z.strictObject({id:key,implementationSHA256:sha}),
@@ -123,6 +124,17 @@ function validateSpecification(spec) {
     if(members.size!==targets.length||members.size!==spec.hypotheses.length||
        spec.hypotheses.some(h=>!members.has(h.id))||new Set(targets.map(t=>t.group)).size<2)
       throw Error('Question design must partition all registered hypotheses into at least two groups');
+    const comparisons=spec.questionDesign.comparisons??[];
+    if(!unique(comparisons.map(c=>c.id))||!unique(comparisons.map(c=>JSON.stringify([c.baselineId,c.treatmentId].sort()))))
+      throw Error('Duplicate registered comparison');
+    const settings=new Map(spec.scaling?.levels.map(l=>[l.observationId,l.x]));
+    for(const {baselineId,treatmentId} of comparisons){
+      const a=spec.observations.find(o=>o.id===baselineId),b=spec.observations.find(o=>o.id===treatmentId);
+      if(!a||!b||a===b||a.unit!==b.unit||a.metric!==b.metric)
+        throw Error('A comparison needs distinct observations with the same metric and unit');
+      if(spec.scaling&&(!spec.scaling.requireRuntimeSetting||settings.get(a.id)===settings.get(b.id)))
+        throw Error('Scaling comparison requires distinct measured settings');
+    }
   }
   const observations=new Set(spec.observations.map(x=>x.id));
   if(!unique(spec.observations.map(x=>x.id))||!unique(spec.hypotheses.map(x=>x.id)))throw Error('Duplicate protocol identity');
@@ -589,6 +601,37 @@ function developmentFeedback(protocol,plan) {
     }:{})};
 }
 
+// Audit only preregistered single-reading contrasts. Do not silently pick
+// among repeats, use an evaluation outcome, or import a historical baseline.
+function contrastAudit({spec,attempts}) {
+  const eligible=attempts.filter(a=>a.conformance==='MATCHES_REGISTERED_METADATA'&&
+    a.receipt.partition==='development'&&a.receipt.inputData.length);
+  const rows=spec.questionDesign.comparisons.map(({id,baselineId,treatmentId})=>{
+    const arms=[baselineId,treatmentId].map(observationId=>({
+      observationId,readings:eligible.filter(a=>a.receipt.observationId===observationId)
+    }));
+    const row={id,arms:arms.map(a=>({observationId:a.observationId,attemptIds:a.readings.map(r=>r.id)}))};
+    if(arms.some(a=>!a.readings.length))return {...row,status:'MISSING_ARM'};
+    if(arms.some(a=>a.readings.length>1))return {...row,status:'UNPLANNED_REPLICATION'};
+    const [a,b]=arms.map(arm=>arm.readings[0].receipt);
+    const overlapping=a.inputData.some(x=>b.inputData.some(y=>x.clusterId===y.clusterId||x.sha256===y.sha256));
+    if(overlapping)return {...row,status:'SHARED_INPUT_REQUIRES_PAIRED_DESIGN'};
+    const left=spec.observations.find(o=>o.id===baselineId),right=spec.observations.find(o=>o.id===treatmentId);
+    const delta=b.result.value-a.result.value,radius=left.tolerance+right.tolerance;
+    const span=[delta-radius,delta+radius];
+    if(!span.every(Number.isFinite))return {...row,status:'NUMERIC_LIMIT'};
+    // Tolerance is an agreement rule for predictions, not a measurement
+    // error bound. Use it only to assess nominal model separation.
+    const predicted=spec.hypotheses.map(h=>h.predictions[treatmentId]-h.predictions[baselineId]);
+    const spread=Math.max(...predicted)-Math.min(...predicted);
+    if(!Number.isFinite(spread)||!Number.isFinite(2*radius))return {...row,status:'NUMERIC_LIMIT'};
+    return {...row,status:'OBSERVED',metric:left.metric,unit:left.unit,delta,
+      anyNominalSeparation:spread>2*radius};
+  });
+  return {rows,status:rows.every(r=>r.status==='OBSERVED')?'ALL_CONTRASTS_RECORDED':'REVIEW_REQUIRED',
+    scientificStatus:'UNVERIFIED',scope:'Signed treatment minus baseline values. Single reading per arm. Nominal separation ignores gain and tests whether any candidate pair differs. No significance, causal or independence claim.'};
+}
+
 // Distinguish planned, observed and admissible coverage. Missing levels
 // can be intentional for an adaptive design. This is not a completion gate.
 function settingCoverage({spec,attempts}){
@@ -611,6 +654,7 @@ export function nextObservation(company,protocolId,{comparePortfolio=false}={}) 
   if(!comparePortfolio)return plan;
   const witness=familyWitness(protocol,plan);
   return {...plan,portfolio:portfolio(protocol,plan),feedback:developmentFeedback(protocol,plan),
+    ...(protocol.spec.questionDesign?.comparisons&&plan.status!=='REVIEW_PROTOCOL_BASIS'?{contrastAudit:contrastAudit(protocol)}:{}),
     ...(protocol.spec.scaling&&plan.status!=='REVIEW_PROTOCOL_BASIS'?{settingCoverage:settingCoverage(protocol)}:{}),
     ...(witness?{familyWitness:witness}:{})};
 }

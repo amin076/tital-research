@@ -368,3 +368,55 @@ test('execution failure cannot falsify a mechanism, and held-out values cannot d
  assert.equal(conflict.scientificStatus,'UNVERIFIED');
  assert.deepEqual(conflict,nextObservation(JSON.parse(JSON.stringify(c)),p.id,{comparePortfolio:true}).feedback);
 });
+
+function pairedSpec(){
+  const d=designSpec();d.maximumCost=10;
+  d.partitions.development.push({...d.partitions.development[0],id:'d2',clusterId:'run2',sha256:'e'.repeat(64)});
+  d.questionDesign.comparisons=[{id:'difference',baselineId:'low',treatmentId:'high'}];
+  return d;
+}
+test('a signed comparison needs both fresh arms and never completes on held-out or failed controls',()=>{
+  const d=pairedSpec(),c={},p=registerProtocol(c,d,'operator',T);
+  const read=()=>nextObservation(JSON.parse(JSON.stringify(c)),p.id,{comparePortfolio:true}).contrastAudit;
+  const submit=(id,observationId,index,value,extra={})=>recordExecution(c,execution(p,{
+    id,observationId,partition:'development',inputData:[d.partitions.development[index]],
+    result:{metric:'flow',unit:'L/s',value},...extra}),'operator',T);
+  submit('treat','high',1,1);
+  submit('held','low',0,10,{partition:'evaluation',inputData:d.partitions.evaluation});
+  submit('failed','low',0,3,{exitCode:1,result:null});
+  assert.equal(read().rows[0].status,'MISSING_ARM');
+  assert.deepEqual(read().rows[0].arms[0].attemptIds,[]);
+  submit('fresh','low',0,4);
+  const result=read();
+  assert.equal(result.status,'ALL_CONTRASTS_RECORDED');
+  assert.equal(result.rows[0].delta,-3);
+  assert.equal(result.rows[0].anyNominalSeparation,true);
+  assert.equal(result.scientificStatus,'UNVERIFIED');
+  assert.equal(nextObservation(c,p.id).status,'BUDGET_EXHAUSTED');
+});
+test('reused inputs, unplanned repeats and uninformative nulls remain visible',()=>{
+ for(const mode of ['shared','repeat','flat']){
+   const d=pairedSpec();
+   if(mode==='flat')for(const h of d.hypotheses)h.predictions.high=h.predictions.low;
+   const c={},p=registerProtocol(c,d,'operator',T);
+   for(const [i,id] of (mode==='repeat'?['low','high','low']:['low','high']).entries()){
+     recordExecution(c,execution(p,{id:'r'+i,observationId:id,partition:'development',
+       inputData:[d.partitions.development[mode==='shared'?0:i%2]]}),'operator',T);
+   }
+   const [row]=nextObservation(c,p.id,{comparePortfolio:true}).contrastAudit.rows;
+   if(mode==='shared')assert.equal(row.status,'SHARED_INPUT_REQUIRES_PAIRED_DESIGN');
+   if(mode==='repeat')assert.equal(row.status,'UNPLANNED_REPLICATION');
+   if(mode==='flat'){
+     assert.equal(row.status,'OBSERVED');
+     assert.equal(row.delta,0);
+     assert.equal(row.anyNominalSeparation,false);
+   }
+ }
+});
+test('comparison registration rejects unit drift, missing controls and reversed duplicate rows',()=>{
+ for(const edit of [d=>d.observations[0].unit='mL/s',d=>d.questionDesign.comparisons[0].baselineId='absent',
+    d=>d.questionDesign.comparisons.push({id:'reverse',baselineId:'high',treatmentId:'low'})]){
+   const d=pairedSpec();edit(d);
+   assert.throws(()=>registerProtocol({},d,'operator',T),/comparison/);
+ }
+});
