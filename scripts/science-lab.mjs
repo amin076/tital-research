@@ -36,5 +36,6 @@ if(command==='restore'){
     for(let i=0;i<steps&&(result.backupPending||['PLAN','MEASURE'].includes(result.phase));i++)
       result=await run('tick');
   }
+  if(command==='run-study')result.synthesis=await run('report-study');
   console.log(JSON.stringify(result));
 }

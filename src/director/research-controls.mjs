@@ -1,4 +1,5 @@
 import {z} from 'zod';
+import {studyReport} from './study-report.mjs';
 import {studyStatus} from './study.mjs';
 import {withStore} from './store.mjs';
 import {event,validateState} from './model.mjs';
@@ -68,7 +69,7 @@ export function scientificActions(path){
     // authorizes a correction, an experiment, or a provider request.
     if(s.scienceLab?.version===2){
       const study=studyStatus(s);
-      return {study,schedule:{action:study.phase},protocols:protocolStatus(c),pins:[],
+      return {study,synthesis:studyReport(s),schedule:{action:study.phase},protocols:protocolStatus(c),pins:[],
         review:memoryStatus(c).counts,scientificStatus:'UNVERIFIED',scope:'Only the study reservation determines the next measured input.'};
     }
     const draft=structuredClone(s),topic=draft.companies.find(item=>item.id===c.id);

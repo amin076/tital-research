@@ -1,5 +1,8 @@
 # Development queue after round 4
 
+## Study synthesis after 1fb59ff
+Read-only synthesis and follow-up proposals now run from a stored series. Do not infer a general scientific capability from a bounded synthetic loop. Remaining questions include noisy or intermittent feedback, acquisition dependence beyond exact measured panels, ten outstanding exposed retention cases, and causal coverage beyond the expression grammar. Keep the earlier 4th-round failures and all cost limits. No deployment, paid inference, automatic claim approval, or new independent evaluation authorized here.
+
 ## Learning and retrieval after 84b9d96
 Completed the equal-cost adaptive comparison and additional preface guard. Do not repeat the catalogue or score the exposed specimens as fresh. Priority gaps are summary of unresolved competing explanations, dependence and drift safeguards, plus ten missing excerpt cases. Keep source and condition mismatches explicit. The optional reset regressed in 15 moving cases. Preserve the failure IDs in docs/study-adaptive.json and docs/detail-development.json. Neither option changes the default. No broader acceptance decision.
 

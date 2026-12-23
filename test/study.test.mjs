@@ -170,3 +170,80 @@ test('a stale ranking reset is part of a replayable reservation',()=>{
   choice.resets=[];
   assert.throws(()=>inspectStudy(copy),/decision/);
 });
+
+import {studyReport,separatingSetting} from '../src/director/study-report.mjs';
+
+test('the study summary retains ambiguous models and groups repeated measurement panels without dropping citations',()=>{
+  const s=initStudy({...config,policy:'spacing',method:'oscillator',regime:'nominal'},time);
+  assert.equal(studyReport(s).panels.length,0);
+  for(let i=0;i<20;i++)advanceStudy(s,inspectStudy(s),time+i);
+  const before=JSON.stringify(s);
+  const report=studyReport(s);
+  assert.equal(report.finished,2);
+  assert.equal(report.distinctMeasuredPanels,1);
+  assert.equal(report.panels[0].status,'AMBIGUOUS');
+  assert.ok(report.panels[0].remaining.length>1);
+  assert.equal(report.panels[0].citations.length,2);
+  assert.equal(report.followUps[0].kind,'EXPAND_DESIGN');
+  report.panels[0].citations[0].source.version=0;
+  assert.equal(JSON.stringify(s),before);
+});
+
+test('fresh suggestions remain outside the charged ledger and calibration questions cite disputed readings',()=>{
+  const s=initStudy({...config,samples:3,policy:'adaptive'},time);
+  for(let i=0;i<30;i++)advanceStudy(s,inspectStudy(s),time+i);
+  const report=studyReport(s);
+  assert.equal(report.followUps[0].kind,'CHECK_CALIBRATION');
+  assert.equal(report.followUps.at(-1).kind,'TEST_NEW_SETTING');
+  for(const task of report.followUps){
+    const citation=report.panels.find(p=>p.panelSHA256===task.panelSHA256).citations[0];
+    const p=s.companies.find(c=>c.id===citation.topicId).protocols.records[0];
+    if(task.kind==='CHECK_CALIBRATION'){
+      for(const item of task.settings){
+        const a=p.attempts.find(a=>a.sha256===item.receiptSHA256);
+        assert.deepEqual(a.receipt.result,item.result);
+        assert.deepEqual(a.receipt.runtimeSetting,item.runtimeSetting);
+      }
+    }else{
+      assert.ok(!p.attempts.some(a=>a.receipt.runtimeSetting.value===task.setting.value));
+      assert.ok(Number.isFinite(task.prediction.value));
+    }
+    assert.equal(p.cost,5);
+  }
+  const c=s.companies[0];
+  applySourceNotice(c,{...c.study.outcome.ref,kind:'CORRECTION',actor:'curator',reason:'Correction to calibration'},time+40);
+  const held=studyReport(s);
+  assert.equal(held.phase,'REVIEW_REQUIRED');
+  assert.equal(held.withheld.length,3);
+  assert.equal(held.panels.length,0);
+  assert.equal(held.followUps.length,0);
+  assert.equal(held.cost,15);
+});
+
+test('touching error intervals do not separate models even at floating point precision',()=>{
+  const pair=(lo,hi,tolerance)=>({low:{value:lo},high:{value:hi},tolerance});
+  assert.equal(separatingSetting([pair(1,1.2,.1),pair(.1,.4,.15)]),null);
+  assert.throws(()=>separatingSetting([pair(1,3,-.5)]));
+  assert.equal(separatingSetting([pair(1,5,.25),pair(1,6,2)]).high.value,5);
+});
+
+test('report command survives a snapshot restore and never repairs a pending upload on a read',async t=>{
+  const dir=await folder(t),path=join(dir,'a.sqlite'),target=join(dir,'b.json');
+  let now=time,bytes,uploads=0;
+  const run=op=>scienceCycle(path,op,{clock:()=>++now,study:{...config,samples:1},upload:async(name,b)=>{
+    uploads++;bytes=b;return {name,size:b.length,generation:'1'};
+  }});
+  await run('init-study');
+  for(let k=0;k<10;k++)await run('tick');
+  const {receipt}=await run('status');
+  await restoreScienceSnapshot(target,bytes,receipt);
+  const report=await run('report-study');
+  assert.deepEqual(report,await scienceCycle(target,'report-study'));
+  const preview=await scientificActions(path).research_agenda[1]({topicId:report.panels[0].citations[0].topicId});
+  assert.deepEqual(preview.synthesis,report);
+  await scienceCycle(path,'pause');
+  const n=uploads;
+  await run('report-study');
+  assert.equal(uploads,n);
+  assert.equal((await run('status')).backupPending,true);
+});

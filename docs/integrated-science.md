@@ -318,3 +318,17 @@ Run `node scripts/detail-development.mjs /path/to/recovered-archive` for the fin
 - The final specific policy retains the original first quote and protects quantitative or qualified introductions. It rejects competing, hypothetical or layout-only candidates. Three secondary replacements recovered method or scope details. Complete cases reached 278 with no lost required spans. Total excerpt characters changed from 208,045 to 208,024. Ten cases still miss evidence. All 24 repetition controls remained complete. The number-matching stress test still retrieved only four relevant extras across its 28 variations.
 
 This is an optional selector. The exposed scores do not measure accuracy of answers, inference or publication quality. Engineering regression checks verify ledger arithmetic separately in `scripts/test_study_ledgers.py`.
+
+## Read-only synthesis and next questions
+
+The local CLI includes synthesis at the end of `run-study`. To read saved results without taking measurements, writing state or attempting an upload, use:
+
+```sh
+node scripts/science-lab.mjs report-study demo.sqlite vault
+```
+
+The research agenda exposes the same read-only view. A restored copy regenerates the report from verified protocol records. Incomplete specimens contribute to spent cost but do not contribute conclusions. Repeated panels are grouped by method, conditions, supplied reference and the exact set of input and result measurements with units. The report retains all topic, claim, source, forecast and receipt references. It never treats different panels as independent replications. Exact prediction vectors may differ by rounding and are not by themselves evidence that the models are distinguishable.
+
+A failed challenge provides settings and receipts for a separate calibration check. A joint conflict without a single decisive reading raises a model-class question. Several surviving laws require a setting where at least two prediction intervals are separated beyond floating-point resolution. Otherwise the proposed action is to expand the design. A single candidate is still unverified and gets a proposed new-setting prediction. Follow-ups are ordered for review and cannot execute under an exhausted registration. If a result is withdrawn, rejected or corrected, the report withholds all panels and questions because later decisions could depend on it. The audit trail and costs remain visible.
+
+The exercise validates bounded, recoverable operation with synthetic measurements. It cannot establish open-ended causal discovery, accuracy on a new domain, trustworthy calibration on real data or independent scientific acceptance.

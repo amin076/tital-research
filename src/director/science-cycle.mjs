@@ -13,6 +13,7 @@ import {validateMemory,memoryStatus} from './memory.mjs';
 import {validateProvenance} from './provenance.mjs';
 import {proposeScaling,registerProtocol,recordExecution,nextObservation,validateProtocols} from './protocol.mjs';
 import {initStudy,inspectStudy,advanceStudy,studyStatus} from './study.mjs';
+import {studyReport} from './study-report.mjs';
 import {withStore} from './store.mjs';
 
 const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
@@ -115,10 +116,10 @@ export async function restoreScienceSnapshot(path,bytes,receipt){
   });
 }
 export async function scienceCycle(path,command,{clock=Date.now,upload,study}={}){
-  if(!['init','init-study','tick','pause','resume','status','backup'].includes(command))throw Error('Unknown science command');
+  if(!['init','init-study','report-study','tick','pause','resume','status','backup'].includes(command))throw Error('Unknown science command');
   const cloud=path.startsWith('firestore:');
   if(cloud&&!/^firestore:science-lab-[a-z0-9-]{1,48}$/.test(path))throw Error('Isolated synthetic workspace required');
-  if(cloud&&command!=='status'&&!upload)throw Error('Archive required');
+  if(cloud&&!['status','report-study'].includes(command)&&!upload)throw Error('Archive required');
   return withStore(path,async(state,save,readRun)=>{
     if(command==='init'||command==='init-study'){
       if(state)throw Error('Workspace already initialized');
@@ -126,6 +127,10 @@ export async function scienceCycle(path,command,{clock=Date.now,upload,study}={}
     }
     if(!state)throw Error('Explicit science-init required');
     const c=check(state),lab=state.scienceLab;
+    if(command==='report-study'){
+      if(lab.version!==2)throw Error('Study workspace required');
+      return studyReport(state);
+    }
     const checkpoint=async()=>{
       for(const r of state.runs)if(!lab.runIds.includes(r.id))lab.runIds.push(r.id);
       lab.pending=true;

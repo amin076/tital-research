@@ -2,6 +2,8 @@
 
 ## Development after the catalogue
 
+The study now groups exact measured panels with all citations, retains competing expressions and produces a reviewable follow-up from saved receipts. Use report-study or research_agenda. A prior three-specimen database produced two calibration questions and one new-setting question without additional measurements. On 1fb59ff both workflows passed (524 Node, 19 Python). This revision passed 208 targeted local tests with two Firestore emulator skips. Check the newest Actions runs. Private index reconciliation still returns 1,000 registered and zero outstanding. The index checks identity, not depth or scientific acceptance. The field and independent-evaluation boundaries remain unchanged.
+
 Both workflows on 84b9d96 passed (519 Node tests including the Firestore emulator, 17 Python). Adaptive and specific are now development options. The paired drift comparison gained 36 and lost 15 versus feedback (159/300 vs 138/300). Previews recovered 278/288 complete sets of spans versus bounded 275. The broader candidate lost five cases and was discarded. Check docs/study-adaptive.json and docs/detail-development.json, including failures. 19 local Python tests passed. Recheck Actions for this head. No independent round or acceptance change.
 
 After 37ee6ba (both workflows green), three additional adapters share one resumable study protocol. 152 local tests passed, 2 emulator-only skips. See docs/study-development.json and docs/integrated-science.md. Across 1,890 synthetic trials, feedback detected 240/300 stationary and 138/300 moving departures. Changing faults cost 21 detections retained by coverage. No claim approvals, field operation, independent round or deployment.

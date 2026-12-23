@@ -41,19 +41,21 @@
       ],
       "before_status": "PROPOSED_NOT_IMPLEMENTED",
       "current_status": "IMPLEMENTED_STRUCTURAL_CONTROL",
-      "implemented": "Exact source versions, conservative shared-origin grouping, latest version-pair reviewed relationships, explicit one-origin attribution, reviewed independent-pair lower bounds and transitive lineage correction.",
+      "implemented": "Exact source versions, conservative shared-origin grouping, latest version-pair reviewed relationships, explicit one-origin attribution, reviewed independent-pair lower bounds and transitive lineage correction. Identical measured panels within one synthetic study are grouped with every citation retained. Distinct panels need not be independent.",
       "unproven_or_outstanding": "Unknown origin remains unknown; automatic discovery of every hidden upstream relationship is not proven.",
       "implementation_files": [
         "src/director/provenance.mjs",
         "src/director/memory.mjs",
         "src/director/engine.mjs",
-        "src/director/research-controls.mjs"
+        "src/director/research-controls.mjs",
+        "src/director/study-report.mjs"
       ],
       "behavioral_tests": [
         "test/provenance.test.mjs",
         "test/memory.test.mjs",
         "test/scientific-engine.test.mjs",
-        "test/scientific-api.test.mjs"
+        "test/scientific-api.test.mjs",
+        "test/study.test.mjs"
       ]
     },
     {
@@ -92,13 +94,14 @@
       ],
       "before_status": "PROPOSED_NOT_IMPLEMENTED",
       "current_status": "IMPLEMENTED_BOUNDED_CONTROL",
-      "implemented": "Existing rival/falsifier workflow plus registered numerical prediction contrasts under identical conditions. An opt-in sparse response grammar proposes rival expressions from declared fit rows, freezes predictions and retains unresolved or contradicted cases.",
+      "implemented": "Existing rival/falsifier workflow plus registered numerical prediction contrasts under identical conditions. An opt-in sparse response grammar proposes rival expressions from declared fit rows, freezes predictions and retains unresolved or contradicted cases. The study report keeps competing expressions, checks separation at stated tolerance and proposes a new question if none is separable.",
       "unproven_or_outstanding": "Open-ended quality and completeness of generated rival explanations remain unmeasured.",
       "implementation_files": [
         "src/director/topics.mjs",
         "src/director/protocol.mjs",
         "src/director/study.mjs",
-        "src/director/induction.mjs"
+        "src/director/induction.mjs",
+        "src/director/study-report.mjs"
       ],
       "behavioral_tests": [
         "test/general-director.test.mjs",
@@ -270,20 +273,22 @@
       ],
       "before_status": "PROPOSED_NOT_IMPLEMENTED",
       "current_status": "PARTIAL_CONTROL_UNMEASURED_SEMANTICS",
-      "implemented": "Exact source anchoring, accepted local quotes retained within the core limit, complete citation aggregation, historical/current validity and explicit inherited source-provenance scope in recall and reports.",
+      "implemented": "Exact source anchoring, accepted local quotes retained within the core limit, complete citation aggregation, historical/current validity and explicit inherited source-provenance scope in recall and reports. The read-only synthetic synthesis ties proposals to receipts, groups exact panels and withholds follow-ups on invalidation.",
       "unproven_or_outstanding": "General synthesis and causal interpretation correctness remain unmeasured.",
       "implementation_files": [
         "src/director/session.mjs",
         "src/director/engine.mjs",
         "src/director/modes.mjs",
         "src/director/contracts.mjs",
-        "src/director/research-controls.mjs"
+        "src/director/research-controls.mjs",
+        "src/director/study-report.mjs"
       ],
       "behavioral_tests": [
         "test/evaluation.test.mjs",
         "test/scientific-engine.test.mjs",
         "test/local-claim-retention.test.mjs",
-        "test/scientific-api.test.mjs"
+        "test/scientific-api.test.mjs",
+        "test/study.test.mjs"
       ]
     },
     {
@@ -379,13 +384,14 @@
       ],
       "before_status": "PROPOSED_NOT_IMPLEMENTED",
       "current_status": "IMPLEMENTED_BOUNDED_HEURISTIC",
-      "implemented": "Next registered observation uses numerical prediction separation per declared cost and admits indistinguishability. An additional V3 design compares feasible response intervals under one bounded shared calibration gain. It remains experimental. The study ranks remaining probes using spacing, exposure counts or smoothed prior failures with exploration. An adaptive challenger can reset priorities on a contradicted failure history while retaining the full ledger.",
+      "implemented": "Next registered observation uses numerical prediction separation per declared cost and admits indistinguishability. An additional V3 design compares feasible response intervals under one bounded shared calibration gain. It remains experimental. The study ranks remaining probes using spacing, exposure counts or smoothed prior failures with exploration. An adaptive challenger can reset priorities on a contradicted failure history while retaining the full ledger. After the registered budget is spent, the study can draft calibration, discrimination, model expansion or new-setting proposals for a fresh registration.",
       "unproven_or_outstanding": "Not a general learned expected-information-gain policy, and field utility is not proven.",
       "implementation_files": [
         "src/director/protocol.mjs",
         "src/director/supervisor.mjs",
         "src/director/study.mjs",
-        "src/director/induction.mjs"
+        "src/director/induction.mjs",
+        "src/director/study-report.mjs"
       ],
       "behavioral_tests": [
         "test/protocol.test.mjs",
