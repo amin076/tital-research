@@ -19,6 +19,10 @@ const memoryPin=z.strictObject({
   approvalEventId:text,approvedAt:z.iso.datetime(),lineageFingerprint:sha
 });
 export const protocolInput=z.strictObject({
+  questionDesign:z.strictObject({
+    mechanism:text,assumption:text,falsifier:text,failureUpdate:text,
+    targets:z.array(z.strictObject({hypothesisId:key,group:key})).min(2).max(8)
+  }).optional(),
   memoryBasis:z.array(memoryPin).min(1).max(16).optional(),
   id:key,question:text,conditions:text,asOf:z.iso.datetime(),method:z.strictObject({id:key,implementationSHA256:sha}),
   observations:z.array(z.strictObject({id:key,metric:key,unit:key,cost:z.number().positive(),tolerance:z.number().nonnegative()})).min(1).max(20),
@@ -111,6 +115,13 @@ function validateSpecification(spec) {
   if(spec.memoryBasis&&!unique(spec.memoryBasis.map(ref=>ref.nodeId)))throw Error('Duplicate protocol memory basis');
   if(spec.scaling&&!isDeepStrictEqual(spec.hypotheses,scalingHypotheses(spec)))
     throw Error('Predictions differ from the declared scaling design');
+  if(spec.questionDesign){
+    const {targets}=spec.questionDesign;
+    const members=new Set(targets.map(t=>t.hypothesisId));
+    if(members.size!==targets.length||members.size!==spec.hypotheses.length||
+       spec.hypotheses.some(h=>!members.has(h.id))||new Set(targets.map(t=>t.group)).size<2)
+      throw Error('Question design must partition all registered hypotheses into at least two groups');
+  }
   const observations=new Set(spec.observations.map(x=>x.id));
   if(!unique(spec.observations.map(x=>x.id))||!unique(spec.hypotheses.map(x=>x.id)))throw Error('Duplicate protocol identity');
   for(const h of spec.hypotheses) if(Object.keys(h.predictions).length!==observations.size||Object.keys(h.predictions).some(k=>!observations.has(k)))throw Error('Every hypothesis needs one registered prediction for each observation');
@@ -403,11 +414,115 @@ function robustDesign(protocol,gain){
   if(!candidates[0].separatedPairs)return stop('NEEDS_DISCRIMINATING_OBSERVATION');
   return {...summary,status:'PROPOSED',...candidates[0]};
 }
-export function nextObservation(company,protocolId) {
+// A read-only, static comparison. No outcome from an evaluation partition
+// narrows the hypotheses. A pair is counted once even across many settings.
+function portfolio(protocol,plan) {
+  const {spec,attempts,cost}=protocol, design=spec.questionDesign;
+  const result={scientificStatus:'UNVERIFIED',requiresReview:true,protocolSHA256:protocol.sha256,
+    scope:'Prediction separation within the frozen candidate set. Does not select a true model or authorize execution.'};
+  const stop=status=>({...result,status});
+  if(plan.status==='REVIEW_PROTOCOL_BASIS')return stop(plan.status);
+  if(!design)return stop('NO_REGISTERED_QUESTION_DESIGN');
+  const current=plan.robustDesign??plan;
+  if(current.status!=='PROPOSED')return stop(current.status);
+  const ids=plan.robustDesign?current.possibleIds:plan.compatibleHypothesisIds;
+  const classes=new Map(design.targets.map(t=>[t.hypothesisId,t.group]));
+  const pairs=[];
+  for(const [i,a] of ids.entries())for(const b of ids.slice(i+1))
+    if(classes.get(a)!==classes.get(b))pairs.push([a,b]);
+  if(!pairs.length)return stop('REVIEW_SINGLE_REMAINING_GROUP');
+  const gains=new Map((plan.gainSensitivity?.hypotheses??[]).map(x=>[x.id,x]));
+  const measured=new Set(attempts.filter(a=>a.conformance==='MATCHES_REGISTERED_METADATA')
+    .map(a=>a.receipt.observationId));
+  const inputs=freshDevelopmentInputs(protocol);
+  if(!inputs.length)return stop('NEEDS_FRESH_INPUT');
+  const slots=Math.min(inputs.length,spec.maximumAttempts-attempts.length);
+  const options=[];
+  for(const o of spec.observations){
+    if(measured.has(o.id)||cost+o.cost>spec.maximumCost)continue;
+    const bounds=new Map();
+    for(const id of ids){
+      const y=spec.hypotheses.find(h=>h.id===id).predictions[o.id];
+      const g=gains.get(id);
+      const low=y*(g?.lower??1)-o.tolerance,high=y*(g?.upper??1)+o.tolerance;
+      if(!Number.isFinite(low)||!Number.isFinite(high))return stop('NUMERIC_LIMIT');
+      bounds.set(id,{low,high});
+    }
+    // protocolInput limits us to eight hypotheses and thus 28 bits.
+    let mask=0;
+    pairs.forEach(([a,b],i)=>{
+      const x=bounds.get(a),y=bounds.get(b);
+      if(x.high<y.low||y.high<x.low)mask|=1<<i;
+    });
+    if(mask)options.push({id:o.id,cost:o.cost,mask});
+  }
+  // Maximum coverage with a budget and a cap on distinct development inputs.
+  // Ties prefer lower cost, then fewer settings, then registration order.
+  let best={ids:[],mask:0,count:0,total:cost};
+  const suffix=Array(options.length+1).fill(0);
+  for(let j=options.length-1;j>=0;j--)suffix[j]=suffix[j+1]|options[j].mask;
+  const size=bits=>{let n=0;for(;bits;bits&=bits-1)n++;return n;};
+  const picked=[];
+  function search(start,total,mask){
+    const count=size(mask);
+    if(count>best.count || count===best.count && (total<best.total ||
+       total===best.total&&picked.length<best.ids.length))
+      best={ids:[...picked],mask,count,total};
+    if(picked.length>=slots||size(mask|suffix[start])<best.count)return;
+    for(let j=start;j<options.length;j++){
+      const o=options[j],next=total+o.cost;
+      if(next>spec.maximumCost||(mask|o.mask)===mask)continue;
+      if(next<=total)throw Error('Unrepresentable incremental cost');
+      picked.push(o.id);search(j+1,next,mask|o.mask);picked.pop();
+    }
+  }
+  search(0,cost,0);
+  return {...result,status:best.count?'PROPOSED':'NEEDS_DISCRIMINATING_OBSERVATION',
+    basis:plan.robustDesign?'SHARED_GAIN_INTERVALS':'NOMINAL_INTERVALS',
+    targets:structuredClone(design.targets),developmentAttemptIds:[...(plan.gainSensitivity??plan).developmentAttemptIds],
+    question:spec.question,conditions:spec.conditions,failureUpdate:design.failureUpdate,
+    projectedTotalCost:best.total,steps:best.ids.map((observationId,i)=>({observationId,inputId:inputs[i]})),
+    separatedPairs:best.count,targetPairs:pairs.length,unresolved:pairs.filter((_,i)=>!(best.mask&(1<<i)))};
+}
+
+// Match clusters to distinct artifacts. Simply taking the smaller of the
+// two set sizes overestimates available independent inputs when aliases exist.
+// Stop after enough matches for the registered observations (at most 20).
+function freshDevelopmentInputs(protocol){
+  const {spec,attempts}=protocol, used=new Set();
+  for(const a of attempts)markInputs(used,a);
+  const ref=spec.partitions.development.find(x=>x.id===spec.scaling?.reference.memberId);
+  const edges=new Map(),assigned=new Map();
+  for(const d of spec.partitions.development){
+    if(Date.parse(d.availableAt)>Date.parse(spec.asOf)||d.clusterId===ref?.clusterId||
+       d.sha256===ref?.sha256||used.has('cluster:'+d.clusterId)||used.has('content:'+d.sha256))continue;
+    if(!edges.has(d.clusterId))edges.set(d.clusterId,[]);
+    edges.get(d.clusterId).push(d);
+  }
+  function match(cluster,visited){
+    if(visited.has(cluster))return false;
+    visited.add(cluster);
+    for(const item of edges.get(cluster)){
+      const prior=assigned.get(item.sha256);
+      if(!prior||match(prior.clusterId,visited)){
+        assigned.set(item.sha256,item);return true;
+      }
+    }
+    return false;
+  }
+  for(const cluster of edges.keys()){
+    match(cluster,new Set());
+    if(assigned.size===spec.observations.length)break;
+  }
+  return [...assigned.values()].map(d=>d.id);
+}
+
+export function nextObservation(company,protocolId,{comparePortfolio=false}={}) {
   validateProtocols(company);
   const protocol=ledger(company).records.find(x=>x.id===key.parse(protocolId));
   if(!protocol)throw Error('Unknown protocol');
-  return currentPlan(company,protocol);
+  const plan=currentPlan(company,protocol);
+  return comparePortfolio?{...plan,portfolio:portfolio(protocol,plan)}:plan;
 }
 function currentPlan(company,protocol){
   const blocked=blockedMemory(company,protocol.spec);

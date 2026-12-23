@@ -247,3 +247,18 @@ test('shared gain changes the discriminating setting and can require abstention'
   d.scaling.sharedGainError=.4;
   assert.equal(proposeScaling(d).next.robustDesign.status,'NEEDS_DISCRIMINATING_OBSERVATION');
 });
+
+test('registered group contrast respects shared calibration and excludes the reference from the plan',()=>{
+  const d=input();
+  Object.assign(d.scaling,{kind:'RATIO_SCALE_V3',sharedGainError:.12});
+  d.scaling.levels[0].x=5.4;
+  const targets=proposeScaling(d).protocol.hypotheses.map(h=>({hypothesisId:h.id,group:h.id}));
+  d.questionDesign={mechanism:'Power response',assumption:'Fixed reference',falsifier:'No change',
+    failureUpdate:'Review sensor and candidate family',targets};
+  const c={},p=registerProtocol(c,proposeScaling(d).protocol,'operator');
+  const get=()=>nextObservation(c,p.id,{comparePortfolio:true}).portfolio;
+  assert.equal(get().basis,'SHARED_GAIN_INTERVALS');
+  assert.deepEqual(get().steps,[{observationId:'far',inputId:'trial'}]);
+  recordExecution(c,receipt(p,24),'operator');
+  assert.equal(get().status,'NEEDS_FRESH_INPUT');
+});

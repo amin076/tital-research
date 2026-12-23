@@ -1,7 +1,9 @@
 # Start here — 23 December 2026
 
 ## Full main-text register (separate from automated coverage)
-Eight documented main-text reviews across this register and [the follow-up](literature/001.md), 992 outstanding. See [screening audit](literature/002.md). IDs 53, 115, 124, 141, 247, 450, 784, 976. Run python3 scripts/literature-progress.py --index /path/to/Tital-Research-Source-Index.csv to validate registered identities. Use the same heading format in literature/003.md and beyond only for full body reviews. The script cannot check reading quality. Next focus on evidence retrieval, memory and experimental design. Do not infer scientific acceptance from development tests. No replication. Preserve the historical ledger as recorded.
+37 main-body reviews registered across this document and literature/{001,002,003,004,005,009}. 963 outstanding in this checkpoint. Run python3 scripts/literature-progress.py --index /path/to/Tital-Research-Source-Index.csv with the private index for authoritative counts and identity checks. Use versioned headings only after reading the main body. Do not overwrite the earlier audit or count a machine pass. Additional numbered lines recovered in HTML v2 for 263, 362, 420, 502, 550, 577, 590 and PDF v2 for 551. Access leads 788, still missing 212.
+
+Optional frozen questionDesign and read-only comparePortfolio implemented. See integrated-science.md. Protocol and scaling tests passed 38 locally. Default selection and scientific acceptance unchanged. Keep the exposure boundary and all prior failures.
 
 ### Catalogue 115 — [ProfOlaf v2](https://arxiv.org/pdf/2510.26750v2), 6 February 2026
 Read extracted main text from abstract through conclusion including Figure 1 text and Tables 1–3. Sections 2–3 describe persistent article state, bidirectional citation expansion, version resolution and human adjudication. GPT-5.2 served as an auxiliary screener and TopicGPT generated categories. No evidence of online weight updates. One seed in ML for code, seven iterations, venue and language filters. Human consensus is a local comparator, not a gold standard for search completeness.

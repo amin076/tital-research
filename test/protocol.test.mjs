@@ -218,8 +218,85 @@ test('reviewed premises connect the manager to experimental holds without rewrit
  assert.deepEqual(after.blockedProtocols,[p.id]);
  assert.equal(after.pins.length,0);
  assert.equal(nextObservation(c,p.id).status,'REVIEW_PROTOCOL_BASIS');
+ assert.equal(comparePlan(c,p).status,'REVIEW_PROTOCOL_BASIS');
  assert.deepEqual(recordExecution(c,execution(p),'operator',T+2),first);
  assert.throws(()=>recordExecution(c,execution(p,{id:'second'}),'operator',T+2),/basis/);
  assert.deepEqual(c.protocols,original);
  assert.equal(validateProtocols(c).attempts,1);
+});
+
+function designSpec() {
+ const p=spec();
+ p.hypotheses=[[0,0],[1,0],[2,0],[3,0],[0,1]].map(([low,high],i)=>({
+   id:'h'+i,statement:'Synthetic alternative '+i,predictions:{low,high}}));
+ p.questionDesign={mechanism:'Response begins above a threshold',assumption:'Same calibration',
+   falsifier:'Response unchanged above threshold',failureUpdate:'Check threshold and instrument drift',
+   targets:p.hypotheses.map(h=>({hypothesisId:h.id,group:h.id==='h4'?'response':'flat'}))};
+ p.maximumCost=2;return p;
+}
+const comparePlan=(c,p)=>nextObservation(c,p.id,{comparePortfolio:true}).portfolio;
+test('registered scientific contrast takes precedence over nuisance variation only on explicit preview',()=>{
+ const c={},p=registerProtocol(c,designSpec(),'operator',T);
+ const before=structuredClone(c);
+ const baseline=nextObservation(c,p.id);
+ assert.equal(baseline.observationId,'low');
+ assert.equal('portfolio' in baseline,false);
+ const preview=comparePlan(c,p);
+ assert.equal(preview.targetPairs,4);
+ assert.equal(preview.separatedPairs,4);
+ assert.deepEqual(preview.steps,[{observationId:'high',inputId:'d1'}]);
+ assert.equal(preview.scientificStatus,'UNVERIFIED');
+ assert.deepEqual(c,before);
+ preview.targets[0].group='tampered';
+ assert.deepEqual(c,before);
+ assert.equal(comparePlan(JSON.parse(JSON.stringify(c)),p).targets[0].group,'flat');
+ assert.equal(comparePlan(setup().c,p).status,'NO_REGISTERED_QUESTION_DESIGN');
+});
+test('question design is immutable and must be an exhaustive nontrivial partition',()=>{
+ for(const mutation of [x=>x.pop(),x=>x[0].hypothesisId='missing',x=>x[0].hypothesisId='h1',x=>x[4].group='flat']){
+   const d=designSpec();mutation(d.questionDesign.targets);
+   assert.throws(()=>registerProtocol({},d,'operator',T),/partition/);
+ }
+ const c={},d=designSpec();registerProtocol(c,d,'operator',T);
+ d.questionDesign.failureUpdate='Changed after measurement';
+ assert.throws(()=>registerProtocol(c,d,'operator',T),/immutable/);
+});
+test('pair coverage accounts for redundant experiments, attempts and matching of aliased inputs',()=>{
+ const d=designSpec();d.maximumCost=5;
+ d.questionDesign.targets.forEach(x=>x.group=x.hypothesisId);
+ const member=d.partitions.development[0];
+ d.partitions.development.push({...member,id:'d2',sha256:'e'.repeat(64)},
+   {...member,id:'d3',clusterId:'other'});
+ const solve=()=>{
+  const c={},p=registerProtocol(c,d,'operator',T);
+  return comparePlan(c,p);
+ };
+ const plan=solve();
+ assert.equal(plan.separatedPairs,10);
+ assert.deepEqual(plan.steps.map(s=>s.inputId).sort(),['d2','d3']);
+ d.maximumAttempts=1;
+ assert.equal(solve().separatedPairs,9);
+ d.maximumAttempts=4;
+ d.partitions.development.pop();
+ assert.equal(solve().steps.length,1);
+ d.partitions.development.forEach(x=>x.availableAt='2026-02-01T00:00:00Z');
+ assert.equal(solve().status,'NEEDS_FRESH_INPUT');
+});
+test('holds, touching boundaries, failed costs and evaluation blindness survive portfolio comparison',()=>{
+ const d=designSpec();d.maximumCost=3;
+ const c={},p=registerProtocol(c,d,'operator',T);
+ function withValue(value){
+  const state=structuredClone(c);
+  recordExecution(state,execution(p,{result:{metric:'flow',unit:'L/s',value}}),'operator',T);
+  return comparePlan(state,p);
+ }
+ assert.deepEqual(withValue(0),withValue(1));
+ assert.deepEqual(withValue(1).developmentAttemptIds,[]);
+ recordExecution(c,execution(p,{result:null,exitCode:1,cost:3}),'operator',T);
+ assert.equal(comparePlan(c,p).status,'BUDGET_EXHAUSTED');
+ d.observations[1].tolerance=.5;
+ const fresh={},reg=registerProtocol(fresh,d,'operator',T);
+ const result=comparePlan(fresh,reg);
+ assert.equal(result.separatedPairs,3);
+ assert.deepEqual(result.unresolved,[['h0','h4']]);
 });

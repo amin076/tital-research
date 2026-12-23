@@ -125,6 +125,6 @@ export function scientificActions(path){
   }),'Draft competing registered response models and a discriminating measurement from a development reference. No registration or approval.'],
   research_register_protocol:[z.strictObject({topicId,protocol:protocolInput}),access(true,(_,c,i,who)=>registerProtocol(c,i.protocol,actor(who))),'Register immutable conditions, methods, partitions, prediction contrasts and budgets before experiment outcomes.'],
   research_record_execution:[z.strictObject({topicId,execution:executionInput}),access(true,(_,c,i,who)=>recordExecution(c,i.execution,actor(who))),'Record an execution receipt and check registered metadata separately from scientific validity; does not run arbitrary code.'],
-  research_next_observation:[z.strictObject({topicId,protocolId:z.string().min(1).max(100)}),access(false,(_,c,i)=>nextObservation(c,i.protocolId)),'Choose among registered observations by numerical prediction separation per declared cost; no truth probability is claimed.']
+  research_next_observation:[z.strictObject({topicId,protocolId:z.string().min(1).max(100),comparePortfolio:z.boolean().optional()}),access(false,(_,c,i)=>nextObservation(c,i.protocolId,{comparePortfolio:i.comparePortfolio})),'Choose among registered observations by numerical prediction separation per declared cost; comparePortfolio optionally previews a budgeted set for registered question groups. No truth probability is claimed.']
  };
 }
