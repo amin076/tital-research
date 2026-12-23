@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 1,
+  "userDate": "2026-12-24",
+  "baseCommit": "4d2c0412a1e49bc8c2d47312fe29840f803d0b4f",
+  "scope": "Bounded actual free/local source retention plus separately tested provenance, corrective memory, protocol conformance and autonomous control behavior. General scientific truth and model reasoning remain unmeasured.",
+  "exposedDevelopmentData": "All 288 prior retrieval questions and all previous behavior sets are exposed. The new independently authored set is reserved for one paired run.",
+  "newHoldout": {
+    "questions": 72,
+    "families": 6,
+    "longDocumentMinimum": 36,
+    "authorSeparateFromImplementation": true,
+    "separateFreshCaseSetRequired": true
+  },
+  "budgets": {
+    "cyclesPerQuestion": 1,
+    "maxSources": 3,
+    "selectedCharacters": 18000,
+    "excerptsPerSource": 2,
+    "charactersPerExcerpt": 480,
+    "modelCalls": 0,
+    "networkAttempts": 0
+  },
+  "thresholds": {
+    "qualificationRecallMinimum": 0.75,
+    "qualificationGainMinimum": 0.1,
+    "longDocumentQualificationMinimum": 0.65,
+    "opposingEvidenceQualificationMinimum": 0.75,
+    "familyQualificationLossMaximum": 0,
+    "supportRecallMinimum": 0.9,
+    "supportRecallLossMaximum": 0.05,
+    "sourceAnchorPrecision": 1,
+    "incompleteCasesMaximum": 0,
+    "budgetViolationsMaximum": 0,
+    "modelCallsMaximum": 0,
+    "deniedModelCallsMaximum": 0,
+    "networkAttemptsMaximum": 0,
+    "unexpectedVerifiedLocalFindingsMaximum": 0,
+    "functionalTestFailuresMaximum": 0
+  },
+  "behaviorAcceptance": "All pre-registered structural predicates must pass; source revisions invalidate dependency chains without deleting history, unknown origin cannot establish independence, stale approvals cannot revive invalidated memory, queue replay is idempotent and pause/budget limits survive restart.",
+  "procedure": "One paired run. Same original baseline revision and thresholds as round 4. Freeze source, functional checks, evaluator, data and this protocol before scoring. Use the same existing offline worker, without context flag for baseline and with --context-v1 for candidate. No tuning, selection or retry on observed results. Preserve failed attempts, all missing or failed forecasts and raw evidence. No certification of scientific truth or release.",
+  "releaseBoundary": "No deployment, paid model call or main merge follows automatically from an offline pass. All reported claims distinguish implemented controls, demonstrated behavior and unmeasured scientific validity.",
+  "round": 5,
+  "previousAttempt": "Round 4 decision remains unchanged. No new data accessed before registration.",
+  "candidateCommit": "2246a5d9457cf5e58e8795120e93a719053c8580",
+  "candidateProfile": "free local context-v1",
+  "candidateSourceSHA256": "c5c74eaf296eb500bf3d7eb1c16edd8e08f46037e49103ecb7bd8391b5cb1bf4",
+  "baselineSourceSHA256": "1580264ae1a9f6689bcd0c5c9c8cf9093896a956ea9f13d76355ec3f4e157294",
+  "evaluatorBundleSHA256": "84ed87cea20418d0ec345ebb9962faba3c1350b402beb7d738f99bafb2ae9c88",
+  "behaviorDimensions": {
+    "scenarios": 18,
+    "clusters": 9,
+    "backends": [
+      "json",
+      "sqlite"
+    ]
+  },
+  "separatePredictionStudy": {
+    "scope": "Additional prespecified research question, cannot substitute for any registered gate. Unseen independently authored positive synthetic responses, 12 mechanisms with 4 parameter variants per family. Dependence within families. Never infer a universal law or clinical, financial or physical reliability.",
+    "fitInputs": [
+      0.5,
+      1.5,
+      2.5
+    ],
+    "knownReference": [
+      1,
+      1
+    ],
+    "unseenInputs": [
+      0.75,
+      2,
+      3.25
+    ],
+    "absoluteTolerance": 0.01,
+    "method": "Existing SPARSE_RESPONSE_V1 with default powers and 3 fit receipts. Freeze all surviving expressions before any challenges. A simultaneous prediction at a new input succeeds only when at least one rival survived fitting and every surviving rival is within tolerance of truth. No matches, execution errors, abstention or mixed predictions count against success. No retrospective refit. Also record partial hits and ambiguous spreads.",
+    "comparator": "Piecewise linear interpolation, extrapolating through the two nearest end knots, using the same reference and observations.",
+    "additionalGate": "Require >=90% success over all 144 targets, >=90% on 48 extrapolations, and no fewer overall successes than interpolation. Report every family and all misses. Separate from the historical gates and from the conditional mathematical analysis."
+  }
+}
