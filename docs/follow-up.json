@@ -1,0 +1,131 @@
+{
+  "scope": "Synthetic exposed same-horizon comparison. Mask later results of the original failures. Bounds are logical, not confidence intervals. No elapsed-time experiment.",
+  "full": {
+    "scientificStatus": "UNVERIFIED",
+    "beforeVersion": "all-required-spans/v1",
+    "afterVersion": "all-required-spans/v1",
+    "windowId": "same-archive-v13",
+    "total": 288,
+    "changedWindow": 0,
+    "status": "PAIRED",
+    "cells": {
+      "both": 267,
+      "lost": 0,
+      "gained": 8,
+      "neither": 13,
+      "unknownAfterPass": 0,
+      "unknownAfterFail": 0
+    },
+    "bounds": {
+      "retentionGivenPass": {
+        "low": 267,
+        "high": 267,
+        "total": 267,
+        "proportions": [
+          1,
+          1
+        ]
+      },
+      "recoveryGivenFailure": {
+        "low": 8,
+        "high": 8,
+        "total": 21,
+        "proportions": [
+          0.38095238095238093,
+          0.38095238095238093
+        ]
+      },
+      "passedTwice": {
+        "low": 267,
+        "high": 267,
+        "total": 288,
+        "proportions": [
+          0.9270833333333334,
+          0.9270833333333334
+        ]
+      },
+      "later": {
+        "low": 275,
+        "high": 275,
+        "total": 288,
+        "proportions": [
+          0.9548611111111112,
+          0.9548611111111112
+        ]
+      },
+      "net": {
+        "low": 8,
+        "high": 8,
+        "total": 288,
+        "proportions": [
+          0.027777777777777776,
+          0.027777777777777776
+        ]
+      }
+    }
+  },
+  "selected": {
+    "scientificStatus": "UNVERIFIED",
+    "beforeVersion": "all-required-spans/v1",
+    "afterVersion": "all-required-spans/v1",
+    "windowId": "same-archive-v13",
+    "total": 288,
+    "changedWindow": 0,
+    "status": "PARTIAL",
+    "cells": {
+      "both": 267,
+      "lost": 0,
+      "gained": 0,
+      "neither": 0,
+      "unknownAfterPass": 0,
+      "unknownAfterFail": 21
+    },
+    "bounds": {
+      "retentionGivenPass": {
+        "low": 267,
+        "high": 267,
+        "total": 267,
+        "proportions": [
+          1,
+          1
+        ]
+      },
+      "recoveryGivenFailure": {
+        "low": 0,
+        "high": 21,
+        "total": 21,
+        "proportions": [
+          0,
+          1
+        ]
+      },
+      "passedTwice": {
+        "low": 267,
+        "high": 267,
+        "total": 288,
+        "proportions": [
+          0.9270833333333334,
+          0.9270833333333334
+        ]
+      },
+      "later": {
+        "low": 267,
+        "high": 288,
+        "total": 288,
+        "proportions": [
+          0.9270833333333334,
+          1
+        ]
+      },
+      "net": {
+        "low": 0,
+        "high": 21,
+        "total": 288,
+        "proportions": [
+          0,
+          0.07291666666666667
+        ]
+      }
+    }
+  }
+}
