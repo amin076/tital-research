@@ -176,3 +176,7 @@ Run node scripts/discovery-development.mjs for all 1,242 synthetic runs. [Totals
 | Uniform enumeration | 294/432 | 16/432 | 74/324 |
 
 The initial fixed menu on the same measurements produced no sole wrong answers in these runs. Expanding it introduces new false identifications. The power and logarithmic families can be hard to distinguish under perturbation even with a fixed reference. Test fixture mismatch retained: a voltage of 1.7 fits input 2 for slope .7, not input 3. At 3 the expected reading is 2.4. The originally failed case now explicitly checks rejection. No policy is approved.
+
+### Source and destination of a learned rule
+
+Catalogue 289 reports transfer reversals between agents. Catalogue 880 distinguishes passage from whole-document retrieval. Keep destination, evaluator, evidence location and exclusions explicit for every comparison. A gain in answer quality can mask coverage loss (863). Preserve source disagreements down to table and sign conventions (506). Execution alone is insufficient to establish a physical law (857).
