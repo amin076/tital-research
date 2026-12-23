@@ -1,7 +1,7 @@
 import {z} from 'zod';
 import {withStore} from './store.mjs';
 import {event,validateState} from './model.mjs';
-import {memoryEligibility,memoryStatus,recordMemory,reviewMemory,applySourceNotice,applyLineageReview} from './memory.mjs';
+import {inspectMemoryFacets,memoryEligibility,memoryStatus,recordMemory,reviewMemory,applySourceNotice,applyLineageReview} from './memory.mjs';
 import {lineageReviewGroups,sourceVersionStatus,sourceIndependence,sourceLineageBasis} from './provenance.mjs';
 import {configureAutonomy,planNext,synchronizeCorrections,supervisorStatus} from './supervisor.mjs';
 import {protocolMemoryBasis,scalingInput,proposeScaling,protocolInput,executionInput,registerProtocol,recordExecution,nextObservation,protocolStatus} from './protocol.mjs';
@@ -74,11 +74,14 @@ export function scientificActions(path){
       blockedProtocols:protocols.filter(p=>p.next.status==='REVIEW_PROTOCOL_BASIS').map(p=>p.id),
       scientificStatus:'UNVERIFIED',scope:'Read-only preview. Pins record reviewed premises, not tested conclusions.'};
   }),'Preview manager decisions, corrections, experiment holds and exact reviewed memory references.'],
-  research_memory:[z.strictObject({topicId,includeHistory:z.boolean().default(false)}),access(false,(_,company,input)=>({
+  research_memory:[z.strictObject({topicId,includeHistory:z.boolean().default(false),
+    facets:z.array(z.strictObject({id:z.string().trim().min(1).max(80),
+      phrases:z.array(z.string().trim().min(1).max(160)).min(1).max(6)})).min(1).max(8).optional()}),access(false,(_,company,input)=>({
    memory:memoryStatus(company),supervisor:supervisorStatus(company),protocols:protocolStatus(company),
    sources:(company.provenance?.sources??[]).map(s=>({id:s.id,url:s.url,currentVersion:s.latestVersion,status:sourceVersionStatus(company,{sourceId:s.id,version:s.latestVersion}),versions:s.versions})),
+   ...(input.facets?{coverage:inspectMemoryFacets(company,input.facets)}:{}),
    ...(input.includeHistory?{history:company.scientificMemory,provenance:company.provenance}:{}),
-  })),'Inspect current validity, immutable memory/source versions and pending corrections.'],
+  })),'Inspect current validity, immutable memory/source versions and pending corrections. Optional facets return separate reviewed, attribution-only and warning pointers.'],
   research_source_notice:[z.strictObject({topicId,sourceId,version,kind:z.enum(['CORRECTION','RETRACTION']),reason,eventId}),access(true,(s,c,i,who)=>{
    const result=applySourceNotice(c,{...i,actor:actor(who)});
    synchronizeCorrections(s,c);event(s,'SOURCE_NOTICE_RECORDED',{topicId:c.id,sourceId:i.sourceId,version:i.version,kind:i.kind,actor:who.actor},Date.now());

@@ -1,7 +1,9 @@
 # Start here — 23 December 2026
 
 ## Full main-text register (separate from automated coverage)
-37 main-body reviews registered across this document and literature/{001,002,003,004,005,009}. 963 outstanding in this checkpoint. Run python3 scripts/literature-progress.py --index /path/to/Tital-Research-Source-Index.csv with the private index for authoritative counts and identity checks. Use versioned headings only after reading the main body. Do not overwrite the earlier audit or count a machine pass. Additional numbered lines recovered in HTML v2 for 263, 362, 420, 502, 550, 577, 590 and PDF v2 for 551. Access leads 788, still missing 212.
+67 main-body reviews registered across this document and literature batches 001 through 009. 933 outstanding in this checkpoint. Run python3 scripts/literature-progress.py --index /path/to/Tital-Research-Source-Index.csv with the private index for authoritative counts and identity checks. Use versioned headings only after reading the main body. Do not overwrite the earlier audit or count a machine pass. Additional numbered lines recovered in HTML v2 for 263, 362, 420, 502, 550, 577, 590 and PDF v2 for 551. Access leads 788, still missing 212.
+
+Add optional facets to research_memory to inspect separate per-question queues. Use scripts/audit-arithmetic.mjs to flag reported deltas or averages that are inconsistent even with display rounding. Local focused suite 145 passed, one emulator skip. Both workflows passed on a218ce6. Check newer commits separately.
 
 Optional frozen questionDesign and read-only comparePortfolio implemented. See integrated-science.md. Protocol and scaling tests passed 38 locally. Default selection and scientific acceptance unchanged. Keep the exposure boundary and all prior failures.
 

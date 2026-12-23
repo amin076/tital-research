@@ -205,6 +205,20 @@ test('reviewed premises connect the manager to experimental holds without rewrit
    return data;
  };
  const {pins}=await preview();
+ const actions=scientificActions(path);
+ const read=async(name,params)=>{
+   const [schema,handler]=actions[name],before=await readFile(path,'utf8');
+   const result=await handler(schema.parse({topicId:c.id,...params}));
+   assert.equal(await readFile(path,'utf8'),before);
+   return result;
+ };
+ const facets=[{id:'pressure',phrases:['Pressure']},{id:'fluid',phrases:['Fluid']}];
+ assert.equal('coverage' in await read('research_memory',{}),false);
+ const coverage=(await read('research_memory',{facets})).coverage;
+ assert.deepEqual(coverage.facets.map(x=>x.action),['SEEK_EVIDENCE','INSPECT_MATCHES']);
+ assert.equal(coverage.facets[0].groups.attribution.total,1);
+ assert.equal(coverage.facets[0].groups.reviewed.total,0);
+ await assert.rejects(read('research_memory',{facets:[facets[0],facets[0]]}),/facet/);
  assert.equal(pins.length,1);
  const input={...spec(),memoryBasis:[pins[0].pin]};
  assert.throws(()=>registerProtocol(c,{...input,asOf:'2025-12-30T00:00:00Z'},'operator',T),/after protocol cutoff/);
@@ -215,6 +229,10 @@ test('reviewed premises connect the manager to experimental holds without rewrit
  const original=structuredClone(c.protocols);
  applySourceNotice(c,{sourceId:ref.sourceId,version:ref.version,kind:'CORRECTION',actor:'operator',reason:'Instrument corrected'},T+1);
  const after=await preview();
+ const blocked=(await read('research_memory',{facets})).coverage;
+ assert.deepEqual(blocked.facets.map(x=>x.action),['CHECK_BLOCKED','CHECK_BLOCKED']);
+ const decision=await read('research_next_observation',{protocolId:p.id,comparePortfolio:true});
+ assert.equal(decision.portfolio.status,'REVIEW_PROTOCOL_BASIS');
  assert.deepEqual(after.blockedProtocols,[p.id]);
  assert.equal(after.pins.length,0);
  assert.equal(nextObservation(c,p.id).status,'REVIEW_PROTOCOL_BASIS');

@@ -507,3 +507,49 @@ export function recallMemory(company,question,{limit=5}={}) {
     }));
   return {claims,lessons,avoid,scope:'Reviewed versioned memory with active dependencies; not a calibrated truth estimate'};
 }
+
+// Read-only inspection of operator-supplied facets. Keep an independent
+// queue per facet and review class so an abundance of common matches cannot
+// crowd out a rare warning. These are pointers, never evidence approvals.
+export function inspectMemoryFacets(company,facets) {
+  validateMemory(company);
+  if(!Array.isArray(facets)||!facets.length||facets.length>8)throw Error('Invalid memory facets');
+  // Case, signs and decimal separators matter for measurements. Even an
+  // exact match is only a retrieval lead, never a semantic verdict.
+  const tokenize=value=>value.normalize('NFC').replace(/−/gu,'-').match(/[+-]?\p{N}+(?:[.,]\p{N}+)*(?:[eE][+-]?\p{N}+)?|[\p{L}\p{M}\u200c]+|[^\s]/gu)??[];
+  const seen=new Set();
+  const searches=facets.map(facet=>{
+    const id=text(facet.id,'facet id',80);
+    if(seen.has(id)||!Array.isArray(facet.phrases)||!facet.phrases.length||facet.phrases.length>6)
+      throw Error('Invalid facet identity or phrases');
+    seen.add(id);
+    const phrases=facet.phrases.map(p=>tokenize(text(p,'facet phrase',160)));
+    if(phrases.some(p=>!p.some(t=>/[\p{L}\p{N}]/u.test(t))))throw Error('Empty facet');
+    return {id,phrases,groups:Object.fromEntries(['reviewed','attribution','conflict','blocked'].map(k=>
+      [k,{total:0,items:[]}]))};
+  });
+  const cache=new Map();
+  for(const node of stateOf(company).nodes){
+    if(node.kind!=='claim'||statusOf(node)==='REJECTED')continue;
+    const row=versionOf(node),tokens=tokenize(row.text);
+    const matches=searches.filter(({phrases})=>phrases.every(phrase=>
+      tokens.some((word,i)=>word===phrase[0]&&phrase.every((term,j)=>tokens[i+j]===term))));
+    if(!matches.length)continue;
+    const status=eligibility(company,node,undefined,cache);
+    const conflict=['MIXED','CONTRADICTED'].includes(row.verdict)||
+      status.reasons.includes('CONFLICTING_ACTIVE_OBSERVATIONS');
+    const group=!status.eligible?(conflict?'conflict':'blocked'):
+      status.effectiveReviewScope==='SOURCE_PROVENANCE'?'attribution':'reviewed';
+    for(const {groups} of matches){
+      const bucket=groups[group];
+      bucket.total++;
+      if(bucket.items.length<5)bucket.items.push({nodeId:node.id,version:row.version});
+    }
+  }
+  return {scientificStatus:'UNVERIFIED',
+    scope:'Current claim pointers matching every supplied phrase. Case-sensitive. Not entailment. Conflicts and blocked records are for review only. Up to five pointers per group.',
+    facets:searches.map(({id,groups})=>({id,groups,
+      action:groups.conflict.total?'REVIEW_CONFLICT':
+        groups.blocked.total?'CHECK_BLOCKED':
+        groups.reviewed.total?'INSPECT_MATCHES':'SEEK_EVIDENCE'}))};
+}

@@ -490,3 +490,43 @@ test('a later supported observation cannot silently bury an active contrary obse
   const rejected=reviewMemory(c,{nodeId:claim.nodeId,expectedVersion:contrary.version,decision:'REJECT',actor:'Amin',reason:'Contrary interpretation used the wrong scale'},1500);
   approve(c,{nodeId:claim.nodeId,version:rejected.version});assert.equal(recallMemory(c,'sensor pulses').claims.length,1);
 });
+
+import {inspectMemoryFacets} from '../src/director/memory.mjs';
+test('rare facets and conflicting records have distinct queues regardless of rank',()=>{
+ const {c,claim,observed}=observedClaim();
+ approve(c,claim);
+ const add=(text,verdict='SUPPORTED')=>recordMemory(c,{kind:'claim',text,verdict,sourceRefs:observed.sources},3000);
+ for(let i=1;i<=8;i++)approve(c,add('A sensor recorded '+i+' pulses during calibration.'));
+ const warning=add('A sensor recorded 3 pulses under load.','MIXED');
+ const narrow=add('A sensor recorded 4 pulses under load.');
+ approve(c,narrow,{reviewScope:'SOURCE_PROVENANCE'});
+ const before=JSON.stringify(c);
+ const q=[{id:'count',phrases:['sensor','pulses']},{id:'rare',phrases:['under load','4 pulses']},
+   {id:'absent',phrases:['under load','8 pulses']}];
+ const report=inspectMemoryFacets(c,q);
+ const [a,b,d]=report.facets;
+ assert.equal(a.groups.reviewed.total,9);
+ assert.equal(a.groups.reviewed.items.length,5);
+ assert.equal(a.groups.conflict.items[0].nodeId,warning.nodeId);
+ assert.equal(a.action,'REVIEW_CONFLICT');
+ assert.equal(b.action,'SEEK_EVIDENCE');
+ assert.equal(b.groups.attribution.items[0].nodeId,narrow.nodeId);
+ assert.equal(b.groups.reviewed.total,0);
+ assert.equal(d.action,'SEEK_EVIDENCE');
+ assert.deepEqual(inspectMemoryFacets(JSON.parse(before),q),report);
+ assert.equal(JSON.stringify(c),before);
+});
+test('memory inspection preserves units, sign, decimal values and exact version after withdrawal',()=>{
+ const {c,observed}=observedClaim();
+ const item=recordMemory(c,{kind:'claim',text:'فشار -2.5 MPa ثبت شد',sourceRefs:observed.sources,verdict:'SUPPORTED'},1200);
+ approve(c,item);
+ const q=['-2.5 MPa','2.5 MPa','-2.5 mPa','5 MPa','فشار'].map((phrase,i)=>({id:String(i),phrases:[phrase]}));
+ assert.deepEqual(inspectMemoryFacets(c,q).facets.map(f=>f.groups.reviewed.total),[1,0,0,0,1]);
+ applySourceNotice(c,{...observed.sources[0],kind:'RETRACTION',actor:'reviewer',reason:'Wrong sensor',eventId:'notice'},3100);
+ const [withdrawn]=inspectMemoryFacets(c,q).facets;
+ assert.equal(withdrawn.groups.reviewed.total,0);
+ assert.equal(withdrawn.action,'CHECK_BLOCKED');
+ assert.equal(withdrawn.groups.blocked.items[0].version,current(c,item.nodeId).currentVersion);
+ assert.throws(()=>inspectMemoryFacets(c,[q[0],q[0]]));
+ assert.throws(()=>inspectMemoryFacets(c,[{id:'missing',phrases:['?']}]));
+});
