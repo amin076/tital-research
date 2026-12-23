@@ -95,7 +95,7 @@ export function priority(gap,now) {
 }
 export function selectTask(s,now,excluded=new Set()) {
   // Round robin by oldest last activity, then information need within the company.
-  const due=(c,g)=>!excluded.has(g.id)&&!g.supervisorResolved&&!['PENDING','REJECTED'].includes(g.admission)&&Date.parse(g.dueAt)<=now&&
+  const due=(c,g)=>!excluded.has(g.id)&&!g.supervisorResolved&&!g.memoryHold&&!['PENDING','REJECTED'].includes(g.admission)&&Date.parse(g.dueAt)<=now&&
     (g.origin!=='MEMORY_CORRECTION'||c.autonomy?.queue.some(row=>row.gapId===g.id&&row.status==='PENDING'));
   const candidates=s.companies.filter(c=>c.active&&c.gaps.some(g=>due(c,g)));
   candidates.sort((a,b)=>(Date.parse(a.lastAttemptAt??'1970-01-01')-Date.parse(b.lastAttemptAt??'1970-01-01'))||a.key.localeCompare(b.key));

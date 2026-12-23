@@ -458,6 +458,13 @@ export function rememberRun(company,run,now=Date.now()) {
     }
     for(const h of draft.hypotheses??[]){
       if(h.originRunId!==run.id)continue;
+      if(h.memoryReceipt&&h.appliedMemoryVersion){
+        // The scheduled test now projects a reviewed replacement. Replaying
+        // the original run must return its own write without re-deriving it.
+        const op=verifyWrite(draft,h.memoryReceipt,h.memoryNodeId,h.memoryReceipt.version);
+        derived.push(writeResult(draft,nodeOf(memory,op.nodeId),op,true));
+        continue;
+      }
       const dependsOn=(h.basedOnClaimIds??[]).map(byClaimId);
       const specification=Object.fromEntries(hypothesisFields.filter(key=>h[key]!==undefined).map(key=>[key,h[key]]));
       pin(h,recordDraft(draft,{kind:'hypothesis',key:h.id,text:h.statement,verdict:'UNTESTED',dependsOn,runId:h.originRunId??run.id,hypothesisSpec:specification},now));

@@ -1,15 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {mkdtemp,rm} from 'node:fs/promises';
+import {mkdtemp,rm,readFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {tmpdir} from 'node:os';
 import {randomUUID} from 'node:crypto';
 import {sha256} from '../evaluation/identity.mjs';
-import {createDirector} from '../src/director/model.mjs';
+import {createDirector,selectTask} from '../src/director/model.mjs';
+import {questionForAttempt} from '../src/director/session.mjs';
 import {addTopic} from '../src/director/topics.mjs';
 import {withStore} from '../src/director/store.mjs';
 import {scientificActions} from '../src/director/research-controls.mjs';
-import {synchronizeCorrections,recordOutcome,prepareAutonomy,validateAutonomy} from '../src/director/supervisor.mjs';
+import {synchronizeCorrections,recordOutcome,prepareAutonomy,validateAutonomy,configureAutonomy,planNext} from '../src/director/supervisor.mjs';
 import {observeRunSources,rememberRun,recordMemory,reviewMemory,reviseMemory,lookupMemoryWrite,inspectMemoryVersion,recallMemory,
   validateMemory,memoryEligibility} from '../src/director/memory.mjs';
 import {exercise} from '../scripts/memory-versions.mjs';
@@ -192,4 +193,65 @@ test('a newer source during a recheck cannot be resolved by a result targeting t
   assert.equal(validateAutonomy(c).valid,true);
   prepareAutonomy(state,now+4000);
   assert.equal(c.autonomy.queue[0].status,'PENDING');
+});
+
+test('a revised hypothesis waits for explicit review, retains its original assessment and needs a new measurement',()=>{
+  const {state,c,r,run}=setup();
+  approve(c,r);
+  const h={id:'hypothesis',originRunId:run.id,statement:'The trace is constant.',prediction:'Eight pulses.',
+    falsifier:'A different pulse count.',question:'Is the trace constant?',status:'UNTESTED',basedOnClaimIds:['c-start'],
+    assessments:[{runId:'old-trial',verdict:'SUPPORTED'}]};
+  c.hypotheses.push(h);
+  const proposal=rememberRun(c,run,now+250).derived[0];
+  approve(c,proposal);
+  const gap={...structuredClone(c.gaps[0]),id:'test-gap',origin:'HYPOTHESIS',hypothesisId:h.id,question:h.question,
+    runIds:['old-trial'],attempts:1,
+    measurement:{initial:1,final:8,tolerance:0.01},admission:'APPROVED'};
+  h.gapId=gap.id;c.gaps.push(gap);
+  c.gaps[0].admission='REJECTED';state.reviewTasks=true;
+  configureAutonomy(state,c,{enabled:true},actor,now+300);
+  const revision=reviseMemory(c,change(proposal,{text:'The trace is constant when dry.',verdict:'UNTESTED',
+    hypothesisSpec:{prediction:'Seven pulses.',falsifier:'A dry reading above seven.',question:'Is the dry trace stable?'},
+    sourceRefs:[],dependsOn:[{nodeId:r.nodeId,version:r.version}]}),now+350);
+  prepareAutonomy(state,now+400);
+  assert.equal(selectTask(state,now+401),null);
+  assert.equal(planNext(state,c,now+401).action,'WAIT_DUE_TASK');
+  approve(c,revision);
+  synchronizeCorrections(state,c,now+600);
+  assert.equal(h.statement,'The trace is constant when dry.');
+  assert.equal(h.prediction,'Seven pulses.');
+  assert.equal(h.assessments[0].verdict,'SUPPORTED');
+  assert.equal(h.reassessFrom,1);
+  assert.equal(gap.question,'Is the dry trace stable?');
+  assert.equal(questionForAttempt(gap,0),'Is the trace constant?');
+  assert.equal(questionForAttempt(gap,1),'Is the dry trace stable?');
+  assert.equal(gap.measurement,undefined);
+  assert.equal(gap.previousPlans[0].measurement.final,8);
+  assert.equal(gap.admission,'PENDING');
+  gap.admission='APPROVED';
+  prepareAutonomy(state,now+700);
+  assert.equal(selectTask(state,now+701).gap.id,gap.id);
+  assert.equal(gap.previousPlans.length,1);
+  const restored=roundTrip(c);const before=structuredClone(restored);
+  const retry=rememberRun(restored,run,now+800).derived[0];
+  assert.equal(retry.version,1);
+  assert.deepEqual(restored,before);
+  assert.equal(get(c,revision).versions[0].hypothesisSpec.prediction,'Eight pulses.');
+  assert.equal(validateMemory(c).valid,true);
+});
+
+test('the same development script and expectation keys retain the failed control and both successful receipts',async()=>{
+  const digest=sha256(await readFile(new URL('../scripts/memory-versions.mjs',import.meta.url)));
+  const reports=await Promise.all(['control','first','results'].map(async name=>
+    JSON.parse(await readFile(new URL('../docs/memory-'+name+'.json',import.meta.url),'utf8'))));
+  for(const report of reports){
+    assert.equal(report.scriptSHA256,digest);
+    assert.deepEqual(report.stores.json,report.stores.sqlite);
+    assert.deepEqual(Object.keys(report.stores.json.checks),Object.keys(reports[0].stores.json.checks));
+    assert.equal(report.stores.json.total,23);
+    assert.equal(report.stores.json.checks.stale_approval_rejected,true);
+  }
+  assert.equal(reports[0].stores.json.passed,13);
+  assert.equal(reports[0].stores.json.failed.length,10);
+  for(const report of reports.slice(1))assert.equal(report.stores.json.passed,23);
 });

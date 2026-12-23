@@ -332,7 +332,8 @@ async function execute(s,company,gap,run,adapter,save,clock) {
   const summary=summarize(research);run.findings=summary.findings;run.audit=summary.audit;
   if(hypothesis){
     const assessment=validateVerdict(run.comparison?.primaryReview??await governed.verify({text:hypothesis.statement,evidenceIds:[],prediction:hypothesis.prediction,falsifier:hypothesis.falsifier},research.evidence.filter(e=>e.status==='APPROVED')),research.evidence.filter(e=>e.status==='APPROVED'));
-    run.hypothesisAssessment={hypothesisId:hypothesis.id,...assessment};
+    run.hypothesisAssessment={hypothesisId:hypothesis.id,...assessment,
+      ...(hypothesis.appliedMemoryVersion?{memoryNodeId:hypothesis.memoryNodeId,memoryVersion:hypothesis.appliedMemoryVersion}:{})};
   }
   if(documents)for(const reading of run.documentReadings??[]){
     if(reading.status!=='BOUND')continue;
@@ -536,6 +537,6 @@ export function status(s,now=Date.now()){
   return {...(s.domain==="GENERAL"?{domain:s.domain,limits:s.limits,prices:s.prices??null,reviewTasks:s.reviewTasks??false,consumption:s.usage[day(now)]??{}}:{}),mode:s.mode,paused:s.paused,usageToday:s.usage[day(now)]?.calls??0,dailyCallLimit:s.policy.dailyCalls,runs:s.runs.length+(s.archivedRuns??0),archivedRuns:s.archivedRuns??0,storageLimit:s.policy.maxRuns,
     companies:s.companies.map(c=>({id:c.id,company:c.conditions?c.name:`${c.market}:${c.ticker}`,name:c.name,active:c.active,knowledge:c.knowledge.length,documents:c.documentHashes.length,
       scientificMemory:memoryStatus(c),supervisor:supervisorStatus(c),protocols:protocolStatus(c),
-      gaps:c.gaps.reduce((a,g)=>(a[g.status]=(a[g.status]??0)+1,a),{}),pendingTasks:c.gaps.filter(g=>g.admission==='PENDING').length,due:c.active?c.gaps.filter(g=>!['PENDING','REJECTED'].includes(g.admission)&&Date.parse(g.dueAt)<=now).length:0,hypotheses:c.hypotheses.map(h=>({id:h.id,statement:h.statement,status:h.status})),strategies:c.strategies})),
+      gaps:c.gaps.reduce((a,g)=>(a[g.status]=(a[g.status]??0)+1,a),{}),pendingTasks:c.gaps.filter(g=>g.admission==='PENDING').length,due:c.active?c.gaps.filter(g=>!g.memoryHold&&!['PENDING','REJECTED'].includes(g.admission)&&Date.parse(g.dueAt)<=now).length:0,hypotheses:c.hypotheses.map(h=>({id:h.id,statement:h.statement,status:h.status})),strategies:c.strategies})),
     pendingHumanClaims:(s.archivedPending??0)+s.runs.reduce((n,r)=>n+(r.status==='AWAITING_HUMAN_REVIEW'?(r.findings??[]).filter(f=>f.humanStatus==='PENDING').length:0),0)};
 }

@@ -1,7 +1,7 @@
 import {createHash} from 'node:crypto';
 import {z} from 'zod';
 import {addGap, DAY, event, iso, textField, priority, norm} from './model.mjs';
-import {memoryStatus,validateMemory} from './memory.mjs';
+import {memoryStatus,validateMemory,memoryEligibility} from './memory.mjs';
 
 const digest = value => createHash('sha256').update(JSON.stringify(value)).digest('hex');
 const defaults = Object.freeze({enabled:false,paused:false,maxUnproductiveRuns:3,maxCorrectionTasks:20});
@@ -100,10 +100,60 @@ function reasonFor(node) {
 function revisionKey(node) {
   return digest({version:node.version,reasons:node.reasons,sourceRefs:node.sourceRefs});
 }
+// Proposals do not change the experiment already presented to an operator.
+// A reviewed replacement starts a new assessment window. Keep the preceding
+// measurement and admission in history without applying them to a new test.
+function synchronizeHypotheses(state,company,now){
+  const memory=company.scientificMemory;
+  if(!memory)return;
+  const edited=new Set(memory.operations.filter(o=>o.revision&&o.revision.baseVersion<o.version).map(o=>o.nodeId));
+  for(const h of company.hypotheses??[]){
+    if(!edited.has(h.memoryNodeId))continue;
+    const gap=company.gaps.find(g=>g.id===h.gapId&&g.hypothesisId===h.id);
+    if(!gap)continue;
+    const node=memory.nodes.find(n=>n.id===h.memoryNodeId&&n.kind==='hypothesis'&&n.key===h.id);
+    if(!node)throw Error('Unknown revised hypothesis');
+    const record=node.versions.at(-1),spec=record.hypothesisSpec;
+    const validity=memoryEligibility(company,node.id);
+    if(!validity.eligible||validity.effectiveReviewScope!=='SCIENTIFIC_CLAIM'){
+      gap.memoryHold='REVIEW_REVISED_HYPOTHESIS';continue;
+    }
+    if(![record.text,spec?.prediction,spec?.falsifier,spec?.question].every(x=>x&&x.length<=500&&norm(x))){
+      gap.memoryHold='REVISED_TEST_REQUIRES_OPERATOR';continue;
+    }
+    const key=norm(spec.question);
+    if(company.gaps.some(g=>g.id!==gap.id&&g.key===key)){
+      gap.memoryHold='DUPLICATE_REVISED_QUESTION';continue;
+    }
+    delete gap.memoryHold;
+    if(h.appliedMemoryVersion===record.version){
+      if(h.statement!==record.text||h.question!==spec.question||h.prediction!==spec.prediction||
+         h.falsifier!==spec.falsifier||gap.question!==spec.question)throw Error('Revised hypothesis projection mismatch');
+      continue;
+    }
+    const previous={runCount:gap.runIds.length,version:h.appliedMemoryVersion??h.memoryReceipt?.version??null,statement:h.statement,
+      question:gap.question,prediction:h.prediction,falsifier:h.falsifier,status:h.status,replacedAt:iso(now)};
+    for(const k of ['measurement','admission','admissionReview'])if(gap[k]!==undefined)previous[k]=structuredClone(gap[k]);
+    (gap.previousPlans??=[]).push(previous);
+    Object.assign(h,{statement:record.text,key:record.text,...spec,appliedMemoryVersion:record.version,
+      reassessFrom:h.assessments.length,status:'UNTESTED'});
+    delete h.ratio;
+    Object.assign(gap,{key,question:spec.question,reason:('Test falsifiable hypothesis: '+record.text).slice(0,500),status:'UNKNOWN'});
+    delete gap.measurement;
+    if(gap.admission!=='REJECTED'){
+      delete gap.admissionReview;
+      if(state.reviewTasks||gap.admission)gap.admission='PENDING';
+    }
+    if(!gap.failures)gap.dueAt=iso(Math.min(Date.parse(gap.dueAt),now));
+    event(state,'HYPOTHESIS_REVISION_APPLIED',{topicId:company.id,nodeId:node.id,version:record.version,gapId:gap.id},now);
+  }
+}
+
 /** System-generated rechecks are bounded; a queued task never approves a claim. */
 export function synchronizeCorrections(state,company,now=Date.now()) {
   safeNow(now);validateAutonomy(company);
   const allPending=memoryStatus(company).pendingReview??[], pending=allPending.filter(node=>node.status==='NEEDS_REVIEW'), control=manager(company);
+  synchronizeHypotheses(state,company,now);
   const wanted=new Map(allPending.map(node=>[node.nodeId,node]));
   for(const item of control.queue) if(!terminal.has(item.status)&&!wanted.has(item.targetId)) {
     item.status='RESOLVED';item.resolvedAt=iso(now);
@@ -143,7 +193,11 @@ export function synchronizeCorrections(state,company,now=Date.now()) {
       // Supervisor-only resolution may be reopened for genuinely new work.
       const rejected=gap.admissionReview?.decision==='REJECT'||(gap.admission==='REJECTED'&&
         gap.admissionReview?.decision===undefined&&(!!gap.admissionReview||gap.supervisorResolved!==true));
-      gap.question=('Recheck the source versions and scope supporting: '+node.text).slice(0,500);
+      const question=('Recheck the source versions and scope supporting: '+node.text).slice(0,500);
+      if(gap.question!==question){
+        (gap.previousPlans??=[]).push({question:gap.question,runCount:gap.runIds.length,replacedAt:iso(now)});
+        gap.question=question;
+      }
       gap.key=norm(gap.question)+'|memory:'+node.nodeId;
       gap.status='CONTESTED';delete gap.supervisorResolved;
       gap.admission=rejected?'REJECTED':state.reviewTasks?'PENDING':undefined;
@@ -180,7 +234,7 @@ export function planNext(state,company,now=Date.now()) {
   if(!control.enabled) return {action:'MANUAL',reason:'Autonomy has not been enabled for this topic'};
   if((state.usage[iso(now).slice(0,10)]?.calls??0)>=state.policy.dailyCalls) return {action:'WAIT_BUDGET',reason:'Daily call budget exhausted'};
   if(control.nextWakeAt&&Date.parse(control.nextWakeAt)>now) return {action:'WAIT_NEW_EVIDENCE',nextWakeAt:control.nextWakeAt};
-  const due=company.gaps.filter(g=>!g.supervisorResolved&&!['PENDING','REJECTED'].includes(g.admission)&&Date.parse(g.dueAt)<=now);
+  const due=company.gaps.filter(g=>!g.supervisorResolved&&!g.memoryHold&&!['PENDING','REJECTED'].includes(g.admission)&&Date.parse(g.dueAt)<=now);
   const corrections=control.queue.filter(x=>x.status==='PENDING');
   const ordinary=due.filter(g=>g.origin!=='MEMORY_CORRECTION').sort((a,b)=>priority(b,now)-priority(a,now)||a.createdAt.localeCompare(b.createdAt)||a.id.localeCompare(b.id));
   const ordered=[...corrections.map(x=>due.find(g=>g.id===x.gapId)).filter(Boolean),...ordinary];
@@ -231,6 +285,7 @@ export function supervisorStatus(company) {
   const c=company.autonomy;
   if(!c) return {enabled:false,phase:'MANUAL',queue:[],outcomes:0};
   return {enabled:c.enabled,paused:c.paused,phase:c.phase,nextWakeAt:c.nextWakeAt,unproductive:c.unproductive,
+    heldHypotheses:company.gaps.filter(g=>g.memoryHold).map(g=>({gapId:g.id,hypothesisId:g.hypothesisId,reason:g.memoryHold})),
     queue:c.queue.map(({targetId,gapId,reason,status,targetVersion,attempts,lastRunId,candidates})=>({targetId,gapId,reason,status,targetVersion,attempts,lastRunId,candidates:structuredClone(candidates)})),outcomes:c.outcomes.length,
     learningScope:'Reviewed scientific memory is separate from automatic procedural feedback; no model weights or application code are modified.'};
 }

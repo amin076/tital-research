@@ -7,7 +7,7 @@ import {pathToFileURL} from 'node:url'
 import {z} from 'zod'
 import {StreamableHTTPServerTransport} from '@modelcontextprotocol/sdk/server/streamableHttp.js'
 import {McpServer} from '@modelcontextprotocol/sdk/server/mcp.js'
-import {request,cycle,summary,hydrate,continuation,continueTopic} from './session.mjs'
+import {request,cycle,summary,hydrate,continuation,continueTopic,questionForAttempt} from './session.mjs'
 import {scientificActions,mutatingScientificTools} from './research-controls.mjs'
 import {webAdapter,backtest,withNano} from './modes.mjs'
 import {withStore} from './store.mjs'
@@ -107,7 +107,7 @@ export function api({path,adapter,authenticate=firebaseIdentity,grants}){
   },'Read sanitized diagnostics for a run, or recent API errors on this instance.'],
   research_search:[request,launch,'Up to 20 cycles with explicit profile. Defaults to free. Economy and deep charge Vertex.'],
   research_recall:[z.strictObject({topicId:z.string().regex(/^CO-[a-f0-9-]{36}$/),question:z.string().min(1).max(500)}),async i=>withStore(path,async s=>recall(s.companies.find(c=>c.id===i.topicId),i.question)),'Read approved prior knowledge for a topic.'],
-  research_status:[z.strictObject({}),async()=>busy?{busy,progress}:withStore(path,async s=>s?{...status(s),history:s.companies.flatMap(c=>c.gaps.flatMap(g=>g.runIds.map(id=>({id,topicId:c.id,question:g.question})))).slice(-60).reverse()}:{history:[]}),'List recent research runs and pending review counts.'],
+  research_status:[z.strictObject({}),async()=>busy?{busy,progress}:withStore(path,async s=>s?{...status(s),history:s.companies.flatMap(c=>c.gaps.flatMap(g=>g.runIds.map((id,index)=>({id,topicId:c.id,question:questionForAttempt(g,index)})))).slice(-60).reverse()}:{history:[]}),'List recent research runs and pending review counts.'],
   research_run:[z.strictObject({runId}),async i=>withStore(path,async (s,save,readArchived)=>{
    const r=s?.runs.find(x=>x.id===i.runId)
    if(!r)throw Error('Unknown run')

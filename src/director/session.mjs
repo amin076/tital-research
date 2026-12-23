@@ -79,15 +79,20 @@ export function costs(company,run){
  }
  return {cycle:{...cycle,...price(cycle)},tree,treeId:company.id}
 }
+// Keep archived attempts attached to the question asked at the time.
+export function questionForAttempt(gap,index){
+ return gap.previousPlans?.find(p=>index<p.runCount)?.question??gap.question
+}
+const attemptsForPlan=g=>g.previousPlans?.length?g.runIds.length-g.previousPlans.at(-1).runCount:Math.max(g.attempts,g.runIds.length)
 export function summary(run,company){
  const hypotheses=new Map(company?.hypotheses?.map(h=>[h.id,h]))
  const tree=company?.gaps.map(g=>{
   const h=hypotheses.get(g.hypothesisId)
-  const latest=g.runIds.at(-1)
-  const retryRunId=latest&&!g.admission&&company.tokenLedger?.[latest]?.status==='BUDGET_DEFERRED'?latest:undefined
+  const latest=attemptsForPlan(g)>0?g.runIds.at(-1):undefined
+  const retryRunId=latest&&!g.memoryHold&&!g.admission&&company.tokenLedger?.[latest]?.status==='BUDGET_DEFERRED'?latest:undefined
   const m=company.tokenLedger?.[latest]
   return {value:g.runIds.length?undefined:valueScore(g,company),brief:m?.brief,verdict:m?.verdict,sourceCount:m?.sources,runStatus:m?.status,retryRunId,id:g.id,question:g.question,reason:g.reason,parentRunId:g.parentRunId,runIds:g.runIds,
-   status:retryRunId?'BUDGET_DEFERRED':g.admission||g.status,ready:!!retryRunId||(!g.attempts&&!g.admission&&!g.runIds.length),
+   status:g.memoryHold||(retryRunId?'BUDGET_DEFERRED':g.admission||g.status),ready:!g.memoryHold&&(!!retryRunId||(!attemptsForPlan(g)&&!g.admission)),
    hypothesis:h&&{statement:h.statement,prediction:h.prediction,falsifier:h.falsifier,status:h.status}}
  })
  const evidence=(run.research?.snapshots??[]).map(d=>({id:d.id,digest:d.sha256,origin:new URL(d.url).hostname.replace(/^www\./,'')}))
@@ -125,19 +130,19 @@ export async function cycle(path,input,adapter,onUpdate=()=>{},agenda=[]){
   const owner=gapId&&s.companies.find(c=>c.gaps.some(g=>g.id===gapId))
   let target=owner?.gaps.find(g=>g.id===gapId)
   let retry=false
-  if(retryRunId&&target?.runIds.at(-1)===retryRunId){
+  if(retryRunId&&target&&attemptsForPlan(target)>0&&target.runIds.at(-1)===retryRunId){
    const old=s.runs.find(r=>r.id===retryRunId)??await readArchived?.(retryRunId)
    retry=old?.status==='BUDGET_DEFERRED'&&old.companyId===owner.id&&old.gapId===gapId
   }
-  const refresh=input.refreshRunId&&target?.runIds.at(-1)===input.refreshRunId&&!retryRunId
+  const refresh=input.refreshRunId&&target&&attemptsForPlan(target)>0&&target.runIds.at(-1)===input.refreshRunId&&!retryRunId
   if(gapId&&adapter.profile&&!cleanQuestion(question)&&/\||<\/?[a-z]|#{2,}|\*\*|^what evidence contradicts /i.test(question))
    throw Object.assign(Error('Malformed legacy question'),{code:'QUESTION_QUALITY'})
-  if((input.refreshRunId&&!refresh)||(retryRunId&&!retry)||(gapId&&(!target||target.question!==question||(!retry&&!refresh&&(target.attempts||target.runIds.length))||target.admission||input.conditions||input.historyCsv||agenda.length)))throw Object.assign(Error('Branch unavailable'),{code:'BRANCH_UNAVAILABLE'})
+  if((input.refreshRunId&&!refresh)||(retryRunId&&!retry)||(gapId&&(!target||target.memoryHold||target.question!==question||(!retry&&!refresh&&attemptsForPlan(target))||target.admission||input.conditions||input.historyCsv||agenda.length)))throw Object.assign(Error('Branch unavailable'),{code:'BRANCH_UNAVAILABLE'})
   const prior=owner||s.companies.find(t=>t.conditions===conditions&&norm(t.gaps[0].question)===norm(question))
   const c=prior??addTopic(s,{name:'Q'+(s.companies.length+1)+' '+question.slice(0,125),question,conditions})
   if(prior){
    c.active=true
-   const pending=target??c.gaps.find(g=>!g.attempts&&!g.admission)
+   const pending=target??c.gaps.find(g=>!g.memoryHold&&!attemptsForPlan(g)&&!g.admission)
    if(pending)pending.dueAt=new Date().toISOString()
    else if(!c.gaps[0].failures)c.gaps[0].dueAt=new Date().toISOString()
   }
@@ -152,7 +157,7 @@ export async function cycle(path,input,adapter,onUpdate=()=>{},agenda=[]){
     const prev=reports.at(-1)
     // The selected node owns all of its descendants, including untested siblings.
     if(gapId)for(const child of c.gaps)if(subtree.has(child.parentRunId))for(const id of child.runIds)subtree.add(id)
-    const available=g=>g.origin!=='MEMORY_CORRECTION'&&!g.attempts&&!g.admission&&!g.runIds.length&&
+    const available=g=>g.origin!=='MEMORY_CORRECTION'&&!g.memoryHold&&!attemptsForPlan(g)&&!g.admission&&
       (!adapter.profile||cleanQuestion(g.question))&&(!gapId||subtree.has(g.parentRunId))
     const step=agenda[i-1]
     const gap=step?addGap(s,c,{question:step,origin:'OPERATOR',importance:5,
