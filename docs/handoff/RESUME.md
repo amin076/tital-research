@@ -1,5 +1,13 @@
 # Start here — 23 December 2026
 
+## Full main-text register (separate from automated coverage)
+One documented main-text review in this register, 999 outstanding. No replication. Preserve the historical ledger as recorded.
+
+### Catalogue 115 — [ProfOlaf v2](https://arxiv.org/pdf/2510.26750v2), 6 February 2026
+Read extracted main text from abstract through conclusion including Figure 1 text and Tables 1–3. Sections 2–3 describe persistent article state, bidirectional citation expansion, version resolution and human adjudication. GPT-5.2 served as an auxiliary screener and TopicGPT generated categories. No evidence of online weight updates. One seed in ML for code, seven iterations, venue and language filters. Human consensus is a local comparator, not a gold standard for search completeness.
+Table 2 title recall 0.8605 vs human 0.9147. Full-content recall 0.9151 vs 0.9223 on a different pool. Do not infer a paired improvement. Section 3.3.1 topic coverage fell from 54% to 45% after refinement. Summary ratings in Table 3 cannot substitute for assignment quality. Python re-summed Table 1 from its seven rows. Retrieved 1009, metadata exclusions 823, screening exclusions 76 and approved 108 leave two unaccounted for, one each in iterations 2 and 5. Cause unresolved. Do not impute.
+Development implication: reconcile each iteration by stable ID with explicit deferred/duplicate dispositions. Audit low-frequency topics before pruning. Test incidental mentions against substantive contributions and score minority-topic recall separately. Do not count a source as a product review from title hits alone.
+
 ## Coverage audit checkpoint
 Private Library artifact Tital-Evidence-Audit-20261223.html has 1,000 searchable entries, 186 historical notes, 22 system profiles and 17 additional historical tools from #108 (21 less four overlaps). Automated numbered text locators only: 613 PDF, 23 HTML fallback, 364 unresolved. No upgrade to full read. Use the missing-text filter for alternate versions, retain original IDs and verify title, provenance and scope. Check each method against comparator, result, limitations and transfer test before promoting a review. #108 demonstrates why title matches miss products. Separate screening priority, distinct source coverage and opposition within one source. Both Actions runs on 707b213 passed. No scientific acceptance inferred.
 
