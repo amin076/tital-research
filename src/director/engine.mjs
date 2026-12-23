@@ -1,4 +1,4 @@
-import {qualityGate,newEvidence} from './modes.mjs'
+import {qualityGate,newEvidence,localQuotes} from './modes.mjs'
 import {validated,validatedLocal} from './contracts.mjs';
 import {observe,diagnose,notify,classify,finding} from './diagnostics.mjs';
 import {recall,investigate,checkRatio} from './topics.mjs';
@@ -151,6 +151,12 @@ async function execute(s,company,gap,run,adapter,save,clock) {
   run.profile=adapter.profile
   if(company.historyTest)run.historyTest=company.historyTest
   const digests=new Set()
+  const scoped=adapter.evidencePolicy==='context-v1';
+  if(scoped&&(!adapter.local||adapter.profile!=='free'||adapter.neural||s.domain!=='GENERAL'))
+    throw Error('Context policy requires local extraction');
+  const panels=new Map();
+  const fingerprint=content=>'EXACT_NFC_WS_V1:'+core.hash(content.normalize('NFC').replace(/\s+/gu,' ').trim());
+  if(scoped)run.evidencePolicy='context-v1';
   const duplicate=()=>{run.duplicates=(run.duplicates??0)+1}
   run.revision=process.env.K_REVISION??null;
   const {subject,objective,hypothesis}=contextFor(s,company,gap);
@@ -164,7 +170,7 @@ async function execute(s,company,gap,run,adapter,save,clock) {
       // This identity is transient within one run. Scientific units, symbols
       // and identifiers are case-sensitive; stored exact snapshot hashes keep
       // their separate provenance/novelty meaning and are never a skip list.
-      const hash='EXACT_NFC_WS_V1:'+core.hash(args[1].content.normalize('NFC').replace(/\s+/gu,' ').trim())
+      const hash=fingerprint(args[1].content)
       if(digests.has(hash)){duplicate();return []}
       digests.add(hash)
     }
@@ -173,8 +179,10 @@ async function execute(s,company,gap,run,adapter,save,clock) {
     if(usage.calls>=s.policy.dailyCalls)throw new BudgetError('daily');
     if(run.calls>=s.policy.callsPerTask)throw new BudgetError('task');
     if(general){
-      const payload=method==='extract'?[args[0],{...args[1],content:passages(args[1].content,gap.question)}]:args;
-      const local=await adapter.localStep?.(method,payload,context)
+      const panel=method==='extract'&&scoped?panels.get(args[1].id):null;
+      if(method==='extract'&&scoped&&!panel)throw Error('Missing verified local panel');
+      const payload=method==='extract'?[args[0],{...args[1],content:panel?.text??passages(args[1].content,gap.question)}]:args;
+      const local=await adapter.localStep?.(method,payload,panel?{...context,peerExcerpts:panel.peers}:context)
       if(method==='pattern'&&adapter.nano)run.deviceCalls=1
       if(local!==undefined)return adapter.local?validatedLocal(method,local):validated(method,local)
       return metered(s,run,usage,adapter,save,method,payload,context,BudgetError);
@@ -243,6 +251,22 @@ async function execute(s,company,gap,run,adapter,save,clock) {
   for(const row of research.sources.filter(eligibleSource))if(picked.size<s.policy.maxSources)picked.add(row.id);
   autoGate(research,'sources',r=>picked.has(r.id),'Eligible HTTPS discovery record; bounded source selection, not endorsement');await save(s);
   await core.extract(research,governed,{
+    prepareBatch:scoped?rows=>{
+      // Freeze only the ordinary first quote, before any contextual choices.
+      // Repeated source content never supplies its own corroborating words.
+      const seen=new Set(),primaries=[];
+      for(const {questionId,snapshotId,sourceId,content} of rows){
+        const key=fingerprint(content);
+        if(seen.has(key))continue;
+        seen.add(key);
+        const text=passages(content,gap.question),quote=localQuotes(gap.question,text)[0]?.excerpt;
+        const panel={text,questionId,sourceId,peers:[]};
+        panels.set(snapshotId,panel);
+        if(quote)primaries.push({questionId,sourceId,quote});
+      }
+      for(const panel of panels.values())panel.peers=primaries
+        .filter(x=>x.questionId===panel.questionId&&x.sourceId!==panel.sourceId).map(x=>x.quote);
+    }:undefined,
     onSnapshot:general?async snapshot=>{
       // A source correction must survive even when no excerpt is extracted.
       // Persist the validated snapshot and invalidate memory before reuse.

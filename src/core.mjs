@@ -48,19 +48,22 @@ export async function search(s,agent) {
   }
   required(rows.length>0,'No eligible sources');s.sources=rows;return advance(s,'SOURCE_REVIEW');
 }
-export async function extract(s,agent,{onSourceError,onProposalError,onSnapshot}={}) {
-  stage(s,'EXTRACT');const snapshots=[], evidence=[];
-  for(const source of approved(s.sources)) {
-    const beforeSnapshots=snapshots.length, beforeEvidence=evidence.length;
-    try {
+export async function extract(s,agent,{onSourceError,onProposalError,onSnapshot,prepareBatch}={}) {
+  stage(s,'EXTRACT');const snapshots=[],evidence=[],pending=[];
+  // Both paths use the same fetch, publication, grounding and review gates.
+  async function fetchVerified(source){
     const q=byId(s.questions,source.researchQuestionId);required(q?.status==='APPROVED','Invalid source parent');
     const page=await agent.fetch(source,s);required(page.url===source.url&&str(page.content),'Exact approved URL and non-empty document snapshot required');
     // Reject missing/ambiguous publication dates for point-in-time research.
     required(date(page.publishDate)&&page.publishDate<=s.asOf,'Missing or future publication date; cannot establish availability');
     required(!source.publishDate||source.publishDate===page.publishDate,'Conflicting publication dates require human investigation');
     required(page.content.length<=500000,'Source exceeds MVP snapshot budget; split into governed documents');
-    const snapshot={id:id('DOC'),sourceId:source.id,url:source.url,publishDate:page.publishDate,fetchedAt:iso(),content:page.content,sha256:hash(page.content),providerRequestId:page.providerRequestId??null,mode:s.mode};snapshots.push(snapshot);
+    const snapshot={id:id('DOC'),sourceId:source.id,url:source.url,publishDate:page.publishDate,fetchedAt:iso(),content:page.content,sha256:hash(page.content),providerRequestId:page.providerRequestId??null,mode:s.mode};
     if(onSnapshot)await onSnapshot(snapshot,source);
+    return {q,snapshot,source};
+  }
+  async function admit({q,snapshot,source}){
+    const beforeEvidence=evidence.length;
     const proposals=await agent.extract(q,snapshot);required(Array.isArray(proposals)&&proposals.length<=8,'Invalid evidence proposals');
     if(!proposals.length&&onProposalError)onProposalError(Error('No relevant excerpts'),source);
     for(const p of proposals){try{required(str(p?.excerpt)&&normalize(p.excerpt).length>=10&&str(p.interpretation),'Invalid evidence proposal');required(normalize(snapshot.content).includes(normalize(p.excerpt)),'Evidence excerpt absent from fetched document');
@@ -72,14 +75,31 @@ export async function extract(s,agent,{onSourceError,onProposalError,onSnapshot}
       }
     }
     if(onProposalError&&evidence.length===beforeEvidence){
-      snapshots.length=beforeSnapshots;
       pushEvent(s,'SOURCE_SKIPPED',{sourceId:source.id,reason:'No verified excerpt'});
-    }
-    } catch(error) {
-      snapshots.length=beforeSnapshots; evidence.length=beforeEvidence;
-      if(!onSourceError || !onSourceError(error,source)) throw error;
+    }else snapshots.push(snapshot);
+  }
+  async function guarded(source,operation){
+    const beforeSnapshots=snapshots.length,beforeEvidence=evidence.length;
+    try{await operation();}
+    catch(error){
+      snapshots.length=beforeSnapshots;evidence.length=beforeEvidence;
+      if(!onSourceError||!onSourceError(error,source))throw error;
       pushEvent(s,'SOURCE_SKIPPED',{sourceId:source.id,reason:'Source unavailable or failed grounding/date validation'});
     }
+  }
+  for(const source of approved(s.sources)){
+    await guarded(source,async()=>{
+      const entry=await fetchVerified(source);
+      if(prepareBatch)pending.push(entry);
+      else await admit(entry);
+    });
+  }
+  if(prepareBatch){
+    // Expose only the verified input, before any proposal is admitted.
+    await prepareBatch(pending.map(({q,snapshot:d})=>({
+      questionId:q.id,snapshotId:d.id,sourceId:d.sourceId,content:d.content
+    })));
+    for(const entry of pending)await guarded(entry.source,()=>admit(entry));
   }
   required(evidence.length>0,'No grounded evidence');s.snapshots=snapshots;s.evidence=evidence;return advance(s,'EVIDENCE_REVIEW');
 }

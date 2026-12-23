@@ -28,8 +28,10 @@ const data = JSON.parse(await readFile(input, 'utf8'));
 await mkdir(join(out, 'states'), {recursive: true});
 await mkdir(join(out, 'raw'), {recursive: true});
 const receipts = [];
+// Development switch only. The ordinary evaluation route does not request it.
+const contextual = argv.includes('--context-v1');
 for (const c of data.cases) {
-  const adapter = webAdapter('free', {});
+  const adapter = webAdapter('free', contextual ? {TITAL_LOCAL_EVIDENCE:'context-v1'} : {});
   if (!adapter.local || adapter.neural) throw Error('Expected the real non-neural local profile');
   const trace = [], selections = [];
   const localStep = adapter.localStep.bind(adapter);
@@ -66,7 +68,7 @@ for (const c of data.cases) {
   const findings = (run?.findings ?? []).map(f => ({text: f.text, verdict: f.verdict, reason: f.reason,
     confidence: f.confidence, humanStatus: f.humanStatus,
     citations: f.citations.map(({url, excerpt, role, sha256}) => ({sourceId: sourceId(url), url, excerpt, role, sha256}))}));
-  const raw = {id: c.id, execution: 'actual-free-local-profile-with-synthetic-source-IO',
+  const raw = {id: c.id, ...(contextual ? {evidencePolicy:run?.evidencePolicy??null}:{}), execution: 'actual-free-local-profile-with-synthetic-source-IO',
     status: run?.status ?? 'NO_RUN', reason: result?.reason, failure, elapsedMs, checkpoints,
     networkAttempts: networkAttempts - attemptsBefore, modelCallAttempts: modelCallAttempts - modelAttemptsBefore,
     modelCalls: report?.costs?.cycle?.calls ?? 0,

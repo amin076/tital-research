@@ -622,13 +622,91 @@ function specificDetail(doc,rows,selected){
   return [first,pool[0]];
 }
 
+// Second-pass, extractive procedure for the optional local profile. Assess
+// complete source sentences, not just the winning lexical seed of a packed
+// quotation. A peer can supply vocabulary, never an extra vote or quoted text.
+function contextualEvidence(doc,rows,base,peers,accept,query){
+  if(!Array.isArray(peers)||peers.length>64||peers.some(t=>typeof t!=='string'||t.length>EXCERPT_BUDGET))throw Error('Invalid peer excerpts');
+  const [first,second]=base;
+  const question=doc.terms;
+  const generic=new Set(['group','sample','result','measurement','table','report','number','value','method','evidence','observations','analysis']);
+  const words=t=>[...tokens(t)].filter(w=>w.length>=4&&/\p{L}/u.test(w));
+  const anchors=new Set([...question,...words(first?.text??'')]);
+  const peerTerms=peers.map(p=>new Set(words(p).filter(w=>!generic.has(w))));
+  const quantityPairs=t=>[...t.matchAll(quantityPattern)].flatMap(m=>{
+    const unit=/^\s+([a-z]{3,})\b/iu.exec(t.slice(m.index+m[0].length));
+    return unit?[[m[0].toLowerCase(),wordForm(unit[1].toLowerCase())]]:[];
+  });
+  const refs=t=>new Set(t.match(/\b(?:[A-Za-z]{1,10}[-_]?\d{1,8}[A-Za-z]?)\b/gu)??[]);
+  const declaration=/\b(?:published|editorial|introduction|preface|glossary|appendix|edition|pagination|supplement|catalogue|index|filing|paperwork|archive|conventions?|typesetting|typography|printing|dispatch|illustrations?|reader(?:s)?|headings?|commentary|publication|page|office copies|explanatory|descriptive passages)\b/iu;
+  const measurement=/\b(?:measured|averaged?|mean|median|yields?|yielded|reported|reports|fell|rose|retained|retains|gives|estimated|scored|increased|decreased)\b/iu;
+  const design=/\b(?:assign(?:ed|ment)|allocat(?:ed|ion)|randomi[sz](?:ed|ation)|self[- ]select(?:ed|ion)|volunteered|counterbalanced|matched pairs?)\b/iu;
+  const lineage=/\b(?:originated|derived|acquired|recorded|recording|collected|copied|taken|acquisition|acquisitions|identical|reused|reprocessed|transcribed)\b/iu;
+  const change=/\b(?:previously|former|earlier|prior|changed|switched|replaced|added|removed|moved|started|joined|baseline)\b/iu;
+  const procedure=/\b(?:computed|converted|divided|multiplied|summed|calculated|measured|estimated|normalized|normalised|subtracted)\b/iu;
+  const avoid=/\b(?:tutorial|instructions?|hypothetical|illustrative|example|would|could|should|might|plans?|planned|propos(?:al|ed)|if|may|no (?:record|evidence|documentation)|not documented|not known|unknown whether|imagine)\b/iu;
+  const methodQuestion=/\b(?:cause[ds]?|causal|design|effect|compar(?:e|ing|ison)|confound\w*|bias|random\w*|isolat\w*)\b/iu.test(query);
+  const originQuestion=/\b(?:acqui\w*|independen\w*|separate|replicat\w*|origin\w*|common|reus\w*|duplicate\w*|provenance)\b/iu.test(query);
+  const material=/\b(?:uncalibrated|invalid|unreliable|retracted|withdrawn|superseded|mislabelled|inaccurate|unsupported|uncertain|biased|confounded|inconclusive|underpowered|unavailable|incomplete|limitation|uncontrolled)\b|\b(?:not|never|without|no)\s+(?:\w+\s+){0,2}(?:calibrat\w*|validat\w*|replicat\w*|collect\w*|control\w*|detect\w*|adjust\w*|match\w*|blind\w*|random\w*|measur\w*|independen\w*)\b/iu;
+  const seen=t=>!!first&&containsSentence(first.text,t);
+  const unitsIn=r=>doc.units.filter(u=>u.start>=r.start&&u.end<=r.end);
+  if(second){
+    const parts=unitsIn(second);
+    if(!declaration.test(second.text)||second.partialSentence||!parts.length)return base;
+    // Leave competing observations, negative findings and concrete IDs alone.
+    // A duplicate of the primary measurement may occupy the other slot.
+    const unique=parts.filter(u=>!seen(u.text)&&!u.text.split(/:\s+/u).slice(1).some(seen));
+    if(unique.some(({text:t})=>cues.counterevidence.test(t)||design.test(t)||material.test(t)||
+      (measurement.test(t)&&numericalInformation(t)===2)||
+      (!declaration.test(t)&&(cues.provenance.test(t)||refs(t).size))||
+      (measurementUnit.test(t)&&numericalInformation(t)===2&&!declaration.test(t))))return base;
+  }
+  const choices=[];
+  for(const u of doc.units){
+    const t=u.text;
+    if(u.repetitions!==1||t.length<32||t.length>EXCERPT_BUDGET||!accept(t)||
+      seen(t)||first&&intersects(first,u)||second&&intersects(second,u)||avoid.test(t)||declaration.test(t))continue;
+    if(![design,lineage,change,procedure,measurement].some(signal=>signal.test(t)))continue;
+    const shared=words(t).filter(w=>anchors.has(w));
+    const identifiers=refs(t);
+    const corroboratedId=identifiers.size&&peers.some(p=>[...refs(p)].some(r=>identifiers.has(r)));
+    const local=shared.length>0;
+    const chunks=rows.filter(row=>!row.partialSentence&&row.start<=u.start&&row.end>=u.end&&
+      (!first||!intersects(first,row))&&(!second||!intersects(second,row)));
+    if(!chunks.length)continue;
+    const canonical=chunks.sort((a,b)=>a.text.length-b.text.length||a.start-b.start)[0];
+    const related=peerTerms.some(group=>words(canonical.text).filter(w=>group.has(w)).length>=2);
+    // Require relevance plus a concrete observation or study design cue.
+    let role;
+    if(methodQuestion&&design.test(t)&&(local&&shared.length>=2||related))role='allocation';
+    else if(first&&originQuestion&&identifiers.size&&lineage.test(t)&&(local&&shared.length>=2||corroboratedId&&local))role='origin';
+    else if(first&&methodQuestion&&change.test(t)&&related&&local&&
+      /\b(?:no|without|none|neither|not)\b/iu.test(canonical.text)&&
+      /\b(?:changed|moved|switched|replaced|added|removed|started|joined)\b/iu.test(canonical.text))role='cointervention';
+    else if(first&&local&&procedure.test(t)&&/\b(?:between|using|including|excluded|divided by|multiplied by|calculated from|before|after|without)\b/iu.test(t))role='procedure';
+    else if(first&&local&&numericalInformation(t)===2&&measurement.test(t)&&
+      (measurementUnit.test(t)&&cues.provenance.test(first.text)||
+       shared.length>=2&&quantityPairs(t).some(([v,unit])=>!generic.has(unit)&&peers.some(p=>
+         quantityPairs(p).some(([n,w])=>v===n&&unit===w)))))role='measurement';
+    if(!role)continue;
+    if(!first&&!(role==='allocation'&&related&&canonical.text.length<=EXCERPT_BUDGET))continue;
+    choices.push({row:canonical,unit:u,role});
+  }
+  const winner=choices.find(c=>choices.every(o=>c.row.start<=o.unit.start&&c.row.end>=o.unit.end));
+  if(!winner)return base;
+  const {row,role}=winner;
+  const detail={...row,detailRole:role};
+  return first?[first,detail]:[detail];
+}
+
 /** At most two exact source spans. Metadata is retrieval evidence, not truth. */
 export function selectExcerpts(content, query, {accept = () => true, templateProfile, localRepetition = false, peerExcerpts = []} = {}) {
   const doc = index(content, query);
   const rows=foreground(doc,candidates(doc,accept));
-  if(localRepetition==='specific'){
+  if(localRepetition==='specific'||localRepetition==='contextual'){
     const selected=selectRanked(doc,query,rows,templateProfile,'bounded',peerExcerpts);
-    return specificDetail(doc,rows,selected);
+    const result=specificDetail(doc,rows,selected);
+    return localRepetition==='contextual'?contextualEvidence(doc,rows,result,peerExcerpts,accept,query):result;
   }
   return selectRanked(doc,query,rows,templateProfile,localRepetition,peerExcerpts);
 }

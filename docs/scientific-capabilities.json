@@ -14,20 +14,23 @@
       ],
       "before_status": "PROPOSED_NOT_IMPLEMENTED",
       "current_status": "PARTIAL_ENGINEERING_CONTROL",
-      "implemented": "Bounded support/qualification retention, source versions, fixed task conditions and protocol condition/unit checks. An optional exact-span selector can replace a publication preface with a distinctive method detail.",
+      "implemented": "Bounded support/qualification retention, source versions, fixed task conditions and protocol condition/unit checks. An optional exact-span selector can replace a publication preface with a distinctive method detail. An opt-in local two-pass selector retrieves acquisition, assignment, procedural and competing-change details with source-exact citations.",
       "unproven_or_outstanding": "General claim-scope entailment across population/year/conditions is not scientifically validated.",
       "implementation_files": [
         "src/director/retrieval.mjs",
         "src/director/protocol.mjs",
         "src/director/provenance.mjs",
         "src/director/memory.mjs",
-        "src/director/engine.mjs"
+        "src/director/engine.mjs",
+        "src/director/modes.mjs",
+        "src/core.mjs"
       ],
       "behavioral_tests": [
         "test/retrieval.test.mjs",
         "test/protocol.test.mjs",
         "test/scientific-engine.test.mjs",
-        "test/detail.test.mjs"
+        "test/detail.test.mjs",
+        "test/contextual-evidence.test.mjs"
       ]
     },
     {
@@ -146,7 +149,7 @@
       ],
       "before_status": "PROPOSED_NOT_IMPLEMENTED",
       "current_status": "PARTIAL_EMPIRICAL_VALIDATION",
-      "implemented": "Frozen paired retention comparisons under equal context/excerpt/source budgets with every attempted case/cost retained. Synthetic design comparison reports both equal caps and equal realized measurement counts, including regressions. The exposed synthetic study compares spacing, coverage and outcome feedback on the same fitted forecasts with five readings each. Failures are retained.",
+      "implemented": "Frozen paired retention comparisons under equal context/excerpt/source budgets with every attempted case/cost retained. Synthetic design comparison reports both equal caps and equal realized measurement counts, including regressions. The exposed synthetic study compares spacing, coverage and outcome feedback on the same fitted forecasts with five readings each. Failures are retained. The contextual worker verifies the same exposed source and passage budgets from synthetic I/O through final pending citations, with span changes and unlabelled-source counts.",
       "unproven_or_outstanding": "Fixed-workflow and independent-model-answer baselines are not executed; paid model calls remain disabled.",
       "implementation_files": [
         "src/director/session.mjs",
@@ -155,13 +158,16 @@
         "evaluation/scientific-compare.mjs",
         "scripts/science-design-development.mjs",
         "src/director/study.mjs",
-        "scripts/study-development.mjs"
+        "scripts/study-development.mjs",
+        "scripts/context-replay.mjs",
+        "scripts/context-score.mjs"
       ],
       "behavioral_tests": [
         "test/evaluation.test.mjs",
         "test/scaling.test.mjs",
         "test/study.test.mjs",
-        "scripts/test_study_ledgers.py"
+        "scripts/test_study_ledgers.py",
+        "test/contextual-evidence.test.mjs"
       ]
     },
     {

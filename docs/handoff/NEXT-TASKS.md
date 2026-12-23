@@ -1,5 +1,9 @@
 # Development queue after round 4
 
+## Exposed evidence retention after cf4ce86
+
+The ten specific-policy misses below were recovered in the optional context-v1 local worker. No unresolved required span on this exposed set. Preserve the archived controls and the failed independent decision. Do not optimize further against those 288 answers. Next development targets include precision on unlabelled material, separating applicable measurements from methods described in prose, and transfer beyond English lexical cues. A real independent decision still requires a separate authorized evaluation. No fifth round, deployment, merge, paid model use or automatic promotion.
+
 ## Study synthesis after 1fb59ff
 Read-only synthesis and follow-up proposals now run from a stored series. Do not infer a general scientific capability from a bounded synthetic loop. Remaining questions include noisy or intermittent feedback, acquisition dependence beyond exact measured panels, ten outstanding exposed retention cases, and causal coverage beyond the expression grammar. Keep the earlier 4th-round failures and all cost limits. No deployment, paid inference, automatic claim approval, or new independent evaluation authorized here.
 

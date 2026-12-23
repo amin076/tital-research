@@ -332,3 +332,38 @@ The research agenda exposes the same read-only view. A restored copy regenerates
 A failed challenge provides settings and receipts for a separate calibration check. A joint conflict without a single decisive reading raises a model-class question. Several surviving laws require a setting where at least two prediction intervals are separated beyond floating-point resolution. Otherwise the proposed action is to expand the design. A single candidate is still unverified and gets a proposed new-setting prediction. Follow-ups are ordered for review and cannot execute under an exhausted registration. If a result is withdrawn, rejected or corrected, the report withholds all panels and questions because later decisions could depend on it. The audit trail and costs remain visible.
 
 The exercise validates bounded, recoverable operation with synthetic measurements. It cannot establish open-ended causal discovery, accuracy on a new domain, trustworthy calibration on real data or independent scientific acceptance.
+
+## Contextual extraction in the local cycle
+
+On 24 December, the local extractive profile gained an opt-in two-pass selector. The earlier specific selector was a preview. To use the new path, pass `{TITAL_LOCAL_EVIDENCE:'context-v1'}` to `webAdapter('free', options)` and use the resulting adapter with `cycle`. The option is for non-neural local extraction only. Search and fetch remain separate I/O. The development worker replaces both with synthetic responses, disables external connections and passes no model credentials.
+
+The core first validates each fetched URL, publication date, size and parent. It records snapshots and source corrections in fetch order. The new path buffers the verified snapshots before extraction. Only the first ordinary quote per distinct source body can give other sources vocabulary within the same research question. There is no chaining of suggested replacements. A peer supplies no votes or evidence text. The original source must contain every final quotation. The main quote is retained. A second slot can recover a concrete acquisition, group assignment, competing change, calculation or quantity from complete sentences. The policy abstains on incompatible alternatives. One short source with no direct query match gained a design passage through multiple terms from the same peer. Claims and citations are still reviewed independently.
+
+### Reproduction and results
+
+Use a recovered archive with the five historical v13 directories and matching exposed datasets. Use a new output path outside the repository. Never publish the input snapshots or private working directories.
+
+```sh
+node scripts/context-replay.mjs /path/to/recovered-archive /path/to/new-output
+node scripts/context-score.mjs /path/to/recovered-archive /path/to/new-output
+node scripts/retention-stress.mjs
+node --test test/contextual-evidence.test.mjs
+```
+
+The [ledger](context-development.json) records source, worker, scorer and split digests, plus each gain and loss. The worker sees a stripped fixture without expected answers. The scorer separately checks prior raw receipt digests, identical search and fetch traces, identical selected passages, unchanged primary excerpts, excerpt budgets, grounding, review status and exact matches in final citations. The questions were used during development. Hiding the labels from the worker does not make this an independent test.
+
+| Exposed set | Previous specific preview | New run through citations |
+| --- | ---: | ---: |
+| Development | 32/36 | 36/36 |
+| First holdout | 36/36 | 36/36 |
+| Second | 70/72 | 72/72 |
+| Third | 70/72 | 72/72 |
+| Fourth | 70/72 | 72/72 |
+
+The older archived pipeline retained 267 complete cases. Compared with the 278-case preview, 11 source selections changed in 10 cases, recovering 15 required spans without losing any. All 697 required spans reached citations. Total excerpt characters fell from 208,024 to 207,255. The excerpt count rose from 781 to 782 within the same maximum of two 480-character spans per document and the same 18,000-character passage cap. All 458 synthetic fetches and 576 search calls were local. No network or model attempts. The 53 sources without required-span annotations contributed 52 quotes under either policy. There is no label for their relevance, so these counts do not establish precision.
+
+### Failures kept visible
+
+An early contextual selector displaced a reported appendix measurement and a warning about an uncalibrated scan in two synthetic telescope counterexamples. The revised guards preserve both. The corresponding test also checks negative results and withdrawals. An initial duplicate-count test counted only duplicate text, missing repeated URLs across two searches. The assertion now independently accounts for both. Repetition controls retained both readings in 24/24 cases. The matched-number stress test retained the original method in 24 cases, kept four relevant extras and selected no irrelevant candidate. Two slots can still omit a third fact.
+
+The English lexical rules cannot resolve general meaning, common acquisition or causal validity. Extracted claims stayed low confidence, insufficient and pending human review. No acceptance threshold, historical failure, live profile default or deployment changed.

@@ -1,6 +1,8 @@
-# Start here — 23 December 2026
+# Start here — 24 December 2026
 
 ## Development after the catalogue
+
+24 December. Both Actions runs passed on cf4ce86 (528 Node, 19 Python). Opt-in context-v1 has now been run through the actual local application on the five previously exposed synthetic sets, from source selection through citations. All 288 cases retained the 697 required spans. See [the machine-readable ledger](../context-development.json) and [the scope, reproduction steps and negative controls](../integrated-science.md#contextual-extraction-in-the-local-cycle). The old figure 278 was an excerpt preview. The new selector repaired its ten misses with no dropped target. The 52 quotes on sources without span labels are not precision judgements. No semantic evaluation, no independent evidence of generalization and no change to the failed fourth-round decision. The default profile is unchanged. Local focused tests 128 Node and 19 Python passed. Broader local selection lacked @google/adk and @google-cloud/firestore and skipped an emulator case. Check Actions on the new head.
 
 The study now groups exact measured panels with all citations, retains competing expressions and produces a reviewable follow-up from saved receipts. Use report-study or research_agenda. A prior three-specimen database produced two calibration questions and one new-setting question without additional measurements. On 1fb59ff both workflows passed (524 Node, 19 Python). This revision passed 208 targeted local tests with two Firestore emulator skips. Check the newest Actions runs. Private index reconciliation still returns 1,000 registered and zero outstanding. The index checks identity, not depth or scientific acceptance. The field and independent-evaluation boundaries remain unchanged.
 
