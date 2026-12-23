@@ -1,3 +1,4 @@
+import {inductionInput,validateInduction,inductionIssues,inductionPreview} from './induction.mjs';
 import {adjustmentDesign,auditAdjustment} from './causal-audit.mjs';
 import {createHash} from 'node:crypto';
 import {isDeepStrictEqual} from 'node:util';
@@ -12,6 +13,7 @@ const member=z.strictObject({id:key,clusterId:key,sha256:sha,availableAt:z.iso.d
 const scalingBasis=z.strictObject({
   kind:z.enum(['RATIO_SCALE_V1','RATIO_SCALE_V2','RATIO_SCALE_V3']),
   requireRuntimeSetting:z.literal(true).optional(),
+  induction:inductionInput.optional(),
   discovery:z.literal('FROZEN_SHAPES_V1').optional(),
   sharedGainError:z.number().positive().lt(1).optional(),
   powers:z.array(z.number().min(-12).max(12)).max(2).optional(),inputMetric:key,inputUnit:key,
@@ -117,12 +119,13 @@ export function proposeScaling(input) {
   const next=protocol.memoryBasis?{status:'CHECK_MEMORY_BEFORE_REGISTRATION'}:currentPlan({},draft);
   return {protocol,next,scientificStatus:'UNVERIFIED',
     falsifier:'A comparable response outside the registered absolute tolerance conflicts with that prediction.',
-    limitations:design.scaling.kind==='RATIO_SCALE_V3'?'Registered powers and fixed affine and saturation shapes only. No uncertainty propagation or causal inference.':'Four fixed power laws on positive ratio scales. Treat the reference as fixed. No uncertainty propagation or causal inference.'};
+    limitations:design.scaling.induction?'Bounded sparse regression. Frozen development forecasts only. No identification or scientific approval.':design.scaling.kind==='RATIO_SCALE_V3'?'Registered powers and fixed affine and saturation shapes only. No uncertainty propagation or causal inference.':'Four fixed power laws on positive ratio scales. Treat the reference as fixed. No uncertainty propagation or causal inference.'};
 }
 
 function validateSpecification(spec) {
   if(spec.memoryBasis?.some(pin=>Date.parse(pin.approvedAt)>Date.parse(spec.asOf)))throw Error('Memory review after protocol cutoff');
   if(spec.memoryBasis&&!unique(spec.memoryBasis.map(ref=>ref.nodeId)))throw Error('Duplicate protocol memory basis');
+  if(spec.scaling?.induction)validateInduction(spec);
   if(spec.scaling&&!isDeepStrictEqual(spec.hypotheses,scalingHypotheses(spec)))
     throw Error('Predictions differ from the declared scaling design');
   if(spec.questionDesign){
@@ -190,9 +193,10 @@ function markInputs(used,attempt) {
     used.add('content:'+member.sha256);
   }
 }
-function assessExecution(protocol,receipt,used,first) {
+function assessExecution(protocol,receipt,used,first,history) {
   const spec=protocol.spec, observation=spec.observations.find(x=>x.id===receipt.observationId), issues=[];
-  if(spec.scaling?.discovery&&receipt.partition==='development'){
+  if(spec.scaling?.induction)issues.push(...inductionIssues(protocol,receipt,history));
+  else if(spec.scaling?.discovery&&receipt.partition==='development'){
     if(first){
       if(receipt.forecastSHA256!==hash(freezeShapes(protocol,first)))issues.push('FORECAST_MISSING_OR_CHANGED');
       if(used.has('setting:'+receipt.observationId))issues.push('DEVELOPMENT_SETTING_ALREADY_SEEN');
@@ -260,7 +264,7 @@ export function validateProtocols(company) {
       if(attemptIds.has(attempt.id)||attempt.id!==attempt.receipt.id||attempt.receipt.protocolId!==protocol.id)throw Error('Invalid or duplicate stored execution ID');
       attemptIds.add(attempt.id);attempts++;
       if(hash(attempt.receipt)!==attempt.sha256)throw Error('Stored execution receipt identity changed');
-      const expected=assessExecution(protocol,attempt.receipt,used,first);
+      const expected=assessExecution(protocol,attempt.receipt,used,first,protocol.spec.scaling?.induction?protocol.attempts.slice(0,attemptIds.size-1):undefined);
       if(!first&&attempt.receipt.partition==='development'&&expected.conformance==='MATCHES_REGISTERED_METADATA')first=attempt;
       markInputs(used,attempt);
       for(const field of ['conformance','issues','consistency','scientificStatus','scope'])if(!same(attempt[field],expected[field]))throw Error('Stored execution assessment changed: '+field);
@@ -799,7 +803,7 @@ export function nextObservation(company,protocolId,{comparePortfolio=false}={}) 
   const protocol=ledger(company).records.find(x=>x.id===key.parse(protocolId));
   if(!protocol)throw Error('Unknown protocol');
   const plan=currentPlan(company,protocol);
-  if(!comparePortfolio)return plan;
+  if(!comparePortfolio||plan.induction)return plan;
   const witness=familyWitness(protocol,plan);
   return {...plan,portfolio:portfolio(protocol,plan),feedback:developmentFeedback(protocol,plan),
     ...(protocol.spec.questionDesign?.comparisons&&plan.status!=='REVIEW_PROTOCOL_BASIS'?{contrastAudit:contrastAudit(protocol)}:{}),
@@ -810,6 +814,10 @@ function currentPlan(company,protocol){
   const blocked=blockedMemory(company,protocol.spec);
   if(blocked.length||protocol.spec.memoryBasis&&protocol.spec.conditions!==company.conditions)
     return {status:'REVIEW_PROTOCOL_BASIS',blocked,scientificStatus:'UNVERIFIED'};
+  if(protocol.spec.scaling?.induction){
+    const induction=inductionPreview(protocol);
+    return {status:induction.status,induction,protocolSHA256:protocol.sha256,scientificStatus:'UNVERIFIED'};
+  }
   const plan=proposeObservation(protocol);
   if(protocol.spec.scaling?.kind!=='RATIO_SCALE_V3')return plan;
   const gain=protocol.spec.scaling.sharedGainError?gainSensitivity(protocol):null;
@@ -830,7 +838,7 @@ export function recordExecution(company,input,actor,now=Date.now()) {
   const used=new Set();
   for(const attempt of protocol.attempts)markInputs(used,attempt);
   const first=protocol.attempts.find(a=>a.receipt.partition==='development'&&a.conformance==='MATCHES_REGISTERED_METADATA');
-  const assessment=assessExecution(protocol,receipt,used,first);
+  const assessment=assessExecution(protocol,receipt,used,first,protocol.attempts);
   const row={id:receipt.id,sha256:fingerprint,receipt:structuredClone(receipt),at,actor:operator,...assessment};
   protocol.attempts.push(row);protocol.cost+=receipt.cost;
   state.events.push({type:'EXECUTION_RECORDED',protocolId:protocol.id,executionId:row.id,at,conformance:row.conformance});

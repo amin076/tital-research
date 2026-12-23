@@ -1,5 +1,9 @@
 # Start here — 23 December 2026
 
+## Development after the catalogue
+
+Opt-in SPARSE_RESPONSE_V1 on top of the existing scaling protocol, introduced after f379159. See integrated-science.md. 65 targeted tests passed locally. Packaging locally cannot resolve zod/package.json in the recovered partial dependency. Check Actions with actual dependencies. Preserve the original round 4 failure. No change to the default planner.
+
 ## Full main-text register (separate from automated coverage)
 1000 main-body reviews registered across this document and literature batches 001 through 079. 0 outstanding in this checkpoint. Run python3 scripts/literature-progress.py --index /path/to/Tital-Research-Source-Index.csv with the private index for authoritative counts and identity checks. Use versioned headings only after reading the main body. Do not overwrite the earlier audit or count a machine pass.
 
