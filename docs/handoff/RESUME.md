@@ -2,6 +2,8 @@
 
 ## Development after the catalogue
 
+24 December. [Package 13](../remaining-packages.md) adds strict archive reads and integrated Firestore emulator, synthetic Vertex and Storage contracts. Local smoke recovered one pending run without repeating its planner. Check the full Actions run on this commit for integration results. Live services remain unverified.
+
 24 December. [Packages 11–12](../remaining-packages.md) add a bounded synthetic campaign. Three goals, 20 readings, interruption at revision 17, completed at 40 and unchanged on retry. Three local tests passed. Preserve the earlier missing-module CI failure at 17dd22a. Added experience to all staging lists. Continue with integration and holdout readiness.
 
 24 December. [Packages 8–10](../remaining-packages.md) introduce optional experience policy, ratio transfer tests, source holds and drift resets. Paired synthetic runs detected 42/60 biased trials vs 15/60 and had zero conflicts on 30 clean ones. Eighteen misses retained. Both checks passed at 04daad2. Continue with goal budgets and interrupted campaigns.

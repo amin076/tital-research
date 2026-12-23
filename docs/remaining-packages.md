@@ -48,3 +48,9 @@ node scripts/campaign.mjs run "$lab/b.sqlite" 80
 [Three-goal trace](campaign-panel.json). Restart at revision 17 preserved a pending reservation, completed all three goals in 40 transitions, charged exactly 20 readings and made zero model calls. A second run produced identical terminal status. The smaller budget test left three units unspent. The [tests](../test/campaign.test.mjs) reject corrupt archives, stale work, cycles and overwrites. These are bounded offline trials. They do not establish months of uptime.
 
 The [17dd22a test failure](https://github.com/amin076/tital-research/actions/runs/51420258266) and [image failure](https://github.com/amin076/tital-research/actions/runs/51420258410) located a missing experience module in staging. Release staging, Docker copy and ignore lists now include the dependency. Local staging and mock deployment checks passed without touching cloud services.
+
+## 13. Integrated storage and model boundaries
+
+[Integration tests](../test/integrated-boundaries.test.mjs) use a Firestore emulator, a synthetic planning reply through the Vertex adapter, create-only Storage requests to a test double, lost upload acknowledgement, retry and restoration in a fresh local store. Campaign revisions are also checked across handles. This does not exercise live service identities, billing, remote availability or a real model.
+
+[The download path](../src/director/research-store.mjs) requires a separate reader, a matching workspace and a trusted receipt. It requests the exact object generation, rejects redirects and unexpected generations, bounds the streamed response and verifies the digest before restoration. No expanded grant for the writer. No production operation.

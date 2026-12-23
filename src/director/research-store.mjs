@@ -174,3 +174,34 @@ export function scienceUpload(bucket,auth=storageAuth,request=fetch){
     return response.json();
   };
 }
+
+// Recovery uses a separate, explicitly supplied reader identity. The writer
+// remains create-only. The trusted receipt must travel independently.
+export async function downloadScienceArchive(bucket,workspace,receipt,reader,request=fetch){
+  const {name,generation,size,sha}=receipt??{};
+  if(typeof bucket!=='string'||!/^[a-z0-9][a-z0-9-]{2,62}$/.test(bucket)||
+    typeof workspace!=='string'||!/^science-lab-[a-z0-9-]{1,48}$/.test(workspace)||
+    typeof name!=='string'||!name.startsWith('science-lab/'+workspace+'/')||
+    !/^[a-f0-9-]{36}-[a-f0-9]{64}\.json\.gz$/.test(name.slice(('science-lab/'+workspace+'/').length))||
+    typeof sha!=='string'||!/^[a-f0-9]{64}$/.test(sha)||!name.endsWith('-'+sha+'.json.gz')||
+    typeof generation!=='string'||!/^[1-9]\d{0,24}$/.test(generation)||
+    !Number.isSafeInteger(size)||size<1||size>33000000)throw Error('Invalid science recovery receipt');
+  const token=await reader?.getAccessToken();
+  if(!token||typeof token!=='string')throw Error('Missing recovery identity');
+  const url='https://storage.googleapis.com/storage/v1/b/'+bucket+'/o/'+encodeURIComponent(name)+
+    '?alt=media&generation='+generation+'&ifGenerationMatch='+generation;
+  const response=await request(url,{method:'GET',redirect:'error',signal:AbortSignal.timeout(25000),
+    headers:{Authorization:'Bearer '+token}});
+  if(response.status!==200||response.headers.get('x-goog-generation')!==generation||!response.body)
+    throw Error('Missing or unexpected archive generation');
+  const parts=[];
+  let length=0;
+  for await(const part of response.body){
+    length+=part.length;
+    if(length>size)throw Error('Oversized science archive');
+    parts.push(part);
+  }
+  const bytes=Buffer.concat(parts);
+  if(length!==size||digest(bytes)!==sha)throw Error('Science archive integrity mismatch');
+  return bytes;
+}
