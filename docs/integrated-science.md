@@ -232,3 +232,9 @@ Catalogue 496, Table 4 reports 26 percent with a denominator of 20. The new audi
 ## Multiplicity of explanations
 
 Following 441 §§4.1.4–4.3 and 498 §7.2, patternAudit reruns the same exact portfolio optimizer with one representative per identical forecast vector, gain range and scientific target group. It reports the groups, both coverage counts on that scale, cost, proposed settings and whether the plan changed. It leaves the original estimand and all IDs in place. In a three-pattern example, repeating one response 2–6 times makes the original selector pay two units instead of one for identical coverage of distinct patterns. Opposite groups with identical forecasts remain unresolved. This is sensitivity to representation, not Bayesian inference. Before adopting approximate learning, compare against exact mixtures (441, Eq. 26) and bound possible distinct outcomes by the remaining population (499).
+
+## Does the improvement depend on the scorer?
+
+Reviews 11, 262, 382, 397 and 728 motivate keeping a fixed case roster and rescoring each output under each evaluator. Run node evaluation/crossed-replay.mjs /path/to/recovery-root. It verifies the v13 receipts, freezes both versions of the selected excerpts, isolates inputs and hashes the versioned verdicts with case, reference and output identities. Any absent answer or missing verdict blocks attribution. This describes fixed outputs only. It cannot recover changes in decisions that might have occurred under live feedback.
+
+On the exposed synthetic archive, a deliberately permissive any-hit diagnostic saturates at 288 on both outputs. The actual all-required metric gives 267 then 275, eight gains and zero losses. Comparing the initial permissive score to the later strict score would misleadingly suggest 13 losses. Those 13 are unresolved under both strict readings. See docs/crossed-replay.json. The permissive score has no acceptance role.
