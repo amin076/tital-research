@@ -1,5 +1,5 @@
 import {advance,extraFacts} from './priority.mjs';
-import {discover,evaluate,metrics,crosscheck,audit} from './evidence.mjs';
+import {discover,evaluate,metrics,crosscheck,audit,filingWatch} from './evidence.mjs';
 import {createHash} from 'node:crypto';
 import {pathToFileURL} from 'node:url';
 import {readFile,writeFile} from 'node:fs/promises';
@@ -79,6 +79,12 @@ export async function refresh(db,token,now=Date.now(),gather=collect,predict=ana
  }
  const input=await gather(old);
  const {analysis:unused,reviews:ignored,generated:previous,model:priorModel,...snap}=input;
+ // Recheck evidence even for cached analysis and filings-only refreshes.
+ snap.filingWatch={};
+ for(const c of snap.companies){
+  const watch=filingWatch(c,snap.coverage?.[c.ticker]?.asx,old?.filingWatch?.[c.ticker],now);
+  if(watch)snap.filingWatch[c.ticker]=watch;
+ }
  const digest=createHash('sha256').update(JSON.stringify(snap.companies)).digest('hex');
  if(old?.digest===digest&&old.analysis)Object.assign(snap,{analysis:old.analysis,generated:old.generated,model:old.model});
  else if(await db.reserve(day)){

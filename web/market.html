@@ -55,6 +55,14 @@ function showFeeds(c){
   const a=add(parent,'a',label);a.href=url;a.target='_blank';a.rel='noopener noreferrer';return a;
  };
  add(box,'h2','Sources & market context');
+ const watch=data.filingWatch?.[selected];
+ if(watch){
+  add(box,'p','Annual filing check · '+watch.status+' · minimum expected period '+watch.expectedEnd);
+  if(watch.notice)add(box,'p','ASX notice '+watch.notice.id+' · '+watch.notice.date+' · issuer disclosure only');
+  if(watch.issues.length)add(box,'p','Review figures · '+watch.issues.join(', '));
+  add(box,'p','Only FY2026 and its comparative figures have a manual reference. Matching issuer data gives no independent confirmation.');
+  link(box,'BHP FY2026 filing ↗','https://www.sec.gov/Archives/edgar/data/811809/000119312526354647/0001193125-26-354647-index.htm');
+ }
  add(box,'p','ASX · '+(ctx.asx?.names?.[selected]||'Listing unavailable')+' / SEC filer · '+c.name);
  if(selected==='RIO')add(box,'small','Australian listing and UK filing entity differ. Group results are not standalone results for the Australian entity.');
  if(info){
@@ -124,6 +132,9 @@ function render(){
  $('cards').append(card)});
  const trend=i=>b.values[i]>a.values[i]?'rose':b.values[i]<a.values[i]?'fell':'was flat';
  $('summary').textContent='Revenue '+trend(0)+', profit '+trend(1)+' and operating cash flow '+trend(2)+'.';
+ const watch=data.filingWatch?.[selected];
+ if(watch?.hold)$('summary').textContent='Historical only · '+(watch.status==='NEWER_FILING'?'Newer annual filing detected through '+watch.expectedEnd:'Filing requires review · '+watch.status)+'. '+$('summary').textContent;
+ else if(selected==='BHP'&&!watch)$('summary').textContent='Historical snapshot · annual filing check unavailable. '+$('summary').textContent;
  const ai=data.analysis?.find(x=>x.ticker===selected);
  const review=data.reviews?.find(x=>x.ticker===selected&&x.accn===c.accn);
  const panel=$('review');panel.replaceChildren();panel.hidden=!review;
@@ -149,7 +160,7 @@ function render(){
    item(panel,'h3','Evidence review · '+audit.confidence);
    item(panel,'p',audit.support==null?'Insufficient tests':audit.support+'% of predictions passed · descriptive, not a probability. Causal confidence capped at moderate without independent confirmation.');
    for(const x of audit.past)item(panel,'small','Previous · '+x.at+' · '+x.confidence+' · '+(x.support??'—')+'%');
-   for(const x of audit.issues)item(panel,'p','Conflict · '+x);
+   for(const x of audit.issues)item(panel,'p','Review · '+x);
    for(const x of audit.failed)item(panel,'p','Failed prediction · '+x);
    const m=audit.management;
    item(panel,'p',m?'Management · annual PDF p. '+m.page+' · '+m.text+' · '+m.status+' · '+m.key+' '+(m.change??'unavailable')+(m.change==null?'':'%'):'No verified management claim mapped to this report.');

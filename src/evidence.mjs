@@ -128,6 +128,8 @@ export function audit(snap,c,r,prior){
   const x=src[k];add(name,k==='prices'?'market':'issuer',x?.status==='OK',!!x?.sha&&!!x.url,scope);
  }
  const issues=[];
+ const watch=snap.filingWatch?.[t];
+ if(watch?.hold)issues.push('Historical use only · annual filing check '+watch.status+' · expected through '+watch.expectedEnd);
  if(r.external.reconciliation==='CONFLICT')issues.push('Revenue differs between publications');
  const bound=claim&&a?.sha===claim.sha&&a.status==='OK'&&c.years.every((y,i)=>y.start===(2024+i)+'-01-01'&&y.end===(2024+i)+'-12-31')&&c.years.length===2;
  const available=obs?.status==='OK'&&b?.key===claim?.key&&Number.isFinite(b?.change);
@@ -142,9 +144,66 @@ export function audit(snap,c,r,prior){
  const n=r.checks.length;
  // No independent evidence for the causal mechanism. No bonus for mirrors.
  const support=n?Math.round(100*(n-failed.length)/n):null;
- const confidence=!n?'UNKNOWN':r.external.reconciliation==='CONFLICT'?'SUSPENDED':support===100&&sources[0].grade===2?'MODERATE':support>=50?'LIMITED':'WEAK';
+ const confidence=watch?.hold?'SUSPENDED':!n?'UNKNOWN':r.external.reconciliation==='CONFLICT'?'SUSPENDED':support===100&&sources[0].grade===2?'MODERATE':support>=50?'LIMITED':'WEAK';
  const previous=prior?.id===r.id&&prior.accn===r.accn?prior.audit:null;
  const past=previous?.past?.slice(-4)??[];
  if(previous&&(previous.confidence!==confidence||previous.support!==support))past.push({confidence:previous.confidence,support:previous.support,at:previous.asOf});
  return {sources,issues,management,failed,support,confidence,past,asOf:previous&&previous.confidence===confidence&&previous.support===support?previous.asOf:snap.attempted};
+}
+
+// BHP Form 20-F, section 5.3, USD millions.
+// https://www.bhp.com/-/media/documents/investors/annual-reports/2026/bhpform20f2026.pdf
+// Manual cross-check only. Both publications originate with the issuer.
+const bhp26={
+ accn:'0001193125-26-354647',filed:'2026-08-18',
+ rows:[[51262,11143,18692],[58760,13026,21778]]
+};
+function isoDay(day){
+ return typeof day==='string'&&/^20\d\d-\d\d-\d\d$/.test(day)&&Number.isFinite(Date.parse(day))&&new Date(day).toISOString().slice(0,10)===day;
+}
+function validNotice(x,today){
+ return Number.isInteger(x?.year)&&isoDay(x.date)&&x.date>=x.year+'-06-30'&&x.date<=today&&
+  typeof x.id==='string'&&/^\d{8}$/.test(x.id)&&typeof x.sha==='string'&&/^[a-f0-9]{64}$/.test(x.sha);
+}
+function annualNotice(asx,prior,now,today){
+ // Retain the strongest observed period through outages and rolling list eviction.
+ let best=validNotice(prior,today)?prior:null;
+ const age=now-Date.parse(asx?.at);
+ if(asx?.status!=='OK'||!(age>=0&&age<48*3600000)||!Array.isArray(asx.items)||asx.items.length>30||
+    asx.url!=='https://www.asx.com.au/asx/v2/statistics/announcements.do?by=asxCode&asxCode=BHP&timeframe=D&period=M6')return best;
+ const observed=new Date(Date.parse(asx.at)).toISOString().slice(0,10);
+ for(const row of asx.items){
+  if(!Array.isArray(row)||typeof row[2]!=='string')continue;
+  const m=/^(20\d\d) (?:US )?Annual Report \(Form 20-F\)$/i.exec(row[2].trim());
+  if(!m)continue;
+  const candidate={year:Number(m[1]),date:row[0],id:row[1],sha:asx.sha};
+  if(validNotice(candidate,observed)&&(!best||candidate.year>best.year||
+     (candidate.year===best.year&&candidate.date>best.date)))best=candidate;
+ }
+ return best;
+}
+export function filingWatch(c,asx,previous,now){
+ if(c.ticker!=='BHP'||c.cik!=='0000811809')return null;
+ const today=new Date(now).toISOString().slice(0,10);
+ // Filing date has day precision. Wait for the following UTC day in historical replays.
+ if(today<=bhp26.filed)return null;
+ const notice=annualNotice(asx,previous?.notice,now,today);
+ const year=Math.max(2026,notice?.year??0),expectedEnd=year+'-06-30';
+ const end=c.years?.[1]?.end;
+ const result={expectedEnd,notice,independent:false,issues:[]};
+ const finish=(status,hold=true)=>({...result,status,hold});
+ if(!isoDay(end)||!end.endsWith('-06-30')||!isoDay(c.filed)||c.filed<end||c.filed>today)return finish('PERIOD_REVIEW');
+ const y=Number(end.slice(0,4));
+ if(c.years.length!==2||!c.years.every((row,i)=>row?.start===(y-2+i)+'-07-01'&&row.end===(y-1+i)+'-06-30'&&
+    Array.isArray(row.values)&&row.values.length===3&&row.values.every(Number.isFinite)))return finish('PERIOD_REVIEW');
+ if(end<expectedEnd)return finish('NEWER_FILING');
+ if(end!=='2026-06-30')return finish('PERIOD_ONLY',false);
+ if(c.accn!==bhp26.accn||c.filed!==bhp26.filed)return finish('VERSION_REVIEW');
+ for(const [i,expected] of bhp26.rows.entries()){
+  const row=c.years[i];
+  for(const [j,label] of ['Revenue','ProfitLoss','OperatingCashFlow'].entries()){
+   if(row.values[j]!==expected[j])result.issues.push(row.end+' '+label);
+  }
+ }
+ return result.issues.length?finish('FIGURE_CONFLICT'):finish('MATCH',false);
 }
