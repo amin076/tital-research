@@ -509,6 +509,63 @@ export function memoryEligibility(company,nodeId,version) {
   validateMemory(company);return eligibility(company,nodeOf(stateOf(company),nodeId),version);
 }
 
+// Recovery lookup for a lost acknowledgement. The result identifies an
+// already committed operation. It cannot write, approve or refresh a version.
+export function lookupMemoryWrite(company,eventId){
+  validateMemory(company);
+  const memory=stateOf(company),id=text(eventId,'memory event ID',500);
+  const op=memory.operations.find(o=>o.eventId===id);
+  if(!op)throw Error('Unknown memory write');
+  const node=nodeOf(memory,op.nodeId);
+  return {...writeResult(company,node,op,true),at:op.at,revision:clone(op.revision??null),
+    eligibleNow:eligibility(company,node,op.version).eligible};
+}
+
+// Follow exact edges through historical intermediate versions. Only return
+// current dependent heads. Identity is (node, version), never text or time.
+function affectedHeads(memory,node,version){
+  const children=new Map();
+  for(const n of memory.nodes)for(const v of n.versions)for(const dep of v.dependsOn){
+    const key=dependencyKey(dep);
+    if(!children.has(key))children.set(key,[]);
+    children.get(key).push({nodeId:n.id,version:v.version,kind:n.kind,current:n.currentVersion===v.version});
+  }
+  const seed=dependencyKey({nodeId:node.id,version}),seen=new Set([seed]),queue=[{key:seed,depth:0}];
+  const rows=[];
+  for(let i=0;i<queue.length;i++){
+    const {key,depth}=queue[i];
+    for(const child of children.get(key)??[]){
+      const next=dependencyKey(child);
+      if(seen.has(next))continue;
+      seen.add(next);
+      queue.push({key:next,depth:depth+1});
+      if(child.current)rows.push({nodeId:child.nodeId,version:child.version,kind:child.kind,depth:depth+1});
+    }
+  }
+  return {total:rows.length,items:rows.slice(0,100),truncated:rows.length>100};
+}
+
+/** Present a selected immutable record alongside validity evaluated today.
+ * Approvals and observations are independent append-only streams. */
+export function inspectMemoryVersion(company,{nodeId,version,compareWith}){
+  validateMemory(company);
+  const memory=stateOf(company),node=nodeOf(memory,nodeId);
+  const record=versionOf(node,version),selected=record.version;
+  const old=compareWith===undefined?(selected>1?versionOf(node,selected-1):null):versionOf(node,compareWith);
+  if(old&&old.version>=selected)throw Error('Comparison requires an earlier memory version');
+  const fields=old?changeFields(old,record):[];
+  const changes=fields.map(field=>({field,before:clone(old[field]??null),after:clone(record[field]??null)}));
+  const observed=memory.operations.filter(x=>x.nodeId===node.id&&x.version===selected);
+  const reviews=node.reviews.filter(r=>r.version===selected);
+  const writes=observed.slice(-20).map(op=>({at:op.at,writeReceipt:writeReceipt(company,op),
+    origin:clone(op.origin??record.origin),revision:clone(op.revision??null)}));
+  return {nodeId,kind:node.kind,version:selected,currentVersion:node.currentVersion,historical:selected!==node.currentVersion,
+    record:clone(record),comparedWith:old?.version??null,changes,
+    validityNow:eligibility(company,node,selected),dependents:affectedHeads(memory,node,selected),
+    writes,writeCount:observed.length,reviews:clone(reviews.slice(-20)),reviewCount:reviews.length,
+    historyTruncated:observed.length>20||reviews.length>20};
+}
+
 export function reviewMemory(company,input,now=Date.now()) {
   return transact(company,draft=>{
     const memory=stateOf(draft), node=nodeOf(memory,text(input.nodeId,'memory node ID',100));
@@ -551,6 +608,7 @@ export function applySourceNotice(company,input,now=Date.now()) {
   return transact(company,draft=>{
     const before=lineageSignatures(draft);
     const notice=sourceNotice(draft,input,now);
+    if(notice.replayed)return {notice,invalidatedNodeIds:[]};
     const after=lineageSignatures(draft);
     const affected=stateOf(draft).nodes.filter(node=>
       versionOf(node).sourceRefs.some(ref=>ref.sourceId===notice.sourceId&&ref.version===notice.version)||

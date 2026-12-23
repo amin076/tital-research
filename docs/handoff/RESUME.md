@@ -2,6 +2,8 @@
 
 ## Development after the catalogue
 
+24 December. Package 3 added read-only write recovery, exact field comparisons and transitive impact in research_memory. A supplemental regression failed when an old recheck moved a newer target into AWAITING_REVIEW. The old attempt is now counted without holding the new target. Local focus suite passed 97 checks with the emulator-only test deferred to Actions. The preceding 421de53 passed both workflows including the mocked live adapter (569 Node, 25 Python). The two failures and their distinct causes remain in this history. Verify web, MCP and emulator behavior before finalizing.
+
 24 December. [Package 3 first repair](../memory-first.json). Both local stores now pass 23/23 on the same development script. Pin finding and derived observation receipts, bind manual revision retries to the exact reviewer, base version and reason, and prevent a stale lesson action approving the replacement. A broader local run passed 89/90, with the mocked live adapter unable to import the absent Google ADK dependency. Verify the installed CI environment, timeline, inherited impact and emulator recovery before closing this package.
 
 24 December. [Package 3 control](../memory-control.json) at 7a76331. On fresh synthetic examples both JSON and SQLite meet 13/23 expectations. Ten failures per store include missing explicit write receipts, an old lesson action approving a replacement, rebinding derived facts to the current claim, and accepting a changed actor, reason or base as an identical retry. Keep these failures, block stale approvals and preserve version-specific historical rejections. No blind evaluation or production activity.

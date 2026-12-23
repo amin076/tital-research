@@ -3,7 +3,7 @@ import {studyReport} from './study-report.mjs';
 import {studyStatus} from './study.mjs';
 import {withStore} from './store.mjs';
 import {event,validateState} from './model.mjs';
-import {facetTokens,auditAnswerScope,inspectRepeatedClaims,auditClaimBindings,compareClaimBindings,inspectMemoryFacets,memoryEligibility,memoryStatus,reviseMemory,reviewMemory,applySourceNotice,applyLineageReview} from './memory.mjs';
+import {facetTokens,auditAnswerScope,inspectRepeatedClaims,auditClaimBindings,compareClaimBindings,inspectMemoryFacets,memoryEligibility,memoryStatus,lookupMemoryWrite,inspectMemoryVersion,reviseMemory,reviewMemory,applySourceNotice,applyLineageReview} from './memory.mjs';
 import {lineageReviewGroups,sourceVersionStatus,sourceIndependence,sourceLineageBasis} from './provenance.mjs';
 import {configureAutonomy,planNext,synchronizeCorrections,supervisorStatus} from './supervisor.mjs';
 import {protocolMemoryBasis,scalingInput,proposeScaling,protocolInput,executionInput,registerProtocol,recordExecution,nextObservation,protocolStatus} from './protocol.mjs';
@@ -89,6 +89,8 @@ export function scientificActions(path){
       scientificStatus:'UNVERIFIED',scope:'Read-only preview. Pins record reviewed premises, not tested conclusions.'};
   }),'Preview manager decisions, corrections, experiment holds and exact reviewed memory references.'],
   research_memory:[z.strictObject({topicId,includeHistory:z.boolean().default(false),
+    lookupWrite:z.string().trim().min(1).max(500).optional(),
+    inspectVersion:z.strictObject({nodeId,version:version.optional(),compareWith:version.optional()}).optional(),
     answerScope:z.strictObject({required:z.array(clauseInput).max(32),answer:z.array(clauseInput).max(32)}).optional(),
     checkRepeats:z.boolean().optional(),
     bridge:z.strictObject({left:phrase,right:phrase,via:z.array(phrase).min(1).max(3),context:z.array(phrase).min(1).max(4)}).optional(),
@@ -98,6 +100,8 @@ export function scientificActions(path){
       phrases:z.array(z.string().trim().min(1).max(160)).min(1).max(6)})).min(1).max(8).optional()}),access(false,(_,company,input)=>({
    memory:memoryStatus(company),supervisor:supervisorStatus(company),protocols:protocolStatus(company),
    sources:(company.provenance?.sources??[]).map(s=>({id:s.id,url:s.url,currentVersion:s.latestVersion,status:sourceVersionStatus(company,{sourceId:s.id,version:s.latestVersion}),versions:s.versions})),
+   ...(input.lookupWrite?{write:lookupMemoryWrite(company,input.lookupWrite)}:{}),
+   ...(input.inspectVersion?{versionDetail:inspectMemoryVersion(company,input.inspectVersion)}:{}),
    ...(input.answerScope?{scopeAudit:auditAnswerScope(company,input.answerScope)}:{}),
    ...(input.checkRepeats?{repeatedClaims:inspectRepeatedClaims(company)}:{}),
    ...(input.clauses?{citationAudit:auditClaimBindings(company,input.clauses)}:{}),
@@ -105,10 +109,12 @@ export function scientificActions(path){
    ...(input.bridge?{links:previewLinks(company,input.bridge)}:{}),
    ...(input.facets?{coverage:inspectMemoryFacets(company,input.facets)}:{}),
    ...(input.includeHistory?{history:company.scientificMemory,provenance:company.provenance}:{}),
-  })),'Inspect current validity, immutable memory/source versions and pending corrections. An optional bridge request previews untested research questions from reviewed co-mentions. answerScope checks emitted clauses against a separate reviewed inventory. checkRepeats flags exact restatements linked to inactive source versions. Optional clauses check exact reviewed citation bindings. A revision compares original and revised bindings including deletions. Optional facets return separate reviewed, attribution-only and warning pointers.'],
+  })),'Inspect current validity, immutable memory/source versions and pending corrections. lookupWrite retrieves a committed receipt by event ID. inspectVersion compares fields against an earlier version and traces exact dependencies. An optional bridge request previews untested research questions from reviewed co-mentions. answerScope checks emitted clauses against a separate reviewed inventory. checkRepeats flags exact restatements linked to inactive source versions. Optional clauses check exact reviewed citation bindings. A revision compares original and revised bindings including deletions. Optional facets return separate reviewed, attribution-only and warning pointers.'],
   research_source_notice:[z.strictObject({topicId,sourceId,version,kind:z.enum(['CORRECTION','RETRACTION']),reason,eventId}),access(true,(s,c,i,who)=>{
    const result=applySourceNotice(c,{...i,actor:actor(who)});
-   synchronizeCorrections(s,c);event(s,'SOURCE_NOTICE_RECORDED',{topicId:c.id,sourceId:i.sourceId,version:i.version,kind:i.kind,actor:who.actor},Date.now());
+   if(!result.notice.replayed){
+     synchronizeCorrections(s,c);event(s,'SOURCE_NOTICE_RECORDED',{topicId:c.id,sourceId:i.sourceId,version:i.version,kind:i.kind,actor:who.actor},Date.now());
+   }
    return {result,memory:memoryStatus(c),supervisor:supervisorStatus(c)};
   }),'Record an operator-identified source correction/retraction and quarantine dependent memory; not proof of the opposite claim.'],
   research_lineage_review:[z.strictObject({topicId,sourceIds:z.array(sourceId).min(2).max(20),expectedVersions:z.record(sourceId,version),relation:z.enum(['SHARED_ORIGIN','INDEPENDENT']),originId:z.string().min(1).max(2000).optional(),reason,eventId}),access(true,(s,c,i,who)=>{
@@ -131,8 +137,8 @@ export function scientificActions(path){
      if(!sourceIndependence(c,citations).sufficientIndependentEvidence)throw Error('Current reviewed independent source lineage required');
     }
    }
-   const result=reviewMemory(c,{...i,actor:actor(who)});synchronizeCorrections(s,c);return {result,memory:memoryStatus(c)};
-  }),'Review the exact memory version. Default scientific-claim approval requires reviewed independence. Explicit SOURCE_PROVENANCE records an attributed or reviewed shared-origin account without certifying independent corroboration. Stale sources, dependencies and approvals remain blocked.'],
+   const result=reviewMemory(c,{...i,actor:actor(who)});if(!result.replayed)synchronizeCorrections(s,c);return {result,memory:memoryStatus(c)};
+  }),'Review the exact memory version. An optional writeReceipt must match that version and topic. A receipt never authorizes stale approval. Default scientific-claim approval requires reviewed independence. Explicit SOURCE_PROVENANCE records an attributed or reviewed shared-origin account without certifying independent corroboration. Stale sources, dependencies and approvals remain blocked.'],
   research_memory_revision:[z.strictObject({topicId,nodeId,expectedVersion:version,text:z.string().trim().min(1).max(5000),verdict:z.enum(['SUPPORTED','CONTRADICTED','MIXED','INSUFFICIENT','UNTESTED']),sourceRefs:z.array(sourceRef).max(64),dependsOn:z.array(dependency).max(64),hypothesisSpec:hypothesisSpec.optional(),reason,eventId}),access(true,(s,c,i,who)=>{
    const reviewer=actor(who);
    const result=reviseMemory(c,{...i,actor:reviewer});

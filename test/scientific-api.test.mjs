@@ -207,6 +207,7 @@ test('guests can read only shared reports and cannot inspect or mutate topic-wid
   const shared=await h.post('run',{runId:r.id},'guest-token');assert.equal(shared.status,200);
   for(const field of ['scientificMemory','supervisor','protocols','provenance','knowledge','topicId','tree'])assert.equal(shared.body[field],undefined,field);
   assert.ok(!JSON.stringify(shared.body).includes(marker));
+  assert.ok(!JSON.stringify(shared.body).includes('memoryReceipt'));
   const status=await h.post('status',{},'guest-token');assert.deepEqual(status.body.history,[{id:r.id,question:r.question}]);
   assert.equal((await h.post('run',{runId:'RUN-'+randomUUID()},'guest-token')).status,403);
 });
@@ -328,4 +329,36 @@ test('the actual scientific web panel sends bounded API actions and hides contro
   await button(box,'Read complete memory history').onclick();
   assert.ok(requests.some(r=>r.action==='memory'&&r.body.includeHistory===true));assert.ok(descendants(box).some(node=>node.tag==='pre'&&JSON.parse(node.textContent).history));
   context.role='guest';const guest=draw();assert.equal(guest.children.length,0);assert.equal(modelAttempts,0);
+});
+
+test('receipt recovery, field comparisons and explicit review target agree across HTTP and MCP after restart',async t=>{
+  const h=await harness(t,{extension:'sqlite'}),seed=h.seed;
+  const topicId=seed.company.id,nodeId=seed.claim.nodeId;
+  assert.equal((await h.post('lineage_review',lineageInput(seed))).status,200);
+  const v1=seed.claim.writeReceipt;
+  assert.equal((await h.post('memory_review',{...approval(seed),writeReceipt:v1})).status,200);
+  const spec={topicId,nodeId,expectedVersion:1,verdict:'SUPPORTED',sourceRefs:seed.sourceRefs,dependsOn:[],
+    text:'The offset was reported only at the tested temperature.',reason:'Restore the missing qualifier.',eventId:'receipt-test'};
+  const result=await h.post('memory_revision',spec);
+  assert.equal(result.status,200);
+  const v2=result.body.result.writeReceipt;
+  assert.equal(v2.version,2);
+  await h.restart();
+  const client=await h.client();
+  const request={topicId,lookupWrite:spec.eventId,inspectVersion:{nodeId,version:2,compareWith:1}};
+  const recovery=await h.call(client,'research_memory',request);
+  assert.equal(recovery.isError,false);
+  assert.deepEqual(recovery.body.write.writeReceipt,v2);
+  assert.equal(recovery.body.versionDetail.changes[0].field,'text');
+  assert.equal(recovery.body.versionDetail.writes[0].revision.reason,spec.reason);
+  assert.equal(recovery.body.write.eligibleNow,false);
+  assert.equal((await h.post('memory',request,'guest-token')).status,403);
+  const approve={...approval(seed),expectedVersion:2,eventId:'review-revision'};
+  for(const wrong of [v1,{...v2,digest:'f'.repeat(64)}])
+    assert.equal((await h.call(client,'research_memory_review',{...approve,writeReceipt:wrong})).isError,true);
+  assert.equal((await h.post('memory_review',{...approve,writeReceipt:v2})).status,200);
+  const final=await h.post('memory',request);
+  assert.equal(final.body.write.eligibleNow,true);
+  assert.deepEqual(final.body.versionDetail.reviews[0].writeReceipt,v2);
+  assert.equal((await h.call(client,'research_memory_review',{...approval(seed),writeReceipt:v1})).isError,true);
 });

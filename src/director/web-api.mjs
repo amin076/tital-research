@@ -207,7 +207,7 @@ export function api({path,adapter,authenticate=firebaseIdentity,grants}){
    }
    if(!await grants.has(parsed.data.runId,user.key))return send(403,{error:'FORBIDDEN'})
    const {id,question,status,findings,pattern,comparison,sources}=await a[1](parsed.data)
-   return send(200,{id,question,status,findings,pattern,comparison,sources})
+   return send(200,{id,question,status,findings:findings.map(({memoryReceipt,...shared})=>shared),pattern,comparison,sources})
   }
   send(200,await a[1](parsed.data,{actor:reviewerActor(user)}))
  }catch(e){

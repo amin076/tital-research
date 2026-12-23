@@ -1,6 +1,6 @@
 import {createHash} from 'node:crypto';
 import {z} from 'zod';
-import {addGap, DAY, event, iso, textField, priority} from './model.mjs';
+import {addGap, DAY, event, iso, textField, priority, norm} from './model.mjs';
 import {memoryStatus,validateMemory} from './memory.mjs';
 
 const digest = value => createHash('sha256').update(JSON.stringify(value)).digest('hex');
@@ -112,7 +112,10 @@ export function synchronizeCorrections(state,company,now=Date.now()) {
   }
   for(const item of control.queue) {
     const node=wanted.get(item.targetId);
-    if(node&&node.status!=='NEEDS_REVIEW'&&!terminal.has(item.status)){item.status='AWAITING_REVIEW';item.targetVersion=node.version;}
+    if(node&&node.status!=='NEEDS_REVIEW'&&!terminal.has(item.status)){
+      if(item.targetVersion!==node.version)delete item.candidates;
+      item.status='AWAITING_REVIEW';item.targetVersion=node.version;
+    }
   }
   for(const node of pending) {
     let item=control.queue.find(row=>row.targetId===node.nodeId&&!terminal.has(row.status));
@@ -131,6 +134,7 @@ export function synchronizeCorrections(state,company,now=Date.now()) {
       item={targetId:node.nodeId,gapId:gap.id,createdAt:iso(now),attempts:0,runIds:[]};
       control.queue.push(item);
     }
+    if(item.targetVersion!==node.version)delete item.candidates;
     Object.assign(item,{reason,revisionKey:key,targetVersion:node.version,status:'PENDING',updatedAt:iso(now)});
     const gap=company.gaps.find(g=>g.id===item.gapId);
     if(gap) {
@@ -139,6 +143,8 @@ export function synchronizeCorrections(state,company,now=Date.now()) {
       // Supervisor-only resolution may be reopened for genuinely new work.
       const rejected=gap.admissionReview?.decision==='REJECT'||(gap.admission==='REJECTED'&&
         gap.admissionReview?.decision===undefined&&(!!gap.admissionReview||gap.supervisorResolved!==true));
+      gap.question=('Recheck the source versions and scope supporting: '+node.text).slice(0,500);
+      gap.key=norm(gap.question)+'|memory:'+node.nodeId;
       gap.status='CONTESTED';delete gap.supervisorResolved;
       gap.admission=rejected?'REJECTED':state.reviewTasks?'PENDING':undefined;
       gap.reviewTrigger={targetId:node.nodeId,version:node.version,reason,at:iso(now)};
@@ -193,21 +199,30 @@ export function recordOutcome(state,company,run,now=Date.now()) {
     scientificConclusion:conclusionFor(run.status),feedback:feedbackFor(run.status,fresh),freshEvidence:fresh,sourceHashes:[...new Set((run.research?.snapshots??[]).map(x=>x.sha256))]};
   control.outcomes.push(outcome);
   const item=control.queue.find(x=>x.gapId===run.gapId&&!terminal.has(x.status));
+  const selected=run.selection?.reviewTrigger;
+  const supersededTarget=!!item&&!!selected?.targetId&&
+    (selected.targetId!==item.targetId||selected.version!==item.targetVersion);
   if(item) {
     item.attempts++;item.runIds.push(run.id);
-    item.status=run.status==='AWAITING_HUMAN_REVIEW'?'AWAITING_REVIEW':'PENDING';
     item.lastRunId=run.id;
-    item.candidates=(run.findings??[]).filter(f=>f.memoryNodeId).map(f=>({nodeId:f.memoryNodeId,version:f.memoryVersion,runId:run.id,claimId:f.claimId,verdict:f.verdict,
-      status:'PROPOSED_FOR_REVIEW',policy:candidatePolicy}));
+    // A source may change while the worker is reading it. Preserve the
+    // attempt, but it cannot put the new target on hold or supply candidates.
+    if(supersededTarget)delete item.candidates;
+    else{
+      item.status=run.status==='AWAITING_HUMAN_REVIEW'?'AWAITING_REVIEW':'PENDING';
+      item.candidates=(run.findings??[]).filter(f=>f.memoryNodeId).map(f=>({nodeId:f.memoryNodeId,version:f.memoryVersion,runId:run.id,claimId:f.claimId,verdict:f.verdict,
+        status:'PROPOSED_FOR_REVIEW',policy:candidatePolicy}));
+    }
   }
-  if(!bounded) control.unproductive=fresh>0?0:control.unproductive+1;
+  if(!bounded&&!supersededTarget) control.unproductive=fresh>0?0:control.unproductive+1;
   if(control.enabled&&!control.paused&&control.unproductive>=control.maxUnproductiveRuns) {
     control.phase='WAITING_NEW_EVIDENCE';control.nextWakeAt=iso(now+state.policy.unresolvedDays*DAY);
   } else control.phase=control.paused?'PAUSED':bounded?'WAITING_BUDGET':control.enabled?'READY':'MANUAL';
   validateAutonomy({...company,autonomy:control});
   company.autonomy=control;
   if(control.phase==='WAITING_NEW_EVIDENCE')for(const gap of company.gaps)if(!gap.failures&&Date.parse(gap.dueAt)<Date.parse(control.nextWakeAt))gap.dueAt=control.nextWakeAt;
-  run.supervision={feedback:outcome.feedback,scientificConclusion:outcome.scientificConclusion,phase:control.phase};
+  run.supervision={feedback:outcome.feedback,scientificConclusion:outcome.scientificConclusion,phase:control.phase,
+    ...(supersededTarget?{supersededTarget:true,selectedVersion:selected.version,currentVersion:item.targetVersion}:{})};
   event(state,'PROCEDURAL_FEEDBACK',{topicId:company.id,...run.supervision,runId:run.id},now);
   return supervisorStatus(company);
 }
