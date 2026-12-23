@@ -1,0 +1,16 @@
+{
+  "passed": 608,
+  "failed": 0,
+  "skipped": 0,
+  "total": 608,
+  "pythonPassed": 28,
+  "command": "bash scripts/test-director.sh",
+  "exitCode": 0,
+  "commit": "b8e8649502c1843f140771bfd0fca385d71ad177",
+  "workflow": 51421294889,
+  "job": 158890309999,
+  "sourceSHA256": "9c9d4ede462cba722091885084193bfb299c45753a33746bf3b071e53800564a",
+  "stdoutSHA256": "9641d0e764c9247b429b20d6d65790702c0eac29054734b3828ee2f3ade40105",
+  "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "streamScope": "GitHub combined run gives Node and Python counts. Separate stream digests cover the supplemental 27 passing local campaign, experience, induction and causal design tests."
+}

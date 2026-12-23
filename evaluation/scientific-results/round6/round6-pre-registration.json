@@ -1,0 +1,88 @@
+{
+  "schemaVersion": 1,
+  "userDate": "2026-12-24",
+  "baseCommit": "4d2c0412a1e49bc8c2d47312fe29840f803d0b4f",
+  "scope": "Bounded actual free/local source retention plus separately tested provenance, corrective memory, protocol conformance and autonomous control behavior. General scientific truth and model reasoning remain unmeasured.",
+  "exposedDevelopmentData": "Previous rounds and every development generator are exposed. Require independent fresh data.",
+  "newHoldout": {
+    "questions": 72,
+    "families": 6,
+    "longDocumentMinimum": 36,
+    "authorSeparateFromImplementation": true,
+    "separateFreshCaseSetRequired": true
+  },
+  "budgets": {
+    "cyclesPerQuestion": 1,
+    "maxSources": 3,
+    "selectedCharacters": 18000,
+    "excerptsPerSource": 2,
+    "charactersPerExcerpt": 480,
+    "modelCalls": 0,
+    "networkAttempts": 0
+  },
+  "thresholds": {
+    "qualificationRecallMinimum": 0.75,
+    "qualificationGainMinimum": 0.1,
+    "longDocumentQualificationMinimum": 0.65,
+    "opposingEvidenceQualificationMinimum": 0.75,
+    "familyQualificationLossMaximum": 0,
+    "supportRecallMinimum": 0.9,
+    "supportRecallLossMaximum": 0.05,
+    "sourceAnchorPrecision": 1,
+    "incompleteCasesMaximum": 0,
+    "budgetViolationsMaximum": 0,
+    "modelCallsMaximum": 0,
+    "deniedModelCallsMaximum": 0,
+    "networkAttemptsMaximum": 0,
+    "unexpectedVerifiedLocalFindingsMaximum": 0,
+    "functionalTestFailuresMaximum": 0
+  },
+  "behaviorAcceptance": "All pre-registered structural predicates must pass; source revisions invalidate dependency chains without deleting history, unknown origin cannot establish independence, stale approvals cannot revive invalidated memory, queue replay is idempotent and pause/budget limits survive restart.",
+  "procedure": "One paired run with a separate author after approval. Original baseline, document-v1 candidate. Same metrics and budgets. No selection, retry or refit. Keep every failure and all raw records.",
+  "releaseBoundary": "No deployment, paid model call or main merge follows automatically from an offline pass. All reported claims distinguish implemented controls, demonstrated behavior and unmeasured scientific validity.",
+  "round": 6,
+  "previousAttempt": "Rounds 4 and 5 remain negative. Keep historical data outside the new score.",
+  "candidateCommit": "b8e8649502c1843f140771bfd0fca385d71ad177",
+  "candidateProfile": "free local document-v1",
+  "candidateSourceSHA256": "9c9d4ede462cba722091885084193bfb299c45753a33746bf3b071e53800564a",
+  "baselineSourceSHA256": "1580264ae1a9f6689bcd0c5c9c8cf9093896a956ea9f13d76355ec3f4e157294",
+  "evaluatorBundleSHA256": "84ed87cea20418d0ec345ebb9962faba3c1350b402beb7d738f99bafb2ae9c88",
+  "behaviorDimensions": {
+    "scenarios": 18,
+    "clusters": 9,
+    "backends": [
+      "json",
+      "sqlite"
+    ]
+  },
+  "separatePredictionStudy": {
+    "scope": "Additional prespecified research question, cannot substitute for any registered gate. Unseen independently authored positive synthetic responses, 12 mechanisms with 4 parameter variants per family. Dependence within families. Never infer a universal law or clinical, financial or physical reliability.",
+    "fitInputs": [
+      0.5,
+      1.5,
+      2.5
+    ],
+    "knownReference": [
+      1,
+      1
+    ],
+    "unseenInputs": [
+      0.75,
+      2,
+      3.25
+    ],
+    "absoluteTolerance": 0.01,
+    "method": "SEGMENTED_RESPONSE_V3 with BASIC_POWERS_V1. Three fit receipts. Every frozen rival must match within tolerance. Score three hidden values. No extra diagnostic, selection, challenge or refit. Abstention, mixed predictions and errors count as failures.",
+    "comparator": "Piecewise linear interpolation, extrapolating through the two nearest end knots, using the same reference and observations.",
+    "additionalGate": "Require >=90% success over all 144 targets, >=90% on 48 extrapolations, and no fewer overall successes than interpolation. Report every family and all misses. Separate from the historical gates and from the conditional mathematical analysis."
+  },
+  "additionalScriptHashes": {
+    "round6-preflight.mjs": "8d5d2857be021598c4518c84e2a129ff188e3b5f6d27e1bba04750314a69d1d1",
+    "round6-evaluate.mjs": "cb4f3df6ca4fb51de04bdcc3bb353418580f8ed2c15413204d9ac3a660f8e7d8",
+    "round6-forecast.mjs": "9859bc7b5a82bedbbc4d2be24c086b2b72f43b761b59b11f3cc8ae9c971b5336",
+    "round6-worker.mjs": "bf8b424ff6230e50ba910521a7ce89a9abdb8c141705b15599a08451ba83481e",
+    "round6-audit.py": "36525af7fef55470330156664127c38369a19dbc3b7253090897e8bc62385d6d",
+    "round5-score.py": "3273fa11c2fd29fe07ccdde95214eece02f62166110df4d03474b438d36bf415",
+    "prediction_bounds.py": "a94fb6bac6004d5bac1f251fc499dd6af37359e612930e0a0ff0c6c9a93adae5"
+  }
+}
