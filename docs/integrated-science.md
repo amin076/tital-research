@@ -1,5 +1,7 @@
 # Scientific director and synthetic worker
 
+See [the cross-domain review](handoff/literature/SYNTHESIS.md) for design decisions, measured limitations and source corrections.
+
 The general director has ten model role contracts. A live call can instantiate an isolated agent for one role. Roles can repeat or be skipped. They do not represent ten resident workers or ten independent votes. Search and fetch are tools. The synthetic worker supplies deterministic responses and never invokes a paid model.
 
 ```mermaid

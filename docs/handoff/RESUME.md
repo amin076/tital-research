@@ -1,7 +1,15 @@
 # Start here — 23 December 2026
 
 ## Full main-text register (separate from automated coverage)
-1000 main-body reviews registered across this document and literature batches 001 through 079. 0 outstanding in this checkpoint. Run python3 scripts/literature-progress.py --index /path/to/Tital-Research-Source-Index.csv with the private index for authoritative counts and identity checks. Use versioned headings only after reading the main body. Do not overwrite the earlier audit or count a machine pass. Additional numbered lines recovered in HTML v2 for 263, 362, 420, 502, 550, 577, 590 and PDF v2 for 551. Coverage has expanded from 788 to 878 numbered-text leads (2 additional v3 HTML, 52 PDF links via the official abstract page and 36 HTML links via a secondary index pointing to official text). The access scan alone misses some verified reviews. Try clicking the PDF or HTML links in a title-matched abstract page even when a direct open failed. Confirm title and version at the target.
+1000 main-body reviews registered across this document and literature batches 001 through 079. 0 outstanding in this checkpoint. Run python3 scripts/literature-progress.py --index /path/to/Tital-Research-Source-Index.csv with the private index for authoritative counts and identity checks. Use versioned headings only after reading the main body. Do not overwrite the earlier audit or count a machine pass.
+
+See [the twenty-domain synthesis, follow-up version checks and remaining limitations](literature/SYNTHESIS.md). The roster is reconciled. Do not restart the catalogue scan, conflate the count with scientific approval, or import unreviewed and withdrawn material as evidence. Targeted primary checks updated the prior qualifications for 49, 606 and 744. The final note for 985 is a non-operational study appraisal. Unresolved rendering gaps, version qualifications and scientific failures are explicit. Historical status messages below refer only to their checkpoints.
+
+Both Actions workflows passed on a6bd950. [Offline job](https://github.com/amin076/tital-research/actions/runs/51277326164/job/158396228835) passed 507 Node tests, no skips or cancellations, and 17 Python tests. Locally 161 focused Node and 17 Python checks passed. The unchanged fourth-round decision still fails eight gates. Synthetic, development-only work. No new evaluation round, paid inference, merge or release.
+
+## Historical progress log
+
+Additional numbered lines recovered in HTML v2 for 263, 362, 420, 502, 550, 577, 590 and PDF v2 for 551. Coverage has expanded from 788 to 878 numbered-text leads (2 additional v3 HTML, 52 PDF links via the official abstract page and 36 HTML links via a secondary index pointing to official text). The access scan alone misses some verified reviews. Try clicking the PDF or HTML links in a title-matched abstract page even when a direct open failed. Confirm title and version at the target.
 
 Sign check from 264, exact arithmetic and exhaustive small-sample tests. See integrated-science.md. 168 focused Node passes, one emulator skip, two Python passes. Both workflows passed on b7684e1. Version notes for 282 and 297 are indirect, 264 independently confirmed from the PDF. The Elicit references now include catalogue 35 p. 5 as well as 107 and 108. A product mention is insufficient to infer the current system architecture.
 
@@ -120,7 +128,7 @@ User chose repairs and development tests only after round 4. No fifth acceptance
 
 Read all eight handoff documents and current scientific-engine, capabilities, general-director and scaling docs. Verify current head and CI. Source of truth is GitHub. Use Library /Tital-research/Tital-Recovery-05.zip for prior synthetic inputs and baseline, and Tital-Recovery-06.zip for 2,903 private development and validation artifacts plus SHA256SUMS. Recovery 06 SHA256 f60b40b272afdddf64c7fc1213bc98aa10aac46195f795e7f5489b5b28cea1fa. Do not repeat the 1,000-record review or 186 analyses.
 
-## Current status
+## Earlier engineering checkpoint
 - b057cdd30553db3e341904addfbef86819497265, latest engineering commit. GitHub job 157515004747: 379 tests passed, none skipped, failed or cancelled. Prospective challenge experiment and strict V2 input-reuse checks. See docs/scaling.md.
 - 78828cda1f30eff0697f588d5d0480ade48a6094 fixed behavior-runner alias preflight and retrieval. Both workflows passed. Development only, 288 cases, 29 additional required spans and no prior annotated span lost. See evaluation/scientific-results/transfer/post-round4-development.json. Unchanged round 4 behavioral inputs 18/36. Diagnostic input copy 32/36. Do not weaken safeguards or conceal failures.
 - Frozen round 4 at 1cebba1126a9fd69715986f54ea49e936d3e2f4f using candidate 450b14962ae84bb786debe8e5048b624b463231c. Result b8a225c65a789e76e021567771040aa21f3d9b01 failed 8 gates. See evaluation/scientific-results/round4/decision.json. All four collections now exposed. No scientific acceptance.
