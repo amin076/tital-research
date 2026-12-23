@@ -1,0 +1,90 @@
+{
+  "scope": "Synthetic development. The two storage paths replay the same scenarios. No model calls or external data.",
+  "node": "v24.24.0",
+  "sourceSHA256": "c6f0e9255014f95739b5031ac7a6ae24eb02fa72a3ae43f74cf9d64ebbeb4b82",
+  "scriptSHA256": "92c91501c15a4b57d64a228cea0240b7f1120eb038af99dfdc758861095f44aa",
+  "stores": {
+    "json": {
+      "checks": {
+        "write_receipt": false,
+        "never_approve_replacement_from_original_lesson": false,
+        "replacement_lesson_pending": false,
+        "new_version_pending": true,
+        "revision_receipt": false,
+        "identical_retry_once": true,
+        "changed_reason_rejected": false,
+        "changed_actor_rejected": false,
+        "changed_base_rejected": false,
+        "stale_proposal_rejected": true,
+        "stale_approval_rejected": true,
+        "previous_version_unchanged": true,
+        "quarantined_descendant": true,
+        "no_premature_recall": true,
+        "derived_retry_targets_original": false,
+        "late_note_pinned": false,
+        "only_revised_text_recalled": true,
+        "old_approval_no_longer_eligible": true,
+        "historical_rejection_targets_v1": true,
+        "historical_replay_once": true,
+        "recheck_after_rejection": true,
+        "durable_original_receipt": false,
+        "valid_after_restart": true
+      },
+      "passed": 13,
+      "total": 23,
+      "failed": [
+        "write_receipt",
+        "never_approve_replacement_from_original_lesson",
+        "replacement_lesson_pending",
+        "revision_receipt",
+        "changed_reason_rejected",
+        "changed_actor_rejected",
+        "changed_base_rejected",
+        "derived_retry_targets_original",
+        "late_note_pinned",
+        "durable_original_receipt"
+      ]
+    },
+    "sqlite": {
+      "checks": {
+        "write_receipt": false,
+        "never_approve_replacement_from_original_lesson": false,
+        "replacement_lesson_pending": false,
+        "new_version_pending": true,
+        "revision_receipt": false,
+        "identical_retry_once": true,
+        "changed_reason_rejected": false,
+        "changed_actor_rejected": false,
+        "changed_base_rejected": false,
+        "stale_proposal_rejected": true,
+        "stale_approval_rejected": true,
+        "previous_version_unchanged": true,
+        "quarantined_descendant": true,
+        "no_premature_recall": true,
+        "derived_retry_targets_original": false,
+        "late_note_pinned": false,
+        "only_revised_text_recalled": true,
+        "old_approval_no_longer_eligible": true,
+        "historical_rejection_targets_v1": true,
+        "historical_replay_once": true,
+        "recheck_after_rejection": true,
+        "durable_original_receipt": false,
+        "valid_after_restart": true
+      },
+      "passed": 13,
+      "total": 23,
+      "failed": [
+        "write_receipt",
+        "never_approve_replacement_from_original_lesson",
+        "replacement_lesson_pending",
+        "revision_receipt",
+        "changed_reason_rejected",
+        "changed_actor_rejected",
+        "changed_base_rejected",
+        "derived_retry_targets_original",
+        "late_note_pinned",
+        "durable_original_receipt"
+      ]
+    }
+  }
+}

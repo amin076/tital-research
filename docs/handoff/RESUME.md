@@ -2,6 +2,8 @@
 
 ## Development after the catalogue
 
+24 December. [Package 3 control](../memory-control.json) at 7a76331. On fresh synthetic examples both JSON and SQLite meet 13/23 expectations. Ten failures per store include missing explicit write receipts, an old lesson action approving a replacement, rebinding derived facts to the current claim, and accepting a changed actor, reason or base as an identical retry. Keep these failures, block stale approvals and preserve version-specific historical rejections. No blind evaluation or production activity.
+
 24 December. [Package 2 development result](../document-package-2.md) supersedes the attempts below. Opt-in document-v1 now binds measured values, scope and limitations to verified quotations and records review-only comparisons. Final synthetic receipts cover 72/72 complete readings across 20 positive topics, including all 32 long layouts, plus 24/24 abstentions. Package 1 output digests reproduced on all 128 layouts after resolving the eight routing losses. No scientific promotion. Preserve the failed attempts, default profile and negative round 5 decision. See [queue](NEXT-TASKS.md) for remaining work.
 
 24 December. [Package 2 routing regression](../document-routing-probe.json). Quote packing, explicit reversal handling and review-only comparisons are in place. New tests cover distant footnotes, scope, directional statements and unit conversions. Eight package 1 layouts entered the measurement path and lost all evidence despite correct behavior on the new panel. These concern correction history, conditional applicability or context. Keep the new path opt-in. Repair intent routing and rerun both panels before any recommendation.
