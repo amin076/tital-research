@@ -6,7 +6,7 @@ import {z} from 'zod';
 import {transferInput,validateTransfer,transferPreview} from './transfer.mjs';
 
 export const inductionInput=z.strictObject({
-  kind:z.literal('SPARSE_RESPONSE_V1'),
+  kind:z.enum(['SPARSE_RESPONSE_V1','COMPOSED_RESPONSE_V2']),
   fitIds:z.array(z.string().trim().min(1).max(100)).min(3).max(8),
   transfer:transferInput.optional()
 });
@@ -72,6 +72,112 @@ function expressions(grid){
   return terms.map(([term,f])=>({term,values:grid.map(f)}));
 }
 
+// Ratios and coordinates are dimensionless. The inverse is applied at each
+// declared setting, never evaluated as source code. A fit in transformed
+// space must still meet every tolerance in the original measurement units.
+const transforms=[
+  {name:'identity',encode:z=>z-1,decode:w=>1+w,show:w=>'1+('+w+')'},
+  {name:'inverse',encode:z=>1/z-1,decode:w=>w>-1?1/(1+w):NaN,show:w=>'1/(1+'+w+')'},
+  {name:'log',encode:Math.log,decode:Math.exp,show:w=>'exp('+w+')'},
+  {name:'square',encode:z=>z*z-1,decode:w=>Math.sqrt(1+w),show:w=>'sqrt(1+'+w+')'},
+  {name:'inverse-square',encode:z=>1/(z*z)-1,decode:w=>1/Math.sqrt(1+w),show:w=>'1/sqrt(1+'+w+')'}
+];
+const coordinates=[
+  ['r-1',r=>r-1],['log(r)',Math.log],['1/r-1',r=>1/r-1],
+  ['sqrt(r)-1',r=>Math.sqrt(r)-1],['r^2-1',r=>r*r-1]
+];
+
+// Variable projection. For each curvature or frequency b the amplitude
+// is a linear least squares problem. Sample a bounded interval and refine
+// each local minimum, retaining possible aliases rather than just the best.
+// Work is bounded even for nearly flat data. Only fit responses enter loss.
+function profileMinima(x,y,shape,lo,hi){
+  function loss(b){
+    let xy=0,xx=0;
+    for(let i=0;i<x.length;i++){
+      const f=shape(x[i],b);
+      xy+=f*y[i];xx+=f*f;
+    }
+    if(!(xx>1e-18&&Number.isFinite(xx)))return Infinity;
+    let error=0;
+    for(let i=0;i<x.length;i++)error+=(xy/xx*shape(x[i],b)-y[i])**2;
+    return Number.isFinite(error)?error:Infinity;
+  }
+  const steps=64,phi=(Math.sqrt(5)-1)/2;
+  const knots=Array.from({length:steps+1},(_,i)=>lo+(hi-lo)*i/steps);
+  const scores=knots.map(loss),out=[];
+  for(let i=0;i<=steps;i++){
+    const left=scores[i-1]??Infinity,right=scores[i+1]??Infinity;
+    if(!Number.isFinite(scores[i])||scores[i]>left||scores[i]>right||
+        (scores[i]===left&&scores[i]===right))continue;
+    let a=knots[Math.max(0,i-1)],b=knots[Math.min(steps,i+1)];
+    let l=b-phi*(b-a),r=a+phi*(b-a),fl=loss(l),fr=loss(r);
+    for(let step=0;step<60;step++){
+      if(fl<=fr){
+        b=r;r=l;fr=fl;l=b-phi*(b-a);fl=loss(l);
+      }else{
+        a=l;l=r;fl=fr;r=a+phi*(b-a);fr=loss(r);
+      }
+    }
+    const best=[knots[i],l,r].sort((u,v)=>loss(u)-loss(v))[0];
+    if(!out.some(v=>Math.abs(v-best)<1e-10))out.push(best);
+  }
+  return out;
+}
+
+function compose(grid,indices,ratios,scale,consider,rejected){
+  for(const {name,encode,decode,show} of transforms){
+    const y=ratios.map(encode);
+    if(!y.every(Number.isFinite)){rejected.domain++;continue;}
+    if(y.every(v=>v===0))continue;
+    for(const [term,f] of coordinates){
+      const all=grid.map(f),x=indices.map(i=>all[i]);
+      function emit(text,beta,calculate){
+        if(!beta){rejected.singular++;return;}
+        if(beta.some(v=>!Number.isFinite(v)||Math.abs(v)<1e-10)){rejected.degenerate++;return;}
+        consider(show(text),all.map(u=>scale*decode(calculate(u,...beta))),beta,[name,term,text]);
+      }
+      const u='('+term+')';
+      // V1 already contains the untransformed linear and quadratic terms.
+      if(name!=='identity'||term==='r^2-1'){
+        emit('b0*'+u,fit([x],y),(v,a)=>a*v);
+        emit('b0*'+u+'+b1*'+u+'^2',fit([x,x.map(v=>v*v)],y),(v,a,b)=>v*(a+b*v));
+      }
+      if(!['identity','inverse'].includes(name)||!['r-1','log(r)'].includes(term))continue;
+      function vary(text,shape,lo,hi){
+        if(!(hi>lo))return;
+        for(const b of profileMinima(x,y,shape,lo,hi)){
+          const amplitude=fit([x.map(v=>shape(v,b))],y);
+          emit(text,amplitude&&[...amplitude,b],(v,a,k)=>a*shape(v,k));
+        }
+      }
+      vary('b0*expm1(b1*'+u+')/b1',(v,b)=>b===0?v:Math.expm1(b*v)/b,-5,5);
+      vary('b0*sin(b1*'+u+')/b1',(v,b)=>Math.sin(b*v)/b,.05,6);
+      // A positive denominator throughout the declared coordinate interval.
+      const max=Math.max(0,...all),min=Math.min(0,...all);
+      vary('b0*'+u+'/(1+b1*'+u+')',(v,b)=>v/(1+b*v),
+        max?Math.max(-3,-.999999/max):-3,min?Math.min(3,-.999999/min):3);
+    }
+  }
+}
+
+// Agreement is a conditional numerical summary of the surviving set.
+// Even a single remaining family does not establish the true mechanism.
+function summarizeRivals(live,targets,settings,measured,checks,transfer){
+  const lo=Math.min(...measured),hi=Math.max(...measured);
+  return targets.map(({id,tolerance})=>{
+    const x=settings.get(id),values=live.map(h=>h.predictions[id]);
+    const low=values.length?Math.min(...values):null,high=values.length?Math.max(...values):null;
+    const reason=transfer?.status==='CONFLICT'?'TRANSFER_CONFLICT':
+      !values.length?'NO_SURVIVORS':checks.length<2?'NEEDS_CHALLENGE':
+      high-low>tolerance?'DISAGREEMENT':
+      transfer&&transfer.targets.find(t=>t.observationId===id)?.rivalStatus!=='CONDITIONAL_BOUND'?
+        'BOUND_INSUFFICIENT':'MODEL_AGREEMENT';
+    return {observationId:id,position:x<lo||x>hi?'EXTRAPOLATION':'INTERPOLATION',
+      reason,low,high,tolerance,value:reason==='MODEL_AGREEMENT'?low+(high-low)/2:null};
+  });
+}
+
 export function freezeInduction(protocol,prefix) {
   const {spec}=protocol,{reference,levels,induction}=spec.scaling;
   const n=induction.fitIds.length;
@@ -105,6 +211,7 @@ export function freezeInduction(protocol,prefix) {
   if(power?.every(Number.isFinite))consider('r^b0',grid.map(r=>reference.y*r**power[0]),power,['power']);
   else rejected.domain++;
   for(const [i,left] of terms.entries())for(const right of terms.slice(i+1))tryTerms([left,right]);
+  if(induction.kind==='COMPOSED_RESPONSE_V2')compose(grid,indices,ratios,reference.y,consider,rejected);
   return {kind:induction.kind,protocolSHA256:protocol.sha256,fit:rows.map(a=>({id:a.id,sha256:a.sha256})),
     convention:'Generated expressions give y/y0 at r=x/x0. Fixed reference, no gain or correlated error inference.',
     rejected,families};
@@ -172,12 +279,17 @@ export function inductionPreview(protocol){
     if(!checks.length)cost+=Math.min(...remaining.filter(b=>b!==o).map(b=>b.cost));
     return cost<=spec.maximumCost;
   }):[];
-  const options=design(live,available,settings,[spec.scaling.reference.x,...used.map(id=>settings.get(id))]);
-  const status=!live.length?'CONFLICT':checks.length<2?'NEEDS_CHALLENGE':
-    live.length===1?'SINGLE_UNVERIFIED':'AMBIGUOUS';
+  const measured=[spec.scaling.reference.x,...used.map(id=>settings.get(id))];
+  const composed=spec.scaling.induction.kind==='COMPOSED_RESPONSE_V2';
   const transfer=spec.scaling.induction.transfer?transferPreview(protocol,frozen):null;
-  return {...base,...(transfer?{transfer}:{}),status,frozen,forecastSHA256:sha(frozen),checks,remaining:live.map(h=>h.id),
+  const conflict=composed&&transfer?.status==='CONFLICT';
+  const options=composed&&!live.length||conflict?[]:design(live,available,settings,measured);
+  const status=conflict?'TRANSFER_CONFLICT':!live.length?'CONFLICT':checks.length<2?'NEEDS_CHALLENGE':
+    live.length===1?'SINGLE_UNVERIFIED':'AMBIGUOUS';
+  const summary=composed?{consensus:summarizeRivals(live,remaining,settings,measured,checks,transfer),
+    scope:'Development only. Agreement among surviving expressions is neither an error bound nor mechanism identification.'}:{};
+  return {...base,...summary,...(transfer?{transfer}:{}),status,frozen,forecastSHA256:sha(frozen),checks,remaining:live.map(h=>h.id),
     fittedOnIds:[spec.scaling.reference.memberId,...fitIds],options,observationId:options[0]?.observationId??null,
-    nextQuestion:!live.length?'Which assumption, calibration or family failed?':
+    nextQuestion:conflict?'Which registered transfer assumption conflicts with the measurements?':!live.length?'Which assumption, calibration or family failed?':
       live.length===1?'Does an omitted mechanism match these settings?':'Which new setting can separate the remaining laws?'};
 }

@@ -2,6 +2,8 @@
 
 ## Development after the catalogue
 
+24 December. Package 5 first nonlinear attempt on the fixed panel. [Results](../law-first.json) 252/288, including 134/144 interpolation and 118/144 extrapolation. Overall and outside goals failed. There were 20 disagreements and 16 conflicts on threshold profiles. Keep this result. Check the fit geometry and the effect of a separately registered experimental design without changing decision tolerances, history or control.
+
 24 December. Package 5 paired control on ca6d1901. See docs/law-control.json and scripts/law-development.py. The frozen SPARSE_RESPONSE_V1 development control scored 52/288 (32/144 inside and 20/144 outside measured settings), 236 abstentions retained as misses. Keep all conditions and denominators fixed. Package 4 passed both workflows (588 Node, 26 Python).
 
 24 December. [Package 4 development results](../origin-package-4.md). Same synthetic panel improved from 13/27 to 27/27. An additional failure let an uncited reviewed pair confer support on a single citation. The director now rechecks the actual citations. Read inspectLineage for paths and a directly reviewed pairwise lower bound. No automated independence or scientific approval. Package 5 is next.

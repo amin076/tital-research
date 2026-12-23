@@ -156,7 +156,7 @@ export function scientificActions(path){
   research_propose_scaling:[z.strictObject({topicId,design:scalingInput}),access(false,(_,c,i)=>{
    if(i.design.conditions!==c.conditions)throw Error('Use the fixed topic conditions');
    return proposeScaling(i.design);
-  }),'Draft competing registered response models and a discriminating measurement from a development reference. No registration or approval.'],
+  }),'Draft response models from a development reference. Optional COMPOSED_RESPONSE_V2 freezes nonlinear rivals before challenges. No registration or approval.'],
   research_register_protocol:[z.strictObject({topicId,protocol:protocolInput}),access(true,(_,c,i,who)=>registerProtocol(manual(c),i.protocol,actor(who))),'Register immutable conditions, methods, partitions, prediction contrasts and budgets before experiment outcomes.'],
   research_record_execution:[z.strictObject({topicId,execution:executionInput}),access(true,(_,c,i,who)=>recordExecution(manual(c),i.execution,actor(who))),'Record an execution receipt and check registered metadata separately from scientific validity; does not run arbitrary code.'],
   research_next_observation:[z.strictObject({topicId,protocolId:z.string().min(1).max(100),comparePortfolio:z.boolean().optional()}),access(false,(_,c,i)=>nextObservation(c,i.protocolId,{comparePortfolio:i.comparePortfolio})),'Choose among registered observations by numerical prediction separation per declared cost; comparePortfolio optionally previews a budgeted set for registered question groups. No truth probability is claimed.']
