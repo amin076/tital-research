@@ -124,6 +124,12 @@ export function proposeScaling(input) {
     const choices=design.scaling.levels.filter(l=>panelIds.includes(l.observationId));
     if(choices.length!==panelIds.length)throw Error('Expected distinct registered panel IDs');
     fitDesign=selectFitTriple(choices,design.scaling.reference.x,ids=>{
+      if(fixed.diagnostics){
+        const {checks,probes}=fixed.diagnostics;
+        const cost=id=>design.observations.find(o=>o.id===id)?.cost??Infinity;
+        return !ids.some(id=>checks.includes(id)||probes.includes(id))&&
+          [...ids,...checks].reduce((v,id)=>v+cost(id),0)+Math.min(...probes.map(cost))<=design.maximumCost;
+      }
       const cost=design.observations.filter(o=>ids.includes(o.id)).reduce((a,o)=>a+o.cost,0);
       const rest=design.observations.filter(o=>!ids.includes(o.id)).map(o=>o.cost).sort((a,b)=>a-b);
       return cost+rest[0]+rest[1]<=design.maximumCost;

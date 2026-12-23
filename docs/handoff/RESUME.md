@@ -2,6 +2,8 @@
 
 ## Development after the catalogue
 
+24 December. [Package 5 development](../law-package-5.md). Replayed the 263/288 five-reading arm before a separately budgeted diagnostic. [Trace](../law-active.json) 19 extra readings, 379 total, 286/288 including 142/144 inside and 144/144 outside. Two threshold disagreements remain. Do not overwrite the five-reading extrapolation failure. Synthetic checks include restart, stale forecast rejection, reservation of a separate budget and an omitted smooth rival that defeats model agreement. Local tests passed 119 Node plus 28 Python with emulator coverage deferred to Actions. Keep V3 optional. No independent acceptance or promotion.
+
 24 December. Package 5 development. [Fixed sequence](../law-results.json) still 252/288. [Experimental order](../law-design.json) chooses three fit settings by a reference-anchored quadratic information determinant before outcomes. Same five readings and targets. V1 64/288, V2 and segmented V3 both 263/288 (137/144 inside, 126/144 outside). Extrapolation failed 90%. Do not credit the free-knot extension with gains from design. Automatic synthetic studies now support SEGMENTED_RESPONSE_V3 and early conflict. 82 local focused passes, one emulator-only skip. Any extra measurement must have its own explicit budget and result.
 
 24 December. Package 5 first nonlinear attempt on the fixed panel. [Results](../law-first.json) 252/288, including 134/144 interpolation and 118/144 extrapolation. Overall and outside goals failed. There were 20 disagreements and 16 conflicts on threshold profiles. Keep this result. Check the fit geometry and the effect of a separately registered experimental design without changing decision tolerances, history or control.

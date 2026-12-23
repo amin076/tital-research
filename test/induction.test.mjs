@@ -216,3 +216,133 @@ test('two noisy checks can contradict one another while each agrees with the fix
   assert.equal(q.transfer.conflicts[0].reason,'MEASUREMENTS_MUTUALLY_INCONSISTENT');
   assert.deepEqual(q.transfer.targets,[]);
 });
+
+function nonlinear(base=spec()){
+  base.scaling.induction.kind='SEGMENTED_RESPONSE_V3';
+  return base;
+}
+const bend=x=>Math.exp(.31*(x-1)-.04*(x-1)**2);
+test('legacy forecast remains replayable while a new nonlinear protocol freezes before both challenges',()=>{
+  assert.equal(view(trained()).forecastSHA256,'c47a5af70585ace395582f4c303df26479b46b1629cd4bd42109d249b60b4f7a');
+  for(const fn of [bend,x=>1+.27*Math.sin(1.41*(x-1)),x=>1+.4*Math.max(0,x-1.2)]){
+    let c=trained(fn,nonlinear()),v=view(c);
+    assert.ok(v.consensus.every(t=>t.value===null&&t.reason==='NEEDS_CHALLENGE'));
+    const bad=structuredClone(c);
+    assert.ok(measure(bad,fn,{forecastSHA256:digest('old')}).issues.includes('FORECAST_MISSING_OR_CHANGED'));
+    assert.equal(view(bad).status,'REVIEW_EXECUTION');
+    for(let i=0;i<2;i++){
+      assert.ok(view(c).consensus.every(t=>t.value===null));
+      assert.equal(measure(c,fn).conformance,'MATCHES_REGISTERED_METADATA');
+      c=JSON.parse(JSON.stringify(c));
+      assert.deepEqual(view(c).frozen,v.frozen);
+    }
+    const final=view(c);
+    assert.equal(final.scientificStatus,'UNVERIFIED');
+    assert.equal(final.consensus.length,2);
+    for(const t of final.consensus){
+      const x=c.protocols.records[0].spec.scaling.levels.find(l=>l.observationId===t.observationId).x;
+      assert.equal(t.reason,'MODEL_AGREEMENT');
+      assert.ok(Math.abs(t.value-fn(x))<=t.tolerance);
+    }
+  }
+});
+
+test('a smooth alternative can agree at all observed settings and defeat a surviving forecast',()=>{
+  const c=trained(bend,nonlinear());
+  measure(c,bend);measure(c,bend);
+  const plan=view(c),t=plan.consensus[0];
+  const points=[1,...c.protocols.records[0].attempts.map(a=>a.receipt.runtimeSetting.value)];
+  const target=spec().scaling.levels.find(l=>l.observationId===t.observationId).x;
+  const alternative=x=>bend(x)+.05*points.reduce((v,u)=>v*((x-u)/(target-u))**2,1);
+  for(const x of points)assert.equal(alternative(x),bend(x));
+  assert.ok(Math.abs(t.value-alternative(target))>t.tolerance);
+  assert.equal(plan.scientificStatus,'UNVERIFIED');
+});
+
+test('transfer conflicts veto the new summary and a failed probe never refits coefficients',()=>{
+  const bad=trained(bend,nonlinear(bounded(0))),plan=view(bad);
+  assert.equal(plan.status,'TRANSFER_CONFLICT');
+  assert.ok(plan.consensus.every(t=>t.reason==='TRANSFER_CONFLICT'&&t.value===null));
+  assert.equal(plan.observationId,null);
+  const c=trained(bend,nonlinear()),before=view(c);
+  measure(c,()=>5000);
+  const after=view(c);
+  assert.deepEqual(after.frozen,before.frozen);
+  assert.equal(after.status,'CONFLICT');
+  assert.equal(after.observationId,null);
+  assert.ok(after.consensus.every(t=>t.value===null&&t.reason==='NO_SURVIVORS'));
+});
+
+test('choose affordable inputs before registration and reject ambiguous design requests',()=>{
+  const s=nonlinear(),panelIds=s.observations.map(o=>o.id);
+  s.scaling.induction={kind:'SEGMENTED_RESPONSE_V3',panelIds};
+  s.observations.at(-1).cost=3;
+  const a=proposeScaling(s);
+  assert.ok(a.fitDesign.bracketed);
+  assert.equal(a.fitDesign.fitIds.length,3);
+  assert.ok(!a.fitDesign.fitIds.includes('x6'));
+  assert.deepEqual(a.protocol.scaling.induction.fitIds,a.fitDesign.fitIds);
+  assert.equal(a.protocol.scaling.induction.panelIds,undefined);
+  panelIds.reverse();
+  assert.deepEqual(proposeScaling(s).fitDesign,a.fitDesign);
+  assert.throws(()=>proposeScaling({...s,maximumCost:4}));
+  assert.throws(()=>proposeScaling(nonlinWithBoth()));
+  function nonlinWithBoth(){
+    const q=nonlinear();
+    q.scaling.induction.panelIds=panelIds;
+    return q;
+  }
+  panelIds[0]=panelIds[1];
+  assert.throws(()=>proposeScaling(s));
+});
+
+function diagnostic(){
+  const s=nonlinear();
+  s.maximumAttempts=6;s.maximumCost=6;
+  s.scaling.induction.diagnostics={checks:['x3','x4'],probes:['x5']};
+  s.scaling.levels[5].x=.4;
+  s.scaling.levels[6].x=.25;
+  return s;
+}
+test('a registered diagnostic distinguishes rivals without consuming a target or refitting after restart',()=>{
+  let c=trained(law,diagnostic());
+  const initial=view(c);
+  for(let i=3;i<=4;i++){
+    assert.equal(view(c).observationId,'x'+i);
+    measure(c,law);
+  }
+  c=JSON.parse(JSON.stringify(c));
+  const plan=view(c);
+  assert.equal(plan.consensus.length,1);
+  assert.equal(plan.consensus[0].observationId,'x6');
+  assert.equal(plan.consensus[0].reason,'DISAGREEMENT');
+  assert.equal(plan.consensus[0].value,null);
+  assert.equal(plan.observationId,'x5');
+  assert.ok(plan.options[0].separated>0);
+  const paid=measure(c,law),after=view(c);
+  assert.deepEqual(after.frozen,initial.frozen);
+  assert.equal(after.consensus[0].position,'EXTRAPOLATION');
+  assert.ok(Math.abs(after.consensus[0].value-law(.25))<1e-7);
+  assert.equal(after.observationId,null);
+  assert.equal(c.protocols.records[0].cost,6);
+  assert.deepEqual(recordExecution(c,paid.receipt,'test',now+100),paid);
+  assert.equal(validateProtocols(c).attempts,6);
+});
+
+test('probe order, disjointness, separate cost and holdout remain mandatory',()=>{
+  const c=trained(law,diagnostic());
+  const patch={observationId:'x6'};
+  assert.ok(measure(c,law,patch).issues.includes('INDUCTION_DIAGNOSTIC_ORDER'));
+  for(const edit of [s=>s.maximumAttempts=5,s=>s.maximumCost=5,
+    s=>s.scaling.induction.diagnostics.checks=['x0','x4'],
+    s=>s.scaling.induction.diagnostics.probes=['x4'],
+    s=>s.scaling.induction.diagnostics.probes=['x5','x6'],
+    s=>s.scaling.induction.kind='SPARSE_RESPONSE_V1']){
+    const s=diagnostic();edit(s);
+    assert.throws(()=>start(s));
+  }
+  const solved=trained(bend,diagnostic());
+  measure(solved,bend);measure(solved,bend);
+  assert.equal(view(solved).observationId,null);
+  assert.equal(solved.protocols.records[0].cost,5);
+});

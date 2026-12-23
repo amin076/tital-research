@@ -8,7 +8,11 @@ import {transferInput,validateTransfer,transferPreview} from './transfer.mjs';
 export const inductionInput=z.strictObject({
   kind:z.enum(['SPARSE_RESPONSE_V1','COMPOSED_RESPONSE_V2','SEGMENTED_RESPONSE_V3']),
   fitIds:z.array(z.string().trim().min(1).max(100)).min(3).max(8),
-  transfer:transferInput.optional()
+  transfer:transferInput.optional(),
+  diagnostics:z.strictObject({
+    checks:z.array(z.string().trim().min(1).max(100)).length(2),
+    probes:z.array(z.string().trim().min(1).max(100)).min(1).max(14)
+  }).optional()
 });
 
 const sha=x=>createHash('sha256').update(JSON.stringify(x)).digest('hex');
@@ -31,6 +35,17 @@ export function validateInduction(spec){
      new Set(inputs.map(m=>m.clusterId)).size!==inputs.length||
      new Set(inputs.map(m=>m.sha256)).size!==inputs.length)
     throw Error('Induction needs a distinct available development input for each setting');
+  const d=s.induction.diagnostics;
+  if(d){
+    const used=[...fitIds,...d.checks,...d.probes];
+    if(s.induction.kind!=='SEGMENTED_RESPONSE_V3'||used.some(id=>!all.includes(id))||
+       used.length>=all.length||new Set(used).size!==used.length)
+      throw Error('Diagnostics require disjoint registered fit, check, probe and target settings');
+    const cost=id=>spec.observations.find(o=>o.id===id)?.cost??Infinity;
+    const fixed=sum([...fitIds,...d.checks].map(cost));
+    if(fixed+Math.min(...d.probes.map(cost))>spec.maximumCost||fitIds.length+3>spec.maximumAttempts)
+      throw Error('Reserve a separate diagnostic measurement');
+  }
   const costs=spec.observations.filter(o=>!fitIds.includes(o.id)).map(o=>o.cost).sort((a,b)=>a-b);
   const fitCost=sum(spec.observations.filter(o=>fitIds.includes(o.id)).map(o=>o.cost));
   if(costs.length<2||fitCost+costs[0]+costs[1]>spec.maximumCost||fitIds.length+2>spec.maximumAttempts)
@@ -55,7 +70,7 @@ function fit(columns,y){
   return [base-second*slope,second];
 }
 
-function expressions(grid){
+function expressions(grid,knotGrid=grid){
   const atoms=[
     ['r-1',r=>r-1],['log(r)',Math.log],['1/r-1',r=>1/r-1],
     ['sqrt(r)-1',r=>Math.sqrt(r)-1],['(r-1)/(r+1)',r=>(r-1)/(r+1)]
@@ -65,7 +80,7 @@ function expressions(grid){
   for(const [i,[left,f]] of atoms.entries())for(const [right,g] of atoms.slice(i))
     terms.push(['('+left+')*('+right+')',r=>f(r)*g(r)]);
   // Fixed knots use only the declared design, never the errors.
-  for(const knot of [...grid].sort((a,b)=>a-b).slice(1,-1)){
+  for(const knot of [...knotGrid].sort((a,b)=>a-b).slice(1,-1)){
     const hinge=x=>Math.max(0,x-knot);
     terms.push(['max(0,r-'+knot+')-max(0,1-'+knot+')',r=>hinge(r)-hinge(1)]);
   }
@@ -234,7 +249,10 @@ export function freezeInduction(protocol,prefix) {
   const grid=levels.map(l=>l.x/reference.x),indices=induction.fitIds.map(id=>keys.indexOf(id));
   const ratios=rows.map(a=>a.receipt.result.value/reference.y);
   const tolerances=keys.map(k=>spec.observations.find(o=>o.id===k).tolerance);
-  const terms=expressions(grid),families=[],rejected={singular:0,degenerate:0,domain:0,fit:0};
+  // Diagnostic probes challenge existing functions. Adding a diagnostic
+  // location must not create another potential threshold at that location.
+  const knots=grid.filter((_,i)=>!induction.diagnostics?.probes.includes(keys[i]));
+  const terms=expressions(grid,knots),families=[],rejected={singular:0,degenerate:0,domain:0,fit:0};
   function consider(expression,values,coefficients=[],basis=[],registeredId=null){
     if(!values.every(positive)){rejected.domain++;return;}
     if(indices.some((i,k)=>Math.abs(values[i]-rows[k].receipt.result.value)>tolerances[i])){
@@ -267,6 +285,12 @@ export function freezeInduction(protocol,prefix) {
 export function inductionIssues(protocol,r,history){
   const {fitIds}=protocol.spec.scaling.induction;
   const issues=[],index=history.length;
+  const d=protocol.spec.scaling.induction.diagnostics;
+  if(d&&index>=fitIds.length){
+    const required=d.checks[index-fitIds.length];
+    if(required?r.observationId!==required:!d.probes.includes(r.observationId))
+      issues.push('INDUCTION_DIAGNOSTIC_ORDER');
+  }
   if(r.partition!=='development'||history.some(a=>a.receipt.partition!=='development'||a.conformance!==ok))
     issues.push('INDUCTION_CLOSED');
   if(index<fitIds.length&&r.observationId!==fitIds[index])issues.push('INDUCTION_PREFIX_ORDER');
@@ -321,7 +345,10 @@ export function inductionPreview(protocol){
   const used=attempts.map(a=>a.receipt.observationId);
   const settings=new Map(spec.scaling.levels.map(l=>[l.observationId,l.x]));
   const remaining=spec.observations.filter(o=>!used.includes(o.id));
+  const d=spec.scaling.induction.diagnostics;
+  const targets=d?remaining.filter(o=>!d.probes.includes(o.id)&&!d.checks.includes(o.id)):remaining;
   const available=attempts.length<spec.maximumAttempts?remaining.filter(o=>{
+    if(d&&(checks.length<2?o.id!==d.checks[checks.length]:!d.probes.includes(o.id)))return false;
     let cost=protocol.cost+o.cost;
     if(!checks.length)cost+=Math.min(...remaining.filter(b=>b!==o).map(b=>b.cost));
     return cost<=spec.maximumCost;
@@ -330,10 +357,15 @@ export function inductionPreview(protocol){
   const composed=spec.scaling.induction.kind!=='SPARSE_RESPONSE_V1';
   const transfer=spec.scaling.induction.transfer?transferPreview(protocol,frozen):null;
   const conflict=composed&&transfer?.status==='CONFLICT';
-  const options=(composed&&!live.length)||conflict?[]:design(live,available,settings,measured);
+  const consensus=composed?summarizeRivals(live,targets,settings,measured,checks,transfer):null;
+  let options=(composed&&!live.length)||conflict?[]:design(live,available,settings,measured);
+  if(d&&checks.length>=2){
+    // Agreement or overlapping error bars alone never justify extra work.
+    options=consensus.some(t=>t.reason==='DISAGREEMENT')?options.filter(o=>o.separated>0):[];
+  }
   const status=conflict?'TRANSFER_CONFLICT':!live.length?'CONFLICT':checks.length<2?'NEEDS_CHALLENGE':
     live.length===1?'SINGLE_UNVERIFIED':'AMBIGUOUS';
-  const summary=composed?{consensus:summarizeRivals(live,remaining,settings,measured,checks,transfer),
+  const summary=composed?{consensus,
     scope:'Development only. Agreement among surviving expressions is neither an error bound nor mechanism identification.'}:{};
   return {...base,...summary,...(transfer?{transfer}:{}),status,frozen,forecastSHA256:sha(frozen),checks,remaining:live.map(h=>h.id),
     fittedOnIds:[spec.scaling.reference.memberId,...fitIds],options,observationId:options[0]?.observationId??null,
