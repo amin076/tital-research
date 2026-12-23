@@ -2,6 +2,8 @@
 
 ## Development after the catalogue
 
+24 December. [Packages 8–10](../remaining-packages.md) introduce optional experience policy, ratio transfer tests, source holds and drift resets. Paired synthetic runs detected 42/60 biased trials vs 15/60 and had zero conflicts on 30 clean ones. Eighteen misses retained. Both checks passed at 04daad2. Continue with goal budgets and interrupted campaigns.
+
 24 December. [Packages 6 and 7](../remaining-packages.md) add opt-in cross-graph adjustment and intervention design in registered contrasts. All 41 local tests passed including 96 budget and target sets. No causal approval. Continue with learning, transfer and drift, packages 8–10.
 
 24 December. Package 5 replay repair after [594/595 on Node 22](https://github.com/amin076/tital-research/actions/runs/51397222685). Both native inverse-square encodings were reproduced on pre-package code. New V3 studies pin BASIC_POWERS_V1. Corrected the configuration ordering failure and tested both V8 modes. Unmarked protocols retain historical arithmetic and need a compatible runtime. Diagnostic replay reproduced every stored result apart from the expected source code digest change.

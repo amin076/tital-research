@@ -82,6 +82,12 @@ export function studyReport(state){
     report.withheld=state.companies.filter(c=>c.study.outcome).map(c=>c.id);
     return report;
   }
+  if(settings.sequence){
+    report.learning=history.map(({lesson},i)=>({
+      specimen:i,method:lesson.context.method,epoch:lesson.context.epoch,
+      cutoff:lesson.start,origin:lesson.origin,alerts:lesson.alerts,
+      test:lesson.test,scientificStatus:'UNVERIFIED'}));
+  }
   const panels=new Map();
   for(const c of state.companies){
     if(!c.study.outcome)continue;

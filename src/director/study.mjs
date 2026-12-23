@@ -12,15 +12,20 @@ import {recordMemory,observeRunSources,validateMemory,memoryStatus} from './memo
 import {registerProtocol,proposeScaling,recordExecution,validateProtocols} from './protocol.mjs';
 import {inductionPreview} from './induction.mjs';
 
+import {lessonFor,learningChoice} from './experience.mjs';
+const instrument=z.enum(['oscillator','sensor','flexure','switch','wave']);
+const context=z.strictObject({method:instrument,epoch:z.string().trim().min(1).max(64),
+  bridge:z.string().trim().min(1).max(100).nullable()});
 const hash=value=>createHash('sha256').update(JSON.stringify(value)).digest('hex');
 const stamp='2025-01-01T00:00:00Z',actor='synthetic-study';
 const grid=[.5,1.5,3.5,.75,1.25,1.75,2,2.25,2.5,2.75,3,3.25,4];
 const config=z.strictObject({
-  method:z.enum(['oscillator','sensor','flexure','switch']),
+  method:instrument,
+  sequence:z.array(context).min(1).max(32).optional(),
   induction:z.literal('SEGMENTED_RESPONSE_V3').optional(),
   powerArithmetic:z.literal('BASIC_POWERS_V1').optional(),
   samples:z.int().min(1).max(32),
-  policy:z.enum(['spacing','coverage','feedback','adaptive']),
+  policy:z.enum(['spacing','coverage','feedback','adaptive','experience']),
   regime:z.enum(['nominal','stationary','drift']),
   seed:z.int().min(0).max(999)
 });
@@ -28,6 +33,8 @@ const config=z.strictObject({
 // Synthetic instrument responses, with an optional local measurement bias.
 // No hidden generator parameters are passed to the decision function.
 const methods={
+  wave:{input:'depth',unit:'m',output:'speed',outUnit:'m/s',reference:Math.sqrt(9.81),
+    run:x=>Math.sqrt(9.81*x)},
   switch:{input:'drive',unit:'V',output:'response',outUnit:'mA',reference:1,
     run:(x,i)=>1+(.18+.01*(i%6))*Math.max(0,x-(1.3+.03*(i%5)))},
   oscillator:{input:'length',unit:'m',output:'period',outUnit:'s',reference:2*Math.PI/Math.sqrt(9.81),
@@ -46,7 +53,17 @@ function simulate(method,x,index,settings){
   const bias=settings.regime==='nominal'?0:Math.max(0,1-Math.abs(x-centre)/.24)*.08;
   return {input:x,value:clean+method.reference*bias};
 }
+function local(settings,i){
+  return settings.sequence?{...settings,...settings.sequence[i]}:settings;
+}
+function validateSequence(settings){
+  if(settings.policy==='experience'){
+    if(settings.sequence?.length!==settings.samples||settings.method!==settings.sequence[0].method)
+      throw Error('Declare a complete instrument sequence beginning with the initial method');
+  }else if(settings.sequence)throw Error('Only the experience policy accepts an instrument sequence');
+}
 function design(settings,i){
+  settings=local(settings,i);
   const m=methods[settings.method],id='trial-'+i;
   const method={id:settings.method+'-synthetic-v1',
     implementationSHA256:hash([m.run.toString(),simulate.toString(),grid])};
@@ -56,7 +73,8 @@ function design(settings,i){
   const induction=settings.induction?{kind:settings.induction,panelIds:levels.map(l=>l.observationId)}:
     {kind:'SPARSE_RESPONSE_V1',fitIds:levels.slice(0,3).map(l=>l.observationId)};
   return proposeScaling({id,question:'How does '+m.output+' change with '+m.input+' for synthetic specimen '+i+'?',
-    conditions:'Synthetic '+settings.method+' series, normalized reference input, fixed instrument settings',
+    conditions:'Synthetic '+settings.method+' series, normalized reference input, fixed instrument settings'+
+      (settings.sequence?' context '+hash(settings.sequence[i]):''),
     method,asOf:stamp,maximumCost:5,maximumAttempts:5,partitions:{development:members,evaluation:[]},
     observations:levels.map(({observationId:id})=>({id,metric:m.output,unit:m.outUnit,cost:1,tolerance:.00001})),
     scaling:{kind:'RATIO_SCALE_V3',requireRuntimeSetting:true,reference:{x:1,y:m.reference,memberId:'anchor'},
@@ -70,12 +88,13 @@ export function initStudy(input,now){
   // the exact setting, or absence thereof, in the original registration.
   // Parse again so the hashed configuration uses the same field order on replay.
   const settings=parsed.induction?config.parse({...parsed,powerArithmetic:'BASIC_POWERS_V1'}):parsed;
+  validateSequence(settings);
   const state={...createDirector({mode:'FIXTURE',limits:{tasksPerTick:1},now}),domain:'GENERAL',limits:limits(),
     reviewTasks:true,scientificControls:{schemaVersion:1,requireReviewedLineage:true},
     scienceLab:{version:2,runIds:[],pending:false,receipt:null,settings,settingsSHA256:hash(settings)}};
   for(let i=0;i<settings.samples;i++){
     const spec=design(settings,i);
-    const c=addTopic(state,{name:'Synthetic '+settings.method+' '+i,question:spec.question,conditions:spec.conditions},now);
+    const c=addTopic(state,{name:'Synthetic '+local(settings,i).method+' '+i,question:spec.question,conditions:spec.conditions},now);
     configureAutonomy(state,c,{enabled:true,paused:false},actor,now);
     registerProtocol(c,spec,actor,now);
     c.study={choices:[],outcome:null};
@@ -123,16 +142,17 @@ export function selectStudyProbe(plan,policy,history){
     historySHA256:hash(policy==='spacing'?[]:history.map(h=>h.receipts))};
 }
 
-function propose(p,policy,history){
+function propose(p,settings,history){
   const plan=inductionPreview(p);
-  const decision=selectStudyProbe(plan,policy,history);
+  const decision=settings.sequence&&plan.status!=='FIT'?
+    learningChoice(p,plan,settings.sequence[history.length],history):selectStudyProbe(plan,settings.policy,history);
   return {...decision,protocolSHA256:p.sha256,step:p.attempts.length,
     forecastSHA256:plan.forecastSHA256??null,fittedOnIds:plan.fittedOnIds};
 }
 
 function execute(p,choice,settings,i){
   const s=p.spec,id=choice.observationId,level=s.scaling.levels.find(l=>l.observationId===id);
-  const m=methods[settings.method];
+  const m=methods[local(settings,i).method];
   const sample=simulate(m,level.x,i,settings);
   const setting={metric:m.input,unit:m.unit,value:level.x};
   return {id:'reading-'+choice.step,protocolId:p.id,protocolSHA256:p.sha256,
@@ -150,10 +170,11 @@ function isFinished(p){
   // budget on an empty set of frozen predictions.
   return inductionPreview(p).status==='CONFLICT';
 }
-function outcome(p){
+function outcome(p,settings,history){
   const v=inductionPreview(p);
   if(v.status==='REVIEW_EXECUTION')return {status:v.status,checks:[],receipts:p.attempts.map(a=>a.sha256)};
   return {status:v.status,receipts:p.attempts.map(a=>a.sha256),
+    ...(settings.sequence?{lesson:lessonFor(p,v,settings.sequence[history.length],history)}:{}),
     ...(v.consensus?{consensus:v.consensus}:{}),
     forecastSHA256:v.forecastSHA256,initial:v.frozen.families.length,
     checks:v.checks.map(a=>({observationId:a.observationId,allFailed:v.frozen.families.length?
@@ -164,8 +185,8 @@ function outcome(p){
 function snapshotContent(p,result){
   return JSON.stringify({protocol:p.sha256,measurements:p.attempts.map(a=>a.receipt),result});
 }
-function writeOutcome(c,p,now){
-  const result=outcome(p);
+function writeOutcome(c,p,now,settings,history){
+  const result=outcome(p,settings,history);
   const content=snapshotContent(p,result),url='https://example.org/synthetic/'+p.sha256;
   const observed=observeRunSources(c,{id:p.id,research:{snapshots:[{id:p.id,url,content,publishDate:stamp.slice(0,10)}]}},now);
   const {sourceId,version}=observed.sources[0],ref={sourceId,version};
@@ -189,13 +210,13 @@ function verifyTrial(c,settings,i,history){
      s.choices.length>p.spec.maximumAttempts)throw Error('Unexpected study protocol or decision count');
   for(const [k,recorded] of s.choices.entries()){
     const prior={...p,attempts:p.attempts.slice(0,k),cost:k};
-    const expected=propose(prior,settings.policy,history);
+    const expected=propose(prior,settings,history);
     if(!isDeepStrictEqual(expected,recorded)||p.attempts[k]?.receipt.observationId!==undefined&&
        p.attempts[k].receipt.observationId!==expected.observationId)
       throw Error('Study decision changed');
   }
   const finished=isFinished(p);
-  if(finished!==!!s.outcome||finished&&!isDeepStrictEqual(outcome(p),s.outcome.result))
+  if(finished!==!!s.outcome||finished&&!isDeepStrictEqual(outcome(p,settings,history),s.outcome.result))
     throw Error('Study outcome inconsistent');
   if(verified.size>=256)verified.delete(verified.keys().next().value);
   verified.set(key,true);
@@ -203,6 +224,7 @@ function verifyTrial(c,settings,i,history){
 
 export function inspectStudy(state){
   const lab=state.scienceLab,settings=config.parse(lab.settings);
+  validateSequence(settings);
   if(state.mode!=='FIXTURE'||state.domain!=='GENERAL'||state.policy.tasksPerTick!==1||
     !state.reviewTasks||!state.scientificControls?.requireReviewedLineage||lab.version!==2||
     state.runs.length||state.archivedRuns||!Array.isArray(lab.runIds)||lab.runIds.length||
@@ -240,7 +262,7 @@ export function advanceStudy(state,inspected,now){
   if(!['PLAN','MEASURE'].includes(phase))return {work:phase};
   const p=c.protocols.records[0];
   if(phase==='PLAN'){
-    const choice=propose(p,settings.policy,history);
+    const choice=propose(p,settings,history);
     c.study.choices.push(choice);
     event(state,'STUDY_PROBE_RESERVED',{topicId:c.id,choiceSHA256:hash(choice)},now);
     return {work:'RESERVED',reading:null};
@@ -250,7 +272,7 @@ export function advanceStudy(state,inspected,now){
   const receipt=recordExecution(c,input,actor,now);
   const saved=c.protocols.records[0];
   if(isFinished(saved))
-    writeOutcome(c,saved,now);
+    writeOutcome(c,saved,now,settings,history);
   event(state,'STUDY_PROBE_RECORDED',{topicId:c.id,receipt:receipt.sha256},now);
   return {work:'MEASURED',reading:receipt.id};
 }
