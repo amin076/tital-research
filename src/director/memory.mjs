@@ -694,3 +694,62 @@ export function compareClaimBindings(company,{before,after}){
       'REVIEW_REQUIRED':'BINDINGS_INTACT',
     scope:'Both supplied answers checked against current memory. Exact normalized text only. Deletions need inspection even when intentional. Does not establish answer completeness, historical status, independent review or truth.'};
 }
+
+// Compare *versions* of claims. A later paper can repeat a corrected
+// statement even when the old text has left the current search inventory.
+export function inspectRepeatedClaims(company) {
+  validateMemory(company);
+  const groups=new Map(), sources=new Map(), invalid=new Map(), matches=[], cache=new Map();
+  sourceDependenceGroups(company).forEach(({sourceIds},group)=>{
+    for(const id of sourceIds)groups.set(id,group);
+  });
+  for(const source of company.provenance?.sources??[]){
+    for(const version of source.versions){
+      const ref={sourceId:source.id,version:version.version};
+      const key=provenanceReferenceKey(ref);
+      const status=sourceVersionStatus(company,ref);
+      const item={...ref,published:version.publishDate,active:status.active};
+      sources.set(key,item);
+      const causes=status.reasons.filter(r=>r!=='SOURCE_PUBLICATION_DATE_UNKNOWN');
+      if(causes.length)invalid.set(key,{...item,causes});
+    }
+  }
+  const history=new Map();
+  for(const node of stateOf(company).nodes){
+    if(node.kind!=='claim')continue;
+    for(const row of node.versions){
+      if(row.verdict!=='SUPPORTED')continue;
+      const k=claimKey(row.text);
+      for(const ref of row.sourceRefs){
+        const key=provenanceReferenceKey(ref);
+        if(!invalid.has(key))continue;
+        if(!history.has(k))history.set(k,new Map());
+        // Keep the earliest pointer per distinct source revision. A
+        // quarantine itself can add another copy of the same memory.
+        if(!history.get(k).has(key))history.get(k).set(key,{
+          nodeId:node.id,version:row.version,source:invalid.get(key)});
+      }
+    }
+  }
+  let total=0,eligibleClaims=0;
+  for(const node of stateOf(company).nodes){
+    if(node.kind!=='claim'||statusOf(node)==='REJECTED')continue;
+    const row=versionOf(node), prior=history.get(claimKey(row.text));
+    if(row.verdict!=='SUPPORTED'||!prior)continue;
+    const active=row.sourceRefs.map(r=>sources.get(provenanceReferenceKey(r))).filter(r=>r.active);
+    if(!active.length)continue;
+    const e=eligibility(company,node,undefined,cache);
+    total++;
+    if(e.eligible&&e.effectiveReviewScope==='SCIENTIFIC_CLAIM')eligibleClaims++;
+    if(matches.length===32)continue;
+    const origins=new Set(active.map(r=>groups.get(r.sourceId)));
+    const previous=Array.from(prior.values(),p=>({...p,
+      possibleSharedOrigin:origins.has(groups.get(p.source.sourceId))}));
+    matches.push({nodeId:node.id,version:row.version,eligible:e.eligible,reviewScope:e.effectiveReviewScope,
+      active:active.slice(0,8),activeCount:active.length,
+      previous:previous.slice(0,8),previousCount:previous.length,
+      possibleSharedOrigin:previous.some(p=>p.possibleSharedOrigin)});
+  }
+  return {scientificStatus:'UNVERIFIED',total,eligibleClaims,omitted:total-matches.length,matches,
+    scope:'Review leads only. Exact normalized supported wording with an active reference and an inactive historical reference. The same version can cite both. Source groups use current hints. Dates do not establish precedence. A source change need not change this claim. No paraphrase detection, automatic invalidation or approval.'};
+}
