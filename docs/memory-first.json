@@ -1,0 +1,68 @@
+{
+  "scope": "Synthetic development. The two storage paths replay the same scenarios. No model calls or external data.",
+  "node": "v24.24.0",
+  "sourceSHA256": "4c1e0237e928c41767f49b1243988d3b7af62bd1cebe4c82bbf6ad125121a638",
+  "scriptSHA256": "92c91501c15a4b57d64a228cea0240b7f1120eb038af99dfdc758861095f44aa",
+  "stores": {
+    "json": {
+      "checks": {
+        "write_receipt": true,
+        "never_approve_replacement_from_original_lesson": true,
+        "replacement_lesson_pending": true,
+        "new_version_pending": true,
+        "revision_receipt": true,
+        "identical_retry_once": true,
+        "changed_reason_rejected": true,
+        "changed_actor_rejected": true,
+        "changed_base_rejected": true,
+        "stale_proposal_rejected": true,
+        "stale_approval_rejected": true,
+        "previous_version_unchanged": true,
+        "quarantined_descendant": true,
+        "no_premature_recall": true,
+        "derived_retry_targets_original": true,
+        "late_note_pinned": true,
+        "only_revised_text_recalled": true,
+        "old_approval_no_longer_eligible": true,
+        "historical_rejection_targets_v1": true,
+        "historical_replay_once": true,
+        "recheck_after_rejection": true,
+        "durable_original_receipt": true,
+        "valid_after_restart": true
+      },
+      "passed": 23,
+      "total": 23,
+      "failed": []
+    },
+    "sqlite": {
+      "checks": {
+        "write_receipt": true,
+        "never_approve_replacement_from_original_lesson": true,
+        "replacement_lesson_pending": true,
+        "new_version_pending": true,
+        "revision_receipt": true,
+        "identical_retry_once": true,
+        "changed_reason_rejected": true,
+        "changed_actor_rejected": true,
+        "changed_base_rejected": true,
+        "stale_proposal_rejected": true,
+        "stale_approval_rejected": true,
+        "previous_version_unchanged": true,
+        "quarantined_descendant": true,
+        "no_premature_recall": true,
+        "derived_retry_targets_original": true,
+        "late_note_pinned": true,
+        "only_revised_text_recalled": true,
+        "old_approval_no_longer_eligible": true,
+        "historical_rejection_targets_v1": true,
+        "historical_replay_once": true,
+        "recheck_after_rejection": true,
+        "durable_original_receipt": true,
+        "valid_after_restart": true
+      },
+      "passed": 23,
+      "total": 23,
+      "failed": []
+    }
+  }
+}

@@ -45,7 +45,15 @@ export function reviewLesson(s,topicId,runId,decision,actor,reason,now=Date.now(
   if(!c.scientificMemory)migrateMemory(c,now);
   const l=c.lessons.find(x=>x.runId===runId&&x.status==='PENDING');
   if(!l||!['APPROVE','REJECT'].includes(decision))throw Error('Invalid lesson review');
-  if(l.memoryNodeId)reviewMemory(c,{nodeId:l.memoryNodeId,expectedVersion:l.memoryVersion,decision,actor,reason,eventId:'lesson-review:'+runId+':'+decision},now);
+  if(l.memoryNodeId){
+    const node=c.scientificMemory.nodes.find(n=>n.id===l.memoryNodeId);
+    const observed=l.memoryReceipt?.version??l.memoryVersion;
+    const record=node?.versions[observed-1];
+    if(!record||record.text!==l.text.trim()||node.kind!=='lesson'||(!l.memoryReceipt&&
+       (record.origin.runId!==runId||node.currentVersion!==1)))throw Error('Stale lesson review; inspect the exact memory version');
+    reviewMemory(c,{nodeId:l.memoryNodeId,expectedVersion:observed,writeReceipt:l.memoryReceipt,
+      decision,actor,reason,eventId:'lesson-review:'+runId+':'+decision},now);
+  }
   l.review={actor:textField(actor,'actor',100),reason:textField(reason,'reason'),at:iso(now)};
   l.status=decision==='APPROVE'?'APPROVED':'REJECTED';
   event(s,'LESSON_REVIEW',{topicId,runId,decision,...l.review},now);return l;

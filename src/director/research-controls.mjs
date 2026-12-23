@@ -3,7 +3,7 @@ import {studyReport} from './study-report.mjs';
 import {studyStatus} from './study.mjs';
 import {withStore} from './store.mjs';
 import {event,validateState} from './model.mjs';
-import {facetTokens,auditAnswerScope,inspectRepeatedClaims,auditClaimBindings,compareClaimBindings,inspectMemoryFacets,memoryEligibility,memoryStatus,recordMemory,reviewMemory,applySourceNotice,applyLineageReview} from './memory.mjs';
+import {facetTokens,auditAnswerScope,inspectRepeatedClaims,auditClaimBindings,compareClaimBindings,inspectMemoryFacets,memoryEligibility,memoryStatus,reviseMemory,reviewMemory,applySourceNotice,applyLineageReview} from './memory.mjs';
 import {lineageReviewGroups,sourceVersionStatus,sourceIndependence,sourceLineageBasis} from './provenance.mjs';
 import {configureAutonomy,planNext,synchronizeCorrections,supervisorStatus} from './supervisor.mjs';
 import {protocolMemoryBasis,scalingInput,proposeScaling,protocolInput,executionInput,registerProtocol,recordExecution,nextObservation,protocolStatus} from './protocol.mjs';
@@ -11,6 +11,7 @@ import {protocolMemoryBasis,scalingInput,proposeScaling,protocolInput,executionI
 const topicId=z.string().regex(/^CO-[a-f0-9-]{36}$/), sourceId=z.string().regex(/^SOURCE-[a-f0-9]{32}$/), nodeId=z.string().regex(/^MEMORY-[a-f0-9]{32}$/);
 const version=z.int().positive(), reason=z.string().trim().min(1).max(2000), eventId=z.string().trim().min(1).max(160);
 const sourceRef=z.strictObject({sourceId,version}), dependency=z.strictObject({nodeId,version});
+const writeReceipt=z.strictObject({nodeId,version,eventId:z.string().min(1).max(500),digest:z.string().regex(/^[a-f0-9]{64}$/)});
 const clauseInput=z.strictObject({id:z.string().trim().min(1).max(80),text:z.string().trim().min(1).max(5000),
       pin:z.strictObject({nodeId,version,approvalEventId:z.string().min(1).max(500),approvedAt:z.iso.datetime(),
         lineageFingerprint:z.string().regex(/^[a-f0-9]{64}$/)}).optional(),
@@ -114,7 +115,7 @@ export function scientificActions(path){
    const result=applyLineageReview(c,{...i,actor:actor(who)});
    synchronizeCorrections(s,c);return {result,memory:memoryStatus(c),supervisor:supervisorStatus(c)};
   }),'Review source lineage against exact current versions; newly discovered dependency invalidates affected corroboration.'],
-  research_memory_review:[z.strictObject({topicId,nodeId,expectedVersion:version,decision:z.enum(['APPROVE','REJECT']),reviewScope:z.enum(['SCIENTIFIC_CLAIM','SOURCE_PROVENANCE']).optional(),reason,eventId}),access(true,(s,c,i,who)=>{
+  research_memory_review:[z.strictObject({topicId,nodeId,expectedVersion:version,writeReceipt:writeReceipt.optional(),decision:z.enum(['APPROVE','REJECT']),reviewScope:z.enum(['SCIENTIFIC_CLAIM','SOURCE_PROVENANCE']).optional(),reason,eventId}),access(true,(s,c,i,who)=>{
    if(i.decision==='APPROVE'){
     const node=c.scientificMemory?.nodes.find(n=>n.id===i.nodeId),record=node?.versions.find(v=>v.version===i.expectedVersion);
     if(i.reviewScope==='SOURCE_PROVENANCE'){
@@ -133,15 +134,14 @@ export function scientificActions(path){
    const result=reviewMemory(c,{...i,actor:actor(who)});synchronizeCorrections(s,c);return {result,memory:memoryStatus(c)};
   }),'Review the exact memory version. Default scientific-claim approval requires reviewed independence. Explicit SOURCE_PROVENANCE records an attributed or reviewed shared-origin account without certifying independent corroboration. Stale sources, dependencies and approvals remain blocked.'],
   research_memory_revision:[z.strictObject({topicId,nodeId,expectedVersion:version,text:z.string().trim().min(1).max(5000),verdict:z.enum(['SUPPORTED','CONTRADICTED','MIXED','INSUFFICIENT','UNTESTED']),sourceRefs:z.array(sourceRef).max(64),dependsOn:z.array(dependency).max(64),hypothesisSpec:hypothesisSpec.optional(),reason,eventId}),access(true,(s,c,i,who)=>{
-   const reviewer=actor(who), node=c.scientificMemory?.nodes.find(n=>n.id===i.nodeId);
-   if(!node)throw Error('Unknown memory node');
-   const replay=c.scientificMemory.operations.find(o=>o.eventId===i.eventId);
-   const previous=node.versions.find(v=>v.version===i.expectedVersion);
-   if(!previous||node.currentVersion!==i.expectedVersion&&(!replay||replay.nodeId!==node.id||![i.expectedVersion,i.expectedVersion+1].includes(replay.version)))throw Error('Stale memory revision');
-   const result=recordMemory(c,{kind:node.kind,key:node.key,text:i.text,verdict:i.verdict,sourceRefs:i.sourceRefs,dependsOn:i.dependsOn,
-    hypothesisSpec:i.hypothesisSpec??previous.hypothesisSpec,eventId:i.eventId});
-   if(!result.replayed)event(s,'MEMORY_REVISION_PROPOSED',{topicId:c.id,nodeId:node.id,version:result.version,actor:reviewer,reason:i.reason},Date.now());
-   synchronizeCorrections(s,c);return {result,memory:memoryStatus(c)};
+   const reviewer=actor(who);
+   const result=reviseMemory(c,{...i,actor:reviewer});
+   if(!result.replayed){
+     event(s,'MEMORY_REVISION_PROPOSED',{topicId:c.id,nodeId:i.nodeId,version:result.version,actor:reviewer,reason:i.reason,
+       baseVersion:result.baseVersion,eventId:i.eventId,changedFields:result.changedFields},Date.now());
+     synchronizeCorrections(s,c);
+   }
+   return {result,memory:memoryStatus(c)};
   }),'Propose a replacement memory version with explicit current evidence. This does not approve it or delete old history.'],
   research_autonomy:[z.strictObject({topicId,enabled:z.boolean().optional(),paused:z.boolean().optional(),maxUnproductiveRuns:z.int().min(1).max(20).optional(),maxCorrectionTasks:z.int().min(1).max(100).optional()}),access(true,(s,c,{topicId:_,...settings},who)=>configureAutonomy(s,c,settings,actor(who))),'Configure bounded autonomous task selection, correction handling and stagnation cooldown.'],
   research_plan_next:[z.strictObject({topicId}),access(true,(s,c)=>planNext(s,manual(c))),'Persist corrective work and explain the next bounded action without making a provider call.'],

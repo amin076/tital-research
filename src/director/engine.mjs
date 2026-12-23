@@ -491,7 +491,7 @@ export function humanReview(s,runId,claimId,decision,actor,reason,now=Date.now()
     // Validate the core approval rule before applying either review ledger.
     if(decision==='APPROVE'&&finding.verdict!=='SUPPORTED')throw Error('Cannot approve non-supported claim; revise or collect more evidence');
     if(decision==='APPROVE'&&s.scientificControls?.requireReviewedLineage&&!sourceIndependence(company,finding.citations).sufficientIndependentEvidence)throw Error('Reviewed source independence required');
-    reviewMemory(company,{nodeId:finding.memoryNodeId,expectedVersion:finding.memoryVersion,decision,actor,reason,eventId:'finding-review:'+runId+':'+claimId+':'+decision},now);
+    reviewMemory(company,{nodeId:finding.memoryNodeId,expectedVersion:finding.memoryVersion,writeReceipt:finding.memoryReceipt,decision,actor,reason,eventId:'finding-review:'+runId+':'+claimId+':'+decision},now);
   }
   core.review(run.research,claimId,decision,actor,reason);finding.humanStatus=decision==='APPROVE'?'APPROVED':'REJECTED';finding.humanReview={actor,reason,at:iso(now)};
   if(run.findings.every(f=>f.humanStatus!=='PENDING')){core.continueGate(run.research);core.report(run.research);run.status='REVIEWED';}

@@ -1,3 +1,4 @@
+import {isDeepStrictEqual} from 'node:util';
 import {createHash} from 'node:crypto';
 import {sourceDependenceGroups,lineageReviewGroups,observeSource,sourceNotice,sourceVersionStatus,validateProvenance,canonicalSourceUrl,provenanceReferenceKey,reviewSourceLineage,sourceLineageBasis,validateSourceLineageBasis} from './provenance.mjs';
 
@@ -33,6 +34,46 @@ function hypothesisSpec(value,kind) {
 }
 const scientificContent = record => ({text:record.text,verdict:record.verdict,sourceRefs:record.sourceRefs,dependsOn:record.dependsOn,
   ...(record.hypothesisSpec?{hypothesisSpec:record.hypothesisSpec}:{})});
+
+// An observation identifies the version written, never the moving node head.
+// Receipts are reproducible from earlier operation ledgers and are scoped to
+// a topic. They carry no review authority.
+function writeReceipt(company,op){
+  const record=versionOf(nodeOf(stateOf(company),op.nodeId),op.version);
+  const key={eventId:op.eventId,nodeId:op.nodeId,version:op.version};
+  return {...key,digest:digest(JSON.stringify({topic:company.id??null,...key,at:op.at,
+    fingerprint:op.fingerprint,record,revision:op.revision??null}))};
+}
+function verifyWrite(company,receipt,nodeId,version){
+  const op=stateOf(company).operations.find(row=>row.eventId===receipt?.eventId);
+  if(!op||op.nodeId!==nodeId||op.version!==version||!isDeepStrictEqual(receipt,writeReceipt(company,op)))
+    throw Error('Memory write receipt mismatch');
+  return op;
+}
+function writeResult(company,node,op,replayed,equivalent=false){
+  return {nodeId:node.id,version:op.version,currentVersion:node.currentVersion,status:statusOf(node),
+    observedStatus:statusOf(node,op.version),historical:op.version!==node.currentVersion,
+    writeReceipt:writeReceipt(company,op),replayed,...(equivalent?{equivalent:true}:{})};
+}
+function changeFields(before,after){
+  const old=scientificContent(before),next=scientificContent(after);
+  return [...new Set([...Object.keys(old),...Object.keys(next)])].filter(k=>!isDeepStrictEqual(old[k],next[k]));
+}
+function revisionDetails(node,baseVersion,actor,reason){
+  const base=versionOf(node,baseVersion);
+  const reviewer=text(actor,'revision actor',100);
+  if(/director-policy|automated|language model/iu.test(reviewer))throw Error('Explicit operator revision required');
+  return {baseVersion,baseDigest:digest(JSON.stringify(base)),actor:reviewer,reason:text(reason,'revision reason',2000)};
+}
+function finishWrite(company,node,op,revision){
+  if(revision){
+    op.revision=revision;
+    op.revisionDigest=writeReceipt(company,op).digest;
+  }
+  stateOf(company).operations.push(op);
+  bind(company,node);
+  return op;
+}
 
 function sourceProblems(company,refs) {
   const reasons=[];
@@ -194,7 +235,24 @@ export function validateMemory(company) {
     const expected=digest(JSON.stringify({kind:node.kind,key:node.key,text:version.text,verdict:version.verdict,sourceRefs:version.sourceRefs,dependsOn:version.dependsOn,origin,
       ...(version.hypothesisSpec?{hypothesisSpec:version.hypothesisSpec}:{})}));
     if(expected!==op.fingerprint)throw Error('Stored memory operation does not match its version');
+    if(op.revision!==undefined||op.revisionDigest!==undefined){
+      const r=op.revision;
+      if(!r||!Number.isSafeInteger(r.baseVersion)||![r.baseVersion,r.baseVersion+1].includes(op.version)||
+        !isDeepStrictEqual(r,revisionDetails(node,r.baseVersion,r.actor,r.reason))||
+        op.revisionDigest!==writeReceipt(company,op).digest)throw Error('Stored memory revision does not match its receipt');
+    }
     if(op.lineageBasisFingerprint!==undefined&&op.lineageBasisFingerprint!==version.lineageBasis?.fingerprint)throw Error('Stored memory lineage basis does not match its operation');
+  }
+  for(const node of memory.nodes)for(const review of node.reviews){
+    if(review.writeReceipt!==undefined)verifyWrite(company,review.writeReceipt,node.id,review.version);
+  }
+  for(const row of [...company.lessons??[],...company.hypotheses??[]]){
+    if(row.memoryReceipt===undefined)continue;
+    const op=verifyWrite(company,row.memoryReceipt,row.memoryNodeId,row.memoryReceipt?.version);
+    const node=nodeOf(memory,row.memoryNodeId);
+    const origin=op.origin??versionOf(node,op.version).origin;
+    if(node.kind==='claim'||origin.runId!==(node.kind==='lesson'?row.runId:row.originRunId))
+      throw Error('Derived memory observation mismatch');
   }
   return {valid:true,nodes:memory.nodes.length,versions:memory.nodes.reduce((n,x)=>n+x.versions.length,0)};
 }
@@ -238,7 +296,7 @@ function transact(company,fn,now) {
   company.scientificMemory=draft.scientificMemory;
   for(const field of ['knowledge','hypotheses','lessons']){
     const rows=company[field]??[], next=draft[field]??[];
-    for(let i=0;i<rows.length;i++)for(const key of ['memoryNodeId','memoryVersion','memoryReviewRequired','memoryReviewReasons']){
+    for(let i=0;i<rows.length;i++)for(const key of ['memoryNodeId','memoryVersion','memoryReviewRequired','memoryReviewReasons','memoryReceipt']){
       if(Object.hasOwn(next[i]??{},key))rows[i][key]=clone(next[i][key]);
     }
     for(let i=0;i<rows.length;i++)if(next[i]?.status!==rows[i].status&&next[i]?.memoryNodeId)rows[i].status=next[i].status;
@@ -280,7 +338,7 @@ function observeDraft(company,run,now) {
 }
 export function observeRunSources(company,run,now=Date.now()) {return transact(company,draft=>observeDraft(draft,run,now),now);}
 
-function recordDraft(company,input,now) {
+function recordDraft(company,input,now,revision) {
   if(!input||!kinds.has(input.kind))throw Error('Invalid memory kind');
   const memory=stateOf(company), kind=input.kind, value=text(input.text,'memory text'),key=text(input.key??claimKey(value),'memory key');
   const verdict=input.verdict??(kind==='hypothesis'?'UNTESTED':'INSUFFICIENT');if(!verdicts.has(verdict))throw Error('Invalid memory verdict');
@@ -307,29 +365,60 @@ function recordDraft(company,input,now) {
   const eventId=text(input.eventId??'memory:'+fingerprint,'memory event ID',500);
   const prior=memory.operations.find(x=>x.eventId===eventId);
   if(prior){
-    if(prior.fingerprint!==fingerprint)throw Error('Memory event reused with different content');
+    if(prior.fingerprint!==fingerprint||!isDeepStrictEqual(prior.revision,revision))throw Error('Memory event reused with different content or revision context');
     const node=nodeOf(memory,prior.nodeId);bind(company,node);
-    return {nodeId:node.id,version:prior.version,currentVersion:node.currentVersion,status:statusOf(node),replayed:true};
+    return writeResult(company,node,prior,true);
   }
   let node=memory.nodes.find(x=>x.id===nodeId);
   if(!node){node={id:nodeId,kind,key,currentVersion:0,versions:[],reviews:[]};memory.nodes.push(node);}
   // A new run is an additional observation, not a new scientific assessment.
   // Keep every observation's origin while preserving the immutable version,
   // review state and dependent versions when the scientific content is equal.
-  if(node.currentVersion&&JSON.stringify(scientificContent(versionOf(node)))===JSON.stringify(scientificContent(data))){
-    memory.operations.push({eventId,fingerprint,nodeId,version:node.currentVersion,origin,at:at(now),
-      ...(versionOf(node).lineageBasis?{lineageBasisFingerprint:versionOf(node).lineageBasis.fingerprint}:{})});
-    memory.events.push({type:'OBSERVED_AGAIN',nodeId,version:node.currentVersion,eventId,at:at(now)});bind(company,node);
-    return {nodeId,version:node.currentVersion,currentVersion:node.currentVersion,status:statusOf(node),replayed:false,equivalent:true};
+  const same=v=>isDeepStrictEqual(scientificContent(v),scientificContent(data));
+  const current=node.currentVersion&&versionOf(node);
+  // A fresh run repeating superseded wording on the same evidence cannot
+  // silently undo an explicit correction. Preserve the new observation.
+  const corrected=!revision&&origin.runId&&memory.operations.some(o=>o.nodeId===nodeId&&o.revision&&o.revision.baseVersion<o.version);
+  const equivalent=current&&same(current)?current:corrected&&node.versions.findLast(same);
+  if(equivalent){
+    const version=equivalent.version;
+    const op=finishWrite(company,node,{eventId,fingerprint,nodeId,version,origin,at:at(now),
+      ...(equivalent.lineageBasis?{lineageBasisFingerprint:equivalent.lineageBasis.fingerprint}:{})},revision);
+    memory.events.push({type:'OBSERVED_AGAIN',nodeId,version,eventId,at:at(now)});
+    return writeResult(company,node,op,false,true);
   }
   reasons.push(...conflictingObservations(company,node,data));
   const previousVersion=node.currentVersion;
   const version=appendVersion(memory,node,{...data,lineageBasis,status:reasons.length?'NEEDS_REVIEW':'PENDING',reasons},now);
-  memory.operations.push({eventId,fingerprint,nodeId,version:version.version,origin,at:at(now),lineageBasisFingerprint:lineageBasis.fingerprint});bind(company,node);
+  const op=finishWrite(company,node,{eventId,fingerprint,nodeId,version:version.version,origin,at:at(now),lineageBasisFingerprint:lineageBasis.fingerprint},revision);
   if(previousVersion)invalidate(company,memory.nodes.filter(child=>child.id!==node.id&&versionOf(child).dependsOn.some(ref=>ref.nodeId===node.id&&ref.version!==node.currentVersion)).map(child=>child.id),'DEPENDENCY_VERSION_CHANGED:'+node.id+'@'+version.version,now);
-  return {nodeId,version:version.version,currentVersion:node.currentVersion,status:statusOf(node),replayed:false};
+  return writeResult(company,node,op,false);
 }
 export function recordMemory(company,input,now=Date.now()) {return transact(company,draft=>recordDraft(draft,input,now),now);}
+
+/** Atomic operator proposal. The same event may retrieve its old receipt
+ * after later edits, but may never apply those edits a second time. */
+export function reviseMemory(company,input,now=Date.now()){
+  return transact(company,draft=>{
+    const memory=stateOf(draft),node=nodeOf(memory,text(input.nodeId,'memory node ID',100));
+    const eventId=text(input.eventId,'revision event ID',500),base=input.expectedVersion;
+    const prior=memory.operations.find(o=>o.eventId===eventId);
+    if(!Number.isSafeInteger(base)||base<1||(!prior&&base!==node.currentVersion))throw Error('Stale memory revision');
+    if(prior&&(prior.nodeId!==node.id||prior.revision?.baseVersion!==base))throw Error('Memory revision event reused for another base');
+    const revision=revisionDetails(node,base,input.actor,input.reason);
+    if(!prior){
+      for(const ref of input.dependsOn??[]){
+        if(!Number.isSafeInteger(ref?.version)||nodeOf(memory,ref.nodeId).currentVersion!==ref.version)
+          throw Error('Stale memory revision dependency');
+      }
+      if(sourceProblems(draft,input.sourceRefs??[]).length)throw Error('Inactive revision source');
+    }
+    const result=recordDraft(draft,{kind:node.kind,key:node.key,text:input.text,verdict:input.verdict,
+      sourceRefs:input.sourceRefs,dependsOn:input.dependsOn,eventId,
+      hypothesisSpec:input.hypothesisSpec??versionOf(node,base).hypothesisSpec},now,revision);
+    return {...result,baseVersion:base,changedFields:changeFields(versionOf(node,base),versionOf(node,result.version))};
+  },now);
+}
 
 /** Record the real run; model/legacy approval fields never grant memory approval. */
 export function rememberRun(company,run,now=Date.now()) {
@@ -346,27 +435,42 @@ export function rememberRun(company,run,now=Date.now()) {
       const stored=recordDraft(draft,{kind:'claim',key:claimKey(finding.text),text:finding.text,verdict:finding.verdict,sourceRefs,runId:run.id,claimId:finding.claimId,eventId:`finding:${run.id}:${finding.claimId}`},now);
       findings.push({claimId:finding.claimId,...stored,sourceRefs});
     }
+    // Claim identifiers belong to observations. Never look up today's node
+    // head in place of the version actually used to derive the lesson.
     const byClaimId=id=>{
-      const observation=memory.operations.findLast(op=>(op.origin??versionOf(nodeOf(memory,op.nodeId),op.version).origin).claimId===id);
-      const found=observation?nodeOf(memory,observation.nodeId):memory.nodes.filter(x=>x.kind==='claim').findLast(x=>x.versions.some(v=>v.origin.claimId===id));
-      if(!found)throw Error('Derived memory references an unknown claim');return {nodeId:found.id,version:found.currentVersion};
+      text(id,'derived claim ID',200);
+      const matches=memory.operations.filter(op=>{
+        const node=nodeOf(memory,op.nodeId);
+        return node.kind==='claim'&&(op.origin??versionOf(node,op.version).origin).claimId===id;
+      });
+      const local=matches.filter(op=>(op.origin??versionOf(nodeOf(memory,op.nodeId),op.version).origin).runId===run.id);
+      const refs=new Map((local.length?local:matches).map(op=>[dependencyKey(op),{nodeId:op.nodeId,version:op.version}]));
+      if(!refs.size)throw Error('Derived memory references an unknown claim');
+      if(refs.size!==1)throw Error('Derived memory references an ambiguous claim observation');
+      return [...refs.values()][0];
     };
     const derived=[];
+    function pin(row,result){
+      if(row.memoryReceipt&&!isDeepStrictEqual(row.memoryReceipt,result.writeReceipt))
+        throw Error('Derived observation changed on replay');
+      row.memoryReceipt=clone(result.writeReceipt);
+      derived.push(result);
+    }
     for(const h of draft.hypotheses??[]){
-      if(h.originRunId!==run.id&&!h.memoryNodeId)continue;
+      if(h.originRunId!==run.id)continue;
       const dependsOn=(h.basedOnClaimIds??[]).map(byClaimId);
       const specification=Object.fromEntries(hypothesisFields.filter(key=>h[key]!==undefined).map(key=>[key,h[key]]));
-      derived.push(recordDraft(draft,{kind:'hypothesis',key:h.id,text:h.statement,verdict:'UNTESTED',dependsOn,runId:h.originRunId??run.id,hypothesisSpec:specification},now));
+      pin(h,recordDraft(draft,{kind:'hypothesis',key:h.id,text:h.statement,verdict:'UNTESTED',dependsOn,runId:h.originRunId??run.id,hypothesisSpec:specification},now));
     }
     for(const lesson of draft.lessons??[]){
       if(lesson.runId!==run.id||lesson.status==='CORRECTION')continue;
       const ids=lesson.basedOnClaimIds??findings.map(x=>x.claimId);
-      derived.push(recordDraft(draft,{kind:'lesson',key:lesson.id??`${lesson.runId}:${claimKey(lesson.text)}`,text:lesson.text,dependsOn:ids.map(byClaimId),runId:run.id},now));
+      pin(lesson,recordDraft(draft,{kind:'lesson',key:lesson.id??`${lesson.runId}:${claimKey(lesson.text)}`,text:lesson.text,dependsOn:ids.map(byClaimId),runId:run.id},now));
     }
     return {...observed,findings,derived};
   },now);
   for(const row of receipt.findings){
-    const finding=run.findings.find(x=>x.claimId===row.claimId);finding.memoryNodeId=row.nodeId;finding.memoryVersion=row.version;
+    const finding=run.findings.find(x=>x.claimId===row.claimId);finding.memoryNodeId=row.nodeId;finding.memoryVersion=row.version;finding.memoryReceipt=clone(row.writeReceipt);
     finding.citations.forEach((citation,i)=>{citation.sourceRef=clone(row.sourceRefs[i]);});
   }
   return receipt;
@@ -414,12 +518,14 @@ export function reviewMemory(company,input,now=Date.now()) {
     if(/director-policy|automated|language model/iu.test(actor))throw Error('Explicit operator review required');
     if(!Number.isInteger(input.expectedVersion)||input.expectedVersion<1)throw Error('Invalid memory review version');
     versionOf(node,input.expectedVersion);
+    if(input.writeReceipt!==undefined)verifyWrite(draft,input.writeReceipt,node.id,input.expectedVersion);
     if(input.decision==='APPROVE'&&input.expectedVersion!==node.currentVersion)throw Error('Stale memory approval; read current version');
-    const data={version:input.expectedVersion,decision:input.decision,actor,reason,...(input.reviewScope!==undefined?{reviewScope:input.reviewScope}:{})};
+    const data={version:input.expectedVersion,decision:input.decision,actor,reason,...(input.reviewScope!==undefined?{reviewScope:input.reviewScope}:{}),
+      ...(input.writeReceipt!==undefined?{writeReceipt:clone(input.writeReceipt)}:{})};
     const eventId=text(input.eventId??'review:'+digest(JSON.stringify({nodeId:node.id,...data})),'review event ID',500);
     const prior=node.reviews.find(x=>x.eventId===eventId);
     if(prior){
-      const {eventId:_,at:__,lineageBasis:___,...old}=prior;if(JSON.stringify(data)!==JSON.stringify(old))throw Error('Memory review event reused');
+      const {eventId:_,at:__,lineageBasis:___,...old}=prior;if(!isDeepStrictEqual(data,old))throw Error('Memory review event reused');
       if(input.decision==='APPROVE'&&node.reviews.findLast(x=>x.version===input.expectedVersion)?.eventId!==eventId)throw Error('Memory review has been superseded');
       return {nodeId:node.id,version:node.currentVersion,reviewedVersion:input.expectedVersion,status:statusOf(node),historical:input.expectedVersion!==node.currentVersion,replayed:true};
     }
