@@ -71,3 +71,26 @@ test('duplicate partitions add no information, complementary ones combine',()=>{
   assert.equal(planMeasurements(h,[x,y],0).unresolved,6);
   assert.throws(()=>planMeasurements(h,Array(17).fill(x),1));
 });
+test('small plans match independent enumeration with unknowns and overlapping outcomes',()=>{
+  let state=19;
+  const draw=n=>{state=(Math.imul(1664525,state)+1013904223)>>>0;return (state>>>8)%n;};
+  for(let i=0;i<256;i++){
+    const budget=draw(8);
+    const options=Array.from({length:1+draw(6)},(_,j)=>({
+      id:String(j),cost:1+draw(4),
+      predictions:Object.fromEntries(H.map(h=>[h,[null,'fall','flat','rise'][draw(4)]]))
+    }));
+    let expected=0,atCost=0;
+    for(let subset=0;subset<2**options.length;subset++){
+      const chosen=options.filter((_,j)=>subset&(1<<j));
+      const cost=chosen.reduce((s,x)=>s+x.cost,0);
+      if(cost>budget) continue;
+      let pairs=0;
+      for(const a of H) for(const b of H) if(a<b && chosen.some(({predictions:p})=>
+        p[a]!==null&&p[b]!==null&&p[a]!==p[b])) pairs++;
+      if(pairs>expected || (pairs===expected&&cost<atCost)){ expected=pairs;atCost=cost; }
+    }
+    const actual=planMeasurements(H,options,budget);
+    assert.deepEqual([actual.pairs,actual.cost],[expected,atCost]);
+  }
+});

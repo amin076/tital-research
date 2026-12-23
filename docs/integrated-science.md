@@ -54,3 +54,11 @@ The Firestore root is generalDirectors/science-lab-synthetic. Runs are stored un
 ## Evidence
 
 [Development results](science-design-results.json) cover 540 synthetic cases per arm. The fixed-cost control fills early stops with the largest remaining setting and spends two measurements per case. It found three wrong unique matches for the interval method and zero for nominal selection. Both selected the correct unique model 242 times. Conflict also occurs when a true response exceeds the assumed calibration range. No inference of general superiority follows. The generator emits all failure rows. The [capability ledger](scientific-capabilities.json) covers the fifteen research packages and outstanding validation.
+
+## Offline policy comparison
+
+The literature review informs two isolated experiments in [screening-replay](../scripts/screening-replay.mjs). Neither changes director decisions. See [the decision record](handoff/literature/001.md).
+
+* Input is a single reviewed scope, explicit review cutoff, eligible candidates and provenance families. Frequency weights fit only prior reviewed labels. Rank before joining held-out labels. Keep deferred IDs and individual contributions. Do not convert a score into a knowledge approval. A shifted label distribution and minority opposition both defeated this approach.
+* For discrete predictions, compare immediate pair separation per cost with the least costly subset achieving maximal separation under the budget. This static design uses no outcome labels. Agreement and missing values never count as distinguishing observations. A separately implemented exhaustive oracle matched the optimized search on 256 synthetic designs. Pair separation does not establish that the true mechanism belongs to the candidate set.
+* Replay with node scripts/screening-stress.mjs. Preserve candidate ordering, source roots, review cutoff, predicted categories, costs and budget when comparing policies. The focused local run had 100 passes and one skipped Firestore recovery test. No independent acceptance run.
