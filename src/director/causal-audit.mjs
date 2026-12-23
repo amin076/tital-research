@@ -59,7 +59,53 @@ export function auditAdjustment(input){
   const nodes=new Set([...observed,...latent]);
   const results=graphs.map(g=>checkGraph(d,nodes,g));
   const passing=results.filter(g=>g.meetsCriterion).length;
-  return {exposure,outcome,adjust,results,status:passing===graphs.length?'CRITERION_MET_IN_LISTED_GRAPHS':
+  return {exposure,outcome,adjust,results,comparison:compareGraphs(d,results),status:passing===graphs.length?'CRITERION_MET_IN_LISTED_GRAPHS':
     passing===0?'CRITERION_NOT_MET':'DEPENDS_ON_GRAPH',scientificStatus:'UNVERIFIED',
     scope:'Single-exposure back-door criterion under registered DAG assumptions. No graph validation, measurement check, overlap test, effect estimate or causal verdict. Failure does not imply nonidentifiability.'};
+}
+
+// Assumptions are already checked for cycles and undeclared nodes above.
+// Compare fully observed DAGs by skeleton and unshielded colliders. Using
+// a spectrum of directed adjacency would tie every DAG of this size.
+function compareGraphs({graphs,observed,latent},results){
+  if(latent.length)return {status:'LATENT_VARIABLES',classes:null,pairs:null};
+  const ids=new Map(observed.map((v,i)=>[v,i]));
+  const classes=new Map();
+  const structures=graphs.map(({id,edges})=>{
+    const parents=observed.map(()=>[]), arrows=new Map(), colliders=[];
+    const key=(a,b)=>Math.min(a,b)*observed.length+Math.max(a,b);
+    for(const [u,v] of edges){
+      const a=ids.get(u),b=ids.get(v);
+      arrows.set(key(a,b),[a,b]);
+      parents[b].push(a);
+    }
+    for(const [b,ps] of parents.entries()){
+      ps.sort((a,c)=>a-c);
+      for(const [j,a] of ps.entries())for(const c of ps.slice(j+1))
+        if(!arrows.has(key(a,c)))colliders.push([a,b,c]);
+    }
+    const skeleton=JSON.stringify([...arrows.keys()].sort((x,y)=>x-y));
+    const signature=JSON.stringify([skeleton,colliders]);
+    if(!classes.has(signature))classes.set(signature,[]);
+    classes.get(signature).push(id);
+    return {id,arrows,skeleton,signature};
+  });
+  const pairs=[];
+  for(const [i,g] of structures.entries())for(let j=i+1;j<structures.length;j++){
+    const h=structures[j],equivalent=g.signature===h.signature;
+    const reversed=[];
+    let onlyFirst=0,onlySecond=0;
+    for(const [key,[a,b]] of g.arrows){
+      if(!h.arrows.has(key))onlyFirst++;
+      else if(h.arrows.get(key)[0]===b)reversed.push([observed[a],observed[b]]);
+    }
+    for(const k of h.arrows.keys())if(!g.arrows.has(k))onlySecond++;
+    pairs.push({graphs:[g.id,h.id],sameSkeleton:g.skeleton===h.skeleton,
+      markovEquivalent:equivalent,onlyFirst,onlySecond,reversals:reversed.length,
+      examplesInFirstDirection:reversed.slice(0,4),
+      possibleSingleTargets:equivalent?[...new Set(reversed.flat())].sort():[],
+      adjustmentDisagrees:results[i].meetsCriterion!==results[j].meetsCriterion});
+  }
+  return {status:'LISTED_FULLY_OBSERVED_DAGS',classes:[...classes.values()],pairs,
+    scope:'Within listed DAGs only. Markov equivalence concerns graphical conditional independences. Potential distinguishing targets assume observational data and a known single-target intervention in the ideal model. No finite-sample power, feasibility, recommendation or authorization.'};
 }

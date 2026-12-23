@@ -63,3 +63,63 @@ test('exhaustive back-door comparison on four-node ordered DAGs for every exposu
  assert.equal(n,3072);assert.ok(passed>0&&passed<n);
  console.log('Synthetic queries',n,'criterion met',passed,'criterion not met',n-passed);
 });
+
+test('a common cause and a mediator are observationally equivalent but disagree about adjustment',()=>{
+ const d={...scenario([],['c']),latent:[],graphs:[
+  {id:'fork',basis:'upstream',edges:[['c','y'],['c','x']]},
+  {id:'chain',basis:'downstream',edges:[['x','c'],['c','y']]},
+  {id:'collider',basis:'common response',edges:[['x','c'],['y','c']]}]};
+ const {comparison}=auditAdjustment(d);
+ assert.deepEqual(comparison.classes,[['fork','chain'],['collider']]);
+ const [a,b]=comparison.pairs;
+ assert.ok(a.markovEquivalent&&a.adjustmentDisagrees);
+ assert.deepEqual(a.examplesInFirstDirection,[['c','x']]);
+ assert.deepEqual(a.possibleSingleTargets,['c','x']);
+ assert.ok(b.sameSkeleton&&!b.markovEquivalent);
+ assert.deepEqual(b.possibleSingleTargets,[]);
+ assert.equal(auditAdjustment({...d,latent:['u']}).comparison.pairs,null);
+});
+
+// Independent oracle: enumerate all active simple paths for each
+// conditioning set. A dummy exposure x with a sole incoming edge from
+// the first endpoint permits reuse of the separate path oracle above.
+test('all 543 four-node DAGs partition into 185 classes using independent path enumeration',()=>{
+ const v=['a','b','c','d'],pairs=v.flatMap((a,i)=>v.slice(i+1).map(b=>[a,b]));
+ const classes=new Map(),bySkeleton=new Map();
+ let count=0;
+ for(let code=0;code<3**pairs.length;code++){
+   const edges=pairs.flatMap(([a,b],i)=>{
+     const trit=Math.floor(code/3**i)%3;
+     return trit?[trit===1?[a,b]:[b,a]]:[];
+   });
+   const remaining=new Set(v);
+   while(remaining.size){
+     const root=[...remaining].find(x=>!edges.some(([a,b])=>b===x&&remaining.has(a)));
+     if(!root)break;
+     remaining.delete(root);
+   }
+   if(remaining.size)continue;
+   count++;
+   const signature=pairs.flatMap(([a,b])=>[0,1,2,3].map(bits=>{
+     const adjust=v.filter(x=>x!==a&&x!==b).filter((_,i)=>bits&(1<<i));
+     return +oracle([...v,'dummy'],[...edges,[a,'dummy']],'dummy',b,adjust);
+   })).join('');
+   const graph={id:String(code),basis:'exhaustive synthetic graph',edges};
+   if(!classes.has(signature))classes.set(signature,graph);
+   const skeleton=pairs.map(([x,y])=>Number(edges.some(([a,b])=>(a===x&&b===y)||(a===y&&b===x)))).join('');
+   if(!bySkeleton.has(skeleton))bySkeleton.set(skeleton,[]);
+   const group=bySkeleton.get(skeleton);
+   for(const other of group){
+     const result=auditAdjustment({observed:v,latent:[],exposure:'a',outcome:'b',adjust:[],
+       graphs:[other.graph,graph]});
+     const [p]=result.comparison.pairs;
+     assert.equal(p.markovEquivalent,signature===other.signature);
+     assert.equal(p.onlyFirst+p.onlySecond,0);
+     assert.ok(p.reversals>0);
+   }
+   group.push({signature,graph});
+ }
+ assert.equal(count,543);
+ assert.equal(classes.size,185);
+ assert.equal(bySkeleton.size,64);
+});
