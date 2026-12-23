@@ -262,3 +262,31 @@ test('registered group contrast respects shared calibration and excludes the ref
   recordExecution(c,receipt(p,24),'operator');
   assert.equal(get().status,'NEEDS_FRESH_INPUT');
 });
+
+test('witness outside the family survives restart, skips held-out outcomes and cannot consume budget',()=>{
+  const d=input();d.scaling.kind='RATIO_SCALE_V3';d.scaling.levels[0].x=6;d.maximumAttempts=1;
+  const c={},p=registerProtocol(c,proposeScaling(d).protocol,'operator');
+  const preview=state=>nextObservation(state,p.id,{comparePortfolio:true});
+  assert.equal(preview(c).familyWitness,undefined);
+  const hold=structuredClone(c);
+  recordExecution(hold,{...receipt(p,24),partition:'evaluation',inputData:[member('reserve')]},'operator');
+  assert.equal(preview(hold).familyWitness,undefined);
+  recordExecution(c,receipt(p,24),'operator');
+  const before=JSON.stringify(c),result=preview(JSON.parse(before));
+  assert.equal(result.status,'BUDGET_EXHAUSTED');
+  assert.equal(result.portfolio.status,'NO_REGISTERED_QUESTION_DESIGN');
+  const w=result.familyWitness;
+  assert.equal(w.hypothesisId,'proportional');
+  assert.deepEqual(w.anchors,[5,10]);
+  assert.deepEqual(w.developmentAttemptIds,['measurement']);
+  assert.equal(w.example.x,6);
+  const alternative=x=>{
+    const gap=Math.min(...w.anchors.map(a=>Math.abs(Math.log(x/a))));
+    return (12*(x/5))*(1+.1*gap/(1+gap));
+  };
+  for(const a of w.anchors)assert.equal(alternative(a),12*(a/5));
+  assert.ok(Math.abs(w.example.alternative-alternative(6))<1e-10);
+  assert.equal(w.example.separatedAtNominalTolerance,true);
+  assert.equal(nextObservation(c,p.id).familyWitness,undefined);
+  assert.equal(before,JSON.stringify(c));
+});

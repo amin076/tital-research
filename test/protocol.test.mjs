@@ -318,3 +318,31 @@ test('holds, touching boundaries, failed costs and evaluation blindness survive 
  assert.equal(result.separatedPairs,3);
  assert.deepEqual(result.unresolved,[['h0','h4']]);
 });
+
+test('execution failure cannot falsify a mechanism, and held-out values cannot drive feedback',()=>{
+ const d=designSpec();d.maximumCost=12;d.maximumAttempts=5;
+ const c={},p=registerProtocol(c,d,'operator',T);
+ function submit(id,other){
+   recordExecution(c,execution(p,{id,partition:'development',inputData:d.partitions.development,...other}),'operator',T);
+ }
+ const read=()=>nextObservation(c,p.id,{comparePortfolio:true}).feedback;
+ submit('failed',{exitCode:1,result:null});
+ submit('wrong',{methodId:'unknown'});
+ submit('empty',{inputData:[]});
+ submit('held',{partition:'evaluation',inputData:d.partitions.evaluation});
+ const result=read();
+ assert.equal(result.status,'NO_USABLE_DEVELOPMENT_RESULT');
+ assert.equal(result.excludedEvaluation,1);
+ assert.deepEqual(result.executionFailures,['failed']);
+ assert.deepEqual(result.protocolMismatches,['wrong']);
+ assert.deepEqual(result.missingInputs,['empty']);
+ assert.equal(result.nominalCandidates.length,5);
+ assert.equal(result.proposedUpdate,undefined);
+ submit('mismatch',{result:{metric:'flow',unit:'L/s',value:18}});
+ const conflict=read();
+ assert.equal(conflict.status,'REVIEW_NOMINAL_CONFLICT');
+ assert.equal(conflict.proposedUpdate,d.questionDesign.failureUpdate);
+ assert.equal(conflict.development[0].nominallyExcluded.length,5);
+ assert.equal(conflict.scientificStatus,'UNVERIFIED');
+ assert.deepEqual(conflict,nextObservation(JSON.parse(JSON.stringify(c)),p.id,{comparePortfolio:true}).feedback);
+});

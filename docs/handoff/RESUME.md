@@ -1,7 +1,11 @@
 # Start here — 23 December 2026
 
 ## Full main-text register (separate from automated coverage)
-67 main-body reviews registered across this document and literature batches 001 through 009. 933 outstanding in this checkpoint. Run python3 scripts/literature-progress.py --index /path/to/Tital-Research-Source-Index.csv with the private index for authoritative counts and identity checks. Use versioned headings only after reading the main body. Do not overwrite the earlier audit or count a machine pass. Additional numbered lines recovered in HTML v2 for 263, 362, 420, 502, 550, 577, 590 and PDF v2 for 551. Access leads 788, still missing 212.
+104 main-body reviews registered across this document and literature batches 001 through 013. 896 outstanding in this checkpoint. Run python3 scripts/literature-progress.py --index /path/to/Tital-Research-Source-Index.csv with the private index for authoritative counts and identity checks. Use versioned headings only after reading the main body. Do not overwrite the earlier audit or count a machine pass. Additional numbered lines recovered in HTML v2 for 263, 362, 420, 502, 550, 577, 590 and PDF v2 for 551. Coverage has expanded from 788 to 878 numbered-text leads (2 additional v3 HTML, 52 PDF links via the official abstract page and 36 HTML links via a secondary index pointing to official text). The access scan alone misses some verified reviews. Try clicking the PDF or HTML links in a title-matched abstract page even when a direct open failed. Confirm title and version at the target.
+
+Correction to the earlier audit of #108. The 21-system feature comparison and the separate 11-tool exploratory section have distinct scopes. Table 5 row 2 and section 7.1 explicitly discuss Elicit. #127 Table 3 also mentions it. Keep the previous artifact as historical and do not infer current internals.
+
+The development portfolio diagnostic (docs/portfolio-results.json) preserved 42 wrong unique answers in 324 outside-family cases for each of the nominal, interval and static portfolio arms. No improvement demonstrated. New optional familyWitness and feedback diagnostics support review only. Local focused suite 147 passed, one emulator skip. Both workflows passed on 5f3cdff.
 
 Add optional facets to research_memory to inspect separate per-question queues. Use scripts/audit-arithmetic.mjs to flag reported deltas or averages that are inconsistent even with display rounding. Local focused suite 145 passed, one emulator skip. Both workflows passed on a218ce6. Check newer commits separately.
 

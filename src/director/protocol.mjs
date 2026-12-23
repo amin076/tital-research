@@ -517,12 +517,78 @@ function freshDevelopmentInputs(protocol){
   return [...assigned.values()].map(d=>d.id);
 }
 
+// A constructive ambiguity check, not a fitted candidate or a new test.
+// For positive f, f*(1 + .1*d/(1+d)) agrees at all observed settings,
+// where d is distance in log input to the nearest such setting.
+// It can violate other physical constraints. It is never scored as evidence.
+function familyWitness(protocol,plan){
+  if(!protocol.spec.scaling||plan.status==='REVIEW_PROTOCOL_BASIS')return null;
+  const {spec,attempts}=protocol;
+  const basis=attempts.filter(a=>a.conformance==='MATCHES_REGISTERED_METADATA'&&
+    a.receipt.partition==='development'&&a.receipt.inputData.length);
+  if(!basis.length)return null;
+  const candidates=spec.hypotheses.filter(h=>basis.every(a=>
+    a.consistency.some(row=>row.hypothesisId===h.id&&row.result==='CONSISTENT')));
+  if(candidates.length!==1)return null;
+  const model=candidates[0],{levels,reference}=spec.scaling;
+  const anchors=[...new Set([reference.x,...basis.map(a=>a.receipt.setting.value)])];
+  const occupied=new Set(attempts.filter(a=>a.conformance==='MATCHES_REGISTERED_METADATA')
+    .map(a=>a.receipt.observationId));
+  let example=null,largest=0;
+  for(const {x,observationId} of levels){
+    if(occupied.has(observationId)||anchors.includes(x))continue;
+    const distance=Math.min(...anchors.map(v=>Math.abs(Math.log(x)-Math.log(v))));
+    const registered=model.predictions[observationId];
+    const alternative=registered*(1+.1*distance/(1+distance));
+    if(distance>largest&&Number.isFinite(alternative)&&alternative!==registered){
+      largest=distance;
+      const {unit,tolerance}=spec.observations.find(o=>o.id===observationId);
+      example={observationId,x,registered,alternative,unit,tolerance,
+        separatedAtNominalTolerance:alternative-registered>2*tolerance};
+    }
+  }
+  return {status:'UNIQUE_ONLY_WITHIN_NOMINAL_SET',scientificStatus:'UNVERIFIED',
+    hypothesisId:model.id,developmentAttemptIds:basis.map(a=>a.id),
+    anchors,inputUnit:spec.scaling.inputUnit,example,
+    expression:'f(x) * (1 + 0.1*d/(1+d)), d = min over anchors a of abs(log(x) - log(a))',
+    scope:'Illustrative positive continuous alternative with identical nominal predictions at the anchors. Ignores further physical restrictions and gain uncertainty. No new measurement authorized.'};
+}
+
+// Separate engineering outcomes from design evidence. This is recomputed
+// from the validated ledger, never a learned rule or a change to the record.
+function developmentFeedback(protocol,plan) {
+  const {spec,attempts}=protocol;
+  const result={scientificStatus:'UNVERIFIED',excludedEvaluation:0,executionFailures:[],
+    protocolMismatches:[],missingInputs:[],development:[],scope:'Diagnostic pointers only. No approval or automatic policy update.'};
+  if(plan.status==='REVIEW_PROTOCOL_BASIS')return {...result,status:plan.status};
+  let possible=spec.hypotheses.map(h=>h.id);
+  for(const a of attempts){
+    if(a.receipt.partition!=='development'){result.excludedEvaluation++;continue;}
+    if(a.receipt.exitCode!==0){result.executionFailures.push(a.id);continue;}
+    if(a.conformance!=='MATCHES_REGISTERED_METADATA'){result.protocolMismatches.push(a.id);continue;}
+    if(!a.receipt.inputData.length){result.missingInputs.push(a.id);continue;}
+    const before=possible;
+    possible=before.filter(id=>a.consistency.some(x=>x.hypothesisId===id&&x.result==='CONSISTENT'));
+    result.development.push({attemptId:a.id,observationId:a.receipt.observationId,
+      nominallyExcluded:before.filter(id=>!possible.includes(id))});
+  }
+  const registered=spec.questionDesign;
+  const status=!result.development.length?'NO_USABLE_DEVELOPMENT_RESULT':
+    !possible.length?'REVIEW_NOMINAL_CONFLICT':possible.length===1?'CHECK_MODEL_FAMILY':'UNRESOLVED';
+  return {...result,status,nominalCandidates:possible,
+    ...(registered&&status==='REVIEW_NOMINAL_CONFLICT'?{
+      assumptionForReview:registered.assumption,proposedUpdate:registered.failureUpdate
+    }:{})};
+}
+
 export function nextObservation(company,protocolId,{comparePortfolio=false}={}) {
   validateProtocols(company);
   const protocol=ledger(company).records.find(x=>x.id===key.parse(protocolId));
   if(!protocol)throw Error('Unknown protocol');
   const plan=currentPlan(company,protocol);
-  return comparePortfolio?{...plan,portfolio:portfolio(protocol,plan)}:plan;
+  if(!comparePortfolio)return plan;
+  const witness=familyWitness(protocol,plan);
+  return {...plan,portfolio:portfolio(protocol,plan),feedback:developmentFeedback(protocol,plan),...(witness?{familyWitness:witness}:{})};
 }
 function currentPlan(company,protocol){
   const blocked=blockedMemory(company,protocol.spec);
