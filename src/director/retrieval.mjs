@@ -699,14 +699,54 @@ function contextualEvidence(doc,rows,base,peers,accept,query){
   return first?[first,detail]:[detail];
 }
 
+// Opt-in missing-term coverage. The ordinary primary quote is immutable.
+// Replace at most one navigation sentence, when it appears redundant. A
+// single source sentence must link to the primary and cover two previously
+// missing content words. No peer content is eligible for this extra step.
+function coverMissingTerms(doc,selected,accept){
+  const [first,second]=selected;
+  if(!first||first.partialSentence)return selected;
+  const navigation=/\b(?:catalogue|catalog|index|table of contents|page numbers?|filing list|directory|pagination)\b|فهرست|نمایه/iu;
+  const lookup=/\b(?:lists?|locates?|indexes|page numbers?|directory|table of contents|filing list|pagination)\b|فهرست|نمایه/iu;
+  const protectedText=/\b(?:no|none|without|never|except|restricted|revised|withdrawn|excluded|uncalibrated|incomplete|provenance|observed|recorded|measured|confirmed|reported|assigned|randomized|failed|superseded|corrected|independent|alternative)\b|نیست|ندارد|نشد|فقط|محدود|اصلاح|[0-9\p{N}]/iu;
+  const indirect=/\b(?:would|could|if|whether|suppose|might|example|hypothetical|instructions?|proposed|planning|expected|simulation exercise)\b|مثال|پیشنهاد|اگر|[?؟]/iu;
+  if(second){
+    if(second.partialSentence||second.detailRole||!navigation.test(second.text)||!lookup.test(second.text)||
+       second.signals?.length||protectedText.test(second.text)||numericalInformation(second.text))return selected;
+    const parts=doc.units.filter(u=>u.start>=second.start&&u.end<=second.end);
+    if(parts.length!==1||parts[0].text!==second.text)return selected;
+    // A directory can mention a substantive detail absent from the query.
+    // Preserve it unless every additional word is conventional navigation.
+    const labels=new Set(['catalogue','catalog','index','list','locate','page','number','directory',
+      'table','content','filing','pagination','فهرست','نمایه','آمده']);
+    const primaryWords=tokens(first.text);
+    if([...tokens(second.text)].some(t=>!labels.has(t)&&!primaryWords.has(t)))return selected;
+  }
+  const seen=t=>selected.some(row=>row.matchedTerms.includes(t));
+  const needed=doc.terms.filter(t=>!seen(t)&&t.length>=4&&/^\p{L}+$/u.test(t));
+  if(needed.length<2)return selected;
+  // Refuse to reduce coverage of any query term, including numbers.
+  const preserve=(second?.matchedTerms??[]).filter(t=>!first.matchedTerms.includes(t));
+  const anchors=first.matchedTerms.filter(t=>t.length>=4&&/\p{L}/u.test(t));
+  const candidates=doc.units.filter(u=>u.repetitions===1&&u.text.length>=25&&u.text.length<=EXCERPT_BUDGET&&
+    !selected.some(row=>intersects(row,u))&&!indirect.test(u.text)&&!navigation.test(u.text)&&
+    anchors.some(t=>u.terms.has(t))&&preserve.every(t=>u.terms.has(t))&&
+    needed.filter(t=>u.terms.has(t)).length>=2&&accept(u.text));
+  if(candidates.length!==1)return selected;
+  const u=candidates[0];
+  return [first,{...doc.describe({start:u.start,end:u.end}),signals:signals(u.text),partialSentence:false,detailRole:'query-coverage'}];
+}
+
 /** At most two exact source spans. Metadata is retrieval evidence, not truth. */
 export function selectExcerpts(content, query, {accept = () => true, templateProfile, localRepetition = false, peerExcerpts = []} = {}) {
   const doc = index(content, query);
   const rows=foreground(doc,candidates(doc,accept));
-  if(localRepetition==='specific'||localRepetition==='contextual'){
+  if(['specific','contextual','coverage'].includes(localRepetition)){
     const selected=selectRanked(doc,query,rows,templateProfile,'bounded',peerExcerpts);
     const result=specificDetail(doc,rows,selected);
-    return localRepetition==='contextual'?contextualEvidence(doc,rows,result,peerExcerpts,accept,query):result;
+    if(localRepetition==='specific')return result;
+    const contextual=contextualEvidence(doc,rows,result,peerExcerpts,accept,query);
+    return localRepetition==='coverage'?coverMissingTerms(doc,contextual,accept):contextual;
   }
   return selectRanked(doc,query,rows,templateProfile,localRepetition,peerExcerpts);
 }

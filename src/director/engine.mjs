@@ -151,12 +151,12 @@ async function execute(s,company,gap,run,adapter,save,clock) {
   run.profile=adapter.profile
   if(company.historyTest)run.historyTest=company.historyTest
   const digests=new Set()
-  const scoped=adapter.evidencePolicy==='context-v1';
+  const scoped=['context-v1','coverage-v1'].includes(adapter.evidencePolicy);
   if(scoped&&(!adapter.local||adapter.profile!=='free'||adapter.neural||s.domain!=='GENERAL'))
     throw Error('Context policy requires local extraction');
   const panels=new Map();
   const fingerprint=content=>'EXACT_NFC_WS_V1:'+core.hash(content.normalize('NFC').replace(/\s+/gu,' ').trim());
-  if(scoped)run.evidencePolicy='context-v1';
+  if(scoped)run.evidencePolicy=adapter.evidencePolicy;
   const duplicate=()=>{run.duplicates=(run.duplicates??0)+1}
   run.revision=process.env.K_REVISION??null;
   const {subject,objective,hypothesis}=contextFor(s,company,gap);
