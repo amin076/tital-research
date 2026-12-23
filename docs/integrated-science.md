@@ -157,3 +157,22 @@ All five kept 24/24 in the exposed repetition stress. On a further 28 cases (sev
 ### Corrections about research platforms
 
 Catalogue [98, 132 and 170](handoff/literature/038-more.md) distinguish exclusion by a survey, a deployed tool tested in 2023, and inclusion in a comparison table. In 132, Elicit outranks unrestricted Clinfo.ai short answers on ROUGE-L but the order reverses on source-augmented UniEval. The reference review was often accessible during retrieval. Cite the exact criterion, date and availability of reference answers. A retrospective comparison cannot establish current architecture, model choice or scientific autonomy. Do not count overlaps between 170 and 194 as independent replications.
+
+## Freeze a learned hypothesis before the next observation
+
+[28](handoff/literature/036-more.md), [544 and 524](handoff/literature/035-physical.md), [472](handoff/literature/037-methods.md) motivate separate tests for finding a family and fitting it. A single surviving registered curve does not authorize a conclusion. The new optional scaling.discovery value FROZEN_SHAPES_V1 is for V3 with runtime settings and distinct non-reference levels. Register the rule before any measurement. The ordinary portfolio and the original hypotheses do not change.
+
+On the first conforming development reading, use the response and input divided by their fixed references to fit one coefficient for each of linear, logarithmic, reciprocal-affine and power responses. The generated coefficient can take values outside the initial menu. Suppress aliases on the registered grid and invalid, nonpositive or nonfinite predictions. A calibration input ratio within 1e-6 of one yields an unstable-anchor warning. Keep a challenge setting separate from execution. Sort first by number of separated pairs involving a fresh proposal, then spread and cost. This is a conditional development heuristic with no propagation of gain, reference or calibration uncertainty.
+
+In nextObservation(...).discovery the forecastSHA256 binds the registered protocol, first accepted receipt and all candidate predictions. Echo it in every later development receipt. Replaying the ledger recomputes it from the prefix. It guards stale or changed forecasts, and is not trusted proof of chronology or instrument identity. Missing/wrong forecasts and repeated development settings retain costs but cannot score. Evaluation access closes the development extension. A separate future protocol and new data would be required to confirm any surviving form.
+
+Run node scripts/discovery-development.mjs for all 1,242 synthetic runs. [Totals and every sole wrong answer](discovery-development.json) cover 23 curves, three deterministic error patterns, two starts and three policies plus all six ordered pairs for a uniform baseline. Each run costs three readings. This is a new development exercise and does not replace the previous two-reading 324 cases. A correct unique result here means a family label, not recovery of the exact coefficient.
+
+| Subsequent measurements | Unique right on generated families | Unique wrong on generated families | Unique wrong outside all families |
+| --- | ---: | ---: | ---: |
+| Separation then spread | 47/72 | 4/72 | 4/54 |
+| Ascending remaining | 53/72 | 0/72 | 28/54 |
+| Descending remaining | 47/72 | 4/72 | 5/54 |
+| Uniform enumeration | 294/432 | 16/432 | 74/324 |
+
+The initial fixed menu on the same measurements produced no sole wrong answers in these runs. Expanding it introduces new false identifications. The power and logarithmic families can be hard to distinguish under perturbation even with a fixed reference. Test fixture mismatch retained: a voltage of 1.7 fits input 2 for slope .7, not input 3. At 3 the expected reading is 2.4. The originally failed case now explicitly checks rejection. No policy is approved.

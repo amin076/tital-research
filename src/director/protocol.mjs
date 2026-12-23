@@ -11,6 +11,7 @@ const member=z.strictObject({id:key,clusterId:key,sha256:sha,availableAt:z.iso.d
 const scalingBasis=z.strictObject({
   kind:z.enum(['RATIO_SCALE_V1','RATIO_SCALE_V2','RATIO_SCALE_V3']),
   requireRuntimeSetting:z.literal(true).optional(),
+  discovery:z.literal('FROZEN_SHAPES_V1').optional(),
   sharedGainError:z.number().positive().lt(1).optional(),
   powers:z.array(z.number().min(-12).max(12)).max(2).optional(),inputMetric:key,inputUnit:key,
   reference:z.strictObject({memberId:key,x:z.number().positive(),y:z.number().positive()}),
@@ -40,6 +41,7 @@ export const executionInput=z.strictObject({
   result:z.strictObject({metric:key,unit:key,value:z.number()}).nullable(),
   fittedOnIds:z.array(key).max(10000).default([]),
   setting:z.strictObject({metric:key,unit:key,value:z.number().positive()}).optional(),
+  forecastSHA256:sha.optional(),
   runtimeSetting:z.strictObject({metric:key,unit:key,value:z.number()}).optional()
 });
 const hash=value=>createHash('sha256').update(JSON.stringify(value)).digest('hex');
@@ -76,6 +78,9 @@ function scalingHypotheses(spec) {
      spec.observations.some(o=>!byId.has(o.id)))
     throw Error('Scaling levels must match observation IDs exactly');
   const extended=spec.scaling.kind==='RATIO_SCALE_V3';
+  if(spec.scaling.discovery&&(!extended||!spec.scaling.requireRuntimeSetting||
+    new Set([reference.x,...levels.map(l=>l.x)]).size!==levels.length+1))
+    throw Error('Discovery requires V3 measured, distinct, non-reference settings');
   if(!extended&&spec.scaling.sharedGainError!==undefined)throw Error("Shared gain requires V3");
   if(!extended&&spec.scaling.powers!==undefined)throw Error('Custom powers require V3');
   const models=[['constant',0],['proportional',1],['inverse',-1],['quadratic',2]];
@@ -149,14 +154,23 @@ function validateSpecification(spec) {
   if(held.some(x=>hashes.has(x.sha256)))throw Error('Identical artifact content crosses development/evaluation partitions');
 }
 function markInputs(used,attempt) {
+  if(attempt.receipt.partition==='evaluation')used.add('evaluation-opened');
   if(attempt.conformance!=='MATCHES_REGISTERED_METADATA')return;
+  used.add('setting:'+attempt.receipt.observationId);
   for(const member of attempt.receipt.inputData){
     used.add('cluster:'+member.clusterId);
     used.add('content:'+member.sha256);
   }
 }
-function assessExecution(protocol,receipt,used) {
+function assessExecution(protocol,receipt,used,first) {
   const spec=protocol.spec, observation=spec.observations.find(x=>x.id===receipt.observationId), issues=[];
+  if(spec.scaling?.discovery&&receipt.partition==='development'){
+    if(first){
+      if(receipt.forecastSHA256!==hash(freezeShapes(protocol,first)))issues.push('FORECAST_MISSING_OR_CHANGED');
+      if(used.has('setting:'+receipt.observationId))issues.push('DEVELOPMENT_SETTING_ALREADY_SEEN');
+    }else if(receipt.forecastSHA256)issues.push('PREMATURE_FORECAST');
+    if(used.has('evaluation-opened'))issues.push('DEVELOPMENT_AFTER_EVALUATION');
+  }else if(receipt.forecastSHA256)issues.push('UNREGISTERED_FORECAST');
   if(receipt.protocolSHA256!==protocol.sha256)issues.push('PROTOCOL_CHANGED');
   if(receipt.methodId!==spec.method.id||receipt.implementationSHA256!==spec.method.implementationSHA256)issues.push('METHOD_MISMATCH');
   if(receipt.conditions!==spec.conditions)issues.push('CONDITIONS_CHANGED');
@@ -211,12 +225,13 @@ export function validateProtocols(company) {
     if(hash(protocol.spec)!==protocol.sha256)throw Error('Stored protocol identity changed');
     const registered={type:'PROTOCOL_REGISTERED',id:protocol.id,sha256:protocol.sha256,actor:protocol.actor,at:protocol.registeredAt};
     expectedEvents.set(eventKey(registered),registered);
-    const attemptIds=new Set(), used=new Set();let cost=0;
+    const attemptIds=new Set(), used=new Set();let cost=0,first;
     for(const attempt of protocol.attempts) {
       if(attemptIds.has(attempt.id)||attempt.id!==attempt.receipt.id||attempt.receipt.protocolId!==protocol.id)throw Error('Invalid or duplicate stored execution ID');
       attemptIds.add(attempt.id);attempts++;
       if(hash(attempt.receipt)!==attempt.sha256)throw Error('Stored execution receipt identity changed');
-      const expected=assessExecution(protocol,attempt.receipt,used);
+      const expected=assessExecution(protocol,attempt.receipt,used,first);
+      if(!first&&attempt.receipt.partition==='development'&&expected.conformance==='MATCHES_REGISTERED_METADATA')first=attempt;
       markInputs(used,attempt);
       for(const field of ['conformance','issues','consistency','scientificStatus','scope'])if(!same(attempt[field],expected[field]))throw Error('Stored execution assessment changed: '+field);
       cost+=attempt.receipt.cost;
@@ -648,6 +663,82 @@ function settingCoverage({spec,attempts}){
     scientificStatus:'UNVERIFIED',scope:'Development only. Reported run-time values do not authenticate the instrument or establish a baseline.'};
 }
 
+// Optional prequential model expansion. Fix the rule at registration, fit
+// once on the first eligible development point, then freeze predictions
+// for *every* untouched level. Later measurements never tune the formulas.
+function freezeShapes(protocol,first){
+  const {spec,sha256}=protocol;
+  const {levels,reference}=spec.scaling;
+  const basis={protocolSHA256:sha256,rule:spec.scaling.discovery,
+    fittedOn:first.id,receiptSHA256:first.sha256,referenceId:reference.memberId};
+  const r=first.receipt.runtimeSetting.value/reference.x;
+  const y=first.receipt.result.value/reference.y;
+  const reject=reason=>({...basis,status:reason,candidates:[]});
+  if(![r,y].every(v=>Number.isFinite(v)&&v>0)||Math.abs(r-1)<1e-6)return reject('UNUSABLE_ANCHOR');
+  const variants=[
+    ['linear-response','1+b*(r-1)',(y-1)/(r-1),(t,b)=>1+b*(t-1)],
+    ['log-response','1+b*log(r)',(y-1)/Math.log(r),(t,b)=>1+b*Math.log(t)],
+    ['reciprocal-response','1+b*(1/r-1)',(y-1)/(1/r-1),(t,b)=>1+b*(1/t-1)],
+    ['power-response','r^b',Math.log(y)/Math.log(r),(t,b)=>t**b]
+  ];
+  const candidates=[],excluded=[];
+  for(const [id,formula,b,shape] of variants){
+    const predictions=Object.fromEntries(levels.map(l=>[l.observationId,
+      reference.y*shape(l.x/reference.x,b)]));
+    if(!Number.isFinite(b)||!Object.values(predictions).every(v=>Number.isFinite(v)&&v>0)){
+      excluded.push({id,reason:'OUTSIDE_POSITIVE_NUMERIC_DOMAIN'});continue;
+    }
+    const aliases=[...spec.hypotheses,...candidates].filter(h=>levels.every(({observationId:k})=>{
+      const a=predictions[k],v=h.predictions[k];
+      return Math.abs(v-a)<=1e-12*Math.max(a,v);
+    })).map(h=>h.id);
+    if(aliases.length){excluded.push({id,reason:'SAME_REGISTERED_GRID',aliases});continue;}
+    candidates.push({id,formula,coefficient:b,predictions});
+  }
+  return {...basis,candidates,excluded,status:candidates.length?'FROZEN':'NO_DISTINCT_PREDICTION'};
+}
+
+function shapePreview(protocol){
+  const {attempts,spec}=protocol;
+  const rows=attempts.filter(a=>a.receipt.partition==='development'&&
+    a.conformance==='MATCHES_REGISTERED_METADATA'&&a.receipt.inputData.length);
+  const base={scientificStatus:'UNVERIFIED',
+    scope:'Conditional response ratio with fixed reference, ignoring gain uncertainty. Development proposals only. Matching a prediction does not identify its mechanism.'};
+  if(attempts.some(a=>a.receipt.partition==='evaluation'))return {...base,status:'DEVELOPMENT_CLOSED'};
+  if(!rows.length)return {...base,status:'NEEDS_FIRST_READING'};
+  const frozen=freezeShapes(protocol,rows[0]),forecastSHA256=hash(frozen);
+  const scored=rows.slice(1).map(({receipt:r,id})=>{
+    const k=r.observationId,obs=spec.observations.find(o=>o.id===k);
+    return {attemptId:id,observationId:k,results:frozen.candidates.map(h=>{
+      const predicted=h.predictions[k],error=Math.abs(predicted-r.result.value);
+      return {id:h.id,predicted,withinTolerance:error<=obs.tolerance};
+    })};
+  });
+  const remaining=frozen.candidates.filter(h=>scored.every(a=>a.results.some(x=>x.id===h.id&&x.withinTolerance)));
+  const registered=spec.hypotheses.filter(h=>rows.every(a=>a.consistency.some(x=>x.hypothesisId===h.id&&x.result==='CONSISTENT')));
+  const used=new Set(rows.map(a=>a.receipt.observationId));
+  const rivals=[...remaining,...registered];
+  const options=[];
+  if(remaining.length&&attempts.length<spec.maximumAttempts)for(const o of spec.observations){
+    if(used.has(o.id)||o.cost+protocol.cost>spec.maximumCost)continue;
+    // Require at least one fresh development input. Actual correspondence
+    // to the chosen setting must still be checked on the next receipt.
+    const values=rivals.map(h=>h.predictions[o.id]);
+    let separated=0;
+    values.forEach((v,i)=>{if(i<remaining.length)for(const w of values.slice(i+1))
+      if(Math.abs(v-w)>2*o.tolerance)separated++;});
+    const spread=Math.max(...values)-Math.min(...values);
+    options.push({observationId:o.id,separated,spread,cost:o.cost});
+  }
+  options.sort((a,b)=>b.separated-a.separated||b.spread-a.spread||a.cost-b.cost);
+  const prior=attempts.filter(a=>a.conformance==='MATCHES_REGISTERED_METADATA').flatMap(a=>a.receipt.inputData);
+  const ref=spec.partitions.development.find(x=>x.id===spec.scaling.reference.memberId);
+  const fresh=spec.partitions.development.some(x=>Date.parse(x.availableAt)<=Date.parse(spec.asOf)&&
+    ![ref,...prior].some(y=>y.clusterId===x.clusterId||y.sha256===x.sha256));
+  return {...base,...frozen,forecastSHA256,scored,remaining:remaining.map(h=>h.id),
+    registered:registered.map(h=>h.id),challenge:fresh&&options.length?options[0]:null};
+}
+
 export function nextObservation(company,protocolId,{comparePortfolio=false}={}) {
   validateProtocols(company);
   const protocol=ledger(company).records.find(x=>x.id===key.parse(protocolId));
@@ -668,6 +759,7 @@ function currentPlan(company,protocol){
   if(protocol.spec.scaling?.kind!=='RATIO_SCALE_V3')return plan;
   const gain=protocol.spec.scaling.sharedGainError?gainSensitivity(protocol):null;
   return {...plan,powerSensitivity:powerSensitivity(protocol),
+    ...(protocol.spec.scaling.discovery?{discovery:shapePreview(protocol)}:{}),
     ...(gain?{gainSensitivity:gain,robustDesign:robustDesign(protocol,gain)}:{})};
 
 }
@@ -682,7 +774,8 @@ export function recordExecution(company,input,actor,now=Date.now()) {
   if(protocol.attempts.length>=protocol.spec.maximumAttempts||protocol.cost+receipt.cost>protocol.spec.maximumCost)throw Error('Registered experiment budget exceeded');
   const used=new Set();
   for(const attempt of protocol.attempts)markInputs(used,attempt);
-  const assessment=assessExecution(protocol,receipt,used);
+  const first=protocol.attempts.find(a=>a.receipt.partition==='development'&&a.conformance==='MATCHES_REGISTERED_METADATA');
+  const assessment=assessExecution(protocol,receipt,used,first);
   const row={id:receipt.id,sha256:fingerprint,receipt:structuredClone(receipt),at,actor:operator,...assessment};
   protocol.attempts.push(row);protocol.cost+=receipt.cost;
   state.events.push({type:'EXECUTION_RECORDED',protocolId:protocol.id,executionId:row.id,at,conformance:row.conformance});
