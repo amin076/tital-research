@@ -1,7 +1,7 @@
 # Start here — 23 December 2026
 
 ## Full main-text register (separate from automated coverage)
-One documented main-text review in this register, 999 outstanding. No replication. Preserve the historical ledger as recorded.
+Six documented main-text reviews across this register and [the follow-up](literature/001.md), 994 outstanding. IDs 115, 141, 247, 450, 784, 976. Track unique IDs across all batches. Next focus on evidence retrieval, memory and experimental design. Do not infer scientific acceptance from development tests. No replication. Preserve the historical ledger as recorded.
 
 ### Catalogue 115 — [ProfOlaf v2](https://arxiv.org/pdf/2510.26750v2), 6 February 2026
 Read extracted main text from abstract through conclusion including Figure 1 text and Tables 1–3. Sections 2–3 describe persistent article state, bidirectional citation expansion, version resolution and human adjudication. GPT-5.2 served as an auxiliary screener and TopicGPT generated categories. No evidence of online weight updates. One seed in ML for code, seven iterations, venue and language filters. Human consensus is a local comparator, not a gold standard for search completeness.
