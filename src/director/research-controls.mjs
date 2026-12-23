@@ -1,7 +1,7 @@
 import {z} from 'zod';
 import {withStore} from './store.mjs';
 import {event,validateState} from './model.mjs';
-import {auditClaimBindings,inspectMemoryFacets,memoryEligibility,memoryStatus,recordMemory,reviewMemory,applySourceNotice,applyLineageReview} from './memory.mjs';
+import {facetTokens,auditClaimBindings,inspectMemoryFacets,memoryEligibility,memoryStatus,recordMemory,reviewMemory,applySourceNotice,applyLineageReview} from './memory.mjs';
 import {lineageReviewGroups,sourceVersionStatus,sourceIndependence,sourceLineageBasis} from './provenance.mjs';
 import {configureAutonomy,planNext,synchronizeCorrections,supervisorStatus} from './supervisor.mjs';
 import {protocolMemoryBasis,scalingInput,proposeScaling,protocolInput,executionInput,registerProtocol,recordExecution,nextObservation,protocolStatus} from './protocol.mjs';
@@ -9,6 +9,7 @@ import {protocolMemoryBasis,scalingInput,proposeScaling,protocolInput,executionI
 const topicId=z.string().regex(/^CO-[a-f0-9-]{36}$/), sourceId=z.string().regex(/^SOURCE-[a-f0-9]{32}$/), nodeId=z.string().regex(/^MEMORY-[a-f0-9]{32}$/);
 const version=z.int().positive(), reason=z.string().trim().min(1).max(2000), eventId=z.string().trim().min(1).max(160);
 const sourceRef=z.strictObject({sourceId,version}), dependency=z.strictObject({nodeId,version});
+const phrase=z.string().trim().min(1).max(160);
 const hypothesisSpec=z.strictObject({prediction:z.string().trim().min(1).max(5000),falsifier:z.string().trim().min(1).max(5000),question:z.string().trim().min(1).max(5000)});
 const actor=identity=>{if(!identity?.actor)throw Error('Explicit authenticated operator required');return identity.actor;};
 export const mutatingScientificTools=new Set(['research_source_notice','research_lineage_review','research_memory_review','research_memory_revision','research_autonomy','research_plan_next','research_register_protocol','research_record_execution','research_continue']);
@@ -75,6 +76,7 @@ export function scientificActions(path){
       scientificStatus:'UNVERIFIED',scope:'Read-only preview. Pins record reviewed premises, not tested conclusions.'};
   }),'Preview manager decisions, corrections, experiment holds and exact reviewed memory references.'],
   research_memory:[z.strictObject({topicId,includeHistory:z.boolean().default(false),
+    bridge:z.strictObject({left:phrase,right:phrase,via:z.array(phrase).min(1).max(3),context:z.array(phrase).min(1).max(4)}).optional(),
     clauses:z.array(z.strictObject({id:z.string().trim().min(1).max(80),text:z.string().trim().min(1).max(5000),
       pin:z.strictObject({nodeId,version,approvalEventId:z.string().min(1).max(500),approvedAt:z.iso.datetime(),
         lineageFingerprint:z.string().regex(/^[a-f0-9]{64}$/)}).optional(),
@@ -84,9 +86,10 @@ export function scientificActions(path){
    memory:memoryStatus(company),supervisor:supervisorStatus(company),protocols:protocolStatus(company),
    sources:(company.provenance?.sources??[]).map(s=>({id:s.id,url:s.url,currentVersion:s.latestVersion,status:sourceVersionStatus(company,{sourceId:s.id,version:s.latestVersion}),versions:s.versions})),
    ...(input.clauses?{citationAudit:auditClaimBindings(company,input.clauses)}:{}),
+   ...(input.bridge?{links:previewLinks(company,input.bridge)}:{}),
    ...(input.facets?{coverage:inspectMemoryFacets(company,input.facets)}:{}),
    ...(input.includeHistory?{history:company.scientificMemory,provenance:company.provenance}:{}),
-  })),'Inspect current validity, immutable memory/source versions and pending corrections. Optional clauses check exact reviewed citation bindings. Optional facets return separate reviewed, attribution-only and warning pointers.'],
+  })),'Inspect current validity, immutable memory/source versions and pending corrections. An optional bridge request previews untested research questions from reviewed co-mentions. Optional clauses check exact reviewed citation bindings. Optional facets return separate reviewed, attribution-only and warning pointers.'],
   research_source_notice:[z.strictObject({topicId,sourceId,version,kind:z.enum(['CORRECTION','RETRACTION']),reason,eventId}),access(true,(s,c,i,who)=>{
    const result=applySourceNotice(c,{...i,actor:actor(who)});
    synchronizeCorrections(s,c);event(s,'SOURCE_NOTICE_RECORDED',{topicId:c.id,sourceId:i.sourceId,version:i.version,kind:i.kind,actor:who.actor},Date.now());
@@ -135,4 +138,60 @@ export function scientificActions(path){
   research_record_execution:[z.strictObject({topicId,execution:executionInput}),access(true,(_,c,i,who)=>recordExecution(c,i.execution,actor(who))),'Record an execution receipt and check registered metadata separately from scientific validity; does not run arbitrary code.'],
   research_next_observation:[z.strictObject({topicId,protocolId:z.string().min(1).max(100),comparePortfolio:z.boolean().optional()}),access(false,(_,c,i)=>nextObservation(c,i.protocolId,{comparePortfolio:i.comparePortfolio})),'Choose among registered observations by numerical prediction separation per declared cost; comparePortfolio optionally previews a budgeted set for registered question groups. No truth probability is claimed.']
  };
+}
+
+// Explore missing links in reviewed prose. A co-mention is useful for asking
+// questions but cannot establish the sign, direction, or existence of an effect.
+function previewLinks(company,request){
+  const {left,right,via,context}=request;
+  const terms=[left,right,...via,...context].map(facetTokens);
+  for(const [i,a] of terms.entries())for(const [j,b] of terms.entries()){
+    if(i!==j&&a.some((_,k)=>b.every((t,h)=>a[k+h]===t)))throw Error('Overlapping bridge terms');
+  }
+  const facets=[{id:'direct',phrases:[left,right,...context]}];
+  for(const [i,term] of via.entries()){
+    facets.push({id:'left'+i,phrases:[left,term,...context]},{id:'right'+i,phrases:[term,right,...context]});
+  }
+  const coverage=inspectMemoryFacets(company,facets);
+  const [direct,...sides]=coverage.facets;
+  const nodes=new Map(company.scientificMemory?.nodes.map(n=>[n.id,n])??[]);
+  const warnings=g=>g.conflict.total+g.blocked.total+g.attribution.total;
+  const clause=(item,id)=>{
+    const row=nodes.get(item.nodeId).versions.find(v=>v.version===item.version);
+    return {id,text:row.text,sourceRefs:structuredClone(row.sourceRefs),pin:protocolMemoryBasis(company,item.nodeId)};
+  };
+  const proposals=via.map((term,i)=>{
+    const a=sides[2*i].groups,b=sides[2*i+1].groups;
+    const issues=[];
+    if(Object.values(direct.groups).some(g=>g.total))issues.push('INSPECT_DIRECT_MATCH');
+    if(warnings(a)+warnings(b))issues.push('INSPECT_NON_SCIENTIFIC_OR_CONFLICTING_MATCH');
+    if(!a.reviewed.total)issues.push('MISSING_LEFT');
+    if(!b.reviewed.total)issues.push('MISSING_RIGHT');
+    if(a.reviewed.omitted+b.reviewed.omitted)issues.push('INCOMPLETE_REVIEWED_WINDOW');
+    const result={via:term,issues,status:'REVIEW_REQUIRED'};
+    if(issues.length)return result;
+    // At most 25 pairs per supplied term. No Cartesian vote counts.
+    for(const x of a.reviewed.items)for(const y of b.reviewed.items){
+      if(x.nodeId===y.nodeId)continue;
+      const first=clause(x,'left'),second=clause(y,'right');
+      const refs=[...first.sourceRefs,...second.sourceRefs];
+      if(refs.length>128||first.sourceRefs.length>32||second.sourceRefs.length>32)continue;
+      const ids=side=>new Set(side.sourceRefs.map(r=>r.sourceId));
+      const l=ids(first),r=ids(second);
+      const basis=sourceLineageBasis(company,refs);
+      if(!l.size||!r.size||basis.groups.some(g=>g.some(id=>l.has(id))&&g.some(id=>r.has(id))))continue;
+      const premises=[first,second];
+      if(auditClaimBindings(company,premises).intact!==2)continue;
+      return {...result,status:'QUESTION_ONLY',premises,
+        sourceGroups:basis.groups,reviewedIndependentPairExists:basis.sufficientIndependentEvidence,
+        memoryBasis:premises.map(row=>row.pin),conditions:company.conditions,
+        question:'Under '+context.join(' / ')+', does '+left+' predict '+right+' through '+term+'?',
+        alternatives:['No reproducible association','A common cause affects both endpoints','The proposed intermediate does not explain the association'],
+        requiredTest:'Specify units, direction, control, independent measurements and a rejection criterion before testing.'};
+    }
+    issues.push('NO_TRACEABLE_PAIR_WITH_DISJOINT_GROUPS');
+    return result;
+  });
+  return {scientificStatus:'UNVERIFIED',request:structuredClone(request),coverage,proposals,
+    scope:'Current reviewed co-mentions only. Absence of a match does not establish novelty. Group separation is not proof of independence. Inspect negation, time, context and confounding before designing any test.'};
 }
