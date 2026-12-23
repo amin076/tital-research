@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
+python3 -m unittest discover -s scripts -p 'test_*.py'
+python3 scripts/literature-progress.py > /dev/null
 tmp=$(mktemp -d)
 cleanup(){
   if [[ -n ${pid:-} ]]; then kill "$pid" 2>/dev/null || true; fi
