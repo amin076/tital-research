@@ -2,6 +2,8 @@
 
 ## Development after the catalogue
 
+24 December. Package 5 paired control on ca6d1901. See docs/law-control.json and scripts/law-development.py. The frozen SPARSE_RESPONSE_V1 development control scored 52/288 (32/144 inside and 20/144 outside measured settings), 236 abstentions retained as misses. Keep all conditions and denominators fixed. Package 4 passed both workflows (588 Node, 26 Python).
+
 24 December. [Package 4 development results](../origin-package-4.md). Same synthetic panel improved from 13/27 to 27/27. An additional failure let an uncited reviewed pair confer support on a single citation. The director now rechecks the actual citations. Read inspectLineage for paths and a directly reviewed pairwise lower bound. No automated independence or scientific approval. Package 5 is next.
 
 24 December. [Package 4 control](../origin-control.json) at 9be1bec. 13/27 expectations passed on a new synthetic lineage panel. Fourteen failures include incorrect merges from examples or bibliographies, missed copies, origin aliases and reviewed components that share an acquisition. Retain failures. Package 4 covers source independence and common origins. Package 5 covers generalizing hypothesis generation to unfamiliar laws, with separate 90% prediction and extrapolation goals. Use development data only. Do not repeat round 5.
