@@ -45,7 +45,7 @@ stage(){
   cp web/market.json "$context/web/"
   cp deploy/v2/Dockerfile "$context/Dockerfile"
   cp src/core.mjs src/market.mjs src/evidence.mjs src/priority.mjs src/feeds.mjs src/sources.mjs "$context/src/"
-  cp src/director/{firestore,model,engine,coverage,fixture,agents,contracts,topics,general,research-store,store,sqlite,cli,science-cycle,study,study-report,science-fixture,parallel-mcp,mcp,session,specialists,live-check,web-api,diagnostics,modes,retrieval,provenance,memory,supervisor,protocol,induction,transfer,quantity,document,causal-audit,research-controls,probe}.mjs "$context/src/director/"
+  cp src/director/{firestore,model,engine,coverage,fixture,agents,contracts,topics,general,research-store,store,sqlite,cli,science-cycle,study,study-report,experience,science-fixture,parallel-mcp,mcp,session,specialists,live-check,web-api,diagnostics,modes,retrieval,provenance,memory,supervisor,protocol,induction,transfer,quantity,document,causal-audit,research-controls,probe}.mjs "$context/src/director/"
   cp src/director/backtest.py "$context/src/director/"
   chmod 0644 "$context/src/director/backtest.py"
   chmod 0755 "$context/src" "$context/src/director"

@@ -1,0 +1,179 @@
+{
+  "first": {
+    "phase": "PLAN",
+    "next": "calibration",
+    "revision": 0,
+    "goals": [
+      {
+        "id": "calibration",
+        "after": [],
+        "phase": "PLAN",
+        "completed": 0,
+        "cost": 0,
+        "score": 5,
+        "wait": 0,
+        "reserve": 0,
+        "started": false,
+        "corrective": false,
+        "blocked": 0,
+        "required": 5
+      },
+      {
+        "id": "transfer",
+        "after": [
+          "calibration"
+        ],
+        "phase": "PLAN",
+        "completed": 0,
+        "cost": 0,
+        "score": 7,
+        "wait": 0,
+        "reserve": 0,
+        "started": false,
+        "corrective": false,
+        "blocked": 0,
+        "required": 5
+      },
+      {
+        "id": "challenge",
+        "after": [],
+        "phase": "PLAN",
+        "completed": 0,
+        "cost": 0,
+        "score": 2,
+        "wait": 0,
+        "reserve": 0,
+        "started": false,
+        "corrective": false,
+        "blocked": 0,
+        "required": 5
+      }
+    ],
+    "spent": 0,
+    "maximumCost": 20,
+    "reserved": 0,
+    "remaining": 20,
+    "completed": 0,
+    "modelCalls": 0,
+    "scientificStatus": "UNVERIFIED"
+  },
+  "interrupt": {
+    "phase": "MEASURE",
+    "next": "transfer",
+    "revision": 17,
+    "goals": [
+      {
+        "id": "calibration",
+        "after": [],
+        "phase": "COMPLETE",
+        "completed": 1,
+        "cost": 5,
+        "score": 5,
+        "wait": 7,
+        "reserve": 0,
+        "started": false,
+        "corrective": false,
+        "blocked": 0,
+        "required": 0
+      },
+      {
+        "id": "transfer",
+        "after": [
+          "calibration"
+        ],
+        "phase": "MEASURE",
+        "completed": 0,
+        "cost": 3,
+        "score": 7,
+        "wait": 0,
+        "reserve": 2,
+        "started": true,
+        "corrective": false,
+        "blocked": 0,
+        "required": 2
+      },
+      {
+        "id": "challenge",
+        "after": [],
+        "phase": "PLAN",
+        "completed": 0,
+        "cost": 0,
+        "score": 3,
+        "wait": 17,
+        "reserve": 0,
+        "started": false,
+        "corrective": false,
+        "blocked": 0,
+        "required": 5
+      }
+    ],
+    "spent": 8,
+    "maximumCost": 20,
+    "reserved": 2,
+    "remaining": 12,
+    "completed": 1,
+    "modelCalls": 0,
+    "scientificStatus": "UNVERIFIED"
+  },
+  "done": {
+    "phase": "COMPLETE",
+    "next": null,
+    "revision": 40,
+    "goals": [
+      {
+        "id": "calibration",
+        "after": [],
+        "phase": "COMPLETE",
+        "completed": 1,
+        "cost": 5,
+        "score": 8,
+        "wait": 30,
+        "reserve": 0,
+        "started": false,
+        "corrective": false,
+        "blocked": 0,
+        "required": 0
+      },
+      {
+        "id": "transfer",
+        "after": [
+          "calibration"
+        ],
+        "phase": "COMPLETE",
+        "completed": 2,
+        "cost": 10,
+        "score": 8,
+        "wait": 10,
+        "reserve": 0,
+        "started": false,
+        "corrective": false,
+        "blocked": 0,
+        "required": 0
+      },
+      {
+        "id": "challenge",
+        "after": [],
+        "phase": "COMPLETE",
+        "completed": 1,
+        "cost": 5,
+        "score": 2,
+        "wait": 0,
+        "reserve": 0,
+        "started": false,
+        "corrective": false,
+        "blocked": 0,
+        "required": 0
+      }
+    ],
+    "spent": 20,
+    "maximumCost": 20,
+    "reserved": 0,
+    "remaining": 0,
+    "completed": 3,
+    "modelCalls": 0,
+    "scientificStatus": "UNVERIFIED"
+  },
+  "recoveryIdentical": true,
+  "terminalRetryIdentical": true,
+  "scope": "Synthetic local campaign. SQLite process restart. Costs are readings."
+}
