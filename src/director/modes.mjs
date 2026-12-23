@@ -8,8 +8,8 @@ export function backtest(csv){
  if(proc.status!==0)throw Object.assign(Error('Check historical data'),{code:'HISTORY_INVALID'})
  return JSON.parse(proc.stdout)
 }
-function excerpts(question,content){
- return selectExcerpts(content,question,{accept:s=>!junk.test(s)})
+export function localQuotes(question,content,{localRepetition=false}={}){
+ return selectExcerpts(content,question,{accept:s=>!junk.test(s),localRepetition})
   .map(({text,partialSentence})=>({excerpt:text,interpretation:text,strength:'LOW',
    uncertainty:partialSentence?'Partial source sentence; lexical relevance only. Check omitted context.':'Lexical and source-context selection only. Check the full source.'}))
 }
@@ -95,7 +95,7 @@ function localStep(role,args,context){
  switch(role){
  case 'search':case 'fetch':return undefined
  case 'plan':return {primary:q,challenge:q+' contrary evidence independent study'}
- case 'extract':return excerpts(context.question,b.content)
+ case 'extract':return localQuotes(context.question,b.content)
  case 'pattern':return {pattern:a.evidence[0].excerpt.slice(0,480),ids:[a.evidence[0].id],confounder:'Extractive search only. No causal inference.'}
  case 'theory':return {statement:a.pattern.pattern,prediction:'An independent measurement reproduces the quoted observation.',falsifier:'A comparable measurement contradicts the observation.',ratio:null}
  case 'alternative':return {rival:{statement:'The observed association does not generalize beyond the original sample.',prediction:'Independent held-out observations do not improve on the matched baseline.',falsifier:'Reproducible improvement under the same conditions rejects the null.',ratio:null}}

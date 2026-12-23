@@ -504,10 +504,51 @@ function chooseExcerpts(doc, rows) {
   return [primary, second];
 }
 
+// Optional local ranking diagnostic. Only use the supplied passage. A
+// recurring phrase has one vote per paragraph, independent of line wrapping.
+// A repeated result is still admissible and no wording is removed.
+function localContext(doc,rows){
+  if(doc.units.length<20)return rows;
+  const groups=new Map();
+  for(const u of doc.units){
+    for(const key of phrases(u.text)){
+      if(!groups.has(key))groups.set(key,new Set());
+      groups.get(key).add(u.paragraph);
+    }
+  }
+  for(const row of rows){
+    const keys=phrases(row.seedText);
+    if(keys.size<4)continue;
+    let repeated=0;
+    for(const k of keys)if(groups.get(k)?.size>=2)repeated++;
+    const fraction=repeated/keys.size;
+    const weight=1/(1+9*fraction*fraction);
+    row.priority*=weight;
+    row.presentationWeight*=weight;
+  }
+  return rows;
+}
+
 /** At most two exact source spans. Metadata is retrieval evidence, not truth. */
-export function selectExcerpts(content, query, {accept = () => true, templateProfile} = {}) {
+export function selectExcerpts(content, query, {accept = () => true, templateProfile, localRepetition = false} = {}) {
   const doc = index(content, query);
-  return chooseExcerpts(doc, rankEvidence(doc, foreground(doc, candidates(doc, accept)), templateProfile));
+  const rows=foreground(doc,candidates(doc,accept));
+  if(![true,false,'secondary','guarded'].includes(localRepetition))throw Error('Invalid repetition policy');
+  const rankedRows=rankEvidence(doc,rows,templateProfile);
+  if(!localRepetition||!rankedRows.length)return chooseExcerpts(doc,rankedRows);
+  if(localRepetition===true)return chooseExcerpts(doc,ranked(localContext(doc,rankedRows)));
+  const original=chooseExcerpts(doc,rankedRows);
+  const [primary,other]=original;
+  if(!primary)return [];
+  // Repeated measurements and explicit qualifiers may carry information.
+  // Abstain from replacing those even if they also look like a template.
+  if(localRepetition==='guarded'&&other&&(numericalInformation(other.text)||other.signals.length))
+    return original;
+  const rest=ranked(localContext(doc,rankedRows.filter(row=>row!==primary)));
+  const selected=chooseExcerpts(doc,[primary,...rest]);
+  // Never replace a complete quotation by a merely overlapping window.
+  // A larger contiguous context may subsume it, without rewriting the text.
+  return selected.some(r=>r.start<=primary.start&&r.end>=primary.end)?selected:[primary];
 }
 
 function merge(spans) {
