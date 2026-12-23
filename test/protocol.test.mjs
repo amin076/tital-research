@@ -486,3 +486,44 @@ test('identical predictions in opposing groups retain an unresolved scientific q
   assert.equal(plan.patternAudit.separatedPairs,3);
   assert.deepEqual(plan.unresolved,[['h0','h4']]);
 });
+function lineageSpec(){
+  const input=spec();
+  input.partitions.development[0].ancestorSHA256s=['1'.repeat(64)];
+  input.partitions.evaluation[0].ancestorSHA256s=['2'.repeat(64)];
+  return input;
+}
+test('shared observation cannot be held out by renaming, rehashing and relabelling its derivative',()=>{
+  for(const ancestor of [DATA,'1'.repeat(64)]){
+    const c={},input=lineageSpec();
+    input.partitions.evaluation[0].ancestorSHA256s=[ancestor];
+    assert.throws(()=>registerProtocol(c,input,'operator',T),/Shared evidence ancestry/);
+    assert.deepEqual(c,{});
+  }
+});
+test('ancestry is all or none, canonical, closed over known data and acyclic',()=>{
+  const a='1'.repeat(64),b='2'.repeat(64);
+  for(const list of [undefined,[EVALUATION_DATA],[b,b],[b,a],['broken']]){
+    const input=lineageSpec();
+    input.partitions.evaluation[0].ancestorSHA256s=list;
+    assert.throws(()=>registerProtocol({},input,'operator',T));
+  }
+  const input=lineageSpec(),rows=input.partitions.development;
+  rows.push({...rows[0],id:'derivative',sha256:SHA,ancestorSHA256s:[DATA]});
+  assert.throws(()=>registerProtocol({},input,'operator',T),/upstream/);
+  rows[1].ancestorSHA256s=[a,DATA];
+  assert.doesNotThrow(()=>registerProtocol({},input,'operator',T));
+  rows[0].ancestorSHA256s=[SHA];
+  assert.throws(()=>registerProtocol({},input,'operator',T),/upstream/);
+});
+test('ancestry pins apply at execution and survive revalidation of changed receipts',()=>{
+  for(const list of [undefined,[],['1'.repeat(64)],['2'.repeat(64)]]){
+    const c={},p=registerProtocol(c,lineageSpec(),'operator',T);
+    const row={...p.spec.partitions.evaluation[0],ancestorSHA256s:list};
+    const r=recordExecution(c,execution(p,{inputData:[row]}),'operator',T);
+    const changed=list?.[0]!=='2'.repeat(64);
+    assert.deepEqual(r.issues,changed?['INPUT_ANCESTRY_CHANGED']:[]);
+    assert.equal(r.scientificStatus,'UNVERIFIED');
+    if(changed)assert.deepEqual(r.consistency,[]);
+    validateProtocols(c);
+  }
+});

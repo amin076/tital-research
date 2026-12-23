@@ -5,7 +5,8 @@ import {z} from 'zod';
 import {memoryEligibility} from './memory.mjs';
 
 const text=z.string().trim().min(1).max(500), key=text.max(100), sha=z.string().regex(/^[a-f0-9]{64}$/);
-const member=z.strictObject({id:key,clusterId:key,sha256:sha,availableAt:z.iso.datetime()});
+const member=z.strictObject({id:key,clusterId:key,sha256:sha,availableAt:z.iso.datetime(),
+  ancestorSHA256s:z.array(sha).max(64).optional()});
 // Predictions are conditional on a positive ratio scale and a fixed reference.
 // Only the registered development datum is available to this generator.
 const scalingBasis=z.strictObject({
@@ -37,7 +38,7 @@ export const protocolInput=z.strictObject({
 export const executionInput=z.strictObject({
   id:key,protocolId:key,protocolSHA256:sha,observationId:key,methodId:key,implementationSHA256:sha,
   conditions:text,partition:z.enum(['development','evaluation']),exitCode:z.int(),cost:z.number().nonnegative(),
-  inputData:z.array(z.strictObject({id:key,clusterId:key,sha256:sha,availableAt:z.iso.datetime()})).max(10000),
+  inputData:z.array(member).max(10000),
   result:z.strictObject({metric:key,unit:key,value:z.number()}).nullable(),
   fittedOnIds:z.array(key).max(10000).default([]),
   setting:z.strictObject({metric:key,unit:key,value:z.number().positive()}).optional(),
@@ -152,6 +153,33 @@ function validateSpecification(spec) {
   if(held.some(x=>clusters.has(x.clusterId)))throw Error('Dependent clusters cross partitions');
   const hashes=new Set(dev.map(x=>x.sha256));
   if(held.some(x=>hashes.has(x.sha256)))throw Error('Identical artifact content crosses development/evaluation partitions');
+  checkAncestry([...dev,...held]);
+}
+
+// An opt-in declaration of all upstream item digests. A shared ancestor
+// puts two records in the same dependence cluster, including within a split.
+// Keep legacy declarations unchanged and make no inference for absent ancestry.
+function checkAncestry(rows) {
+  if(!rows.some(x=>x.ancestorSHA256s!==undefined))return;
+  const parents=new Map(),cluster=new Map();
+  for(const {sha256,clusterId,ancestorSHA256s:list} of rows){
+    if(!list)throw Error('All partition members must declare ancestry');
+    if(list.includes(sha256)||list.some((d,i)=>i>0&&list[i-1]>=d))
+      throw Error('Ancestry must exclude self and use sorted distinct digests');
+    if(parents.has(sha256)&&!isDeepStrictEqual(parents.get(sha256),list))
+      throw Error('Conflicting ancestry for the same artifact');
+    parents.set(sha256,list);
+    for(const digest of [sha256,...list]){
+      if(cluster.has(digest)&&cluster.get(digest)!==clusterId)
+        throw Error('Shared evidence ancestry across distinct clusters');
+      cluster.set(digest,clusterId);
+    }
+  }
+  for(const list of parents.values()){
+    const set=new Set(list);
+    for(const d of list)if(parents.get(d)?.some(p=>!set.has(p)))
+      throw Error('Ancestry must include all registered upstream items');
+  }
 }
 function markInputs(used,attempt) {
   if(attempt.receipt.partition==='evaluation')used.add('evaluation-opened');
@@ -182,6 +210,8 @@ function assessExecution(protocol,receipt,used,first) {
   const partition=new Map(spec.partitions[receipt.partition].map(x=>[x.id,x]));
   if(receipt.inputData.some(x=>partition.get(x.id)?.clusterId!==x.clusterId))issues.push('UNREGISTERED_OR_WRONG_PARTITION_INPUT');
   if(receipt.inputData.some(x=>partition.get(x.id)?.sha256!==x.sha256||partition.get(x.id)?.availableAt!==x.availableAt))issues.push('INPUT_VERSION_OR_AVAILABILITY_CHANGED');
+  if(receipt.inputData.some(x=>!isDeepStrictEqual(partition.get(x.id)?.ancestorSHA256s,x.ancestorSHA256s)))
+    issues.push('INPUT_ANCESTRY_CHANGED');
   if(receipt.inputData.some(x=>Date.parse(x.availableAt)>Date.parse(spec.asOf)))issues.push('FUTURE_INFORMATION');
   const training=new Map(spec.partitions.development.map(x=>[x.id,x]));
   if(receipt.fittedOnIds.some(id=>!training.has(id)))issues.push('FIT_OUTSIDE_DEVELOPMENT');
