@@ -2,6 +2,8 @@
 
 ## Development after the catalogue
 
+24 December. [Package 4 development results](../origin-package-4.md). Same synthetic panel improved from 13/27 to 27/27. An additional failure let an uncited reviewed pair confer support on a single citation. The director now rechecks the actual citations. Read inspectLineage for paths and a directly reviewed pairwise lower bound. No automated independence or scientific approval. Package 5 is next.
+
 24 December. [Package 4 control](../origin-control.json) at 9be1bec. 13/27 expectations passed on a new synthetic lineage panel. Fourteen failures include incorrect merges from examples or bibliographies, missed copies, origin aliases and reviewed components that share an acquisition. Retain failures. Package 4 covers source independence and common origins. Package 5 covers generalizing hypothesis generation to unfamiliar laws, with separate 90% prediction and extrapolation goals. Use development data only. Do not repeat round 5.
 
 24 December. [Package 3 development results](../memory-package-3.md) supersede the intermediate entries below. [Final receipts](../memory-results.json) reproduce 23/23 on JSON and SQLite with the original script. The same checks passed in the Firestore emulator at 5a2d5e3. Both workflows passed there, including HTTP and MCP. A later test caught selection of a pending edited hypothesis. The scheduler now holds it, preserves the original plan and starts a new assessment window only after explicit valid review. The independent Python calculation matched the memory implementation on 256 four-node edit cases. These are software checks. Preserve all negative results and the independent decision. No merge, paid inference, deployment or new round.

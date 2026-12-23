@@ -218,9 +218,12 @@ async function execute(s,company,gap,run,adapter,save,clock) {
     const cited=[...v.supportIds,...v.oppositionIds];
     const relevant=Array.isArray(audit.relevantIds)&&cited.every(k=>audit.relevantIds.includes(k));
     const sources=evidence.filter(e=>cited.includes(e.id));
+    const citedLineage=sourceIndependence(company,sources);
     const diverse=coverage([{claimId:claim.id,verdict:'SUPPORTED',citations:sources.map(e=>({role:'SUPPORT',url:e.sourceUrl,sha256:e.sourceHash,excerpt:e.excerpt}))}]).status==='PROVISIONAL';
-    const pass=!(run.comparison?.state==='NEEDS_REVIEW'&&claim.id)&&relevant&&audit.consistent===true&&audit.independent===true&&(lineage?.sufficientIndependentEvidence||diverse);
-    (run.audits??=[]).push({claim:claim.text,verdict:v,audit,pass});
+    const pass=!(run.comparison?.state==='NEEDS_REVIEW'&&claim.id)&&relevant&&audit.consistent===true&&audit.independent===true&&(
+      citedLineage.sufficientIndependentEvidence||
+      (!s.scientificControls?.requireReviewedLineage&&citedLineage.status==='UNKNOWN'&&diverse));
+    (run.audits??=[]).push({claim:claim.text,verdict:v,audit,citedLineage,pass});
     if(!pass)return {verdict:'INSUFFICIENT',supportIds:[],oppositionIds:[],reason:'Citation, consistency or independence check unresolved: '+textField(audit.reason,'reason')};
     return v;
   };

@@ -68,24 +68,69 @@ function originClaim(origin, basis='provided source metadata') {
   return {kind:origin.kind,id,basis:text(origin.basis??basis,'origin basis',2000),trust:'SOURCE_HINT'};
 }
 
-// Only explicitly labelled source-lineage statements in opening metadata are
-// recognized. A cited DOI in the bibliography is not a shared-study assertion.
-function originHints(content, provided) {
+// Only explicit opening metadata can assert lineage. Neither a bibliography
+// nor an example is provenance metadata. Retain the original matched line.
+const bibliography=/^\s*(?:#{1,6}\s*)?(?:references|bibliography|works cited|منابع|مراجع|فهرست منابع)\s*[:：]?\s*$/iu;
+function opening(content){
+  const lines=[];
+  let fence=null;
+  for(const line of content.split(/\r?\n/u)){
+    const mark=/^\s*(~~~|\x60\x60\x60)/u.exec(line)?.[1];
+    if(mark){fence=fence===mark?null:fence??mark;continue;}
+    if(fence)continue;
+    if(bibliography.test(line))break;
+    lines.push(line);
+  }
+  return lines;
+}
+function originHints(content,provided,legacy=false){
   const found=[];
-  if(provided != null){
-    const values=Array.isArray(provided)?provided:[provided];if(values.length>32)throw Error('Too many source origin hints');
+  if(provided!=null){
+    const values=Array.isArray(provided)?provided:[provided];
+    if(values.length>32)throw Error('Too many source origin hints');
     for(const value of values)found.push(originClaim(value));
   }
-  for(const line of content.slice(0,6000).split(/\r?\n/u)){
-    const match=/^\s*(?:[-*]\s*)?(Original (?:study|source|report)|Source of record|Derived from|Study (?:ID|DOI)|Dataset (?:ID|DOI)|Data origin)\s*:\s*(.{1,2048})\s*$/iu.exec(line);
+  const start=content.slice(0,6000);
+  const lines=legacy?start.split(/\r?\n/u):opening(start);
+  for(const line of lines){
+    if(!legacy&&line.length>2000)continue;
+    const match=/^\s*(?:[-*]\s*)?(Original (?:study|source|report)|Source of record|Derived from|Study (?:ID|DOI)|Dataset (?:ID|DOI)|Data origin)\s*:\s*(.{1,2048})\s*$/iu.exec(line)||
+      (!legacy&&/^\s*(?:[-*]\s*)?(شناسه[ٔ‌ی]*\s+(?:مطالعه|پژوهش|مجموعه[ ‌]داده|داده)|منشأ داده|منبع اصلی|برگرفته از|گزارش اصلی)\s*[:：]\s*(.{1,1900})\s*$/u.exec(line));
     if(!match)continue;
-    const label=match[1].toLowerCase(), raw=match[2].trim();
-    const kind=/dataset|data origin/u.test(label)?'dataset':/study/u.test(label)?'study':/report/u.test(label)?'report':'document';
+    const label=match[1].toLowerCase(),raw=match[2].trim();
+    const kind=/dataset|data origin|داده/u.test(label)?'dataset':/study|مطالعه|پژوهش/u.test(label)?'study':/report|گزارش/u.test(label)?'report':'document';
     let id=raw;
-    try { if(/^https:\/\//iu.test(raw))id=canonicalSourceUrl(raw); } catch { continue; }
-    found.push(originClaim({kind,id,basis:match[0].trim()},'explicit opening source metadata'));
+    try{if(/^https:\/\//iu.test(raw))id=canonicalSourceUrl(raw);}catch{continue;}
+    found.push(originClaim({kind,id,basis:match[0].trim()}));
   }
   return [...new Map(found.map(x=>[x.kind+':'+x.id,x])).values()].sort((a,b)=>(a.kind+':'+a.id).localeCompare(b.kind+':'+b.id));
+}
+
+function originKey(kind,raw){
+  const token=raw.normalize('NFC').trim();
+  const doi=/^(?:(?:doi:\s*)|(?:https?:\/\/(?:dx\.)?doi\.org\/))?(10\.\d{4,9}\/[^\s?#]+)$/iu.exec(token);
+  if(doi)return 'doi:'+doi[1].toLowerCase();
+  if(/^https:\/\//iu.test(token)){
+    try{return 'url:'+canonicalSourceUrl(token);}catch{ /* Opaque identifier. */ }
+  }
+  // Preserve type and case for opaque accessions.
+  return 'id:'+kind+':'+token;
+}
+
+// A substantial repeated measurement block warrants review. Short phrases,
+// prose without readings and isolated methods snippets create no such edge.
+// Preserve case, digits, signs and units. Store only hashes, never extra text.
+function copySignals(content){
+  const body=opening(content).join('\n'),signals=new Set();
+  const normalize=s=>s.normalize('NFC').trim().replace(/\s+/gu,' ');
+  const whole=normalize(body);
+  for(const candidate of [whole,...body.split(/\n[ \t]*\n/u).map(normalize)]){
+    if(candidate.length<160||candidate.length<whole.length*.45)continue;
+    if(new Set(candidate.match(/\p{N}+(?:[.٫]\p{N}+)?/gu)??[]).size<2)continue;
+    if(new Set(candidate.match(/\p{L}+/gu)??[]).size<18)continue;
+    signals.add(digest(candidate));
+  }
+  return [...signals].sort();
 }
 
 /** Validates stored sidecars without silently repairing malformed history. */
@@ -99,6 +144,9 @@ export function validateProvenance(company) {
     for(const [i,v] of source.versions.entries()){
       if(v.version!==i+1 || !hashPattern.test(v.sha256) || !Array.isArray(v.originHints) || !Number.isFinite(Date.parse(v.observedAt)))throw Error('Invalid source revision');
       date(v.publishDate);
+      if(v.copySignals!==undefined&&(!Array.isArray(v.copySignals)||v.copySignals.length>3||
+        !v.copySignals.every(x=>hashPattern.test(x))||new Set(v.copySignals).size!==v.copySignals.length))
+        throw Error('Invalid copy signals');
       text(v.snapshotId,'stored snapshot ID',200);if(v.runId!=null)text(v.runId,'stored run ID',200);
       for(const hint of v.originHints){if(hint.trust!=='SOURCE_HINT')throw Error('Invalid origin hint');originClaim(hint);}
     }
@@ -109,7 +157,7 @@ export function validateProvenance(company) {
     if(operations.has(row.eventId)||!hashPattern.test(row.fingerprint)||!Number.isFinite(Date.parse(row.observedAt)))throw Error('Invalid source observation');
     operations.add(row.eventId);const {source,version}=versionOf(value,row);
     text(row.snapshotId,'stored observation snapshot ID',200);if(row.runId!=null)text(row.runId,'stored observation run ID',200);
-    const expected=digest(JSON.stringify({url:source.url,sha256:version.sha256,publishDate:version.publishDate,hints:version.originHints,snapshotId:row.snapshotId,runId:row.runId}));
+    const expected=digest(JSON.stringify({url:source.url,sha256:version.sha256,publishDate:version.publishDate,hints:version.originHints,...(version.copySignals?{copySignals:version.copySignals}:{}),snapshotId:row.snapshotId,runId:row.runId}));
     if(row.fingerprint!==expected)throw Error('Stored source observation does not match its revision');
   }
   const relationIds=new Set();
@@ -140,11 +188,20 @@ export function observeSource(company,snapshot,{runId=null,origin=null,eventId=n
   if(snapshot.sha256!=null && snapshot.sha256!==sha256)throw Error('Source content hash mismatch');
   const snapshotId=text(snapshot.id,'snapshot ID',200), publishDate=date(snapshot.publishDate), at=when(now);
   if(runId!=null)runId=text(runId,'run ID',200);
-  const hints=originHints(content,origin);
   const operation=text(eventId??`snapshot:${runId??''}:${snapshotId}`,'observation event ID',500);
-  const fingerprint=digest(JSON.stringify({url,sha256,publishDate,hints,snapshotId,runId}));
   const value=clone(registry(company));
   const prior=value.observations.find(x=>x.eventId===operation);
+  // A retry must use the extraction rules of its original observation.
+  const legacy=!!prior&&versionOf(value,prior).version.copySignals===undefined;
+  const hints=originHints(content,origin,legacy);
+  const blocks=legacy?[]:copySignals(content);
+  // Do not manufacture a revision solely to store an empty signal list on
+  // an unchanged legacy document. New evidence of dependence is a change.
+  const old=!prior&&value.sources.find(x=>x.url===url)?.versions.at(-1);
+  const unchanged=old&&old.copySignals===undefined&&!blocks.length&&old.sha256===sha256&&
+    old.publishDate===publishDate&&same(old.originHints,hints)&&same(originHints(content,origin,true),hints);
+  const signals=legacy||unchanged?{}:{copySignals:blocks};
+  const fingerprint=digest(JSON.stringify({url,sha256,publishDate,hints,...signals,snapshotId,runId}));
   if(prior){
     if(prior.fingerprint!==fingerprint)throw Error('Source observation event reused with different content');
     const {source}=versionOf(value,prior);
@@ -152,10 +209,10 @@ export function observeSource(company,snapshot,{runId=null,origin=null,eventId=n
   }
   let source=value.sources.find(x=>x.url===url);
   if(!source){source={id:sourceKey(url),url,latestVersion:0,versions:[]};value.sources.push(source);}
-  const previous=source.versions.at(-1), changed=!!previous && (previous.sha256!==sha256||previous.publishDate!==publishDate||!same(previous.originHints,hints));
+  const previous=source.versions.at(-1), changed=!!previous && (previous.sha256!==sha256||previous.publishDate!==publishDate||!same(previous.originHints,hints)||!same(previous.copySignals,signals.copySignals));
   if(!previous||changed){
     source.latestVersion++;
-    source.versions.push({version:source.latestVersion,sha256,publishDate,observedAt:at,snapshotId,runId,originHints:hints});
+    source.versions.push({version:source.latestVersion,sha256,publishDate,observedAt:at,snapshotId,runId,originHints:hints,...signals});
   }
   const receipt={eventId:operation,fingerprint,sourceId:source.id,version:source.latestVersion,snapshotId,runId,observedAt:at,previousVersion:previous?.version??null};
   value.observations.push(receipt);
@@ -205,23 +262,44 @@ export function sourceNotice(company,input,now=Date.now()) {
   validateProvenance({provenance:value});company.provenance=value;return clone(row);
 }
 
-function lineageComponents(value,{reviewedOnly=false}={}) {
+function lineageComponents(value,{reviewedOnly=false,edges}={}) {
   const parents=new Map(value.sources.map(source=>[source.id,source.id]));
-  const find=id=>{while(parents.get(id)!==id)id=parents.get(id);return id;};
-  const join=(a,b)=>{const x=find(a),y=find(b);if(x!==y)parents.set(y,x);};
+  const find=id=>{while(parents.get(id)!==id){parents.set(id,parents.get(parents.get(id)));id=parents.get(id);}return id;};
+  const join=(a,b,reason,reviewEventId)=>{
+    if(a===b)return;
+    const x=find(a),y=find(b);
+    if(x!==y)parents.set(y,x);
+    if(edges)edges.push({sourceIds:[a,b],reason,...(reviewEventId?{reviewEventId}:{})});
+  };
   const seen=new Map();
-  for(const source of reviewedOnly?[]:value.sources){
+  function link(key,id,reason,eventId){
+    if(seen.has(key))join(seen.get(key),id,reason,eventId);
+    else seen.set(key,id);
+  }
+  const sources=[...value.sources].sort((a,b)=>a.id.localeCompare(b.id));
+  // A derivation can name the primary document's own URL. It need not
+  // contain an additional self-referential metadata label.
+  if(!reviewedOnly)for(const source of sources)link(originKey('document',source.url),source.id,'COMMON_SOURCE_IDENTIFIER');
+  for(const source of reviewedOnly?[]:sources){
     const version=source.versions.at(-1);
-    for(const key of ['hash:'+version.sha256,...version.originHints.map(hint=>'hint:'+hint.kind+':'+hint.id)]){
-      if(seen.has(key))join(source.id,seen.get(key));else seen.set(key,source.id);
+    link('hash:'+version.sha256,source.id,'IDENTICAL_CONTENT');
+    for(const signal of version.copySignals??[])link('body:'+signal,source.id,'REPEATED_MEASUREMENT_BLOCK');
+    for(const hint of version.originHints){
+      const key=originKey(hint.kind,hint.id);
+      link(key,source.id,key.startsWith('url:')?'EXPLICIT_ORIGIN_URL':key.startsWith('doi:')?'COMMON_DOI':'SHARED_EXPLICIT_ORIGIN_HINT');
     }
   }
   for(const review of effectiveReviews(value).values()){
     if(review.relation!=='SHARED_ORIGIN'||!review.sourceRefs.every(ref=>sourceById(value,ref.sourceId).latestVersion===ref.version))continue;
-    // Inactive intermediaries can still warn of dependence, but cannot certify
-    // a current reviewed provenance path. Preserve the historical review.
+    // Inactive intermediaries can warn of dependence but cannot certify it.
     if(reviewedOnly&&!review.sourceRefs.every(ref=>sourceVersionStatus({provenance:value},ref).active))continue;
-    for(const ref of review.sourceRefs.slice(1))join(review.sourceRefs[0].sourceId,ref.sourceId);
+    const [a,b]=review.sourceRefs;
+    join(a.sourceId,b.sourceId,'REVIEWED_SHARED_ORIGIN',review.reviewEventId);
+    // Disjoint pairs reviewed against one acquisition count once. Never
+    // promote a source hint to operator-reviewed attribution.
+    const key=originKey('review',review.originId);
+    link('review:'+key,a.sourceId,'SAME_REVIEWED_ACQUISITION',review.reviewEventId);
+    if(!reviewedOnly&&key.startsWith('doi:'))link(key,a.sourceId,'REVIEWED_ORIGIN_HINT_MATCH',review.reviewEventId);
   }
   return new Map(value.sources.map(source=>[source.id,find(source.id)]));
 }
@@ -282,6 +360,61 @@ export function sourceIndependence(company,citations) {
     reviewedSharedOrigin,reviewedEffectiveSourceGroupCount:independent?2:reviewedSharedOrigin?1:0,
     conflictingReviewedRelations:clone(conflictingReviewedRelations),
     reason:inactive?'Missing, superseded or corrected source version':conflictingReviewedRelations.length?'Reviewed independence conflicts with a current dependency path':independent?'At least one version-bound operator-reviewed independent pair':reviewedSharedOrigin?'Explicitly reviewed shared provenance; one origin, not independent corroboration':'Host diversity and unreviewed origin hints do not establish independent observations'};
+}
+
+// Read-only, version-bound explanation. Show conservative paths through
+// known intermediaries. A path is a reason to inspect, never an approval.
+export function inspectSourceLineage(company,refs){
+  validateProvenance(company);
+  if(!Array.isArray(refs)||refs.length<2||refs.length>20||new Set(refs.map(r=>r.sourceId)).size!==refs.length)
+    throw Error('Select 2 to 20 distinct sources');
+  const value=registry(company);
+  const selected=refs.map(({sourceId,version})=>({sourceId,version})).sort((a,b)=>a.sourceId.localeCompare(b.sourceId));
+  const citations=selected.map(ref=>{
+    const {source,version}=versionOf(value,ref);
+    return {url:source.url,sha256:version.sha256,sourceRef:ref};
+  });
+  const assessment=sourceIndependence(company,citations);
+  const edges=[],components=lineageComponents(value,{edges});
+  const activeRefs=new Map(value.sources.map(s=>[s.id,{sourceId:s.id,version:s.latestVersion}]));
+  const graph=new Map(value.sources.map(s=>[s.id,[]]));
+  for(const edge of edges){
+    const [a,b]=edge.sourceIds;
+    graph.get(a).push({to:b,edge});graph.get(b).push({to:a,edge});
+  }
+  const paths=[];
+  const current=selected.filter(r=>activeRefs.get(r.sourceId).version===r.version);
+  // One connecting path to a representative per selected component.
+  const roots=new Map();
+  for(const {sourceId:id} of current){
+    const key=components.get(id);
+    if(!roots.has(key)){roots.set(key,id);continue;}
+    const target=roots.get(key),queue=[id],back=new Map([[id,null]]);
+    for(let i=0;i<queue.length&&!back.has(target);i++)for(const {to,edge} of graph.get(queue[i])){
+      if(back.has(to))continue;
+      back.set(to,{from:queue[i],edge});queue.push(to);
+    }
+    const steps=[];
+    for(let here=target;here!==id;){
+      const {from,edge}=back.get(here);
+      steps.push({sourceRefs:[activeRefs.get(here),activeRefs.get(from)],reason:edge.reason,
+        ...(edge.reviewEventId?{reviewEventId:edge.reviewEventId}:{})});
+      here=from;
+    }
+    paths.push({from:target,to:id,steps:steps.slice(0,64),truncated:steps.length>64});
+  }
+  // Greedy lower bound with a direct current independent review for every
+  // pair. Try each start. Unknown pairs do not inherit a neighbor's review.
+  const reviews=effectiveReviews(value);
+  let pairwiseWitness=[];
+  if(assessment.sufficientIndependentEvidence)for(const seed of selected){
+    const set=[seed];
+    for(const ref of selected)if(set.every(a=>components.get(a.sourceId)!==components.get(ref.sourceId)&&
+      reviews.get(pairKey(a,ref))?.relation==='INDEPENDENT'))set.push(ref);
+    if(set.length>pairwiseWitness.length)pairwiseWitness=set;
+  }
+  return clone({assessment,paths,pairwiseWitness,
+    scope:'Conservative dependency paths for latest versions only. Pairwise witness is a lower bound with direct reviewed pairs. Neither textual reuse nor host diversity proves acquisition history.'});
 }
 
 const basisMeaning = basis => ({schemaVersion:1,sourceRefs:basis.sourceRefs,groups:basis.groups,
