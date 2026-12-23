@@ -76,3 +76,38 @@ test('incomplete display windows remain explicit and repeated or unscoped concep
  for(const patch of [{context:[]},{via:['voltage']},{via:['applied voltage']},{via:['dry chamber sensor']},{via:['a','b','c','d']},{via:['x','x']},{extra:true}])
    await assert.rejects(preview({...base,...patch}));
 });
+
+test('deletion cannot count as correction and reusing the old ID cannot conceal substitution',async t=>{
+ const {read,add,preview}=await fixture(t);
+ add('In the dry chamber current varied with heat.',1);
+ const [x,y]=(await preview()).proposals[0].premises;
+ const broken={...y,sourceRefs:x.sourceRefs};
+ const check=async(before,after)=>(await read({revision:{before,after}})).revisionAudit;
+ const drop=await check([x,broken],[x]);
+ assert.equal(drop.counts.droppedUnresolved,1);
+ assert.equal(drop.counts.repaired,0);
+ assert.equal(drop.status,'REVIEW_REQUIRED');
+ const empty=await check([x,y],[]);
+ assert.equal(empty.originalStillBound,0);
+ assert.equal(empty.counts.droppedIntact,2);
+ const changed=await check([x,y],[x,{...y,text:y.text.replace('varied','never varied')}]);
+ assert.equal(changed.counts.droppedIntact,1);
+ assert.equal(changed.counts.addedUnresolved,1);
+ assert.ok(changed.changes.at(-1).after.issues.includes('STATEMENT_CHANGED'));
+ const repair=await check([x,broken],[{...y,id:x.id},{...x,id:y.id}]);
+ assert.equal(repair.counts.repaired,1);
+ assert.equal(repair.counts.retained,1);
+ assert.equal(repair.originalStillBound,2);
+ assert.equal(repair.scientificStatus,'UNVERIFIED');
+ assert.equal((await check([x,y],[x,broken])).counts.broken,1);
+ await assert.rejects(check([x],[x,{...x,id:'extra'}]));
+});
+test('a withdrawal invalidates both answers on the same snapshot',async t=>{
+ const {c,refs,add,preview,read}=await fixture(t);
+ add('In the dry chamber current varied with heat.',1);
+ const {premises}=(await preview()).proposals[0];
+ applySourceNotice(c,{...refs[1],kind:'RETRACTION',reason:'Synthetic revision',actor:'operator'},T+1);
+ const a=(await read({revision:{before:premises,after:premises}})).revisionAudit;
+ assert.equal(a.counts.retained,1);assert.equal(a.counts.unresolved,1);
+ assert.equal(a.counts.broken,0);assert.equal(a.status,'REVIEW_REQUIRED');
+});

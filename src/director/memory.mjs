@@ -664,3 +664,33 @@ export function auditClaimBindings(company,clauses) {
     references:rows.reduce((n,r)=>n+r.citations.length,0),rows,
     scope:'Exact reviewed claim, approval, lineage and source-set identity only. Does not check passage entailment, clause decomposition or completeness of the supplied statements.'};
 }
+
+// Compare two supplied answers under the same current memory. Match by
+// assertion, never by caller-supplied position or id. A replacement must
+// independently establish its own binding, even when the old id is reused.
+export function compareClaimBindings(company,{before,after}){
+  const old=auditClaimBindings(company,before);
+  if(!Array.isArray(after))throw Error('Missing revised answer');
+  const next=after.length?auditClaimBindings(company,after):{rows:[],intact:0};
+  const byKey=(items,audit)=>new Map(items.map(({text},i)=>[claimKey(text),audit.rows[i]]));
+  const left=byKey(before,old),right=byKey(after,next);
+  const counts={retained:0,repaired:0,broken:0,unresolved:0,
+    droppedIntact:0,droppedUnresolved:0,addedIntact:0,addedUnresolved:0};
+  const changes=Array.from(new Set([...left.keys(),...right.keys()]),statement=>{
+    const a=left.get(statement),b=right.get(statement);
+    const change=!a?(b.bindingIntact?'addedIntact':'addedUnresolved'):
+      !b?(a.bindingIntact?'droppedIntact':'droppedUnresolved'):
+      a.bindingIntact?(b.bindingIntact?'retained':'broken'):
+      b.bindingIntact?'repaired':'unresolved';
+    counts[change]++;
+    return {statement,change,before:a??null,after:b??null};
+  });
+  const {broken,droppedIntact,droppedUnresolved,addedUnresolved,unresolved}=counts;
+  return {scientificStatus:'UNVERIFIED',counts,changes,
+    original:{total:before.length,intact:old.intact},
+    revised:{total:after.length,intact:next.intact},
+    originalStillBound:counts.retained+counts.repaired,
+    status:broken+droppedIntact+droppedUnresolved+addedUnresolved+unresolved?
+      'REVIEW_REQUIRED':'BINDINGS_INTACT',
+    scope:'Both supplied answers checked against current memory. Exact normalized text only. Deletions need inspection even when intentional. Does not establish answer completeness, historical status, independent review or truth.'};
+}
