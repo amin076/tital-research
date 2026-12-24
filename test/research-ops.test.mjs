@@ -62,3 +62,15 @@ test('later development cannot inherit the registered candidate identity',async(
     assert.equal(status.registered,false);
   }
 });
+
+test('the candidate cannot claim an earlier result or release authority by default',async()=>{
+  const {candidateReadiness}=await import('../scripts/research-ops.mjs');
+  const r=await candidateReadiness();
+  assert.equal(r.round,7);
+  assert.equal(r.status,'HOLD');
+  assert.equal(r.releaseAuthorized,false);
+  assert.equal(r.scientificReviewReady,false);
+  assert.ok(r.blockers.includes('LIVE_INTEGRATION_UNVERIFIED'));
+  assert.ok(r.blockers.includes('OPERATOR_RELEASE_REQUIRED'));
+  assert.ok(r.blockers.some(b=>['REGISTRATION_MISSING','REGISTRATION_OR_CANDIDATE_MISMATCH','BLIND_RESULT_MISSING'].includes(b)));
+});

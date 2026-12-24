@@ -9,9 +9,10 @@ import sys
 import tempfile
 
 ROOT=Path(__file__).resolve().parents[1]
-OUTPUT=ROOT/'docs/candidate-numeric.json.xz'
+FOLLOW='--exact' in sys.argv
+OUTPUT=ROOT/('docs/candidate-exact.json.xz' if FOLLOW else 'docs/candidate-numeric.json.xz')
 XS=[.5,1,1.5,2.5,.75,2,3.25]
-SCALE=(.073,.126,.183,.239)
+SCALE=(.059,.117,.162,.227) if FOLLOW else (.073,.126,.183,.239)
 SHAPES={
     'ramp':lambda x,a:1+a*(x-1),
     'fall':lambda x,a:1-a*(x-1),
@@ -35,7 +36,8 @@ def create(where):
     arms={}
     for n in (6,7):
         out=where/f'forecasts-{n}.json'
-        subprocess.run(['node',f'scripts/round{n}-forecast.mjs',inputs,out],check=True,cwd=ROOT)
+        driver='candidate-knot-control.mjs' if (n==6 and FOLLOW or n==7 and not FOLLOW) else f'round{n}-forecast.mjs'
+        subprocess.run(['node','scripts/'+driver,inputs,out],check=True,cwd=ROOT)
         arms[n]=out.read_bytes()
     truth=where/'actual.json'
     truth.write_text(json.dumps(dict(cases=[dict(id=f'trial-{i}',family=k,inputs=XS,
@@ -81,18 +83,20 @@ def verify(record):
     current=summary['7'].pop('flags')
     summary['gained']=sum(b and not a for a,b in zip(earlier,current))
     summary['lost']=sum(a and not b for a,b in zip(earlier,current))
+    summary['earlier']=summary.pop('6')
+    summary['candidate']=summary.pop('7')
     return summary
 
 
 if __name__=='__main__':
-    if sys.argv[1:]==['--collect']:
+    if sys.argv[1:] in (['--collect'],['--exact','--collect']):
         if OUTPUT.exists():
             raise FileExistsError(OUTPUT)
         with tempfile.TemporaryDirectory() as work:
             data=create(Path(work))
         with lzma.open(OUTPUT,'xt') as file:
             json.dump(data,file,allow_nan=False,separators=(',',':'))
-    elif sys.argv[1:]:
+    elif sys.argv[1:] not in ([],['--exact']):
         raise SystemExit('No options to verify, --collect only for initial development collection')
     with lzma.open(OUTPUT,'rt') as file:
         print(json.dumps(verify(json.load(file)),indent=2))

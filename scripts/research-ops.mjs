@@ -68,7 +68,7 @@ export function scientificHolds(p,evidence){
   if(!p.frozen)blockers.push('DATA_FREEZE_MISSING');
   if(!p.attempted||!evidence)return [...blockers,'BLIND_RESULT_MISSING'];
   const {freeze,decision,numeric,audit}=evidence;
-  if(freeze?.round!==6||freeze.candidateSourceSHA256!==p.sourceSHA256||
+  if(freeze?.round!==(p.round??6)||freeze.candidateSourceSHA256!==p.sourceSHA256||
      freeze.candidateCommit!==p.candidate||!isDeepStrictEqual(decision?.identities?.freeze,freeze)||
      numeric?.evaluationInputSHA256!==freeze.responseDatasetSHA256)blockers.push('MISMATCHED_EVIDENCE');
   if(!Array.isArray(decision?.gates)||gateNames.length!==77||
@@ -81,20 +81,32 @@ export function scientificHolds(p,evidence){
      total.allAgree<total.linear||numeric.passed!==true||audit?.numericPassed!==true)blockers.push('PREDICTION_GATES_NOT_MET');
   return blockers;
 }
-function resultFiles(dir){
+function resultFiles(dir,round=6){
   const read=file=>readFileSync(join(dir,file));
   const status=JSON.parse(read('status.json'));
   const raw=read('decision.json'),values=read('response-results.json');
   if(status.decisionSHA256!==sha256(raw)||status.responseResultsSHA256!==sha256(values))
     throw Error('Score receipt mismatch');
-  const registered=name=>readFileSync(new URL('../evaluation/scientific-results/round6/'+name,import.meta.url));
+  const registered=name=>readFileSync(new URL('../evaluation/scientific-results/round'+round+'/'+name,import.meta.url));
   const frozen=registered('freeze.json'),freeze=JSON.parse(frozen);
   if(JSON.parse(registered('attempt.json')).freezeSHA256!==sha256(frozen)||
-     freeze.protocolSHA256!==sha256(registered('round6-pre-registration.json'))||
+     freeze.protocolSHA256!==sha256(registered('round'+round+'-pre-registration.json'))||
      freeze.functionalReceiptSHA256!==sha256(registered('functional.json'))||
      freeze.authorCommitmentSHA256!==sha256(registered('commitment.json')))
     throw Error('Unbound evaluation record');
-  return {freeze,decision:JSON.parse(raw),numeric:JSON.parse(values),audit:JSON.parse(read('audit.json'))};
+  const evidence={freeze,decision:JSON.parse(raw),numeric:JSON.parse(values),audit:JSON.parse(read('audit.json'))};
+  if(round===7){
+    // The material supplied by a caller must be the exact result retained
+    // on the evaluation branch. An old pass or an invented summary cannot count.
+    const same=(name,bytes)=>sha256(registered(name))===sha256(bytes);
+    if(!same('status.json',read('status.json'))||!same('audit.json',read('audit.json'))||
+       status.passed!==evidence.decision.passed||status.numericPassed!==evidence.numeric.passed||
+       evidence.numeric.frozenPredictionsSHA256!==sha256(read('forecasts.json'))||
+       evidence.numeric.fittingInputSHA256!==sha256(read('fit.json'))||
+       !isDeepStrictEqual(freeze.additionalScriptHashes,JSON.parse(registered('round7-pre-registration.json')).additionalScriptHashes))
+      throw Error('Unbound candidate results');
+  }
+  return evidence;
 }
 export async function readiness(dir){
   const root=fileURLToPath(new URL('../',import.meta.url));
@@ -117,10 +129,37 @@ export async function readiness(dir){
   return {...p,blockers,status:'HOLD',releaseAuthorized:false,
     scope:'Read-only development preflight. No merge, paid inference, production change or retrieval of credentials.'};
 }
+// Keep the original round-six audit available independently of the next pilot.
+export async function candidateReadiness(dir){
+  const {preflight:inspect}=await import('./round7-preflight.mjs');
+  const root=fileURLToPath(new URL('../',import.meta.url));
+  const ledger=join(root,'evaluation/scientific-results/round7');
+  const sourceSHA256=(await sourceIdentity(root)).repositorySourceSHA256;
+  let report={round:7,registered:false,sourceSHA256,candidate:null,scientificStatus:'UNVERIFIED'};
+  const blockers=[];
+  if(!existsSync(join(ledger,'round7-pre-registration.json')))blockers.push('REGISTRATION_MISSING');
+  else{
+    try{report=await inspect();}
+    catch{blockers.push('REGISTRATION_OR_CANDIDATE_MISMATCH');}
+    if(report.registered){
+      let evidence=null;
+      if(report.attempted&&dir){
+        try{evidence=resultFiles(dir,7);}
+        catch{blockers.push('UNBOUND_CANDIDATE_RESULTS');}
+      }
+      blockers.push(...scientificHolds(report,evidence));
+    }
+  }
+  const scientificReviewReady=blockers.length===0;
+  blockers.push('LIVE_INTEGRATION_UNVERIFIED','OPERATOR_RELEASE_REQUIRED');
+  return {...report,scientificReviewReady,blockers,status:'HOLD',releaseAuthorized:false,
+    scope:'Review only. No credentials, cloud state change, paid work or release authority.'};
+}
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
   const [op,file]=process.argv.slice(2);
   let result;
-  if(op==='readiness')result=await readiness(file);
+  if(op==='candidate')result=await candidateReadiness(file);
+  else if(op==='readiness')result=await readiness(file);
   else{
     if(!file?.endsWith('.sqlite')||file.startsWith('firestore:'))throw Error('Use local SQLite only');
     // Read-only check before allowing the store helper to open any writer.

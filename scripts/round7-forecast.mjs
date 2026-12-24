@@ -23,7 +23,7 @@ export function forecast(values){
     id:'transfer',question:'How does a positive response vary with normalized input?',
     conditions:'Synthetic, normalized, positive response with a fixed reference',method,asOf:date,
     maximumCost:6,maximumAttempts:6,partitions:{development:members,evaluation:[]},
-    observations:levels.map(l=>({id:l.observationId,metric:'response',unit:'ratio',cost:1,tolerance:.01})),
+    observations:levels.map(l=>({id:l.observationId,metric:'response',unit:'ratio',cost:1,tolerance:fitIds.includes(l.observationId)?1e-8:.01})),
     scaling:{kind:'RATIO_SCALE_V3',requireRuntimeSetting:true,inputMetric:'input',inputUnit:'ratio',
       reference:{memberId:'anchor',x:1,y:1},levels,powerArithmetic:'BASIC_POWERS_V1',induction:{kind:'SEGMENTED_RESPONSE_V3',fitIds,knotSource:'FIT_ONLY'}}
   });
@@ -43,6 +43,10 @@ export function forecast(values){
   const v=view();
   assert.equal(v.checks.length,0);
   assert.equal(topic.protocols.records[0].cost,3);
+  // No forecast rejection or selection after freezing. Tighter construction
+  // precision applies only to these three deterministic synthetic readings.
+  for(const h of v.frozen.families)for(const [i,id] of fitIds.entries())
+    assert.ok(Math.abs(h.predictions[id]-values[i])<=1e-8);
   const predictions=v.frozen.families.map(m=>({id:m.id,expression:m.expression,coefficients:m.coefficients,
     forecast:challenge.map((_,k)=>m.predictions[levels[k+fit.length].observationId])}));
   assert.ok(predictions.every(m=>m.forecast.every(Number.isFinite)));

@@ -13,3 +13,23 @@ The existing segmented grammar previously allowed a fixed hinge at a location re
 On [48 new synthetic profiles](candidate-numeric.json.xz) the previous forecaster and the fit-only knot candidate each achieved 10/144 strict successes, zero of 48 extrapolations, 114 mixed targets and six empty targets. The linear comparator achieved 90/144. This is a distinct developer comparison on known shapes, not a rescore of the closed decision. Run python3 scripts/candidate-development.py to inspect the locked forecasts.
 
 One follow-up will separate the precision of deterministic construction readings from the unchanged scoring tolerance. Use 1e-8 as the maximum construction residual for this exact-data experiment only. Retain **all** resulting rivals and score every target at absolute tolerance 0.01. Empty predictions still fail. No extra measurement, answer-driven model selection or fitting on withheld targets. Use different parameters and retain mixed, failed and lost targets. Development evidence alone cannot authorize a deployment.
+
+## Deterministic input follow-up
+
+The plan above was committed at 0b6bf0f before this comparison. [Locked forecasts and results](candidate-exact.json.xz). The same twelve developer families had four new parameter settings each. Both arms used fit-only knots with no extra readings. The registered observation precision during fitting was 0.01 for the comparison and 1e-8 for the revised candidate. All predictions that entered the frozen set were retained. No empirical noise model or claim of this precision for real instruments is implied.
+
+| Metric | Prior construction | Exact construction | Requirement |
+| --- | ---: | ---: | ---: |
+| All rivals correct | 12/144 | 112/144 | 130/144 |
+| Extrapolations | 0/48 | 36/48 | 44/48 |
+| Linear comparator | 92/144 | 92/144 | At least as many as the comparator |
+| Mixed targets | 112 | 12 | Count as failures |
+| Empty targets | 6 | 12 | Count as failures |
+
+The second comparison gained 100 targets, lost none and **failed** two requirements. All 12 wave targets failed, the peak had 12 empty outcomes, and 8 of 12 step targets failed. The known development families overlap the symbolic grammar. Scores are descriptive and may deteriorate sharply on new shapes. Different parameters are not independent mechanisms. The first study and the second are separate, with no pooling. A different positive function can match every observed point and vary away from them. No fit precision resolves that ambiguity in general.
+
+### Operational boundaries
+
+The [last verified main release](https://github.com/amin076/tital-research/actions/runs/50719410966) refers to 686824a and does not certify this candidate. The [previous image check](https://github.com/amin076/tital-research/actions/runs/51676721110) ran both storage paths and loopback checks at 488c85a. Obtain new results for the precise candidate revision. The existing release workflow targets main and can call paid probes. Do not use it for development validation. Do not enable a schedule, alter the operator database or submit real research through this pilot. The existing annual filings job also [reported HTTP 403](https://github.com/amin076/tital-research/actions/runs/51626379488) separately from the offline experiments.
+
+Run the read-only operations check with node scripts/research-ops.mjs candidate. Exit 2 means HOLD. This command keeps old round-six records isolated. The offline route cannot clear live integration or grant release authority. The scientific, live and operator decisions must remain separate. No new independent data were gathered during this developer comparison.
