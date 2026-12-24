@@ -18,7 +18,7 @@ def close(a,b):
     return isclose(a,b,abs_tol=1e-12,rel_tol=0)
 
 
-def allocation(arm,row,prior,grid,values,base):
+def allocation(arm,row,prior,grid,values,base,change=None):
     pk=row['search'].get('peak')
     if arm=='PAIR':
         require(not pk and not row['lessons'],'control')
@@ -79,6 +79,8 @@ def allocation(arm,row,prior,grid,values,base):
         update=sum(w*r for _,w,r in weights)/(2+sum(w for _,w,_ in weights))
     cut=.82-.52*left/remaining
     used=left>0 and (full or (empty if mode=='EMPTY' else signal+update>=cut or left>=remaining))
+    if change:
+        used=change.allocate(arm,pk,prior,grid,values,left,remaining)
     require(left>=0 and close(a['update'],update) and close(a['threshold'],cut) and
             a['used']==used and bool(pk['stats'])==used,'unearned search')
     detail['used']=used
@@ -119,7 +121,7 @@ def templates(arm,history,grid,record,extra):
     return borrowed
 
 
-def inspect(panel,i,arm,records,truth,models,base,history):
+def inspect(panel,i,arm,records,truth,models,base,history,change=None):
     initial,end=records[0],records[-1]
     meter=end['meter']
     grid=panel.grid(i//6)
@@ -137,10 +139,13 @@ def inspect(panel,i,arm,records,truth,models,base,history):
     require(len({h['id'] for h in models})==len(models),'duplicate hypothesis')
     for h in models:
         require(all(abs(h['predictions'][m['id']]-m['value'])<=TOL for m in meter[:8]),'construction')
-    detail,projections=allocation(arm,initial,history,grid[:8],[m['value'] for m in meter[:8]],base)
+    detail,projections=allocation(arm,initial,history,grid[:8],[m['value'] for m in meter[:8]],base,change)
     replay=initial['search'].get('peak',{}).get('replay')
-    require(bool(replay)==(arm in ('GRID','SURVIVORS') and not projections),'unexpected replay')
-    borrowed=templates(arm,history,grid[:8],replay,models[len(base):]) if replay else 0
+    reuse='SURVIVORS' if change else arm
+    permitted=([p for p in history if p['source'] in initial['search']['peak']['change']['eligible']]
+               if change else history)
+    require(bool(replay)==(reuse in ('GRID','SURVIVORS') and not projections),'unexpected replay')
+    borrowed=templates(reuse,permitted,grid[:8],replay,models[len(base):]) if replay else 0
     if detail:
         require(initial['search']['peak']['allocation']['baseCount']==len(base) and
                 (detail['used'] or replay or models==base),'unallocated law')
@@ -160,7 +165,7 @@ def inspect(panel,i,arm,records,truth,models,base,history):
                 and p['cost']==1 and p['tolerance']==TOL and p['spent']==8+j and p['risk']==0
                 and p['prefix']==[a['sha'] for a in meter[:8+j]] and p['forecastSHA256']==row['forecast']
                 and p['lessonSHA256']==initial['lessonSHA256'],'off plan')
-        if arm.endswith('BALANCED') or arm.startswith('MIX_') or arm in ('GRID','SURVIVORS'):
+        if arm.endswith('BALANCED') or arm.startswith('MIX_') or reuse in ('GRID','SURVIVORS'):
             require(p['patterns']>=p['worstSurvivors']>0 and
                     close(p['guaranteedFraction'],1-p['worstSurvivors']/p['patterns']),'separation')
         tested=names(live)
@@ -168,9 +173,11 @@ def inspect(panel,i,arm,records,truth,models,base,history):
         checks.append(dict(probe=k,miss=not live,tested=sorted(tested),refuted=sorted(tested-names(live))))
     if detail:
         detail.update(baseSurvived=bool(names(live)-PEAKS),peakSurvived=bool(names(live)&PEAKS))
-        if arm=='SURVIVORS':
+        if reuse=='SURVIVORS':
             detail['templates']=([geometry(m) for m in live if m.get('mechanism') in PEAKS][:6]
                                  if projections and len(checks)==2 else [])
+        if change:
+            detail['revision']=change.finish(i,arm,initial,end,detail,checks,live)
         history.append(dict(source='run-'+str(i),checks=checks,peak=detail,exhausted=not live))
     codes=score(live,truth)
     agree=''
@@ -190,7 +197,7 @@ def inspect(panel,i,arm,records,truth,models,base,history):
                 laws=len(models),retained=len(live))
 
 
-def block(panel,half,rows,answers):
+def block(panel,half,rows,answers,revision=None):
     require(TOL==.01 and len(answers)==30,'count or tolerance')
     pos=0
     cases=[]
@@ -215,13 +222,18 @@ def block(panel,half,rows,answers):
             models=known[r['freeze']]
             if base is None:
                 base=[m for m in models if m.get('mechanism') not in PEAKS]
-            data=inspect(panel,i,arm,rows[start:pos],truth,models,base,histories[arm])
+            change=revision if revision and arm in revision.modes else None
+            data=inspect(panel,i,arm,rows[start:pos],truth,models,base,histories[arm],change)
+            if change:
+                data.update(event=r['search']['peak']['change']['event'],
+                            action=rows[pos-1]['revision']['action'],
+                            version=rows[pos-1]['revision']['state']['version'])
             if data['used']:
-                key=arm.startswith('MIX_') or arm in ('GRID','SURVIVORS')
+                key=arm.startswith('MIX_') or arm in ('GRID','SURVIVORS') or bool(change)
                 require(extensions.setdefault(key,r['freeze'])==r['freeze'],'different grammar for same search')
             result[arm]=data
         if panel is peak_reuse:
-            for arm in ('GRID','SURVIVORS'):
+            for reuse in ('GRID','SURVIVORS'):
                 require(result[arm]['peakTrials']==result['MIX_SIGNAL']['peakTrials'],'unequal search')
         cases.append(result)
     require(pos==len(rows),'extra record')
