@@ -1,9 +1,9 @@
 // Read-only local operations. Never print queries, source text or credentials.
 import {isDeepStrictEqual} from 'node:util';
 import {resolve,join} from 'node:path';
-import {readFileSync} from 'node:fs';
-import {sha256} from '../evaluation/identity.mjs';
-import {pathToFileURL} from 'node:url';
+import {readFileSync,existsSync} from 'node:fs';
+import {sha256,sourceIdentity} from '../evaluation/identity.mjs';
+import {pathToFileURL,fileURLToPath} from 'node:url';
 import {readSnapshot} from '../src/director/sqlite.mjs';
 import {validateState} from '../src/director/model.mjs';
 import {campaign} from '../src/director/campaign.mjs';
@@ -97,8 +97,22 @@ function resultFiles(dir){
   return {freeze,decision:JSON.parse(raw),numeric:JSON.parse(values),audit:JSON.parse(read('audit.json'))};
 }
 export async function readiness(dir){
-  const p=await preflight();
-  const blockers=scientificHolds(p,p.attempted&&dir?resultFiles(dir):null);
+  const root=fileURLToPath(new URL('../',import.meta.url));
+  const ledger=join(root,'evaluation/scientific-results/round6');
+  const plan=JSON.parse(readFileSync(join(ledger,'round6-pre-registration.json')));
+  const current=(await sourceIdentity(root)).repositorySourceSHA256;
+  const changed=current!==plan.candidateSourceSHA256;
+  // A closed study cannot be used to certify subsequent source changes.
+  // Keep the registered preflight strict and report drift as a hard hold.
+  const p=changed?{
+    registered:false,candidate:null,sourceSHA256:current,
+    previousCandidate:plan.candidateCommit,scientificStatus:'UNVERIFIED',
+    committedAuthor:existsSync(join(ledger,'commitment.json')),
+    frozen:existsSync(join(ledger,'freeze.json')),attempted:existsSync(join(ledger,'attempt.json'))
+  }:await preflight();
+  const historical=changed?{...p,candidate:plan.candidateCommit,sourceSHA256:plan.candidateSourceSHA256}:p;
+  const blockers=scientificHolds(historical,p.attempted&&dir?resultFiles(dir):null);
+  if(changed)blockers.unshift('SOURCE_CHANGED_SINCE_ROUND_6');
   blockers.push('LIVE_INTEGRATION_UNVERIFIED','OPERATOR_RELEASE_REQUIRED');
   return {...p,blockers,status:'HOLD',releaseAuthorized:false,
     scope:'Read-only development preflight. No merge, paid inference, production change or retrieval of credentials.'};

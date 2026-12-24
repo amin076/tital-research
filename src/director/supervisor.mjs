@@ -154,6 +154,25 @@ export function synchronizeCorrections(state,company,now=Date.now()) {
   safeNow(now);validateAutonomy(company);
   const allPending=memoryStatus(company).pendingReview??[], pending=allPending.filter(node=>node.status==='NEEDS_REVIEW'), control=manager(company);
   synchronizeHypotheses(state,company,now);
+  return reconcileQueue(state,company,now,allPending,pending,control);
+}
+
+// Checkpoint the correction and memory together. No scheduling, hypothesis
+// edits, authorization decisions, provider calls or budget changes here.
+export function checkpointCorrections(state,company) {
+  const control=company.autonomy,memory=company.scientificMemory;
+  if(!control?.enabled||!memory)return;
+  validateAutonomy(company);
+  const allPending=memoryStatus(company).pendingReview;
+  const pending=allPending.filter(node=>node.status==='NEEDS_REVIEW');
+  if(!pending.length&&!control.queue.some(row=>!terminal.has(row.status)))return;
+  // Use the event clock, including in a synthetic run with a frozen clock.
+  const now=Math.max(Date.parse(memory.events.at(-1)?.at??memory.migration.at),
+    ...control.queue.filter(row=>!terminal.has(row.status)).map(row=>Date.parse(row.updatedAt)));
+  reconcileQueue(state,company,safeNow(now),allPending,pending,control);
+  validateAutonomy(company);
+}
+function reconcileQueue(state,company,now,allPending,pending,control) {
   const wanted=new Map(allPending.map(node=>[node.nodeId,node]));
   for(const item of control.queue) if(!terminal.has(item.status)&&!wanted.has(item.targetId)) {
     item.status='RESOLVED';item.resolvedAt=iso(now);

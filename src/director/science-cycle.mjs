@@ -141,7 +141,8 @@ export async function scienceCycle(path,command,{clock=Date.now,upload,study}={}
       const packed=await snapshot(state,readRun);
       const name='science-lab/'+(cloud?path.slice(10):'local')+'/'+randomUUID()+'-'+packed.sha+'.json.gz';
       const receipt=await upload(name,packed.bytes);
-      if(receipt?.name!==name||typeof receipt.generation!=='string'||!/^([1-9]\d*)$/.test(receipt.generation)||Number(receipt.size)!==packed.bytes.length)
+      if(receipt?.name!==name||typeof receipt.generation!=='string'||!/^[1-9]\d{0,24}$/.test(receipt.generation)||
+         ![packed.bytes.length,String(packed.bytes.length)].includes(receipt.size))
         throw Error('Invalid science backup receipt');
       lab.receipt={name,sha:packed.sha,size:packed.bytes.length,generation:String(receipt.generation)};
       lab.pending=false;
@@ -175,10 +176,10 @@ export async function scienceCycle(path,command,{clock=Date.now,upload,study}={}
     }
     if(command!=='status')await archive();
     if(lab.version===2)return {...studyStatus(state),work,reading,paused:state.paused,
-      backupPending:lab.pending,receipt:lab.receipt};
+      backupPending:lab.pending,receipt:lab.pending?null:lab.receipt};
     const memory=memoryStatus(c),protocol=c.protocols.records[0];
     return {work,reading,paused:state.paused,runs:lab.runIds.length,attempts:protocol.attempts.length,
       review:memory.counts,supervisor:supervisorStatus(c).phase,scientificStatus:'UNVERIFIED',
-      next:nextObservation(c,protocol.id,{comparePortfolio:true}),backupPending:lab.pending,receipt:lab.receipt};
+      next:nextObservation(c,protocol.id,{comparePortfolio:true}),backupPending:lab.pending,receipt:lab.pending?null:lab.receipt};
   });
 }

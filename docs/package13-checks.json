@@ -1,0 +1,56 @@
+{
+  "base": "cbf5dce1d3764615f3a495d59446f4a4c3d0233f",
+  "date": "2026-12-24",
+  "type": "Offline development diagnostics, unrelated synthetic fixtures, no independent rerun",
+  "before": {
+    "program": "test/checkpoint-boundaries.test.mjs, first ten tests",
+    "failed": [
+      {
+        "name": "json retains source_revision correction and dependent work before any scheduling",
+        "observed": "0 active targets, expected 2"
+      },
+      {
+        "name": "json retains source_notice correction and dependent work before any scheduling",
+        "observed": "0 active targets, expected 2"
+      },
+      {
+        "name": "json retains lineage_revision correction and dependent work before any scheduling",
+        "observed": "0 active targets, expected 2"
+      },
+      {
+        "name": "sqlite retains source_revision correction and dependent work before any scheduling",
+        "observed": "0 active targets, expected 2"
+      },
+      {
+        "name": "sqlite retains source_notice correction and dependent work before any scheduling",
+        "observed": "0 active targets, expected 2"
+      },
+      {
+        "name": "sqlite retains lineage_revision correction and dependent work before any scheduling",
+        "observed": "0 active targets, expected 2"
+      },
+      {
+        "name": "an unusable generation cannot close the archive checkpoint or expose an old receipt as current",
+        "observed": "No rejection of a 26 digit generation"
+      }
+    ],
+    "skipped": 3,
+    "reason": "Firestore emulator runs in CI"
+  },
+  "after": {
+    "localSuites": [
+      "supervisor",
+      "science-cycle",
+      "review-history",
+      "campaign",
+      "research-ops",
+      "checkpoint-boundaries"
+    ],
+    "nodePassed": 40,
+    "skippedEmulatorOnly": 4,
+    "failed": 0,
+    "closedRecordPythonPassed": 5
+  },
+  "scientificAcceptance": false,
+  "release": false
+}

@@ -2,6 +2,8 @@
 
 ## Development after the catalogue
 
+24 December. Package 13 reopened after round 6. [New synthetic checkpoint diagnostics](../package13-checks.json) reproduced missing queued work in both local stores and an unusable archive generation. The development branch now reconciles enabled correction queues when persisting and invalidates the lab's current receipt after an out-of-cycle memory change. All seven failing checks passed locally. Check the emulator and synthetic transport integration on this commit. The registered source is unchanged in history. No round 6 rerun or claim of independent acceptance. Live integration remains unverified.
+
 24 December. **Package 14 is closed and failed scientific acceptance.** [Independent sixth decision](../../evaluation/scientific-results/round6/README.md) with [complete synthetic evidence](../../evaluation/scientific-results/round6/round6-evidence.zip). Freeze 4383996 and active attempt marker 36da545. The single attempt on b8e8649 failed eight of 77 gates. Complete cases 45 to 52 of 72. Qualifying evidence 49 to 53 of 72, long cases 21 to 22 of 36. The same opposing case yielded no excerpts in both arms. Ten of 18 scenarios passed on each store. All 48 failed predicates concerned a queue inspected before scheduling. Predictions 10/144, extrapolation 2/48, linear control 24/144 overall. All three additional gates failed. No refit, rerun, merge or deployment. Release remains on hold. Use fresh material for development and preserve all prior negatives. Verify the archived records with python3 scripts/test_round6_record.py. Earlier instructions to seek round 6 authorization or launch it are superseded.
 
 ### Earlier checkpoints in reverse chronological order

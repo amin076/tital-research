@@ -49,3 +49,16 @@ test('absent, mismatched, partially successful and borderline results cannot cle
     assert.ok(scientificHolds(p,copy).length);
   }
 });
+
+test('later development cannot inherit the registered candidate identity',async()=>{
+  const {readiness}=await import('../scripts/research-ops.mjs');
+  const {candidateSourceSHA256}=JSON.parse(readFileSync(new URL('../evaluation/scientific-results/round6/round6-pre-registration.json',import.meta.url)));
+  const status=await readiness();
+  assert.equal(status.status,'HOLD');
+  assert.equal(status.releaseAuthorized,false);
+  assert.equal(status.blockers.includes('SOURCE_CHANGED_SINCE_ROUND_6'),status.sourceSHA256!==candidateSourceSHA256);
+  if(status.sourceSHA256!==candidateSourceSHA256){
+    assert.equal(status.candidate,null);
+    assert.equal(status.registered,false);
+  }
+});
