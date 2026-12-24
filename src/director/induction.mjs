@@ -3,6 +3,7 @@
 // can enter this grammar. Later measurements may eliminate, never refit.
 import {createHash} from 'node:crypto';
 import {z} from 'zod';
+import {extendMechanisms,mechanismInput,validateMechanism,mechanismPreview} from './mechanisms.mjs';
 import {planRivals} from './rivals.mjs';
 import {transferInput,validateTransfer,transferPreview} from './transfer.mjs';
 
@@ -10,6 +11,7 @@ export const inductionInput=z.strictObject({
   kind:z.enum(['SPARSE_RESPONSE_V1','COMPOSED_RESPONSE_V2','SEGMENTED_RESPONSE_V3']),
   fitIds:z.array(z.string().trim().min(1).max(100)).min(3).max(8),
   transfer:transferInput.optional(),
+  mechanism:mechanismInput.optional(),
   discrimination:z.strictObject({
     kind:z.literal('TARGETED_RIVALS_V1'),
     probes:z.array(z.string().trim().min(1).max(100)).min(2).max(16)
@@ -33,6 +35,7 @@ export function validateInduction(spec){
      !s.requireRuntimeSetting||new Set(fitIds).size!==fitIds.length||
      new Set([s.reference.x,...s.levels.map(l=>l.x)]).size!==all.length+1||
      fitIds.some(k=>!all.includes(k)))throw Error('Requires distinct V3 settings, actual inputs and a fixed reference');
+  if(s.induction.mechanism)validateMechanism(spec,all);
   const design=s.induction.discrimination;
   if(design){
     const {probes}=design,ids=[...fitIds,...probes];
@@ -258,7 +261,23 @@ function summarizeRivals(live,targets,settings,measured,checks,transfer){
   });
 }
 
-export function freezeInduction(protocol,prefix) {
+// Validation may replay a completed profile many times. Memoize only
+// the deterministic construction step. Checks, lessons and budgets are
+// replayed from their own receipts, and callers never own the cached copy.
+const fitCache=new Map();
+export function freezeInduction(protocol,prefix){
+  const config=protocol.spec.scaling.induction;
+  if(!config.mechanism)return buildInduction(protocol,prefix);
+  const key=sha([protocol.sha256,protocol.spec,protocol.lessons,prefix.slice(0,config.fitIds.length)]);
+  if(!fitCache.has(key)){
+    const fresh=buildInduction(protocol,prefix);
+    if(fitCache.size>=32)fitCache.delete(fitCache.keys().next().value);
+    fitCache.set(key,fresh);
+  }
+  return structuredClone(fitCache.get(key));
+}
+
+function buildInduction(protocol,prefix) {
   const {spec}=protocol,{reference,levels,induction}=spec.scaling;
   const n=induction.fitIds.length;
   if(prefix.length<n||prefix.slice(0,n).some((a,i)=>a.conformance!==ok||
@@ -270,11 +289,11 @@ export function freezeInduction(protocol,prefix) {
   const tolerances=keys.map(k=>spec.observations.find(o=>o.id===k).tolerance);
   // Diagnostic probes challenge existing functions. Adding a diagnostic
   // location must not create another potential threshold at that location.
-  const probes=induction.diagnostics?.probes??induction.discrimination?.probes;
+  const probes=induction.diagnostics?.probes??induction.discrimination?.probes??induction.mechanism?.probes;
   const knots=grid.filter((_,i)=>!probes?.includes(keys[i]));
   // A proposed setting supplies no evidence. Its domain cannot change a
   // fit, rational parameter bounds, available knots or the control roster.
-  const optional=new Set(induction.discrimination?.probes);
+  const optional=new Set(induction.discrimination?.probes??induction.mechanism?.probes);
   const terms=expressions(grid,knots),families=[],rejected={singular:0,degenerate:0,domain:0,fit:0};
   function consider(expression,values,coefficients=[],basis=[],registeredId=null){
     if(!values.every((v,i)=>positive(v)||optional.has(keys[i]))){rejected.domain++;return;}
@@ -300,10 +319,11 @@ export function freezeInduction(protocol,prefix) {
   for(const [i,left] of terms.entries())for(const right of terms.slice(i+1))tryTerms([left,right]);
   if(induction.kind==='SEGMENTED_RESPONSE_V3')segmented(grid,indices,ratios,reference.y,consider,rejected);
   if(induction.kind!=='SPARSE_RESPONSE_V1')compose(grid,indices,ratios,reference.y,consider,rejected,
-    induction.discrimination?knots:grid);
-  return {kind:induction.kind,protocolSHA256:protocol.sha256,fit:rows.map(a=>({id:a.id,sha256:a.sha256})),
+    induction.discrimination||induction.mechanism?knots:grid);
+  const baseline={kind:induction.kind,protocolSHA256:protocol.sha256,fit:rows.map(a=>({id:a.id,sha256:a.sha256})),
     convention:'Generated expressions give y/y0 at r=x/x0. Fixed reference, no gain or correlated error inference.',
     rejected,families};
+  return induction.mechanism?extendMechanisms(protocol,rows,baseline):baseline;
 }
 
 export function inductionIssues(protocol,r,history){
@@ -329,14 +349,15 @@ export function inductionIssues(protocol,r,history){
     issues.push('INDUCTION_FIT_LINEAGE');
   if(!post&&r.forecastSHA256)issues.push('PREMATURE_FORECAST');
   if(post&&!issues.includes('INDUCTION_CLOSED')){
-    if(protocol.spec.scaling.induction.discrimination){
+    if(protocol.spec.scaling.induction.discrimination||protocol.spec.scaling.induction.mechanism){
       // Replay only the earlier receipts, even when validating an entire
       // saved ledger. The current outcome must not influence its own design.
       const before=inductionPreview({...protocol,attempts:history,cost:sum(history.map(a=>a.receipt.cost))});
       if(r.forecastSHA256!==before.forecastSHA256)issues.push('FORECAST_MISSING_OR_CHANGED');
-      if(!before.rivalry.plan||before.observationId!==r.observationId)
+      const selection=before.rivalry??before;
+      if(!selection.plan||before.observationId!==r.observationId)
         issues.push('UNPLANNED_PROBE');
-      if(!r.experimentSHA256||r.experimentSHA256!==before.rivalry.experimentSHA256)
+      if(!r.experimentSHA256||r.experimentSHA256!==selection.experimentSHA256)
         issues.push('EXPERIMENT_MISSING_OR_CHANGED');
     }else if(r.forecastSHA256!==sha(freezeInduction(protocol,history)))issues.push('FORECAST_MISSING_OR_CHANGED');
   }
@@ -369,6 +390,7 @@ export function inductionPreview(protocol){
   if(attempts.length<n)return {...base,status:'FIT',observationId:fitIds[attempts.length],
     fittedOnIds:[spec.scaling.reference.memberId]};
   const frozen=freezeInduction(protocol,attempts);
+  if(spec.scaling.induction.mechanism)return mechanismPreview(protocol,frozen);
   const checks=attempts.slice(n).map(({receipt:r,id})=>{
     const k=r.observationId,tolerance=spec.observations.find(o=>o.id===k).tolerance;
     const rejected=frozen.families.filter(h=>Math.abs(h.predictions[k]-r.result.value)>tolerance).map(h=>h.id);

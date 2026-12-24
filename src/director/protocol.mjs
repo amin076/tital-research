@@ -1,4 +1,5 @@
 import {inductionInput,selectFitTriple,validateInduction,inductionIssues,inductionPreview} from './induction.mjs';
+import {mechanismLessons,lessonsInput} from './mechanisms.mjs';
 import {expansionDraft,expansionIssues,expansionPreview} from './expansion.mjs';
 import {adjustmentDesign,auditAdjustment} from './causal-audit.mjs';
 import {createHash} from 'node:crypto';
@@ -63,7 +64,7 @@ const attemptSchema=z.strictObject({
   consistency:z.array(z.strictObject({hypothesisId:key,result:z.enum(['CONSISTENT','INCONSISTENT'])})),
   scientificStatus:z.literal('UNVERIFIED'),scope:z.literal(scope)
 });
-const registeredSchema=z.strictObject({id:key,sha256:sha,spec:protocolInput,registeredAt:z.iso.datetime(),actor:text,attempts:z.array(attemptSchema),cost:z.number().nonnegative()});
+const registeredSchema=z.strictObject({lessons:lessonsInput.optional(),id:key,sha256:sha,spec:protocolInput,registeredAt:z.iso.datetime(),actor:text,attempts:z.array(attemptSchema),cost:z.number().nonnegative()});
 const registeredEvent=z.strictObject({type:z.literal('PROTOCOL_REGISTERED'),id:key,sha256:sha,actor:text,at:z.iso.datetime()});
 const executionEvent=z.strictObject({type:z.literal('EXECUTION_RECORDED'),protocolId:key,executionId:key,at:z.iso.datetime(),conformance:conformanceSchema});
 const ledgerSchema=z.strictObject({schemaVersion:z.literal(1),records:z.array(registeredSchema),events:z.array(z.discriminatedUnion('type',[registeredEvent,executionEvent]))});
@@ -142,7 +143,7 @@ export function proposeScaling(input) {
   let fitDesign;
   if(design.scaling.induction?.panelIds){
     const {panelIds,...fixed}=design.scaling.induction;
-    if(fixed.discrimination)throw Error('Targeted design requires explicit fit IDs');
+    if(fixed.discrimination||fixed.mechanism)throw Error('Targeted design requires explicit fit IDs');
     const choices=design.scaling.levels.filter(l=>panelIds.includes(l.observationId));
     if(choices.length!==panelIds.length)throw Error('Expected distinct registered panel IDs');
     fitDesign=selectFitTriple(choices,design.scaling.reference.x,ids=>{
@@ -251,7 +252,7 @@ function markInputs(used,attempt) {
 }
 function assessExecution(protocol,receipt,used,first,history) {
   const spec=protocol.spec, observation=spec.observations.find(x=>x.id===receipt.observationId), issues=[];
-  const targeted=spec.scaling?.induction?.discrimination;
+  const targeted=spec.scaling?.induction?.discrimination||spec.scaling?.induction?.mechanism;
   if(receipt.experimentSHA256&&!spec.expansion&&(!targeted||history.length<spec.scaling.induction.fitIds.length))
     issues.push('UNREGISTERED_EXPERIMENT');
   if(spec.expansion)issues.push(...expansionIssues(protocol,receipt,history));
@@ -316,7 +317,13 @@ export function validateProtocols(company) {
   const prior=[];
   for(const protocol of state.records) {
     if(ids.has(protocol.id)||protocol.id!==protocol.spec.id)throw Error('Invalid or duplicate stored protocol ID');
-    ids.add(protocol.id);validateSpecification(protocol.spec,prior);prior.push(protocol);
+    ids.add(protocol.id);validateSpecification(protocol.spec,prior);
+    if(protocol.spec.scaling?.induction?.mechanism||protocol.lessons){
+      const at=state.events.findIndex(e=>e.type==='PROTOCOL_REGISTERED'&&e.id===protocol.id);
+      const expected=mechanismLessons(protocol.spec,prior,state.events.slice(0,at),protocol.registeredAt,inductionPreview);
+      if(!isDeepStrictEqual(expected,protocol.lessons))throw Error('Historical mechanism lessons changed');
+    }
+    prior.push(protocol);
     if(hash(protocol.spec)!==protocol.sha256)throw Error('Stored protocol identity changed');
     const registered={type:'PROTOCOL_REGISTERED',id:protocol.id,sha256:protocol.sha256,actor:protocol.actor,at:protocol.registeredAt};
     expectedEvents.set(eventKey(registered),registered);
@@ -379,7 +386,10 @@ export function registerProtocol(company,input,actor,now=Date.now()) {
   if(old) {if(old.sha256===fingerprint)return structuredClone(old);throw Error('Registered protocol is immutable; create a new version identifier');}
   requireCurrentBasis(company,spec);
   const row={id:spec.id,sha256:fingerprint,spec:structuredClone(spec),registeredAt:at,actor:operator,attempts:[],cost:0};
-  const state=structuredClone(ledger(company));state.records.push(row);state.events.push({type:'PROTOCOL_REGISTERED',id:row.id,sha256:fingerprint,actor:operator,at});
+  const state=structuredClone(ledger(company));
+  const lessons=mechanismLessons(spec,state.records,state.events,at,inductionPreview);
+  if(lessons)row.lessons=lessonsInput.parse(lessons);
+  state.records.push(row);state.events.push({type:'PROTOCOL_REGISTERED',id:row.id,sha256:fingerprint,actor:operator,at});
   validateProtocols({protocols:state});company.protocols=state;
   return structuredClone(row);
 }
