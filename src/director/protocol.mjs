@@ -1,4 +1,5 @@
 import {inductionInput,selectFitTriple,validateInduction,inductionIssues,inductionPreview} from './induction.mjs';
+import {expansionDraft,expansionIssues,expansionPreview} from './expansion.mjs';
 import {adjustmentDesign,auditAdjustment} from './causal-audit.mjs';
 import {createHash} from 'node:crypto';
 import {isDeepStrictEqual} from 'node:util';
@@ -26,6 +27,9 @@ const memoryPin=z.strictObject({
   approvalEventId:text,approvedAt:z.iso.datetime(),lineageFingerprint:sha
 });
 export const protocolInput=z.strictObject({
+  expansion:z.strictObject({kind:z.literal('RESIDUAL_EXPANSION_V1'),parentId:key,
+    parentSHA256:sha,prefixSHA256:sha,fitIds:z.array(key).min(3).max(18),probes:z.array(key).min(2).max(16)
+  }).optional(),
   questionDesign:z.strictObject({
     mechanism:text,assumption:text,falsifier:text,failureUpdate:text,
     targets:z.array(z.strictObject({hypothesisId:key,group:key})).min(2).max(8),
@@ -71,7 +75,7 @@ function ledger(company) {
 const plannedFit=inductionInput.omit({fitIds:true}).extend({
   kind:z.literal('SEGMENTED_RESPONSE_V3'),panelIds:z.array(key).min(5).max(20)
 });
-export const scalingInput=protocolInput.omit({hypotheses:true}).extend({
+export const scalingInput=protocolInput.omit({hypotheses:true,expansion:true}).extend({
   scaling:scalingBasis.extend({induction:z.union([inductionInput,plannedFit]).optional()})
 });
 
@@ -163,11 +167,22 @@ export function proposeScaling(input) {
     limitations:design.scaling.induction?'Bounded sparse regression. Frozen development forecasts only. No identification or scientific approval.':design.scaling.kind==='RATIO_SCALE_V3'?'Registered powers and fixed affine and saturation shapes only. No uncertainty propagation or causal inference.':'Four fixed power laws on positive ratio scales. Treat the reference as fixed. No uncertainty propagation or causal inference.'};
 }
 
-function validateSpecification(spec) {
+// A successor cannot be supplied as an arbitrary prediction set. Derive
+// its exact registration again from the prior immutable ledger, including
+// the failed reading. This also protects the inherited memory pins.
+function validateSpecification(spec,prior=[]) {
+  if(spec.expansion){
+    const parent=prior.find(p=>p.id===spec.expansion.parentId);
+    if(!parent?.spec.scaling?.induction?.discrimination||parent.spec.expansion||
+       parent.sha256!==spec.expansion.parentSHA256)throw Error('Missing expansion parent');
+    const draft=expansionDraft(parent,inductionPreview(parent));
+    if(!draft?.proposal||!isDeepStrictEqual(protocolInput.parse(draft.proposal),spec))
+      throw Error('Expansion differs from exhausted parent or generated forecasts');
+  }
   if(spec.memoryBasis?.some(pin=>Date.parse(pin.approvedAt)>Date.parse(spec.asOf)))throw Error('Memory review after protocol cutoff');
   if(spec.memoryBasis&&!unique(spec.memoryBasis.map(ref=>ref.nodeId)))throw Error('Duplicate protocol memory basis');
   if(spec.scaling?.induction)validateInduction(spec);
-  if(spec.scaling&&!isDeepStrictEqual(spec.hypotheses,scalingHypotheses(spec)))
+  if(spec.scaling&&!spec.expansion&&!isDeepStrictEqual(spec.hypotheses,scalingHypotheses(spec)))
     throw Error('Predictions differ from the declared scaling design');
   if(spec.questionDesign){
     const {targets}=spec.questionDesign;
@@ -237,9 +252,10 @@ function markInputs(used,attempt) {
 function assessExecution(protocol,receipt,used,first,history) {
   const spec=protocol.spec, observation=spec.observations.find(x=>x.id===receipt.observationId), issues=[];
   const targeted=spec.scaling?.induction?.discrimination;
-  if(receipt.experimentSHA256&&(!targeted||history.length<spec.scaling.induction.fitIds.length))
+  if(receipt.experimentSHA256&&!spec.expansion&&(!targeted||history.length<spec.scaling.induction.fitIds.length))
     issues.push('UNREGISTERED_EXPERIMENT');
-  if(spec.scaling?.induction)issues.push(...inductionIssues(protocol,receipt,history));
+  if(spec.expansion)issues.push(...expansionIssues(protocol,receipt,history));
+  else if(spec.scaling?.induction)issues.push(...inductionIssues(protocol,receipt,history));
   else if(spec.scaling?.discovery&&receipt.partition==='development'){
     if(first){
       if(receipt.forecastSHA256!==hash(freezeShapes(protocol,first)))issues.push('FORECAST_MISSING_OR_CHANGED');
@@ -297,9 +313,10 @@ export function validateProtocols(company) {
   const state=ledgerSchema.parse(ledger(company));
   if(!isDeepStrictEqual(state,ledger(company)))throw Error('Stored protocol ledger requires canonical fields');
   const ids=new Set(), expectedEvents=new Map();let attempts=0;
+  const prior=[];
   for(const protocol of state.records) {
     if(ids.has(protocol.id)||protocol.id!==protocol.spec.id)throw Error('Invalid or duplicate stored protocol ID');
-    ids.add(protocol.id);validateSpecification(protocol.spec);
+    ids.add(protocol.id);validateSpecification(protocol.spec,prior);prior.push(protocol);
     if(hash(protocol.spec)!==protocol.sha256)throw Error('Stored protocol identity changed');
     const registered={type:'PROTOCOL_REGISTERED',id:protocol.id,sha256:protocol.sha256,actor:protocol.actor,at:protocol.registeredAt};
     expectedEvents.set(eventKey(registered),registered);
@@ -308,7 +325,7 @@ export function validateProtocols(company) {
       if(attemptIds.has(attempt.id)||attempt.id!==attempt.receipt.id||attempt.receipt.protocolId!==protocol.id)throw Error('Invalid or duplicate stored execution ID');
       attemptIds.add(attempt.id);attempts++;
       if(hash(attempt.receipt)!==attempt.sha256)throw Error('Stored execution receipt identity changed');
-      const expected=assessExecution(protocol,attempt.receipt,used,first,protocol.spec.scaling?.induction?protocol.attempts.slice(0,attemptIds.size-1):undefined);
+      const expected=assessExecution(protocol,attempt.receipt,used,first,(protocol.spec.scaling?.induction||protocol.spec.expansion)?protocol.attempts.slice(0,attemptIds.size-1):undefined);
       if(!first&&attempt.receipt.partition==='development'&&expected.conformance==='MATCHES_REGISTERED_METADATA')first=attempt;
       markInputs(used,attempt);
       for(const field of ['conformance','issues','consistency','scientificStatus','scope'])if(!same(attempt[field],expected[field]))throw Error('Stored execution assessment changed: '+field);
@@ -357,7 +374,7 @@ function requireCurrentBasis(company,spec){
 export function registerProtocol(company,input,actor,now=Date.now()) {
   validateProtocols(company);
   const spec=protocolInput.parse(input), operator=text.parse(actor), at=stamp(now);
-  validateSpecification(spec);
+  validateSpecification(spec,ledger(company).records);
   const old=ledger(company).records.find(x=>x.id===spec.id), fingerprint=hash(spec);
   if(old) {if(old.sha256===fingerprint)return structuredClone(old);throw Error('Registered protocol is immutable; create a new version identifier');}
   requireCurrentBasis(company,spec);
@@ -847,7 +864,7 @@ export function nextObservation(company,protocolId,{comparePortfolio=false}={}) 
   const protocol=ledger(company).records.find(x=>x.id===key.parse(protocolId));
   if(!protocol)throw Error('Unknown protocol');
   const plan=currentPlan(company,protocol);
-  if(!comparePortfolio||plan.induction)return plan;
+  if(!comparePortfolio||plan.induction||protocol.spec.expansion)return plan;
   const witness=familyWitness(protocol,plan);
   return {...plan,portfolio:portfolio(protocol,plan),feedback:developmentFeedback(protocol,plan),
     ...(protocol.spec.questionDesign?.comparisons&&plan.status!=='REVIEW_PROTOCOL_BASIS'?{contrastAudit:contrastAudit(protocol)}:{}),
@@ -858,8 +875,13 @@ function currentPlan(company,protocol){
   const blocked=blockedMemory(company,protocol.spec);
   if(blocked.length||protocol.spec.memoryBasis&&protocol.spec.conditions!==company.conditions)
     return {status:'REVIEW_PROTOCOL_BASIS',blocked,scientificStatus:'UNVERIFIED'};
+  if(protocol.spec.expansion)return {...expansionPreview(protocol),protocolSHA256:protocol.sha256};
   if(protocol.spec.scaling?.induction){
     const induction=inductionPreview(protocol);
+    if(protocol.spec.scaling.induction.discrimination&&induction.remaining?.length===0){
+      const child=company.protocols?.records.find(p=>p.spec.expansion?.parentId===protocol.id);
+      induction.expansion=child?{status:'REGISTERED',protocolId:child.id}:expansionDraft(protocol,induction);
+    }
     return {status:induction.status,induction,protocolSHA256:protocol.sha256,scientificStatus:'UNVERIFIED'};
   }
   const plan=proposeObservation(protocol);
@@ -878,6 +900,8 @@ export function recordExecution(company,input,actor,now=Date.now()) {
   const fingerprint=hash(receipt), previous=protocol.attempts.find(x=>x.id===receipt.id);
   if(previous) {if(previous.sha256===fingerprint)return structuredClone(previous);throw Error('Conflicting execution replay');}
   requireCurrentBasis(company,protocol.spec);
+  if(state.records.some(p=>p.spec.expansion?.parentId===protocol.id))
+    throw Error('Expansion parent is frozen');
   if(protocol.attempts.length>=protocol.spec.maximumAttempts||protocol.cost+receipt.cost>protocol.spec.maximumCost)throw Error('Registered experiment budget exceeded');
   const used=new Set();
   for(const attempt of protocol.attempts)markInputs(used,attempt);
