@@ -1,4 +1,9 @@
 # Current engineering state
+
+24 December 2026. The [independent evaluation](../../evaluation/scientific-results/round6/README.md) is complete and negative. The original baseline and b8e8649 candidate were unchanged. The [result verifier](../../scripts/test_round6_record.py) checks the archived inputs, outputs, gates and forecast arithmetic offline. Both GitHub checks passed on the freeze and on the attempt marker. The package 15 monitor reports HOLD with both scientific blockers, unverified live integration and no release authority. New development must preserve this history.
+
+## Earlier engineering records
+
 Latest runtime b057cdd30553db3e341904addfbef86819497265. 379/379 GitHub tests. Scope, unresolved scientific failures and archive hashes in RESUME.md. Single-setting synthetic study found 36 wrong unique matches under misspecification. Reviewed challenge at a fresh level turned those into conflicts in the developmental simulation. 144 in-family, 72 outside, 216 tasks per arm, actual 396 vs 414 cost units at cap two per task. No claim of general statistical validity. The recovery-06 archive supplements 05. Earlier notes below are historical.
 
 The full suite used the locked npm dependencies in GitHub Actions. Local offline experiments used the official colinhacks/zod v4.4.3 source transformed by Node 24.24 because the package registry was inaccessible. The supplemental focused suite passed 175 tests. The replayed baseline matched the archived first 36 development support and qualification scores question by question. The evaluator changed after the rejected round. Use the frozen evaluation commit for historical comparisons.

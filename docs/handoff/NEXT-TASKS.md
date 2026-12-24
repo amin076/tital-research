@@ -1,6 +1,17 @@
-# Remaining work after packages 6–15
+# After independent round 6 · 24 December 2026
 
-Read [the sequence and limits](../remaining-packages.md) and [independent protocol](../../evaluation/scientific-results/round6/README.md). Packages 6–12 have bounded development implementations. Package 13 passed synthetic integration using a Firestore emulator and mocked Vertex and Storage transports. No live verification. Package 14 has registration only. Obtain explicit authorization for fresh isolated authorship before collecting or opening any new holdout. Check for a committed attempt before work. Preserve the one-shot decision even on failure. Package 15 includes cost monitoring, recovery stress and offline release holds. Production, paid model use and merging remain outside authorization.
+[Package 14](../../evaluation/scientific-results/round6/README.md) ran once. The registered and additional numerical decisions both failed. The [attempt marker](../../evaluation/scientific-results/round6/attempt.json) is permanent. Verify receipts with `python3 scripts/test_round6_record.py` without executing the engines. Read the [audit](../../evaluation/scientific-results/round6/audit.json) and [per-profile prediction outcomes](../../evaluation/scientific-results/round6/prediction-summary.json). All six rounds and their generators are exposed. Do not rerun a closed test, drop an incomplete case, change the gates or train on these answers.
+
+## Development priorities on different synthetic fixtures
+
+1. Specify the correction-queue observation point. Exercise low-level writes, application controls, restart before planning and the first scheduler tick separately. Check idempotent task creation and review safety at each boundary. Eight of 18 scenarios failed on both stores before any planner call. Keep historical expectations and all 48 failed predicates.
+2. Retain conflicting measurements even when the requested inference must be withheld. Address excerpt selection first (20 missing spans), then the three passage losses and one incomplete case affecting two spans. Track support and regressions on disjoint documents, including groups with related long texts. Keep the original cycle and excerpt limits.
+3. Distinguish conflicting survivors from missing hypotheses. The 144 test targets included 72 mixed outcomes, 27 abstentions and 35 misses despite nonempty forecasts. On new synthetic development families, compare a fixed three-measurement control to an explicitly costed discriminating experiment. Never count a post-hoc best prediction or an extra measurement toward the prior decision.
+4. Maintain the [package 15 hold](../../evaluation/scientific-results/round6/readiness.json). Emulator and synthetic provider tests do not verify live operation. No production use, paid inference or merge. New independent confirmation would require separate registration and authorization.
+
+## Earlier work after packages 6–15
+
+Read [the sequence and limits](../remaining-packages.md) and [independent protocol](../../evaluation/scientific-results/round6/README.md). Packages 6–12 have bounded development implementations. Package 13 passed synthetic integration using a Firestore emulator and mocked Vertex and Storage transports. No live verification. Package 14 is now closed with the negative decision above. Package 15 includes cost monitoring, recovery stress and offline release holds. Production, paid model use and merging remain outside authorization.
 
 Watch the 18 missed injected departures in the synthetic experience panel. Reassess unknown instruments, noisy and partial changes, correlated errors and variable-cost interventions with independent material. The historical fifth decision and five-reading development failure remain intact.
 

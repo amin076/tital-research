@@ -1,0 +1,19 @@
+{
+  "candidate": "b8e8649502c1843f140771bfd0fca385d71ad177",
+  "registered": true,
+  "baselineChecked": false,
+  "sourceSHA256": "9c9d4ede462cba722091885084193bfb299c45753a33746bf3b071e53800564a",
+  "committedAuthor": true,
+  "frozen": true,
+  "attempted": true,
+  "scientificStatus": "UNVERIFIED",
+  "releaseAuthorized": false,
+  "blockers": [
+    "INDEPENDENT_GATES_NOT_MET",
+    "PREDICTION_GATES_NOT_MET",
+    "LIVE_INTEGRATION_UNVERIFIED",
+    "OPERATOR_RELEASE_REQUIRED"
+  ],
+  "status": "HOLD",
+  "scope": "Read-only development preflight. No merge, paid inference, production change or retrieval of credentials."
+}

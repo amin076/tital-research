@@ -1,0 +1,847 @@
+{
+  "scope": "Additional blind positive-response study. Success requires every retained rival within 0.01. Any-match is descriptive only. No curvature assumptions were granted or inferred. No scientific approval.",
+  "evaluationInputSHA256": "eb20924e7adcfb4340aa7b1756ed6ea6561efee0b2d16422cd5f176fa1c1292e",
+  "fittingInputSHA256": "dd745eeed0cefdd2b018cf8c93de544486e46f81e81eb416663adc0db9ea8366",
+  "frozenPredictionsSHA256": "c0a37df43fb2c2338dad43ba67436e8ec51a1aa09b6374186d3c01dc851aeab1",
+  "totals": {
+    "targets": 144,
+    "allAgree": 10,
+    "anyMatch": 82,
+    "mixed": 72,
+    "noForecast": 27,
+    "executionError": 0,
+    "linear": 24,
+    "onlyTital": 8,
+    "onlyLinear": 22,
+    "both": 2,
+    "neither": 112
+  },
+  "byTarget": {
+    "0.75": {
+      "targets": 48,
+      "allAgree": 4,
+      "anyMatch": 28,
+      "mixed": 24,
+      "noForecast": 9,
+      "executionError": 0,
+      "linear": 14,
+      "onlyTital": 3,
+      "onlyLinear": 13,
+      "both": 1,
+      "neither": 31
+    },
+    "2": {
+      "targets": 48,
+      "allAgree": 4,
+      "anyMatch": 30,
+      "mixed": 26,
+      "noForecast": 9,
+      "executionError": 0,
+      "linear": 8,
+      "onlyTital": 3,
+      "onlyLinear": 7,
+      "both": 1,
+      "neither": 37
+    },
+    "3.25": {
+      "targets": 48,
+      "allAgree": 2,
+      "anyMatch": 24,
+      "mixed": 22,
+      "noForecast": 9,
+      "executionError": 0,
+      "linear": 2,
+      "onlyTital": 2,
+      "onlyLinear": 2,
+      "both": 0,
+      "neither": 44
+    }
+  },
+  "byFamily": {
+    "slit_scan": {
+      "targets": 12,
+      "allAgree": 1,
+      "anyMatch": 2,
+      "mixed": 1,
+      "noForecast": 3,
+      "executionError": 0,
+      "linear": 0,
+      "onlyTital": 1,
+      "onlyLinear": 0,
+      "both": 0,
+      "neither": 11
+    },
+    "planar_subtense": {
+      "targets": 12,
+      "allAgree": 0,
+      "anyMatch": 12,
+      "mixed": 12,
+      "noForecast": 0,
+      "executionError": 0,
+      "linear": 3,
+      "onlyTital": 0,
+      "onlyLinear": 3,
+      "both": 0,
+      "neither": 9
+    },
+    "forced_displacement": {
+      "targets": 12,
+      "allAgree": 7,
+      "anyMatch": 12,
+      "mixed": 5,
+      "noForecast": 0,
+      "executionError": 0,
+      "linear": 2,
+      "onlyTital": 6,
+      "onlyLinear": 1,
+      "both": 1,
+      "neither": 4
+    },
+    "fringe_visibility_scan": {
+      "targets": 12,
+      "allAgree": 0,
+      "anyMatch": 0,
+      "mixed": 0,
+      "noForecast": 3,
+      "executionError": 0,
+      "linear": 0,
+      "onlyTital": 0,
+      "onlyLinear": 0,
+      "both": 0,
+      "neither": 12
+    },
+    "parallel_filters": {
+      "targets": 12,
+      "allAgree": 2,
+      "anyMatch": 12,
+      "mixed": 10,
+      "noForecast": 0,
+      "executionError": 0,
+      "linear": 1,
+      "onlyTital": 1,
+      "onlyLinear": 0,
+      "both": 1,
+      "neither": 10
+    },
+    "finite_inventory": {
+      "targets": 12,
+      "allAgree": 0,
+      "anyMatch": 7,
+      "mixed": 7,
+      "noForecast": 0,
+      "executionError": 0,
+      "linear": 1,
+      "onlyTital": 0,
+      "onlyLinear": 1,
+      "both": 0,
+      "neither": 11
+    },
+    "shell_resistance": {
+      "targets": 12,
+      "allAgree": 0,
+      "anyMatch": 12,
+      "mixed": 12,
+      "noForecast": 0,
+      "executionError": 0,
+      "linear": 3,
+      "onlyTital": 0,
+      "onlyLinear": 3,
+      "both": 0,
+      "neither": 9
+    },
+    "arm_separation": {
+      "targets": 12,
+      "allAgree": 0,
+      "anyMatch": 6,
+      "mixed": 6,
+      "noForecast": 3,
+      "executionError": 0,
+      "linear": 5,
+      "onlyTital": 0,
+      "onlyLinear": 5,
+      "both": 0,
+      "neither": 7
+    },
+    "remote_diffusion": {
+      "targets": 12,
+      "allAgree": 0,
+      "anyMatch": 5,
+      "mixed": 5,
+      "noForecast": 3,
+      "executionError": 0,
+      "linear": 1,
+      "onlyTital": 0,
+      "onlyLinear": 1,
+      "both": 0,
+      "neither": 11
+    },
+    "spectral_window": {
+      "targets": 12,
+      "allAgree": 0,
+      "anyMatch": 2,
+      "mixed": 2,
+      "noForecast": 6,
+      "executionError": 0,
+      "linear": 1,
+      "onlyTital": 0,
+      "onlyLinear": 1,
+      "both": 0,
+      "neither": 11
+    },
+    "radial_annulus": {
+      "targets": 12,
+      "allAgree": 0,
+      "anyMatch": 0,
+      "mixed": 0,
+      "noForecast": 9,
+      "executionError": 0,
+      "linear": 0,
+      "onlyTital": 0,
+      "onlyLinear": 0,
+      "both": 0,
+      "neither": 12
+    },
+    "tilting_probe": {
+      "targets": 12,
+      "allAgree": 0,
+      "anyMatch": 12,
+      "mixed": 12,
+      "noForecast": 0,
+      "executionError": 0,
+      "linear": 7,
+      "onlyTital": 0,
+      "onlyLinear": 7,
+      "both": 0,
+      "neither": 5
+    }
+  },
+  "gates": {
+    "atLeast90PercentOverall": false,
+    "atLeast90PercentExtrapolation": false,
+    "atLeastLinear": false
+  },
+  "passed": false,
+  "columns": [
+    "id",
+    "family",
+    "models",
+    "successCount",
+    "linearSuccessCount",
+    "missedInputs",
+    "error"
+  ],
+  "byCase": [
+    [
+      "78b8b750a6641fdbec0a",
+      "slit_scan",
+      1,
+      1,
+      0,
+      [
+        0.75,
+        3.25
+      ],
+      null
+    ],
+    [
+      "5ba8d54b8383e8dc9c67",
+      "planar_subtense",
+      82,
+      0,
+      1,
+      [
+        0.75,
+        2,
+        3.25
+      ],
+      null
+    ],
+    [
+      "da38533a2e8fee19c3fe",
+      "forced_displacement",
+      1,
+      3,
+      0,
+      [],
+      null
+    ],
+    [
+      "559bdd4f7c51cca61b12",
+      "slit_scan",
+      2,
+      0,
+      0,
+      [
+        0.75,
+        2,
+        3.25
+      ],
+      null
+    ],
+    [
+      "783830185a0612790cc6",
+      "forced_displacement",
+      42,
+      0,
+      1,
+      [
+        0.75,
+        2,
+        3.25
+      ],
+      null
+    ],
+    [
+      "aded9659aca1ad4eafd2",
+      "forced_displacement",
+      4,
+      1,
+      1,
+      [
+        2,
+        3.25
+      ],
+      null
+    ],
+    [
+      "e52a824f568cd9b26f8a",
+      "fringe_visibility_scan",
+      21,
+      0,
+      0,
+      [
+        0.75,
+        2,
+        3.25
+      ],
+      null
+    ],
+    [
+      "19a9bb63330e549650d6",
+      "fringe_visibility_scan",
+      1,
+      0,
+      0,
+      [
+        0.75,
+        2,
+        3.25
+      ],
+      null
+    ],
+    [
+      "d29b45fd8f7047aadb02",
+      "fringe_visibility_scan",
+      2,
+      0,
+      0,
+      [
+        0.75,
+        2,
+        3.25
+      ],
+      null
+    ],
+    [
+      "943f67470f1d83e8f9d3",
+      "parallel_filters",
+      35,
+      0,
+      0,
+      [
+        0.75,
+        2,
+        3.25
+      ],
+      null
+    ],
+    [
+      "14b74766aed509f9d172",
+      "finite_inventory",
+      3,
+      0,
+      1,
+      [
+        0.75,
+        2,
+        3.25
+      ],
+      null
+    ],
+    [
+      "83e5c88b16fe3240329c",
+      "slit_scan",
+      1,
+      0,
+      0,
+      [
+        0.75,
+        2,
+        3.25
+      ],
+      null
+    ],
+    [
+      "3bc3a509849ab3441775",
+      "finite_inventory",
+      7,
+      0,
+      0,
+      [
+        0.75,
+        2,
+        3.25
+      ],
+      null
+    ],
+    [
+      "42c6557fa78f1b0ac278",
+      "shell_resistance",
+      89,
+      0,
+      2,
+      [
+        0.75,
+        2,
+        3.25
+      ],
+      null
+    ],
+    [
+      "b4045361c0bd0f38b6b1",
+      "arm_separation",
+      36,
+      0,
+      2,
+      [
+        0.75,
+        2,
+        3.25
+      ],
+      null
+    ],
+    [
+      "23f3222e23609c68d54a",
+      "remote_diffusion",
+      4,
+      0,
+      0,
+      [
+        0.75,
+        2,
+        3.25
+      ],
+      null
+    ],
+    [
+      "c60ea1b58103805bc013",
+      "finite_inventory",
+      2,
+      0,
+      0,
+      [
+        0.75,
+        2,
+        3.25
+      ],
+      null
+    ],
+    [
+      "5f3e8ca75dbbe9b4f7e3",
+      "spectral_window",
+      0,
+      0,
+      0,
+      [
+        0.75,
+        2,
+        3.25
+      ],
+      null
+    ],
+    [
+      "0dcf35dc5cb18312f12f",
+      "remote_diffusion",
+      17,
+      0,
+      0,
+      [
+        0.75,
+        2,
+        3.25
+      ],
+      null
+    ],
+    [
+      "e1f149c7a560c61fdc99",
+      "shell_resistance",
+      78,
+      0,
+      0,
+      [
+        0.75,
+        2,
+        3.25
+      ],
+      null
+    ],
+    [
+      "6523facd3b9f694da34f",
+      "forced_displacement",
+      1,
+      3,
+      0,
+      [],
+      null
+    ],
+    [
+      "15e110e17b8d83289906",
+      "parallel_filters",
+      32,
+      1,
+      0,
+      [
+        2,
+        3.25
+      ],
+      null
+    ],
+    [
+      "509fcaf60e3fc83217a4",
+      "remote_diffusion",
+      0,
+      0,
+      0,
+      [
+        0.75,
+        2,
+        3.25
+      ],
+      null
+    ],
+    [
+      "0382641b76dc111cb5e5",
+      "spectral_window",
+      1,
+      0,
+      1,
+      [
+        0.75,
+        2,
+        3.25
+      ],
+      null
+    ],
+    [
+      "877efa684b097b30b7a0",
+      "radial_annulus",
+      0,
+      0,
+      0,
+      [
+        0.75,
+        2,
+        3.25
+      ],
+      null
+    ],
+    [
+      "8b157f1bb4ac48c2a98e",
+      "tilting_probe",
+      127,
+      0,
+      2,
+      [
+        0.75,
+        2,
+        3.25
+      ],
+      null
+    ],
+    [
+      "133d7ae92a6b2878c6c7",
+      "tilting_probe",
+      124,
+      0,
+      3,
+      [
+        0.75,
+        2,
+        3.25
+      ],
+      null
+    ],
+    [
+      "635bc706cb314a5f6c7c",
+      "parallel_filters",
+      60,
+      1,
+      1,
+      [
+        0.75,
+        3.25
+      ],
+      null
+    ],
+    [
+      "8ebce384cec5a0a57fee",
+      "slit_scan",
+      0,
+      0,
+      0,
+      [
+        0.75,
+        2,
+        3.25
+      ],
+      null
+    ],
+    [
+      "75d682a31532c0ea4918",
+      "planar_subtense",
+      50,
+      0,
+      0,
+      [
+        0.75,
+        2,
+        3.25
+      ],
+      null
+    ],
+    [
+      "eb4db1af317c0d2dbf42",
+      "arm_separation",
+      7,
+      0,
+      1,
+      [
+        0.75,
+        2,
+        3.25
+      ],
+      null
+    ],
+    [
+      "2ac674b8f3acbdc2dfa1",
+      "radial_annulus",
+      1,
+      0,
+      0,
+      [
+        0.75,
+        2,
+        3.25
+      ],
+      null
+    ],
+    [
+      "c2fdb65ae2652dde55bc",
+      "arm_separation",
+      0,
+      0,
+      1,
+      [
+        0.75,
+        2,
+        3.25
+      ],
+      null
+    ],
+    [
+      "e99356be8e4d8977fce2",
+      "fringe_visibility_scan",
+      0,
+      0,
+      0,
+      [
+        0.75,
+        2,
+        3.25
+      ],
+      null
+    ],
+    [
+      "37de536fbd0effdfc33c",
+      "remote_diffusion",
+      3,
+      0,
+      1,
+      [
+        0.75,
+        2,
+        3.25
+      ],
+      null
+    ],
+    [
+      "b79eac276109d9c3f8fb",
+      "planar_subtense",
+      72,
+      0,
+      0,
+      [
+        0.75,
+        2,
+        3.25
+      ],
+      null
+    ],
+    [
+      "82a601badd718a20ba64",
+      "finite_inventory",
+      74,
+      0,
+      0,
+      [
+        0.75,
+        2,
+        3.25
+      ],
+      null
+    ],
+    [
+      "aacb01985d065d9371e2",
+      "shell_resistance",
+      60,
+      0,
+      1,
+      [
+        0.75,
+        2,
+        3.25
+      ],
+      null
+    ],
+    [
+      "82999cf55b21a400efa2",
+      "tilting_probe",
+      26,
+      0,
+      0,
+      [
+        0.75,
+        2,
+        3.25
+      ],
+      null
+    ],
+    [
+      "05c36cff4692256252f0",
+      "tilting_probe",
+      100,
+      0,
+      2,
+      [
+        0.75,
+        2,
+        3.25
+      ],
+      null
+    ],
+    [
+      "d150ed6c6fb298d8734a",
+      "spectral_window",
+      0,
+      0,
+      0,
+      [
+        0.75,
+        2,
+        3.25
+      ],
+      null
+    ],
+    [
+      "341d9aa3bd27b903a547",
+      "radial_annulus",
+      0,
+      0,
+      0,
+      [
+        0.75,
+        2,
+        3.25
+      ],
+      null
+    ],
+    [
+      "e36264f93cd64da2d1c4",
+      "radial_annulus",
+      0,
+      0,
+      0,
+      [
+        0.75,
+        2,
+        3.25
+      ],
+      null
+    ],
+    [
+      "85543ce7cc68a43d1b73",
+      "shell_resistance",
+      69,
+      0,
+      0,
+      [
+        0.75,
+        2,
+        3.25
+      ],
+      null
+    ],
+    [
+      "9c33e430094dcbe60a0a",
+      "arm_separation",
+      11,
+      0,
+      1,
+      [
+        0.75,
+        2,
+        3.25
+      ],
+      null
+    ],
+    [
+      "58556a3aa25000c6527c",
+      "spectral_window",
+      7,
+      0,
+      0,
+      [
+        0.75,
+        2,
+        3.25
+      ],
+      null
+    ],
+    [
+      "59c14aa44f6347a38da3",
+      "parallel_filters",
+      24,
+      0,
+      0,
+      [
+        0.75,
+        2,
+        3.25
+      ],
+      null
+    ],
+    [
+      "155ee7170b064e8473a7",
+      "planar_subtense",
+      107,
+      0,
+      2,
+      [
+        0.75,
+        2,
+        3.25
+      ],
+      null
+    ]
+  ]
+}

@@ -2,6 +2,10 @@
 
 ## Development after the catalogue
 
+24 December. **Package 14 is closed and failed scientific acceptance.** [Independent sixth decision](../../evaluation/scientific-results/round6/README.md) with [complete synthetic evidence](../../evaluation/scientific-results/round6/round6-evidence.zip). Freeze 4383996 and active attempt marker 36da545. The single attempt on b8e8649 failed eight of 77 gates. Complete cases 45 to 52 of 72. Qualifying evidence 49 to 53 of 72, long cases 21 to 22 of 36. The same opposing case yielded no excerpts in both arms. Ten of 18 scenarios passed on each store. All 48 failed predicates concerned a queue inspected before scheduling. Predictions 10/144, extrapolation 2/48, linear control 24/144 overall. All three additional gates failed. No refit, rerun, merge or deployment. Release remains on hold. Use fresh material for development and preserve all prior negatives. Verify the archived records with python3 scripts/test_round6_record.py. Earlier instructions to seek round 6 authorization or launch it are superseded.
+
+### Earlier checkpoints in reverse chronological order
+
 24 December. Package 14 authorized. [Independent round 6 freeze](../../evaluation/scientific-results/round6/freeze.json) records a single reserved attempt. Check the marker and branch before any work. Do not launch another runner, change fixtures, adjust the registered gates or use this material for a later independent decision. Source and evaluator preflight passed. Both checks passed on 757d79a with 611 Node and 28 Python tests. No scientific verdict from software checks.
 
 24 December. [Package 15 development checks](../remaining-packages.md). All 180 transitions completed with 11 verified restores, eight pauses, 14 stale retries rejected and 90 readings. Monitor exit 2 signals hold. Registration at 38ab858 passed both workflows. Wait for separate independent authorship approval. No live integration, promotion, merge or deployment.
