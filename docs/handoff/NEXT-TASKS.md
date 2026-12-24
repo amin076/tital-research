@@ -4,7 +4,7 @@
 
 ## Development priorities on different synthetic fixtures
 
-Update after [package 13 integration repairs](../package13-integration.md). The durable queue checkpoint in item 1 now has development coverage across all three stores. Keep the pause, replay and stale-approval tests. Proceed to item 2 on new development documents, then item 3. No new independent study is authorized. The original acceptance record remains closed.
+Update after [package 13 integration repairs](../package13-integration.md). The durable queue checkpoint in item 1 now has development coverage across all three stores. Keep the pause, replay and stale-approval tests. Item 2 now has [development coverage on new documents](../linked-evidence.md). Keep the raw traces, empty controls, shared long texts and historical misses. The new route is local and opt-in. Proceed to item 3 on fresh development data. No new independent study is authorized. The original acceptance record remains closed.
 
 1. Specify the correction-queue observation point. Exercise low-level writes, application controls, restart before planning and the first scheduler tick separately. Check idempotent task creation and review safety at each boundary. Eight of 18 scenarios failed on both stores before any planner call. Keep historical expectations and all 48 failed predicates.
 2. Retain conflicting measurements even when the requested inference must be withheld. Address excerpt selection first (20 missing spans), then the three passage losses and one incomplete case affecting two spans. Track support and regressions on disjoint documents, including groups with related long texts. Keep the original cycle and excerpt limits.

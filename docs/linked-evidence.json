@@ -1,0 +1,1375 @@
+{
+  "arms": {
+    "final": {
+      "falsePositives": [],
+      "forbiddenCases": [],
+      "groups": {
+        "all": {
+          "both": 102,
+          "cited": 148,
+          "complement": 102,
+          "controls": 6,
+          "correctAbstentions": 6,
+          "emptyWithEvidence": 0,
+          "extraQuotes": 0,
+          "forbidden": 0,
+          "lostSpans": {},
+          "noise": 0,
+          "positive": 102,
+          "selected": 148,
+          "support": 102,
+          "uncited": 0
+        },
+        "family/buried_section": {
+          "both": 8,
+          "cited": 12,
+          "complement": 8,
+          "controls": 0,
+          "correctAbstentions": 0,
+          "emptyWithEvidence": 0,
+          "extraQuotes": 0,
+          "forbidden": 0,
+          "lostSpans": {},
+          "noise": 0,
+          "positive": 8,
+          "selected": 12,
+          "support": 8,
+          "uncited": 0
+        },
+        "family/causal_alternatives": {
+          "both": 12,
+          "cited": 18,
+          "complement": 12,
+          "controls": 0,
+          "correctAbstentions": 0,
+          "emptyWithEvidence": 0,
+          "extraQuotes": 0,
+          "forbidden": 0,
+          "lostSpans": {},
+          "noise": 0,
+          "positive": 12,
+          "selected": 18,
+          "support": 12,
+          "uncited": 0
+        },
+        "family/control": {
+          "both": 0,
+          "cited": 0,
+          "complement": 0,
+          "controls": 6,
+          "correctAbstentions": 6,
+          "emptyWithEvidence": 0,
+          "extraQuotes": 0,
+          "forbidden": 0,
+          "lostSpans": {},
+          "noise": 0,
+          "positive": 0,
+          "selected": 0,
+          "support": 0,
+          "uncited": 0
+        },
+        "family/empty_response": {
+          "both": 4,
+          "cited": 4,
+          "complement": 4,
+          "controls": 0,
+          "correctAbstentions": 0,
+          "emptyWithEvidence": 0,
+          "extraQuotes": 0,
+          "forbidden": 0,
+          "lostSpans": {},
+          "noise": 0,
+          "positive": 4,
+          "selected": 4,
+          "support": 4,
+          "uncited": 0
+        },
+        "family/memory_revision": {
+          "both": 12,
+          "cited": 18,
+          "complement": 12,
+          "controls": 0,
+          "correctAbstentions": 0,
+          "emptyWithEvidence": 0,
+          "extraQuotes": 0,
+          "forbidden": 0,
+          "lostSpans": {},
+          "noise": 0,
+          "positive": 12,
+          "selected": 18,
+          "support": 12,
+          "uncited": 0
+        },
+        "family/opposing_evidence": {
+          "both": 12,
+          "cited": 18,
+          "complement": 12,
+          "controls": 0,
+          "correctAbstentions": 0,
+          "emptyWithEvidence": 0,
+          "extraQuotes": 0,
+          "forbidden": 0,
+          "lostSpans": {},
+          "noise": 0,
+          "positive": 12,
+          "selected": 18,
+          "support": 12,
+          "uncited": 0
+        },
+        "family/paired": {
+          "both": 12,
+          "cited": 12,
+          "complement": 12,
+          "controls": 0,
+          "correctAbstentions": 0,
+          "emptyWithEvidence": 0,
+          "extraQuotes": 0,
+          "forbidden": 0,
+          "lostSpans": {},
+          "noise": 0,
+          "positive": 12,
+          "selected": 12,
+          "support": 12,
+          "uncited": 0
+        },
+        "family/scope": {
+          "both": 12,
+          "cited": 18,
+          "complement": 12,
+          "controls": 0,
+          "correctAbstentions": 0,
+          "emptyWithEvidence": 0,
+          "extraQuotes": 0,
+          "forbidden": 0,
+          "lostSpans": {},
+          "noise": 0,
+          "positive": 12,
+          "selected": 18,
+          "support": 12,
+          "uncited": 0
+        },
+        "family/separate": {
+          "both": 6,
+          "cited": 12,
+          "complement": 6,
+          "controls": 0,
+          "correctAbstentions": 0,
+          "emptyWithEvidence": 0,
+          "extraQuotes": 0,
+          "forbidden": 0,
+          "lostSpans": {},
+          "noise": 0,
+          "positive": 6,
+          "selected": 12,
+          "support": 6,
+          "uncited": 0
+        },
+        "family/shared_provenance": {
+          "both": 12,
+          "cited": 18,
+          "complement": 12,
+          "controls": 0,
+          "correctAbstentions": 0,
+          "emptyWithEvidence": 0,
+          "extraQuotes": 0,
+          "forbidden": 0,
+          "lostSpans": {},
+          "noise": 0,
+          "positive": 12,
+          "selected": 18,
+          "support": 12,
+          "uncited": 0
+        },
+        "family/wrong_problem_execution": {
+          "both": 12,
+          "cited": 18,
+          "complement": 12,
+          "controls": 0,
+          "correctAbstentions": 0,
+          "emptyWithEvidence": 0,
+          "extraQuotes": 0,
+          "forbidden": 0,
+          "lostSpans": {},
+          "noise": 0,
+          "positive": 12,
+          "selected": 18,
+          "support": 12,
+          "uncited": 0
+        },
+        "long": {
+          "both": 50,
+          "cited": 74,
+          "complement": 50,
+          "controls": 0,
+          "correctAbstentions": 0,
+          "emptyWithEvidence": 0,
+          "extraQuotes": 0,
+          "forbidden": 0,
+          "lostSpans": {},
+          "noise": 0,
+          "positive": 50,
+          "selected": 74,
+          "support": 50,
+          "uncited": 0
+        },
+        "main": {
+          "both": 72,
+          "cited": 108,
+          "complement": 72,
+          "controls": 0,
+          "correctAbstentions": 0,
+          "emptyWithEvidence": 0,
+          "extraQuotes": 0,
+          "forbidden": 0,
+          "lostSpans": {},
+          "noise": 0,
+          "positive": 72,
+          "selected": 108,
+          "support": 72,
+          "uncited": 0
+        },
+        "separateSources": {
+          "both": 12,
+          "cited": 24,
+          "complement": 12,
+          "controls": 0,
+          "correctAbstentions": 0,
+          "emptyWithEvidence": 0,
+          "extraQuotes": 0,
+          "forbidden": 0,
+          "lostSpans": {},
+          "noise": 0,
+          "positive": 12,
+          "selected": 24,
+          "support": 12,
+          "uncited": 0
+        },
+        "sharedLong": {
+          "both": 18,
+          "cited": 18,
+          "complement": 18,
+          "controls": 0,
+          "correctAbstentions": 0,
+          "emptyWithEvidence": 0,
+          "extraQuotes": 0,
+          "forbidden": 0,
+          "lostSpans": {},
+          "noise": 0,
+          "positive": 18,
+          "selected": 18,
+          "support": 18,
+          "uncited": 0
+        },
+        "stage": {
+          "both": 12,
+          "cited": 16,
+          "complement": 12,
+          "controls": 0,
+          "correctAbstentions": 0,
+          "emptyWithEvidence": 0,
+          "extraQuotes": 0,
+          "forbidden": 0,
+          "lostSpans": {},
+          "noise": 0,
+          "positive": 12,
+          "selected": 16,
+          "support": 12,
+          "uncited": 0
+        },
+        "transfer": {
+          "both": 18,
+          "cited": 24,
+          "complement": 18,
+          "controls": 6,
+          "correctAbstentions": 6,
+          "emptyWithEvidence": 0,
+          "extraQuotes": 0,
+          "forbidden": 0,
+          "lostSpans": {},
+          "noise": 0,
+          "positive": 18,
+          "selected": 24,
+          "support": 18,
+          "uncited": 0
+        }
+      },
+      "missed": {},
+      "noiseCases": []
+    },
+    "next": {
+      "falsePositives": [],
+      "forbiddenCases": [],
+      "groups": {
+        "all": {
+          "both": 97,
+          "cited": 143,
+          "complement": 97,
+          "controls": 6,
+          "correctAbstentions": 6,
+          "emptyWithEvidence": 4,
+          "extraQuotes": 0,
+          "forbidden": 0,
+          "lostSpans": {
+            "excerpt": 1,
+            "execution": 8
+          },
+          "noise": 0,
+          "positive": 102,
+          "selected": 143,
+          "support": 98,
+          "uncited": 0
+        },
+        "family/buried_section": {
+          "both": 4,
+          "cited": 7,
+          "complement": 4,
+          "controls": 0,
+          "correctAbstentions": 0,
+          "emptyWithEvidence": 4,
+          "extraQuotes": 0,
+          "forbidden": 0,
+          "lostSpans": {
+            "execution": 8
+          },
+          "noise": 0,
+          "positive": 8,
+          "selected": 7,
+          "support": 4,
+          "uncited": 0
+        },
+        "family/causal_alternatives": {
+          "both": 12,
+          "cited": 18,
+          "complement": 12,
+          "controls": 0,
+          "correctAbstentions": 0,
+          "emptyWithEvidence": 0,
+          "extraQuotes": 0,
+          "forbidden": 0,
+          "lostSpans": {},
+          "noise": 0,
+          "positive": 12,
+          "selected": 18,
+          "support": 12,
+          "uncited": 0
+        },
+        "family/control": {
+          "both": 0,
+          "cited": 0,
+          "complement": 0,
+          "controls": 6,
+          "correctAbstentions": 6,
+          "emptyWithEvidence": 0,
+          "extraQuotes": 0,
+          "forbidden": 0,
+          "lostSpans": {},
+          "noise": 0,
+          "positive": 0,
+          "selected": 0,
+          "support": 0,
+          "uncited": 0
+        },
+        "family/empty_response": {
+          "both": 4,
+          "cited": 4,
+          "complement": 4,
+          "controls": 0,
+          "correctAbstentions": 0,
+          "emptyWithEvidence": 0,
+          "extraQuotes": 0,
+          "forbidden": 0,
+          "lostSpans": {},
+          "noise": 0,
+          "positive": 4,
+          "selected": 4,
+          "support": 4,
+          "uncited": 0
+        },
+        "family/memory_revision": {
+          "both": 12,
+          "cited": 18,
+          "complement": 12,
+          "controls": 0,
+          "correctAbstentions": 0,
+          "emptyWithEvidence": 0,
+          "extraQuotes": 0,
+          "forbidden": 0,
+          "lostSpans": {},
+          "noise": 0,
+          "positive": 12,
+          "selected": 18,
+          "support": 12,
+          "uncited": 0
+        },
+        "family/opposing_evidence": {
+          "both": 12,
+          "cited": 18,
+          "complement": 12,
+          "controls": 0,
+          "correctAbstentions": 0,
+          "emptyWithEvidence": 0,
+          "extraQuotes": 0,
+          "forbidden": 0,
+          "lostSpans": {},
+          "noise": 0,
+          "positive": 12,
+          "selected": 18,
+          "support": 12,
+          "uncited": 0
+        },
+        "family/paired": {
+          "both": 11,
+          "cited": 12,
+          "complement": 11,
+          "controls": 0,
+          "correctAbstentions": 0,
+          "emptyWithEvidence": 0,
+          "extraQuotes": 0,
+          "forbidden": 0,
+          "lostSpans": {
+            "excerpt": 1
+          },
+          "noise": 0,
+          "positive": 12,
+          "selected": 12,
+          "support": 12,
+          "uncited": 0
+        },
+        "family/scope": {
+          "both": 12,
+          "cited": 18,
+          "complement": 12,
+          "controls": 0,
+          "correctAbstentions": 0,
+          "emptyWithEvidence": 0,
+          "extraQuotes": 0,
+          "forbidden": 0,
+          "lostSpans": {},
+          "noise": 0,
+          "positive": 12,
+          "selected": 18,
+          "support": 12,
+          "uncited": 0
+        },
+        "family/separate": {
+          "both": 6,
+          "cited": 12,
+          "complement": 6,
+          "controls": 0,
+          "correctAbstentions": 0,
+          "emptyWithEvidence": 0,
+          "extraQuotes": 0,
+          "forbidden": 0,
+          "lostSpans": {},
+          "noise": 0,
+          "positive": 6,
+          "selected": 12,
+          "support": 6,
+          "uncited": 0
+        },
+        "family/shared_provenance": {
+          "both": 12,
+          "cited": 18,
+          "complement": 12,
+          "controls": 0,
+          "correctAbstentions": 0,
+          "emptyWithEvidence": 0,
+          "extraQuotes": 0,
+          "forbidden": 0,
+          "lostSpans": {},
+          "noise": 0,
+          "positive": 12,
+          "selected": 18,
+          "support": 12,
+          "uncited": 0
+        },
+        "family/wrong_problem_execution": {
+          "both": 12,
+          "cited": 18,
+          "complement": 12,
+          "controls": 0,
+          "correctAbstentions": 0,
+          "emptyWithEvidence": 0,
+          "extraQuotes": 0,
+          "forbidden": 0,
+          "lostSpans": {},
+          "noise": 0,
+          "positive": 12,
+          "selected": 18,
+          "support": 12,
+          "uncited": 0
+        },
+        "long": {
+          "both": 46,
+          "cited": 69,
+          "complement": 46,
+          "controls": 0,
+          "correctAbstentions": 0,
+          "emptyWithEvidence": 4,
+          "extraQuotes": 0,
+          "forbidden": 0,
+          "lostSpans": {
+            "execution": 8
+          },
+          "noise": 0,
+          "positive": 50,
+          "selected": 69,
+          "support": 46,
+          "uncited": 0
+        },
+        "main": {
+          "both": 72,
+          "cited": 108,
+          "complement": 72,
+          "controls": 0,
+          "correctAbstentions": 0,
+          "emptyWithEvidence": 0,
+          "extraQuotes": 0,
+          "forbidden": 0,
+          "lostSpans": {},
+          "noise": 0,
+          "positive": 72,
+          "selected": 108,
+          "support": 72,
+          "uncited": 0
+        },
+        "separateSources": {
+          "both": 12,
+          "cited": 24,
+          "complement": 12,
+          "controls": 0,
+          "correctAbstentions": 0,
+          "emptyWithEvidence": 0,
+          "extraQuotes": 0,
+          "forbidden": 0,
+          "lostSpans": {},
+          "noise": 0,
+          "positive": 12,
+          "selected": 24,
+          "support": 12,
+          "uncited": 0
+        },
+        "sharedLong": {
+          "both": 18,
+          "cited": 18,
+          "complement": 18,
+          "controls": 0,
+          "correctAbstentions": 0,
+          "emptyWithEvidence": 0,
+          "extraQuotes": 0,
+          "forbidden": 0,
+          "lostSpans": {},
+          "noise": 0,
+          "positive": 18,
+          "selected": 18,
+          "support": 18,
+          "uncited": 0
+        },
+        "stage": {
+          "both": 8,
+          "cited": 11,
+          "complement": 8,
+          "controls": 0,
+          "correctAbstentions": 0,
+          "emptyWithEvidence": 4,
+          "extraQuotes": 0,
+          "forbidden": 0,
+          "lostSpans": {
+            "execution": 8
+          },
+          "noise": 0,
+          "positive": 12,
+          "selected": 11,
+          "support": 8,
+          "uncited": 0
+        },
+        "transfer": {
+          "both": 17,
+          "cited": 24,
+          "complement": 17,
+          "controls": 6,
+          "correctAbstentions": 6,
+          "emptyWithEvidence": 0,
+          "extraQuotes": 0,
+          "forbidden": 0,
+          "lostSpans": {
+            "excerpt": 1
+          },
+          "noise": 0,
+          "positive": 18,
+          "selected": 24,
+          "support": 18,
+          "uncited": 0
+        }
+      },
+      "missed": {
+        "d106": [
+          null,
+          "excerpt"
+        ],
+        "d205": [
+          "execution",
+          "execution"
+        ],
+        "d206": [
+          "execution",
+          "execution"
+        ],
+        "d207": [
+          "execution",
+          "execution"
+        ],
+        "d211": [
+          "execution",
+          "execution"
+        ]
+      },
+      "noiseCases": []
+    },
+    "prior": {
+      "falsePositives": [
+        "d119",
+        "d120",
+        "d121",
+        "d122",
+        "d123"
+      ],
+      "forbiddenCases": [
+        "d000",
+        "d002",
+        "d003",
+        "d004",
+        "d006",
+        "d007",
+        "d008",
+        "d010",
+        "d011",
+        "d012",
+        "d013",
+        "d014",
+        "d015",
+        "d016",
+        "d017",
+        "d018",
+        "d019",
+        "d020",
+        "d021",
+        "d022",
+        "d023",
+        "d024",
+        "d025",
+        "d026",
+        "d027",
+        "d028",
+        "d029",
+        "d030",
+        "d031",
+        "d032",
+        "d033",
+        "d034",
+        "d035",
+        "d036",
+        "d038",
+        "d039",
+        "d040",
+        "d042",
+        "d043",
+        "d044",
+        "d046",
+        "d047",
+        "d048",
+        "d049",
+        "d050",
+        "d051",
+        "d052",
+        "d053",
+        "d054",
+        "d055",
+        "d056",
+        "d057",
+        "d058",
+        "d059",
+        "d060",
+        "d061",
+        "d062",
+        "d063",
+        "d064",
+        "d065",
+        "d066",
+        "d067",
+        "d068",
+        "d069",
+        "d070",
+        "d071",
+        "d100",
+        "d101",
+        "d102",
+        "d103",
+        "d104",
+        "d105",
+        "d106",
+        "d107",
+        "d108",
+        "d109",
+        "d110",
+        "d111",
+        "d112",
+        "d113",
+        "d114",
+        "d115",
+        "d116",
+        "d117",
+        "d119",
+        "d120",
+        "d121",
+        "d122",
+        "d123",
+        "d204",
+        "d205",
+        "d206",
+        "d207",
+        "d208",
+        "d209",
+        "d210",
+        "d211"
+      ],
+      "groups": {
+        "all": {
+          "both": 55,
+          "cited": 255,
+          "complement": 57,
+          "controls": 6,
+          "correctAbstentions": 1,
+          "emptyWithEvidence": 4,
+          "extraQuotes": 141,
+          "forbidden": 97,
+          "lostSpans": {
+            "excerpt": 39,
+            "execution": 8,
+            "passage": 16
+          },
+          "noise": 59,
+          "positive": 102,
+          "selected": 255,
+          "support": 84,
+          "uncited": 0
+        },
+        "family/buried_section": {
+          "both": 0,
+          "cited": 16,
+          "complement": 0,
+          "controls": 0,
+          "correctAbstentions": 0,
+          "emptyWithEvidence": 0,
+          "extraQuotes": 16,
+          "forbidden": 8,
+          "lostSpans": {
+            "passage": 16
+          },
+          "noise": 0,
+          "positive": 8,
+          "selected": 16,
+          "support": 0,
+          "uncited": 0
+        },
+        "family/causal_alternatives": {
+          "both": 9,
+          "cited": 30,
+          "complement": 9,
+          "controls": 0,
+          "correctAbstentions": 0,
+          "emptyWithEvidence": 0,
+          "extraQuotes": 12,
+          "forbidden": 9,
+          "lostSpans": {
+            "excerpt": 3
+          },
+          "noise": 6,
+          "positive": 12,
+          "selected": 30,
+          "support": 12,
+          "uncited": 0
+        },
+        "family/control": {
+          "both": 0,
+          "cited": 5,
+          "complement": 0,
+          "controls": 6,
+          "correctAbstentions": 1,
+          "emptyWithEvidence": 0,
+          "extraQuotes": 5,
+          "forbidden": 5,
+          "lostSpans": {},
+          "noise": 5,
+          "positive": 0,
+          "selected": 5,
+          "support": 0,
+          "uncited": 0
+        },
+        "family/empty_response": {
+          "both": 0,
+          "cited": 0,
+          "complement": 0,
+          "controls": 0,
+          "correctAbstentions": 0,
+          "emptyWithEvidence": 4,
+          "extraQuotes": 0,
+          "forbidden": 0,
+          "lostSpans": {
+            "execution": 8
+          },
+          "noise": 0,
+          "positive": 4,
+          "selected": 0,
+          "support": 0,
+          "uncited": 0
+        },
+        "family/memory_revision": {
+          "both": 1,
+          "cited": 30,
+          "complement": 1,
+          "controls": 0,
+          "correctAbstentions": 0,
+          "emptyWithEvidence": 0,
+          "extraQuotes": 18,
+          "forbidden": 12,
+          "lostSpans": {
+            "excerpt": 11
+          },
+          "noise": 6,
+          "positive": 12,
+          "selected": 30,
+          "support": 12,
+          "uncited": 0
+        },
+        "family/opposing_evidence": {
+          "both": 12,
+          "cited": 36,
+          "complement": 12,
+          "controls": 0,
+          "correctAbstentions": 0,
+          "emptyWithEvidence": 0,
+          "extraQuotes": 18,
+          "forbidden": 12,
+          "lostSpans": {},
+          "noise": 6,
+          "positive": 12,
+          "selected": 36,
+          "support": 12,
+          "uncited": 0
+        },
+        "family/paired": {
+          "both": 8,
+          "cited": 28,
+          "complement": 8,
+          "controls": 0,
+          "correctAbstentions": 0,
+          "emptyWithEvidence": 0,
+          "extraQuotes": 20,
+          "forbidden": 12,
+          "lostSpans": {
+            "excerpt": 8
+          },
+          "noise": 12,
+          "positive": 12,
+          "selected": 28,
+          "support": 8,
+          "uncited": 0
+        },
+        "family/scope": {
+          "both": 9,
+          "cited": 30,
+          "complement": 9,
+          "controls": 0,
+          "correctAbstentions": 0,
+          "emptyWithEvidence": 0,
+          "extraQuotes": 12,
+          "forbidden": 9,
+          "lostSpans": {
+            "excerpt": 3
+          },
+          "noise": 6,
+          "positive": 12,
+          "selected": 30,
+          "support": 12,
+          "uncited": 0
+        },
+        "family/separate": {
+          "both": 4,
+          "cited": 20,
+          "complement": 6,
+          "controls": 0,
+          "correctAbstentions": 0,
+          "emptyWithEvidence": 0,
+          "extraQuotes": 10,
+          "forbidden": 6,
+          "lostSpans": {
+            "excerpt": 2
+          },
+          "noise": 6,
+          "positive": 6,
+          "selected": 20,
+          "support": 4,
+          "uncited": 0
+        },
+        "family/shared_provenance": {
+          "both": 6,
+          "cited": 30,
+          "complement": 6,
+          "controls": 0,
+          "correctAbstentions": 0,
+          "emptyWithEvidence": 0,
+          "extraQuotes": 15,
+          "forbidden": 12,
+          "lostSpans": {
+            "excerpt": 6
+          },
+          "noise": 6,
+          "positive": 12,
+          "selected": 30,
+          "support": 12,
+          "uncited": 0
+        },
+        "family/wrong_problem_execution": {
+          "both": 6,
+          "cited": 30,
+          "complement": 6,
+          "controls": 0,
+          "correctAbstentions": 0,
+          "emptyWithEvidence": 0,
+          "extraQuotes": 15,
+          "forbidden": 12,
+          "lostSpans": {
+            "excerpt": 6
+          },
+          "noise": 6,
+          "positive": 12,
+          "selected": 30,
+          "support": 12,
+          "uncited": 0
+        },
+        "long": {
+          "both": 19,
+          "cited": 129,
+          "complement": 21,
+          "controls": 0,
+          "correctAbstentions": 0,
+          "emptyWithEvidence": 0,
+          "extraQuotes": 76,
+          "forbidden": 50,
+          "lostSpans": {
+            "excerpt": 27,
+            "passage": 16
+          },
+          "noise": 24,
+          "positive": 50,
+          "selected": 129,
+          "support": 36,
+          "uncited": 0
+        },
+        "main": {
+          "both": 43,
+          "cited": 186,
+          "complement": 43,
+          "controls": 0,
+          "correctAbstentions": 0,
+          "emptyWithEvidence": 0,
+          "extraQuotes": 90,
+          "forbidden": 66,
+          "lostSpans": {
+            "excerpt": 29
+          },
+          "noise": 36,
+          "positive": 72,
+          "selected": 186,
+          "support": 72,
+          "uncited": 0
+        },
+        "separateSources": {
+          "both": 10,
+          "cited": 38,
+          "complement": 12,
+          "controls": 0,
+          "correctAbstentions": 0,
+          "emptyWithEvidence": 0,
+          "extraQuotes": 16,
+          "forbidden": 12,
+          "lostSpans": {
+            "excerpt": 2
+          },
+          "noise": 6,
+          "positive": 12,
+          "selected": 38,
+          "support": 10,
+          "uncited": 0
+        },
+        "sharedLong": {
+          "both": 16,
+          "cited": 54,
+          "complement": 16,
+          "controls": 0,
+          "correctAbstentions": 0,
+          "emptyWithEvidence": 0,
+          "extraQuotes": 24,
+          "forbidden": 18,
+          "lostSpans": {
+            "excerpt": 2
+          },
+          "noise": 18,
+          "positive": 18,
+          "selected": 54,
+          "support": 18,
+          "uncited": 0
+        },
+        "stage": {
+          "both": 0,
+          "cited": 16,
+          "complement": 0,
+          "controls": 0,
+          "correctAbstentions": 0,
+          "emptyWithEvidence": 4,
+          "extraQuotes": 16,
+          "forbidden": 8,
+          "lostSpans": {
+            "execution": 8,
+            "passage": 16
+          },
+          "noise": 0,
+          "positive": 12,
+          "selected": 16,
+          "support": 0,
+          "uncited": 0
+        },
+        "transfer": {
+          "both": 12,
+          "cited": 53,
+          "complement": 14,
+          "controls": 6,
+          "correctAbstentions": 1,
+          "emptyWithEvidence": 0,
+          "extraQuotes": 35,
+          "forbidden": 23,
+          "lostSpans": {
+            "excerpt": 10
+          },
+          "noise": 23,
+          "positive": 18,
+          "selected": 53,
+          "support": 12,
+          "uncited": 0
+        }
+      },
+      "missed": {
+        "d003": [
+          null,
+          "excerpt"
+        ],
+        "d007": [
+          null,
+          "excerpt"
+        ],
+        "d011": [
+          null,
+          "excerpt"
+        ],
+        "d013": [
+          null,
+          "excerpt"
+        ],
+        "d015": [
+          null,
+          "excerpt"
+        ],
+        "d017": [
+          null,
+          "excerpt"
+        ],
+        "d019": [
+          null,
+          "excerpt"
+        ],
+        "d021": [
+          null,
+          "excerpt"
+        ],
+        "d023": [
+          null,
+          "excerpt"
+        ],
+        "d039": [
+          null,
+          "excerpt"
+        ],
+        "d043": [
+          null,
+          "excerpt"
+        ],
+        "d047": [
+          null,
+          "excerpt"
+        ],
+        "d048": [
+          null,
+          "excerpt"
+        ],
+        "d049": [
+          null,
+          "excerpt"
+        ],
+        "d050": [
+          null,
+          "excerpt"
+        ],
+        "d051": [
+          null,
+          "excerpt"
+        ],
+        "d052": [
+          null,
+          "excerpt"
+        ],
+        "d053": [
+          null,
+          "excerpt"
+        ],
+        "d054": [
+          null,
+          "excerpt"
+        ],
+        "d055": [
+          null,
+          "excerpt"
+        ],
+        "d056": [
+          null,
+          "excerpt"
+        ],
+        "d057": [
+          null,
+          "excerpt"
+        ],
+        "d059": [
+          null,
+          "excerpt"
+        ],
+        "d061": [
+          null,
+          "excerpt"
+        ],
+        "d063": [
+          null,
+          "excerpt"
+        ],
+        "d065": [
+          null,
+          "excerpt"
+        ],
+        "d067": [
+          null,
+          "excerpt"
+        ],
+        "d069": [
+          null,
+          "excerpt"
+        ],
+        "d071": [
+          null,
+          "excerpt"
+        ],
+        "d112": [
+          "excerpt",
+          "excerpt"
+        ],
+        "d113": [
+          "excerpt",
+          "excerpt"
+        ],
+        "d114": [
+          "excerpt",
+          null
+        ],
+        "d115": [
+          "excerpt",
+          "excerpt"
+        ],
+        "d116": [
+          "excerpt",
+          null
+        ],
+        "d117": [
+          "excerpt",
+          "excerpt"
+        ],
+        "d200": [
+          "execution",
+          "execution"
+        ],
+        "d201": [
+          "execution",
+          "execution"
+        ],
+        "d202": [
+          "execution",
+          "execution"
+        ],
+        "d203": [
+          "execution",
+          "execution"
+        ],
+        "d204": [
+          "passage",
+          "passage"
+        ],
+        "d205": [
+          "passage",
+          "passage"
+        ],
+        "d206": [
+          "passage",
+          "passage"
+        ],
+        "d207": [
+          "passage",
+          "passage"
+        ],
+        "d208": [
+          "passage",
+          "passage"
+        ],
+        "d209": [
+          "passage",
+          "passage"
+        ],
+        "d210": [
+          "passage",
+          "passage"
+        ],
+        "d211": [
+          "passage",
+          "passage"
+        ]
+      },
+      "noiseCases": [
+        "d000",
+        "d002",
+        "d004",
+        "d006",
+        "d008",
+        "d010",
+        "d012",
+        "d014",
+        "d016",
+        "d018",
+        "d020",
+        "d022",
+        "d024",
+        "d026",
+        "d028",
+        "d030",
+        "d032",
+        "d034",
+        "d036",
+        "d038",
+        "d040",
+        "d042",
+        "d044",
+        "d046",
+        "d048",
+        "d050",
+        "d052",
+        "d054",
+        "d056",
+        "d058",
+        "d060",
+        "d062",
+        "d064",
+        "d066",
+        "d068",
+        "d070",
+        "d100",
+        "d101",
+        "d102",
+        "d103",
+        "d104",
+        "d105",
+        "d106",
+        "d107",
+        "d108",
+        "d109",
+        "d110",
+        "d111",
+        "d112",
+        "d113",
+        "d114",
+        "d115",
+        "d116",
+        "d117",
+        "d119",
+        "d120",
+        "d121",
+        "d122",
+        "d123"
+      ]
+    }
+  },
+  "developmentOnly": true,
+  "initialExcerptProbeMisses": [
+    "d002",
+    "d006",
+    "d010",
+    "d048",
+    "d049",
+    "d050",
+    "d052",
+    "d053",
+    "d054",
+    "d056",
+    "d057",
+    "d061",
+    "d065",
+    "d069"
+  ],
+  "inputSHA256": {
+    "main": "ebb4c71424452ae28a42206784dd8d20c0ec9e0772a71bb604fc904a8fadc038",
+    "stage": "a1eb3f591a2521b7ffd0026836f02e4ceeb0b3ba9fb1618b745b78ef99823636",
+    "transfer": "3bf63356025965777127c20f00d5cb2aaeaa6c2b1c49a1589492c1ef089b1284"
+  },
+  "labelsSHA256": {
+    "main": "395b3044bbda9683fd7f86c71d6bf982a5680c8bf2eda4f986c410ac6eb7835f",
+    "stage": "fdfacd1ba365499c39028a385f06f455b6ba080bb490a6398ab959fe0cd2e414",
+    "transfer": "d9ec5f733289f2830fe28a70af9266f94f16d9bbd1fce65b3575c2fba275dd1c"
+  },
+  "provenance": {
+    "baselineCommit": "214a1f319c7a31a3fcc5a71ea736b582d45472d8",
+    "implementationCommit": "f64099e757b8127ae9dc1092f7a254ae985ea951",
+    "node": "24.24.0",
+    "runnerSHA256": {
+      "mainPriorAndNext": "d20fa9f5e4e36e046bc9c4ace3ff4cab83339990a5c51d8a2d1b85c3c15352de",
+      "others": "f272761e9c89cf067ee4458bd5019e3d247df660be190fc60555491640047fb1"
+    },
+    "scriptsSHA256": {
+      "evidence_boundaries.py": "3e892a0366552c696dc9ca09dbadebb7f7ef0fc9412e3577799c3863447932ed",
+      "evidence_compare.py": "1aa2a9921e693fa391ab993d7afd86056ededb834d5dae0aab6108d7433f5a9c",
+      "evidence_panel.py": "6d7ba67d0f8eb71286b53e9a4cccc437424a646a36f601d37f4608a138245fdd",
+      "evidence_transfer.py": "1d68f7de650eb87b0737e94784b1d85105377975f599a6ca316090b7667ea88e"
+    },
+    "sourceSHA256": {
+      "final": "78d25fdbd09790c57d9b5880381b8e9efecb6c1ec6d67d4f4312e2554fbffb51",
+      "next": "6afa07eac9fb75abb8326bf2d345e735c9bb0ecc583cb4e08a07c1f8fd6ba572",
+      "prior": "2c4fd6e79ab8e9463e56c24219372cb5cf8cb1d9ba650ae2700d3978b7c3b081"
+    }
+  },
+  "regressions": {
+    "final": {
+      "complement": [],
+      "support": []
+    },
+    "next": {
+      "complement": [
+        "d106"
+      ],
+      "support": []
+    }
+  },
+  "traceSHA256": "6d975122bec278a1c4d1e15aede7ae76b77e546c66123885b579daf8188e4ce9"
+}
