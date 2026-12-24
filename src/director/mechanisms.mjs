@@ -8,7 +8,7 @@ const id=z.string().trim().min(1).max(100);
 export const mechanismInput=z.strictObject({
   kind:z.literal('SHAPE_SEARCH_V1'),series:id,epoch:id,
   probes:z.array(id).min(2).max(12),
-  policy:z.enum(['FIXED','DESIGN','LEARNED','RECOVERY'])
+  policy:z.enum(['FIXED','DESIGN','LEARNED','RECOVERY','BROAD'])
 });
 export const lessonsInput=z.array(z.strictObject({
   source:id,exhausted:z.boolean(),origin:z.string().regex(/^[a-f0-9]{64}$/),
@@ -240,7 +240,8 @@ export function extendMechanisms(protocol,prefix,baseline){
   const source=mechanism.policy==='RECOVERY'&&!families.length?
     protocol.lessons?.findLast(l=>l.exhausted)?.source:null;
   let recovery=null;
-  if(source){
+  // BROAD is a memory-free comparator with the same search bounds.
+  if(source||(!families.length&&mechanism.policy==='BROAD')){
     const extra=fitShapes(fitIds.map(x),y,eps,true);
     recovery={source,...extra.stats};
     retain(extra.candidates);

@@ -42,7 +42,7 @@ def meter(group,i,x):
     return 1+v
 
 
-def run(root):
+def run(root,cases=CASES,arms=ARMS,response=meter):
     root.mkdir(parents=True,exist_ok=False)
     worker=Path(__file__).with_name('shape-worker.mjs')
     process=subprocess.Popen(['node',worker],env={'PATH':os.environ['PATH']},text=True,
@@ -58,14 +58,14 @@ def run(root):
 
     try:
         with (root/'locked.jsonl').open('x') as out:
-            for i,key in enumerate(CASES):
-                inputs=[meter(*key,x) for x in FIT]
+            for i,key in enumerate(cases):
+                inputs=[response(*key,x) for x in FIT]
                 initial=None
-                for arm in ARMS:
+                for arm in arms:
                     row=emit(dict(index=i,arm=arm,fit=inputs))
                     if initial is None:
                         initial=row['freeze']
-                    if row['freeze']!=initial and not (arm=='RECOVERY' and row['search']['recovery']):
+                    if row['freeze']!=initial and not (arm in ('RECOVERY','BROAD') and row['search']['recovery']):
                         raise ValueError('arms must freeze identical laws')
                     for n in range(3):
                         if (row['index'],row['arm'],row['stage'])!=(i,arm,n):
@@ -79,7 +79,7 @@ def run(root):
                         j=int(p['observationId'][1:])
                         if not 0<=j<len(PROBES) or p['observationId']!='p'+str(j) or PROBES[j]!=p['x'] or n>=2:
                             raise ValueError('undeclared reading')
-                        value=meter(*key,p['x'])
+                        value=response(*key,p['x'])
                         row=emit(dict(id=p['observationId'],value=value,lock=row['lock']))
                 if i%6==5:
                     print('profiles locked',i+1,flush=True)
@@ -89,7 +89,7 @@ def run(root):
     if code:
         raise RuntimeError('worker failed')
     # The scorer alone receives the answers, after the worker has exited.
-    (root/'truth.json').write_text(json.dumps([[meter(*key,x) for x in TARGETS] for key in CASES])+'\n')
+    (root/'truth.json').write_text(json.dumps([[response(*key,x) for x in TARGETS] for key in cases])+'\n')
 
 
 if __name__=='__main__':
