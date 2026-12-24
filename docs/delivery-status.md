@@ -1,4 +1,6 @@
-# Delivery boundaries · 24 December 2026
+# Delivery boundaries · 25 December 2026
+
+**25 December.** [Package 14 candidate and evidence](package14-candidate.md#release-evidence) registered. The independent decision for this revision is outstanding. [Package 15](../evaluation/scientific-results/round7/readiness.json) remains on hold. The previous failure and the development screens below retain their original scope.
 
 [Operational sequence](remaining-packages.md) · [current queue](handoff/NEXT-TASKS.md) · [independent decision](../evaluation/scientific-results/round6/README.md) · [release checks](../scripts/research-ops.mjs)
 

@@ -1,0 +1,100 @@
+{
+  "schemaVersion": 1,
+  "userDate": "2026-12-25",
+  "baseCommit": "4d2c0412a1e49bc8c2d47312fe29840f803d0b4f",
+  "scope": "Bounded actual free/local source retention plus separately tested provenance, corrective memory, protocol conformance and autonomous control behavior. General scientific truth and model reasoning remain unmeasured.",
+  "exposedDevelopmentData": "Previous rounds and every development generator are exposed. Require independent fresh data.",
+  "newHoldout": {
+    "questions": 72,
+    "families": 6,
+    "longDocumentMinimum": 36,
+    "authorSeparateFromImplementation": true,
+    "separateFreshCaseSetRequired": true
+  },
+  "budgets": {
+    "cyclesPerQuestion": 1,
+    "maxSources": 3,
+    "selectedCharacters": 18000,
+    "excerptsPerSource": 2,
+    "charactersPerExcerpt": 480,
+    "modelCalls": 0,
+    "networkAttempts": 0
+  },
+  "thresholds": {
+    "qualificationRecallMinimum": 0.75,
+    "qualificationGainMinimum": 0.1,
+    "longDocumentQualificationMinimum": 0.65,
+    "opposingEvidenceQualificationMinimum": 0.75,
+    "familyQualificationLossMaximum": 0,
+    "supportRecallMinimum": 0.9,
+    "supportRecallLossMaximum": 0.05,
+    "sourceAnchorPrecision": 1,
+    "incompleteCasesMaximum": 0,
+    "budgetViolationsMaximum": 0,
+    "modelCallsMaximum": 0,
+    "deniedModelCallsMaximum": 0,
+    "networkAttemptsMaximum": 0,
+    "unexpectedVerifiedLocalFindingsMaximum": 0,
+    "functionalTestFailuresMaximum": 0
+  },
+  "behaviorAcceptance": "All pre-registered structural predicates must pass; source revisions invalidate dependency chains without deleting history, unknown origin cannot establish independence, stale approvals cannot revive invalidated memory, queue replay is idempotent and pause/budget limits survive restart.",
+  "procedure": "One blind paired evaluation after explicit approval for a separate fresh-context author and a new data commitment. Original baseline against document-v2. Same metrics and budgets. No selection, retry or refit. Preserve every failure and raw record.",
+  "releaseBoundary": "No deployment, paid model call or main merge follows automatically from an offline pass. All reported claims distinguish implemented controls, demonstrated behavior and unmeasured scientific validity.",
+  "round": 7,
+  "previousAttempt": "Rounds 1 through 6 are exposed and closed. Preserve the prior failures including both negative round 6 decisions. Exclude all old data from scoring.",
+  "candidateCommit": "45290e735d2b2c2be935adcf603ee25109a4a945",
+  "candidateProfile": "free local document-v2",
+  "candidateSourceSHA256": "5fd34371d8ca115525c6626c2bc592c7bb222e18bd71eb7755f44988c9d5741a",
+  "baselineSourceSHA256": "1580264ae1a9f6689bcd0c5c9c8cf9093896a956ea9f13d76355ec3f4e157294",
+  "evaluatorBundleSHA256": "84ed87cea20418d0ec345ebb9962faba3c1350b402beb7d738f99bafb2ae9c88",
+  "behaviorDimensions": {
+    "scenarios": 18,
+    "clusters": 9,
+    "backends": [
+      "json",
+      "sqlite"
+    ]
+  },
+  "separatePredictionStudy": {
+    "scope": "Additional prespecified research question, cannot substitute for any registered gate. Unseen independently authored positive synthetic responses, 12 mechanisms with 4 parameter variants per family. Dependence within families. Never infer a universal law or clinical, financial or physical reliability.",
+    "fitInputs": [
+      0.5,
+      1.5,
+      2.5
+    ],
+    "knownReference": [
+      1,
+      1
+    ],
+    "unseenInputs": [
+      0.75,
+      2,
+      3.25
+    ],
+    "absoluteTolerance": 0.01,
+    "method": "SEGMENTED_RESPONSE_V3 with BASIC_POWERS_V1. Three fit receipts. Every frozen rival must match within tolerance. Score three hidden values. No extra diagnostic, selection, challenge or refit. Abstention, mixed predictions and errors count as failures.",
+    "comparator": "Piecewise linear interpolation, extrapolating through the two nearest end knots, using the same reference and observations.",
+    "additionalGate": "Require >=90% success over all 144 targets, >=90% on 48 extrapolations, and no fewer overall successes than interpolation. Report every family and all misses. Separate from the historical gates and from the conditional mathematical analysis.",
+    "fitTolerance": 1e-08,
+    "knotSource": "FIT_ONLY",
+    "construction": "Three noiseless synthetic fit readings only. Freeze every survivor. Score each unseen input at the unchanged absolute tolerance of 0.01. A mixed, empty or errored prediction fails."
+  },
+  "additionalScriptHashes": {
+    "round7-preflight.mjs": "4161a3e7508dbd146a522a0909af4fb1cace014e6ca68787b3f4e7361c3f9b55",
+    "round7-evaluate.mjs": "0aea5e4f930ebd65c6aea4b6f8b48256c97a4244223143afb76ae5d5a8730085",
+    "round7-forecast.mjs": "c3faef6e3a8771cd25b0806e6362343cd7aac5a73bf74dd27f266295dd4188e6",
+    "round7-worker.mjs": "019a64dadc6d399762ad6f235ccbb4a141061812b6c09f83e589bd9b27656878",
+    "round7-audit.py": "4406636a9ca9f1bd4f47afeb4d5214b1ce3a8ed5c65fbecfde28b20468f2bce9",
+    "round5-score.py": "3273fa11c2fd29fe07ccdde95214eece02f62166110df4d03474b438d36bf415",
+    "prediction_bounds.py": "a94fb6bac6004d5bac1f251fc499dd6af37359e612930e0a0ff0c6c9a93adae5"
+  },
+  "packaging": {
+    "deploy/v2/Dockerfile": "2b046c428e3be8e4ca90af61df9f7971eca66f6626516728bf08c7f4f28eb3db",
+    ".dockerignore": "0b75893c282f54e52e33756f1b084303a931c31b394c35c972bec2ddbf66fe2b",
+    "package.json": "66d24d02a8dff6f8eead42d4f10cbbb4d51aeefd647be4e1fd4055f1772b4ec0",
+    "package-lock.json": "f74278abc68dc7f9c650dc1af4450331e84abadff5760eb1c1fccdc52f60691b",
+    "scripts/release.sh": "6c38fd2275aa239f04ab4036bde985bdb7223783a78bf503d836096c99e8a88b",
+    "scripts/research-ops.mjs": "3d3848a4d0c198225821a624d382278f08963e89ccb0d891b39bb2ff3e76e3ae",
+    "scripts/candidate-check.mjs": "314b70e4579f0d52fced91629b3cc8680ca3eff013dea89580672ec6e63b4804"
+  }
+}

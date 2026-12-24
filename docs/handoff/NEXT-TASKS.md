@@ -1,4 +1,10 @@
-# After independent round 6 · 24 December 2026
+# Delivery queue · 25 December 2026
+
+1. Use [the committed registration](../../evaluation/scientific-results/round7/README.md). Check the branch and ledger for a later receipt first. Require explicit permission for a fresh independent author. Keep cases unseen until the commitment and freeze. Only one authorized attempt. No recycling or extending development panels for acceptance.
+2. Preserve all results. Bind any decision to the registered runtime. Check [release evidence](../package14-candidate.md#release-evidence) and the separate live and operator holds before considering a real-data pilot. The current public service is an older configuration.
+3. Leave the research backlog below outside this release. No package 16.
+
+## Historical round 6 decision
 
 [Package 14](../../evaluation/scientific-results/round6/README.md) ran once. The registered and additional numerical decisions both failed. The [attempt marker](../../evaluation/scientific-results/round6/attempt.json) is permanent. Verify receipts with `python3 scripts/test_round6_record.py` without executing the engines. Read the [audit](../../evaluation/scientific-results/round6/audit.json) and [per-profile prediction outcomes](../../evaluation/scientific-results/round6/prediction-summary.json). All six rounds and their generators are exposed. Do not rerun a closed test, drop an incomplete case, change the gates or train on these answers.
 
