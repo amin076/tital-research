@@ -180,7 +180,17 @@ export function expansionPreview(protocol){
   }
   const status=!live.length?'EXPANSION_REJECTED':ready?(plan?'NEEDS_CHALLENGE':'BUDGET_STOP'):
     rivalry.conflictingPairs?'COMPETING_PREDICTIONS':'CONDITIONAL_AGREEMENT';
-  return {...base,status,checks,forecastSHA256,remaining:live.map(h=>h.id),
+  // Expose the frozen explanations and disagreement separately for each
+  // target. These are model ranges, not confidence intervals or approvals.
+  const ranges=targets.map(t=>{
+    const ys=live.map(h=>h.predictions[t.id]);
+    const low=ys.length?Math.min(...ys):null,high=ys.length?Math.max(...ys):null;
+    const reason=!ys.length?'NO_SURVIVORS':checks.length<2?'NEEDS_CHALLENGE':
+      high-low>t.tolerance?'DISAGREEMENT':'CONDITIONAL_AGREEMENT';
+    return {targetId:t.id,x:settings.get(t.id),low,high,tolerance:t.tolerance,reason};
+  });
+  return {...base,status,checks,forecastSHA256,ranges,alternatives:structuredClone(spec.hypotheses),
+    remaining:live.map(h=>h.id),
     fittedOnIds:[spec.scaling.reference.memberId,...fitIds],targets:targets.map(t=>t.id),
     spent:cost,conflictingPairs:rivalry.conflictingPairs,plan,
     experimentSHA256:plan?sha(plan):null,observationId:plan?.observationId??null};

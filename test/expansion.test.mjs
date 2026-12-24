@@ -108,6 +108,7 @@ test('a negative check closes an empty expansion without automatic recursive ret
   const next=challenge(row,{...answer(row),value:1e6});
   assert.equal(next.request.status,'EXPANSION_REJECTED');
   assert.equal(next.request.plan,null);
+  assert.ok(next.request.ranges.every(r=>r.low===null&&r.high===null&&r.reason==='NO_SURVIVORS'));
   assert.equal(next.request.scientificStatus,'UNVERIFIED');
   assert.deepEqual(next.request.remaining,[]);
   assert.equal(child(next).cost,1);
@@ -128,6 +129,8 @@ for(const ext of ['json','sqlite'])test('fresh challenge pair, retry and restora
     const v=nextObservation(topic,row.childId);
     assert.deepEqual(v,saved.request);
     assert.equal(v.status,'NEEDS_CHALLENGE');
+    assert.ok(v.ranges.every(r=>r.reason==='NEEDS_CHALLENGE'));
+    assert.deepEqual(v.alternatives,before.hypotheses);
     assert.notEqual(v.observationId,first.id);
     assert.notEqual(v.experimentSHA256,first.lock);
     const retry=child(saved).attempts[0];
@@ -139,6 +142,12 @@ for(const ext of ['json','sqlite'])test('fresh challenge pair, retry and restora
     assert.equal(done.request.scientificStatus,'UNVERIFIED');
     assert.equal(done.request.observationId,null);
     assert.ok(done.request.remaining.includes(before.hypotheses[0].id));
+    for(const r of done.request.ranges){
+      const vals=before.hypotheses.filter(h=>done.request.remaining.includes(h.id)).map(h=>h.predictions[r.targetId]);
+      assert.equal(r.low,Math.min(...vals));
+      assert.equal(r.high,Math.max(...vals));
+      assert.equal(r.reason,r.high-r.low>r.tolerance?'DISAGREEMENT':'CONDITIONAL_AGREEMENT');
+    }
     await save(state);
   });
   await withStore(path,async state=>{
