@@ -7,7 +7,7 @@ import {coverage} from './coverage.mjs';
 import * as core from '../core.mjs';
 import {isIP} from 'node:net';
 import {DAY,id,iso,norm,textField,event,validateState,selectTask,priority,chooseStrategy,addGap} from './model.mjs';
-import {passages} from './retrieval.mjs';
+import {passages,selectPassages} from './retrieval.mjs';
 import {readDocument,documentPassage,verifyReading,compareDocumentReadings} from './document.mjs';
 import {observeRunSources,rememberRun,reviewMemory,memoryStatus} from './memory.mjs';
 import {sourceIndependence} from './provenance.mjs';
@@ -152,7 +152,8 @@ async function execute(s,company,gap,run,adapter,save,clock) {
   run.profile=adapter.profile
   if(company.historyTest)run.historyTest=company.historyTest
   const digests=new Set()
-  const documents=adapter.evidencePolicy==='document-v1';
+  const linked=adapter.evidencePolicy==='document-v2';
+  const documents=linked||adapter.evidencePolicy==='document-v1';
   const scoped=documents||['context-v1','coverage-v1','balanced-v1'].includes(adapter.evidencePolicy);
   if(documents&&adapter.nano)throw Error('Document policy requires the local non-neural profile');
   if(scoped&&(!adapter.local||adapter.profile!=='free'||adapter.neural||s.domain!=='GENERAL'))
@@ -271,7 +272,8 @@ async function execute(s,company,gap,run,adapter,save,clock) {
         const plan=documents?readDocument(content,gap.question):null;
         if(plan)(run.documentReadings??=[]).push({snapshotId,sourceId,...plan});
         const reading=plan&&plan.status!=='FALLBACK'?plan:null;
-        const text=reading?documentPassage(content,reading):passages(content,gap.question);
+        const text=reading?documentPassage(content,reading):
+          selectPassages(content,gap.question,{linked}).text;
         const quote=reading?null:localQuotes(gap.question,text)[0]?.excerpt;
         const panel={text,questionId,sourceId,peers:[],reading};
         panels.set(snapshotId,panel);

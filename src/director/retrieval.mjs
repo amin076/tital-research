@@ -104,7 +104,7 @@ function indexedHeadings(lines) {
 
 // Blank lines, headings, tables/code and the existing passage separator are
 // context boundaries. Wrapped prose stays together, including its whitespace.
-function unitsOf(content) {
+function unitsOf(content, linked=false) {
   const units = [];
   let paragraph = 0, section = 0, group = 0, start = null, end = 0;
   let currentHeading = null, topicHeading = null, fence = null;
@@ -159,7 +159,11 @@ function unitsOf(content) {
     }
     if (fence || /^(?:\||<\/?[a-z]|https?:\/\/|[-=_]{3,}$)/iu.test(line)) { flush(); group++; continue; }
     const following = lines.slice(lineIndex + 1, lineIndex + 4).map(next => next[0].trim()).find(Boolean) ?? '';
-    const h = recurring.has(lineIndex) ? {text: line, offset: 0} : heading(line, following, numbered.has(lineIndex));
+    // A declarative revision ending in a number can resemble a section
+    // label. Preserve the sentence, but keep actual numbered headings intact.
+    const numericSentence=linked&&/\d[.]$/u.test(line)&&numberedLabel(line)&&
+      (revision.test(line)||observation.test(line)||resultVerb.test(line));
+    const h = numericSentence ? null : recurring.has(lineIndex) ? {text: line, offset: 0} : heading(line, following, numbered.has(lineIndex));
     if (h) {
       flush(); section++;
       currentHeading = {start: span.start + h.offset, end: span.end, text: h.text, group, preserve: !!h.preserve};
@@ -174,9 +178,9 @@ function unitsOf(content) {
   return units;
 }
 
-function index(content, query) {
+function index(content, query, linked=false) {
   const terms = [...tokens(query)].slice(0, 40);
-  const units = unitsOf(content);
+  const units = unitsOf(content,linked);
   const counts = new Map(terms.map(term => [term, 0]));
   const repetitions = new Map(), templates = new Map(), vocabulary = new Map();
   for (const unit of units) {
@@ -885,9 +889,112 @@ function balancing(doc,query,prior,accept){
   return full&&chosen.length<2?prior:chosen;
 }
 
+// Used only by document-v2 on unstructured prose. A heading can establish
+// the subject of a report, never the value of an observation. Keep the
+// original sentence coordinates so an exact quotation can be audited.
+const genericMatch = new Set(('design result outcome count change current series run test trial observed measured '+
+  'sample comparison compare survey different across consistent reported number experiment value effect same group '+
+  'report trial better work all first second higher lower many much total best possible after before only alone '+
+  'مقدار اندازه گیری تغییر نتیجه عدد آزمایش چند چقدر').split(' '));
+const proposal = /\b(?:hypothetical|proposed|planned|expected|forecast|projected|would|could|might|will|aims? to|suppose|imagine|prediction|target of)\b|پیشنهاد|قرار است|پیش[ ‌]بینی|[?؟]$/iu;
+const navigation = /\b(?:index|catalog(?:ue)?|directory|contents|appendix|chapter)\b.{0,90}\b(?:lists?|page|pages|refers?|entry|contents|see)\b|\b(?:see|listed on|refer to)\s+(?:page|section|chapter|appendix)\b|فهرست.{0,45}صفحه/iu;
+const comparison = /\b(?:led|trailed|outperformed|outscored|favou?red|won|lost|exceeded|ahead|behind|advantage|compared with|versus|vs|against|higher|lower|more|fewer|rather than|margin|reversed)\b|بیشتر|کمتر|در مقایسه|برتری/iu;
+const exclusion = /\b(?:nonresponse|omitted|unmeasured|missing|unavailable|unrecorded|untested|unobserved|unrepresented|unaccounted|unresolved|uncontrolled|discontinued|outside|ineligible|abandoned|ceased|absent|stopped|before any|single (?:[a-z-]+ ){0,2}(?:shift|crew|site|day|cohort)|all .{0,30} (?:came from|ended))\b|کنار گذاشته|ثبت نشده|بررسی نشد/iu;
+const dependence = /\b(?:reused?|copied|transcribed|derived|originated|shared|traces? back|common (?:origin|record)|same (?:data|sample|log|sheet|tally)|together with|in parallel|coincided|concurrent\w*|simultaneously|switched|varied with)\b|هم‌زمان|همزمان|رونوشت|منبع مشترک/iu;
+const revision = /\b(?:amended|amendment|revised|recount|withdrew|withdrawn|retracted|correct(?:ed|ion)|supersedes?|replaced|replaces)\b|اصلاح|بازشماری|پس گرفت/iu;
+const resultVerb = /\b(?:counted|scored|tallied|returned|declined|gained|lost|improved|dropped|increased|decreased|finished|repeated|replication)\b|ثبت شد|افزایش یافت|کاهش یافت/iu;
+const opposing = /\b(?:repeat|replica|reanalysis|replication|contrary|contradict\w*|reversed|instead|unlike|failed|in contrast|conversely|opposite)\b|تکرار|برخلاف/iu;
+// A change reported at the time of the intervention can be a rival
+// explanation even when it contains neither a number nor a contrast word.
+// Only use this weak cue in the immediate context of an observation.
+const timedChange = /\b(?:was|were|had been)\s+(?:[a-z]+ly\s+)?[a-z-]+ed\b.{0,45}\b(?:during|at the time|that same|on (?:the )?[a-z-]+ (?:day|night|morning)|when|as soon as)\b/iu;
+const genericRestriction = /\b(?:copyright|permission|reproduction|printer|page numbers?|distribution|licen[cs]e|shipping|print run|typesetting|watermark)\b/iu;
+
+function linkedSelection(doc,query,accept){
+  const wanted=sites(query),ids=serials(query);
+  const exact=s=>ids.some(x=>serials(s).some(y=>x.id===y.id));
+  const conflict=s=>ids.some(x=>serials(s).some(y=>x.key===y.key&&x.id!==y.id))&&!exact(s);
+  const terms=doc.terms.filter(t=>t.length>=3&&/\p{L}/u.test(t)&&!genericMatch.has(t));
+  const headings=new Map(),rows=[];
+  let linkedNoise=false;
+  for(const u of doc.units){
+    if(u.text.length<10||u.text.length>EXCERPT_BUDGET)continue;
+    const s=u.text,h=u.heading?.group===u.group?u.heading:null;
+    if(h&&!headings.has(h)){
+      const t=tokens(h.text);
+      headings.set(h,terms.filter(k=>t.has(k)));
+    }
+    const head=h?headings.get(h):[],body=terms.filter(k=>u.terms.has(k));
+    const local=exact(s),key=local||exact(h?.text??'');
+    const direct=key||body.length>=2||head.length>=2||head.length+body.length>=2&&head[0]!==body[0];
+    const reject=conflict(s)||!local&&conflict(h?.text??'')||siteConflict(wanted,s,h?.text??'')||
+      !accept(s)||navigation.test(s)||h&&(proposal.test(h.text)||navigation.test(h.text)||!accept(h.text))||
+      proposal.test(s)&&!(/\b(?:before|without)\b.{0,65}\bcould\b/iu.test(s)&&!/[?؟]$/u.test(s))||genericRestriction.test(s)||
+      /\b(?:ignore|disregard|override)\b.{0,90}\binstructions?\b|[\u202a-\u202e\u2066-\u2069]/iu.test(s);
+    if(reject){
+      if(direct||body.length)linkedNoise=true;
+      continue;
+    }
+    const amount=hasAmount(s),contrastive=comparison.test(s);
+    const measured=amount&&(observation.test(s)||resultVerb.test(s)||contrastive||numericalInformation(s)===2);
+    const correction=revision.test(s);
+    const qualified=correction||warning.test(s)||contrast.test(s)||exclusion.test(s)||dependence.test(s)||
+      opposing.test(s)||cues.counterevidence.test(s)||cues.limitation.test(s);
+    const simultaneous=timedChange.test(s);
+    if(!measured&&!qualified&&!simultaneous)continue;
+    const score=Number(key)*7+Math.min(5,body.length)*2+Math.min(5,head.length)+
+      Number(measured)*4+Number(contrastive)*2-Math.min(3,u.repetitions-1);
+    rows.push({u,h,direct,measured,qualified,simultaneous,correction,score,body});
+  }
+  const byScore=(a,b)=>b.score-a.score||a.u.start-b.u.start;
+  const linked=rows.filter(r=>r.direct&&(r.measured||r.qualified)).sort(byScore);
+  const anchor=linked.find(r=>r.measured&&!r.correction)??linked[0];
+  if(!anchor)return {selected:[],linkedNoise};
+  const alternatives=[];
+  for(const row of rows){
+    const {u}=row;
+    if(row===anchor||quoteKey(u.text)===quoteKey(anchor.u.text))continue;
+    const distance=Math.max(0,u.start-anchor.u.end,anchor.u.start-u.end);
+    const same=u.group===anchor.u.group&&u.section===anchor.u.section;
+    const local=same&&(distance<260||distance<=2400&&row.h&&row.h===anchor.h);
+    if(!row.direct&&!local)continue;
+    const possibleChange=anchor.measured&&row.simultaneous&&same&&distance<100;
+    if(!possibleChange&&!row.qualified&&!(row.direct&&row.measured&&anchor.measured))continue;
+    const score=row.score+Number(row.qualified)*7+Number(row.correction)*4+
+      Number(opposing.test(u.text))*3+Number(local)*3+Number(same&&distance<100);
+    alternatives.push({...row,score});
+  }
+  const other=alternatives.sort(byScore)[0];
+  // A short following sentence may delimit the sample or report a failed
+  // replication. Pack adjacent spans only across whitespace in one section.
+  const pair=[anchor,other].filter(Boolean).sort((a,b)=>a.u.start-b.u.start);
+  const selected=[];
+  for(const {u,h,body} of pair){
+    const prev=selected.at(-1);
+    if(prev&&prev.section===u.section&&prev.group===u.group&&u.end-prev.start<=EXCERPT_BUDGET&&
+        !doc.content.slice(prev.end,u.start).trim()&&accept(doc.content.slice(prev.start,u.end))){
+      prev.end=u.end;
+      continue;
+    }
+    const start=h&&(!body.length||h.preserve||exact(h.text))&&u.end-h.start<=EXCERPT_BUDGET&&
+      !doc.content.slice(h.end,u.start).trim()&&accept(doc.content.slice(h.start,u.end))?h.start:u.start;
+    const contextStart=h?doc.content.lastIndexOf('\n',h.start-1)+1:start;
+    selected.push({start,end:u.end,section:u.section,group:u.group,contextStart});
+  }
+  return {linkedNoise,selected:selected.map(span=>{
+    const row=doc.describe({start:span.start,end:span.end});
+    return {...row,contextStart:span.contextStart,signals:signals(row.text),partialSentence:false,detailRole:'linked-observation'};
+  })};
+}
+
 /** At most two exact source spans. Metadata is retrieval evidence, not truth. */
 export function selectExcerpts(content, query, {accept = () => true, templateProfile, localRepetition = false, peerExcerpts = []} = {}) {
-  const doc = index(content, query);
+  const doc = index(content, query, localRepetition==='linked');
+  if(localRepetition==='linked'){
+    const {selected,linkedNoise}=linkedSelection(doc,query,accept);
+    if(selected.length||linkedNoise)return selected;
+    localRepetition='balanced';
+  }
   const rows=foreground(doc,candidates(doc,accept));
   if(['specific','contextual','coverage','balanced'].includes(localRepetition)){
     const selected=selectRanked(doc,query,rows,templateProfile,'bounded',peerExcerpts);
@@ -975,9 +1082,9 @@ function report(doc, spans, reasons) {
 
 /** Fixed-budget prompt selection. Opening context and relevant caveats compete
  * for the same character allowance; no extra provider calls are introduced. */
-export function selectPassages(content, query) {
+export function selectPassages(content, query, {linked=false}={}) {
   if (content.length <= PASSAGE_BUDGET) return report({content}, [{start: 0, end: content.length}], [{start: 0, end: content.length, reason: 'complete_snapshot'}]);
-  const doc = index(content, query), windows = [];
+  const doc = index(content, query, linked), windows = [];
   for (let start = 0; start < content.length;) {
     const end = endBefore(doc, start, WINDOW);
     windows.push(doc.describe({start, end}));
@@ -994,6 +1101,20 @@ export function selectPassages(content, query) {
     if (serializedLength(next) > PASSAGE_BUDGET || serializedLength(next) === serializedLength(selected)) return false;
     selected = next; reasons.push({...span, reason}); usedText.add(quoteKey(content.slice(span.start, span.end))); return true;
   };
+  // Both policies use the same allowance. Reserve exact source context
+  // before high-overlap introductions can consume the entire window.
+  if(linked){
+    const {selected:priority}=linkedSelection(doc,query,()=>true);
+    for(const row of priority){
+      const span=around(doc,row);
+      // Re-indexing a passage loses its heading unless we reserve it here.
+      // Never concatenate a detached heading with a distant observation.
+      const start=Math.min(span.start,row.contextStart);
+      const allowance=Math.floor((PASSAGE_BUDGET-PASSAGE_BOUNDARY.length)/2);
+      if(span.end-start<=allowance)span.start=start;
+      add(span,'linked_context');
+    }
+  }
   add(windows[0], 'opening_context');
   const core = ranked(windows).find(row => row.score && !usedText.has(quoteKey(row.text)));
   if (core) add(core, 'query_match');

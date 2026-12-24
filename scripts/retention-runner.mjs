@@ -50,7 +50,7 @@ for(const c of JSON.parse(readFileSync(input,'utf8'))){
   const sourceId=url=>c.sources.find(s=>s.url===url)?.id;
   const evidence=run.research.evidence.map(e=>({sourceId:sourceId(run.research.snapshots.find(s=>s.id===e.snapshotId).url),
     excerpt:e.excerpt,strength:e.strength}));
-  const findings=run.findings.map(({verdict,humanStatus,confidence,text,citations})=>({verdict,humanStatus,confidence,text,
+  const findings=(run.status==='NO_EVIDENCE'?(run.findings??[]):run.findings).map(({verdict,humanStatus,confidence,text,citations})=>({verdict,humanStatus,confidence,text,
     citations:citations.map(({url,excerpt,sha256})=>({sourceId:sourceId(url),excerpt,sha256}))}));
   const counts=result?.reports[0]?.costs?.cycle;
   const row={id:c.id,status:run.status,model:run.model,policy:run.evidencePolicy,failure,selections,trace,

@@ -130,11 +130,13 @@ export function webAdapter(profile,env=process.env){
  const local=free&&!developer
  const neural=local&&env.TITAL_LOCAL_GENERATOR==='flan-t5-small'
  const policy=env.TITAL_LOCAL_EVIDENCE
- const contextual=['context-v1','coverage-v1','balanced-v1','document-v1'].includes(policy)
+ const repetition={'context-v1':'contextual','coverage-v1':'coverage','balanced-v1':'balanced',
+   'document-v1':'balanced','document-v2':'linked'}
+ const contextual=Object.hasOwn(repetition,policy)
  if(env.TITAL_LOCAL_EVIDENCE&&(!contextual||!local||neural))throw Error('Context policy requires the extractive local profile')
  return {...base,profile,local,neural,...(contextual?{evidencePolicy:policy}:{}),model:neural?'flan-t5-small':local?'local-extractive':model,location:neural?'server-cpu':base.location,
    localStep:contextual?(role,args,ctx)=>{
-    if(policy==='document-v1'){
+    if(policy==='document-v1'||policy==='document-v2'){
       if(role==='extract'&&ctx.reading)return documentQuotes(args[1].content,ctx.reading)
       if(role==='pattern'||role==='claims'){
         const evidence=role==='pattern'?args[0].evidence:args[1]
@@ -154,7 +156,7 @@ export function webAdapter(profile,env=process.env){
       }
     }
     if(role!=='extract')return localStep(role,args,ctx)
-    return localQuotes(ctx.question,args[1].content,{localRepetition:['balanced-v1','document-v1'].includes(policy)?'balanced':policy==='coverage-v1'?'coverage':'contextual',peerExcerpts:ctx.peerExcerpts??[]})
+    return localQuotes(ctx.question,args[1].content,{localRepetition:repetition[policy],peerExcerpts:ctx.peerExcerpts??[]})
    }:neural?async(role,args,ctx)=>{
     if(role!=='reflect')return localStep(role,args,ctx)
     const keys=await concepts(args[0].findings)
