@@ -4,7 +4,11 @@
 
 The later numbered delivery sequence and the original R01–R15 research questions are separate lists. The operational scope ends at 15. Record new findings against a delivery item and a research question. Put exploratory work outside this release unless it resolves a named requirement. Do not automatically create a new release condition after each experiment.
 
-## Delivery at dfd4214
+## Current position after the R09 comparison
+
+The [first screen](confidence.md#first-comparison--failed) and [bounded follow-up](confidence.md#final-comparison-and-stop-decision) both failed the development retention goal. Closed as negative evidence. The diagnostic is available for synthetic numerical responses only. Do not add delivery packages, promote the screens or use either panel for future acceptance. The priority is candidate readiness against the original package 14 failures. Keep live checks and release behind separate authorization.
+
+## Delivery baseline at dfd4214
 
 | Package | Demonstrated in development | Outstanding proof or limitation |
 | --- | --- | --- |

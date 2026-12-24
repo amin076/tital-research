@@ -11,7 +11,8 @@ from peak_panel import jitter, run_series
 ARMS=('TREND',)
 GROUPS=('steady','drift','late','transient','weak','gain','jump','narrow')
 NOVEL=('instrument_curve','shoulder','ripple','offset')
-SERIES=GROUPS*9+NOVEL*2
+FOLLOW=tuple(kind for j in range(4) for kind in (GROUPS[::-1] if j%2 else GROUPS[3:]+GROUPS[:3]))
+SERIES=GROUPS*9+NOVEL*2+FOLLOW+NOVEL[::-1]+NOVEL[1:]+NOVEL[:1]
 LEVELS=(.50,.79,1.19,1.49,1.83,2.16,2.49,2.94,
         .65,.906,1.31,1.63,1.985,2.295,2.655,3.22,1.091,1.728,2.399,3.412)
 
@@ -101,9 +102,9 @@ def inputs(rows):
 
 
 def collect(root,phase):
-    if phase not in ('fit','test'):
+    if phase not in ('fit','test','follow'):
         raise ValueError('phase')
-    start=0 if phase=='fit' else 40
+    start={'fit':0,'test':40,'follow':80}[phase]
     root.mkdir(parents=True,exist_ok=False)
     with ThreadPoolExecutor(max_workers=4) as pool:
         list(pool.map(lambda j:run_series(root,j,sys.modules[__name__]),range(start,start+40)))
@@ -116,12 +117,15 @@ def collect(root,phase):
                 if r['plan'] is None:
                     r['reservedOnly']=reserves(r['index'],r['meter'])
                 raw.append(json.dumps(r,separators=(',',':'),allow_nan=False))
-        if phase=='test':
+        if phase in ('test','follow'):
             rows=list(map(json.loads,raw))
             reports=invoke('predict',inputs(rows))
             ends=[r for r in rows if r['plan'] is None]
             for r,report in zip(ends,reports,strict=True):
                 r['selfCheck']=report
+            if phase=='follow':
+                for r,linked in zip(ends,invoke('grouped',inputs(rows)),strict=True):
+                    r['groupedCheck']=linked
             raw=[json.dumps(r,separators=(',',':'),allow_nan=False) for r in rows]
         with lzma.open(root/f'r09-{part}.jsonl.xz','xt') as archive:
             archive.write('\n'.join(raw)+'\n')

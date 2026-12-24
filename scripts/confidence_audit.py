@@ -23,7 +23,7 @@ def part_data(part):
     for n,end in enumerate(ends):
         require(end['index']==part*60+n and end['reservedOnly']==panel.reserves(end['index'],end['meter'])
                 and len(end['reservedOnly'])+end['spent']==10,'reserved meter mismatch')
-        require(('selfCheck' in end)==(part>=4),'wrong partition')
+        require(('selfCheck' in end)==(part>=4) and ('groupedCheck' in end)==(part>=8),'wrong partition')
     require(sum(c['used'] for c in cases)==30,'search budget')
     return sha256(raw).hexdigest(),cases,ends,values,panel.inputs(rows)
 
@@ -138,13 +138,14 @@ def decision(m):
     return dict(criteria=criteria,promising=all(criteria.values()),scientificStatus='UNVERIFIED')
 
 
-def check_predictions(cases,ends,truth,inputs):
+def check_predictions(cases,ends,truth,inputs,grouped=False):
     output=[]
-    reports=panel.invoke('predict',inputs)
-    references=panel.invoke('verify',[dict(report=r['selfCheck'],values=v)
+    reports=panel.invoke('grouped' if grouped else 'predict',inputs)
+    key='groupedCheck' if grouped else 'selfCheck'
+    references=panel.invoke('verify',[dict(report=r[key],values=v)
                                       for r,v in zip(ends,truth,strict=True)])
     for c,end,report,checks in zip(cases,ends,reports,references,strict=True):
-        saved=end['selfCheck']
+        saved=end[key]
         require(saved==report and saved['forecast']==end['forecast'] and saved['threshold']==.95
                 and saved['scientificStatus']=='UNVERIFIED','self-check replay')
         i=end['index']
@@ -166,10 +167,10 @@ def check_predictions(cases,ends,truth,inputs):
     return output
 
 
-def uncertainty(rows,baseline):
+def uncertainty(rows,baseline,start=40):
     # Paired percentile bootstrap. Never treat 24 targets from one trajectory as independent.
     groups=[]
-    for j in range(40,80):
+    for j in range(start,start+40):
         g=[r for r in rows if r['series']==j]
         require(len(g)==24,'incomplete cluster')
         a,b=quality(g,'prior'),quality(g,'now')

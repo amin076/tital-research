@@ -1,5 +1,7 @@
 # Tital development sequence, 24 December 2026
 
+[Current delivery status and crosswalk to the separate R01–R15 design questions](delivery-status.md).
+
 Packages 1–5 are recorded in [the handoff](handoff/RESUME.md). The remaining original sequence is 6 causal alternatives, 7 experimental design, 8 learning from outcomes, 9 cross-domain transfer, 10 changes in conditions, 11 autonomous priorities and resource limits, 12 long-run recovery, 13 integrated storage and provider validation, 14 independent synthetic evaluation and 15 release checks, monitoring and deployment.
 
 ## 6. Causal reasoning under competing assumptions

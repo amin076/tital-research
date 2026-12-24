@@ -69,3 +69,14 @@ test('empty predictions stay empty and never count as a successful answer',()=>{
   assert.equal(checkResponseOutcome(empty,{...receipt,lock:empty.lock}).result,'EMPTY');
   assert.ok(empty.targets.every(r=>r.probability===null));
 });
+
+test('grouped reporting retains the original lock, never bypasses a caution or accepts a stale reference',()=>{
+  const grouped=v.groupedCheck;
+  assert.equal(grouped.parent,report.lock);
+  assert.notEqual(grouped.lock,report.lock);
+  assert.throws(()=>checkResponseOutcome(grouped,receipt),/audit receipt/);
+  assert.equal(checkResponseOutcome(grouped,{...receipt,lock:grouped.lock}).result,'WITHIN_TOLERANCE');
+  for(const [i,t] of grouped.targets.entries()){
+    if(t.prior!=='PROVISIONAL')assert.deepEqual(t,report.targets[i]);
+  }
+});

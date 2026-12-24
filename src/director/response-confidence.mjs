@@ -10,6 +10,8 @@ const threshold=.95;
 const fit={"id":"R09-v1-db29c48651eb72b8","weights":[3.5896443981,0.3315234871,0.5168754377,-0.9720690116,-0.2811164403,0.0154866946,-1.2219958584,-0.5772089456,-1.1054736577,-0.0867971443,0.1680784993,-0.1804669831,-2.1474042905],"agreements":569,"correct":499};
 const cap=x=>Math.min(1,Math.max(0,x));
 
+const grouped={"link":[-0.6101213732,1.2102670898],"counts":[55,19,54,48,44],"success":194};
+
 // Only the two probe residuals decide which models survive. A near miss can
 // warn about instability but can never vote, enter memory or change a range.
 export function diagnostics({grid,meter,families,ranges,advice,revision,change}){
@@ -70,6 +72,22 @@ export function assessResponse(input){
   return {...body,lock:digest(body)};
 }
 
+// The linked estimate is kept separate so the original screen and lock can
+// always be audited. Neither can remove the earlier scientific cautions.
+export function provisionalCheck(report){
+  const {lock,...original}=report;
+  if(lock!==digest(original)||report.model!==fit.id)throw Error('Invalid first-stage diagnostic');
+  const [a,b]=grouped.link;
+  const targets=report.targets.map(t=>{
+    if(t.prior!=='PROVISIONAL'||t.probability===null)return t;
+    const logit=Math.log(t.probability/(1-t.probability));
+    const probability=1/(1+Math.exp(-a-b*logit));
+    return {...t,probability,reason:probability<threshold?'ERROR_RISK':'PROVISIONAL'};
+  });
+  const next={...original,model:fit.id+'-grouped',parent:lock,targets};
+  return {...next,lock:digest(next)};
+}
+
 // Only use after a separately obtained reference becomes available. A
 // matching digest checks binding, not the authority of a reference source.
 export function checkResponseOutcome(report,receipt){
@@ -97,7 +115,8 @@ export function responseConfidence(protocol,frozen,forecast,ranges,decision){
     ranges.length===4&&ranges.every((r,i)=>r.observationId===keys[16+i]);
   const grid=compact?keys.map(id=>s.scaling.levels.find(v=>v.observationId===id).x):[];
   const meter=protocol.attempts.map(a=>({id:a.receipt.observationId,value:a.receipt.result.value}));
-  return {selfCheck:assessResponse({grid,meter,families:frozen.families,forecast,method:s.method,
+  const selfCheck=assessResponse({grid,meter,families:frozen.families,forecast,method:s.method,
     receipts:protocol.attempts.map(a=>a.sha256),ranges,advice:decision.advice,revision:decision.revision,
-    change:frozen.search.peak.change})};
+    change:frozen.search.peak.change});
+  return {selfCheck,groupedCheck:provisionalCheck(selfCheck)};
 }

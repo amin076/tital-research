@@ -1,0 +1,2911 @@
+{
+  "archives": [
+    "294e32c677705cf60bb044f00ca7475622eecb1667b8fbffca76f19d714903c1",
+    "5fbce43d921939e7bc3f6cf83c777e7a225335c725ec4e371828fa2f8e82ac3a",
+    "7bc032ca60fcab674e4e77ad232d919adc2c5c3d6253bdd4fe0e1433083adc08",
+    "be829ef977f3f060866443a5aaaa1f0dfdc43ef07ae263151e2a4a81bfabc0cd"
+  ],
+  "adjustment": {
+    "link": [
+      -0.6101213732,
+      1.2102670898
+    ],
+    "counts": [
+      55,
+      19,
+      54,
+      48,
+      44
+    ],
+    "success": 194
+  },
+  "changedDecisions": 2,
+  "costs": {
+    "construction": 1920,
+    "challenges": 414,
+    "reservedOnly": 66,
+    "fullSearches": 120
+  },
+  "results": {
+    "first": {
+      "overall": {
+        "targets": 960,
+        "strict": 549,
+        "empty": 220,
+        "allAgreements": {
+          "reported": 579,
+          "coverage": 0.603125,
+          "wrong": 67,
+          "correct": 512,
+          "risk": 0.1157167530224525,
+          "abstained": 381,
+          "strictButWithheld": 37
+        },
+        "prior": {
+          "reported": 267,
+          "coverage": 0.278125,
+          "wrong": 20,
+          "correct": 247,
+          "risk": 0.0749063670411985,
+          "abstained": 693,
+          "strictButWithheld": 302
+        },
+        "screened": {
+          "reported": 72,
+          "coverage": 0.075,
+          "wrong": 0,
+          "correct": 72,
+          "risk": 0.0,
+          "abstained": 888,
+          "strictButWithheld": 477
+        },
+        "caught": 20,
+        "correctLost": 175,
+        "sensitivity": 1.0,
+        "alarmPrecision": 0.10256410256410256,
+        "constant": {
+          "bins": [
+            {
+              "bin": 8,
+              "n": 579,
+              "estimated": 0.8769771528998243,
+              "observed": 0.8842832469775475
+            }
+          ],
+          "ece": 0.007306094077723202,
+          "brier": 0.10237976510306578
+        },
+        "model": {
+          "bins": [
+            {
+              "bin": 3,
+              "n": 2,
+              "estimated": 0.33828072079068383,
+              "observed": 0.5
+            },
+            {
+              "bin": 4,
+              "n": 11,
+              "estimated": 0.4537304306959051,
+              "observed": 0.45454545454545453
+            },
+            {
+              "bin": 5,
+              "n": 19,
+              "estimated": 0.5515303372220571,
+              "observed": 0.7368421052631579
+            },
+            {
+              "bin": 6,
+              "n": 22,
+              "estimated": 0.6651411912266207,
+              "observed": 0.6818181818181818
+            },
+            {
+              "bin": 7,
+              "n": 56,
+              "estimated": 0.7621636989238764,
+              "observed": 0.7678571428571429
+            },
+            {
+              "bin": 8,
+              "n": 95,
+              "estimated": 0.8647056790927334,
+              "observed": 0.7473684210526316
+            },
+            {
+              "bin": 9,
+              "n": 374,
+              "estimated": 0.9389209202085411,
+              "observed": 0.9705882352941176
+            }
+          ],
+          "ece": 0.04754692473685174,
+          "brier": 0.09056579110840113
+        }
+      },
+      "provisional": {
+        "bins": [
+          {
+            "bin": 4,
+            "n": 6,
+            "estimated": 0.4430134543170663,
+            "observed": 0.5
+          },
+          {
+            "bin": 5,
+            "n": 6,
+            "estimated": 0.5412182387541463,
+            "observed": 0.8333333333333334
+          },
+          {
+            "bin": 6,
+            "n": 10,
+            "estimated": 0.6661345065004388,
+            "observed": 0.6
+          },
+          {
+            "bin": 7,
+            "n": 24,
+            "estimated": 0.758254307691939,
+            "observed": 0.875
+          },
+          {
+            "bin": 8,
+            "n": 23,
+            "estimated": 0.8683318561756199,
+            "observed": 0.8695652173913043
+          },
+          {
+            "bin": 9,
+            "n": 198,
+            "estimated": 0.9395163949047394,
+            "observed": 0.9696969696969697
+          }
+        ],
+        "ece": 0.043303268310085866,
+        "brier": 0.06345014840498497
+      },
+      "decision": {
+        "criteria": {
+          "lowerRisk": true,
+          "retainedHalf": false,
+          "betterBrier": true
+        },
+        "promising": false,
+        "scientificStatus": "UNVERIFIED"
+      },
+      "uncertainty": {
+        "newMinusPriorRisk": {
+          "samples": 2000,
+          "bounds": [
+            -0.1274131274131274,
+            -0.032490974729241874
+          ]
+        },
+        "newMinusConstantBrier": {
+          "samples": 2000,
+          "bounds": [
+            -0.02314157545383536,
+            -0.000560166823552182
+          ]
+        }
+      },
+      "familiar": {
+        "targets": 768,
+        "strict": 505,
+        "empty": 92,
+        "allAgreements": {
+          "reported": 523,
+          "coverage": 0.6809895833333334,
+          "wrong": 54,
+          "correct": 469,
+          "risk": 0.10325047801147227,
+          "abstained": 245,
+          "strictButWithheld": 36
+        },
+        "prior": {
+          "reported": 244,
+          "coverage": 0.3177083333333333,
+          "wrong": 18,
+          "correct": 226,
+          "risk": 0.07377049180327869,
+          "abstained": 524,
+          "strictButWithheld": 279
+        },
+        "screened": {
+          "reported": 68,
+          "coverage": 0.08854166666666667,
+          "wrong": 0,
+          "correct": 68,
+          "risk": 0.0,
+          "abstained": 700,
+          "strictButWithheld": 437
+        },
+        "caught": 18,
+        "correctLost": 158,
+        "sensitivity": 1.0,
+        "alarmPrecision": 0.10227272727272728,
+        "constant": {
+          "bins": [
+            {
+              "bin": 8,
+              "n": 523,
+              "estimated": 0.8769771528998243,
+              "observed": 0.8967495219885278
+            }
+          ],
+          "ece": 0.0197723690887035,
+          "brier": 0.09298076338125467
+        },
+        "model": {
+          "bins": [
+            {
+              "bin": 3,
+              "n": 2,
+              "estimated": 0.33828072079068383,
+              "observed": 0.5
+            },
+            {
+              "bin": 4,
+              "n": 11,
+              "estimated": 0.4537304306959051,
+              "observed": 0.45454545454545453
+            },
+            {
+              "bin": 5,
+              "n": 19,
+              "estimated": 0.5515303372220571,
+              "observed": 0.7368421052631579
+            },
+            {
+              "bin": 6,
+              "n": 20,
+              "estimated": 0.6654649901148203,
+              "observed": 0.7
+            },
+            {
+              "bin": 7,
+              "n": 46,
+              "estimated": 0.7612530057401711,
+              "observed": 0.7391304347826086
+            },
+            {
+              "bin": 8,
+              "n": 81,
+              "estimated": 0.8643148645907534,
+              "observed": 0.7901234567901234
+            },
+            {
+              "bin": 9,
+              "n": 344,
+              "estimated": 0.9395405152651045,
+              "observed": 0.9796511627906976
+            }
+          ],
+          "ece": 0.04850713700946676,
+          "brier": 0.08001202983156747
+        }
+      },
+      "novel": {
+        "targets": 192,
+        "strict": 44,
+        "empty": 128,
+        "allAgreements": {
+          "reported": 56,
+          "coverage": 0.2916666666666667,
+          "wrong": 13,
+          "correct": 43,
+          "risk": 0.23214285714285715,
+          "abstained": 136,
+          "strictButWithheld": 1
+        },
+        "prior": {
+          "reported": 23,
+          "coverage": 0.11979166666666667,
+          "wrong": 2,
+          "correct": 21,
+          "risk": 0.08695652173913043,
+          "abstained": 169,
+          "strictButWithheld": 23
+        },
+        "screened": {
+          "reported": 4,
+          "coverage": 0.020833333333333332,
+          "wrong": 0,
+          "correct": 4,
+          "risk": 0.0,
+          "abstained": 188,
+          "strictButWithheld": 40
+        },
+        "caught": 2,
+        "correctLost": 17,
+        "sensitivity": 1.0,
+        "alarmPrecision": 0.10526315789473684,
+        "constant": {
+          "bins": [
+            {
+              "bin": 8,
+              "n": 56,
+              "estimated": 0.8769771528998243,
+              "observed": 0.7678571428571429
+            }
+          ],
+          "ece": 0.10912001004268135,
+          "brier": 0.19015972761212305
+        },
+        "model": {
+          "bins": [
+            {
+              "bin": 6,
+              "n": 2,
+              "estimated": 0.661903202344626,
+              "observed": 0.5
+            },
+            {
+              "bin": 7,
+              "n": 10,
+              "estimated": 0.7663528875689212,
+              "observed": 0.9
+            },
+            {
+              "bin": 8,
+              "n": 14,
+              "estimated": 0.866966820139903,
+              "observed": 0.5
+            },
+            {
+              "bin": 9,
+              "n": 30,
+              "estimated": 0.9318162302266142,
+              "observed": 0.8666666666666667
+            }
+          ],
+          "ece": 0.15629106995994832,
+          "brier": 0.1891303830331155
+        }
+      },
+      "byGroup": {
+        "steady": {
+          "targets": 96,
+          "strict": 72,
+          "empty": 16,
+          "allAgreements": {
+            "reported": 80,
+            "coverage": 0.8333333333333334,
+            "wrong": 8,
+            "correct": 72,
+            "risk": 0.1,
+            "abstained": 16,
+            "strictButWithheld": 0
+          },
+          "prior": {
+            "reported": 42,
+            "coverage": 0.4375,
+            "wrong": 0,
+            "correct": 42,
+            "risk": 0.0,
+            "abstained": 54,
+            "strictButWithheld": 30
+          },
+          "screened": {
+            "reported": 7,
+            "coverage": 0.07291666666666667,
+            "wrong": 0,
+            "correct": 7,
+            "risk": 0.0,
+            "abstained": 89,
+            "strictButWithheld": 65
+          },
+          "caught": 0,
+          "correctLost": 35,
+          "sensitivity": null,
+          "alarmPrecision": 0.0,
+          "constant": {
+            "bins": [
+              {
+                "bin": 8,
+                "n": 80,
+                "estimated": 0.8769771528998243,
+                "observed": 0.9
+              }
+            ],
+            "ece": 0.02302284710017577,
+            "brier": 0.09053005148859808
+          },
+          "model": {
+            "bins": [
+              {
+                "bin": 4,
+                "n": 1,
+                "estimated": 0.43004835844968636,
+                "observed": 0.0
+              },
+              {
+                "bin": 5,
+                "n": 4,
+                "estimated": 0.566449414399542,
+                "observed": 0.5
+              },
+              {
+                "bin": 6,
+                "n": 2,
+                "estimated": 0.6472935759874381,
+                "observed": 1.0
+              },
+              {
+                "bin": 7,
+                "n": 6,
+                "estimated": 0.7863890813030617,
+                "observed": 0.6666666666666666
+              },
+              {
+                "bin": 8,
+                "n": 15,
+                "estimated": 0.8681831216810819,
+                "observed": 0.8666666666666667
+              },
+              {
+                "bin": 9,
+                "n": 52,
+                "estimated": 0.9364698946914155,
+                "observed": 0.9807692307692307
+              }
+            ],
+            "ece": 0.05557382066442461,
+            "brier": 0.06896694527615478
+          }
+        },
+        "drift": {
+          "targets": 96,
+          "strict": 59,
+          "empty": 28,
+          "allAgreements": {
+            "reported": 61,
+            "coverage": 0.6354166666666666,
+            "wrong": 4,
+            "correct": 57,
+            "risk": 0.06557377049180328,
+            "abstained": 35,
+            "strictButWithheld": 2
+          },
+          "prior": {
+            "reported": 26,
+            "coverage": 0.2708333333333333,
+            "wrong": 1,
+            "correct": 25,
+            "risk": 0.038461538461538464,
+            "abstained": 70,
+            "strictButWithheld": 34
+          },
+          "screened": {
+            "reported": 3,
+            "coverage": 0.03125,
+            "wrong": 0,
+            "correct": 3,
+            "risk": 0.0,
+            "abstained": 93,
+            "strictButWithheld": 56
+          },
+          "caught": 1,
+          "correctLost": 22,
+          "sensitivity": 1.0,
+          "alarmPrecision": 0.043478260869565216,
+          "constant": {
+            "bins": [
+              {
+                "bin": 8,
+                "n": 61,
+                "estimated": 0.8769771528998243,
+                "observed": 0.9344262295081968
+              }
+            ],
+            "ece": 0.05744907660837251,
+            "brier": 0.06457424751844623
+          },
+          "model": {
+            "bins": [
+              {
+                "bin": 4,
+                "n": 3,
+                "estimated": 0.46678307533505,
+                "observed": 0.6666666666666666
+              },
+              {
+                "bin": 5,
+                "n": 1,
+                "estimated": 0.5148996991609256,
+                "observed": 1.0
+              },
+              {
+                "bin": 6,
+                "n": 3,
+                "estimated": 0.6746138323179084,
+                "observed": 0.6666666666666666
+              },
+              {
+                "bin": 7,
+                "n": 7,
+                "estimated": 0.7768314660364763,
+                "observed": 0.7142857142857143
+              },
+              {
+                "bin": 8,
+                "n": 10,
+                "estimated": 0.870931678936039,
+                "observed": 1.0
+              },
+              {
+                "bin": 9,
+                "n": 37,
+                "estimated": 0.9311925133325318,
+                "observed": 1.0
+              }
+            ],
+            "ece": 0.08824545985867077,
+            "brier": 0.05907763766223933
+          }
+        },
+        "late": {
+          "targets": 96,
+          "strict": 68,
+          "empty": 16,
+          "allAgreements": {
+            "reported": 70,
+            "coverage": 0.7291666666666666,
+            "wrong": 5,
+            "correct": 65,
+            "risk": 0.07142857142857142,
+            "abstained": 26,
+            "strictButWithheld": 3
+          },
+          "prior": {
+            "reported": 35,
+            "coverage": 0.3645833333333333,
+            "wrong": 0,
+            "correct": 35,
+            "risk": 0.0,
+            "abstained": 61,
+            "strictButWithheld": 33
+          },
+          "screened": {
+            "reported": 14,
+            "coverage": 0.14583333333333334,
+            "wrong": 0,
+            "correct": 14,
+            "risk": 0.0,
+            "abstained": 82,
+            "strictButWithheld": 54
+          },
+          "caught": 0,
+          "correctLost": 21,
+          "sensitivity": null,
+          "alarmPrecision": 0.0,
+          "constant": {
+            "bins": [
+              {
+                "bin": 8,
+                "n": 70,
+                "estimated": 0.8769771528998243,
+                "observed": 0.9285714285714286
+              }
+            ],
+            "ece": 0.05159427567160435,
+            "brier": 0.0689884998943224
+          },
+          "model": {
+            "bins": [
+              {
+                "bin": 5,
+                "n": 3,
+                "estimated": 0.5415766165286399,
+                "observed": 0.3333333333333333
+              },
+              {
+                "bin": 6,
+                "n": 2,
+                "estimated": 0.6576697960556344,
+                "observed": 1.0
+              },
+              {
+                "bin": 7,
+                "n": 9,
+                "estimated": 0.7696401465536049,
+                "observed": 1.0
+              },
+              {
+                "bin": 8,
+                "n": 13,
+                "estimated": 0.872385561885126,
+                "observed": 0.7692307692307693
+              },
+              {
+                "bin": 9,
+                "n": 43,
+                "estimated": 0.9437838308082576,
+                "observed": 1.0
+              }
+            ],
+            "ece": 0.10201337883205384,
+            "brier": 0.05670355691838014
+          }
+        },
+        "transient": {
+          "targets": 96,
+          "strict": 76,
+          "empty": 4,
+          "allAgreements": {
+            "reported": 73,
+            "coverage": 0.7604166666666666,
+            "wrong": 1,
+            "correct": 72,
+            "risk": 0.0136986301369863,
+            "abstained": 23,
+            "strictButWithheld": 4
+          },
+          "prior": {
+            "reported": 29,
+            "coverage": 0.3020833333333333,
+            "wrong": 1,
+            "correct": 28,
+            "risk": 0.034482758620689655,
+            "abstained": 67,
+            "strictButWithheld": 48
+          },
+          "screened": {
+            "reported": 9,
+            "coverage": 0.09375,
+            "wrong": 0,
+            "correct": 9,
+            "risk": 0.0,
+            "abstained": 87,
+            "strictButWithheld": 67
+          },
+          "caught": 1,
+          "correctLost": 19,
+          "sensitivity": 1.0,
+          "alarmPrecision": 0.05,
+          "constant": {
+            "bins": [
+              {
+                "bin": 8,
+                "n": 73,
+                "estimated": 0.8769771528998243,
+                "observed": 0.9863013698630136
+              }
+            ],
+            "ece": 0.10932421696318939,
+            "brier": 0.025462762083970872
+          },
+          "model": {
+            "bins": [
+              {
+                "bin": 4,
+                "n": 1,
+                "estimated": 0.45366755991496355,
+                "observed": 1.0
+              },
+              {
+                "bin": 5,
+                "n": 7,
+                "estimated": 0.5487113541923988,
+                "observed": 1.0
+              },
+              {
+                "bin": 6,
+                "n": 4,
+                "estimated": 0.6636678506182402,
+                "observed": 1.0
+              },
+              {
+                "bin": 7,
+                "n": 3,
+                "estimated": 0.7770957906098729,
+                "observed": 1.0
+              },
+              {
+                "bin": 8,
+                "n": 11,
+                "estimated": 0.8619300103079358,
+                "observed": 1.0
+              },
+              {
+                "bin": 9,
+                "n": 47,
+                "estimated": 0.9427205380867006,
+                "observed": 0.9787234042553191
+              }
+            ],
+            "ece": 0.12233286004073207,
+            "brier": 0.04914404526127996
+          }
+        },
+        "weak": {
+          "targets": 96,
+          "strict": 34,
+          "empty": 0,
+          "allAgreements": {
+            "reported": 18,
+            "coverage": 0.1875,
+            "wrong": 0,
+            "correct": 18,
+            "risk": 0.0,
+            "abstained": 78,
+            "strictButWithheld": 16
+          },
+          "prior": {
+            "reported": 0,
+            "coverage": 0.0,
+            "wrong": 0,
+            "correct": 0,
+            "risk": null,
+            "abstained": 96,
+            "strictButWithheld": 34
+          },
+          "screened": {
+            "reported": 0,
+            "coverage": 0.0,
+            "wrong": 0,
+            "correct": 0,
+            "risk": null,
+            "abstained": 96,
+            "strictButWithheld": 34
+          },
+          "caught": 0,
+          "correctLost": 0,
+          "sensitivity": null,
+          "alarmPrecision": null,
+          "constant": {
+            "bins": [
+              {
+                "bin": 8,
+                "n": 18,
+                "estimated": 0.8769771528998243,
+                "observed": 1.0
+              }
+            ],
+            "ece": 0.12302284710017575,
+            "brier": 0.01513462090863322
+          },
+          "model": {
+            "bins": [
+              {
+                "bin": 7,
+                "n": 1,
+                "estimated": 0.7809824950762361,
+                "observed": 1.0
+              },
+              {
+                "bin": 8,
+                "n": 1,
+                "estimated": 0.8545255887573613,
+                "observed": 1.0
+              },
+              {
+                "bin": 9,
+                "n": 16,
+                "estimated": 0.9359128197465937,
+                "observed": 1.0
+              }
+            ],
+            "ece": 0.07721593334560577,
+            "brier": 0.007809639041379655
+          }
+        },
+        "gain": {
+          "targets": 96,
+          "strict": 66,
+          "empty": 4,
+          "allAgreements": {
+            "reported": 82,
+            "coverage": 0.8541666666666666,
+            "wrong": 20,
+            "correct": 62,
+            "risk": 0.24390243902439024,
+            "abstained": 14,
+            "strictButWithheld": 4
+          },
+          "prior": {
+            "reported": 39,
+            "coverage": 0.40625,
+            "wrong": 9,
+            "correct": 30,
+            "risk": 0.23076923076923078,
+            "abstained": 57,
+            "strictButWithheld": 36
+          },
+          "screened": {
+            "reported": 7,
+            "coverage": 0.07291666666666667,
+            "wrong": 0,
+            "correct": 7,
+            "risk": 0.0,
+            "abstained": 89,
+            "strictButWithheld": 59
+          },
+          "caught": 9,
+          "correctLost": 23,
+          "sensitivity": 1.0,
+          "alarmPrecision": 0.28125,
+          "constant": {
+            "bins": [
+              {
+                "bin": 8,
+                "n": 82,
+                "estimated": 0.8769771528998241,
+                "observed": 0.7560975609756098
+              }
+            ],
+            "ece": 0.12087959192421437,
+            "brier": 0.19902591500610844
+          },
+          "model": {
+            "bins": [
+              {
+                "bin": 3,
+                "n": 1,
+                "estimated": 0.3637028438068395,
+                "observed": 0.0
+              },
+              {
+                "bin": 4,
+                "n": 4,
+                "estimated": 0.45363991298593465,
+                "observed": 0.25
+              },
+              {
+                "bin": 6,
+                "n": 3,
+                "estimated": 0.666931514332489,
+                "observed": 0.0
+              },
+              {
+                "bin": 7,
+                "n": 9,
+                "estimated": 0.7395998938169236,
+                "observed": 0.5555555555555556
+              },
+              {
+                "bin": 8,
+                "n": 19,
+                "estimated": 0.856714390766464,
+                "observed": 0.5263157894736842
+              },
+              {
+                "bin": 9,
+                "n": 46,
+                "estimated": 0.936784832321403,
+                "observed": 1.0
+              }
+            ],
+            "ece": 0.17098691732778828,
+            "brier": 0.14575936685250956
+          }
+        },
+        "jump": {
+          "targets": 96,
+          "strict": 57,
+          "empty": 12,
+          "allAgreements": {
+            "reported": 61,
+            "coverage": 0.6354166666666666,
+            "wrong": 11,
+            "correct": 50,
+            "risk": 0.18032786885245902,
+            "abstained": 35,
+            "strictButWithheld": 7
+          },
+          "prior": {
+            "reported": 25,
+            "coverage": 0.2604166666666667,
+            "wrong": 3,
+            "correct": 22,
+            "risk": 0.12,
+            "abstained": 71,
+            "strictButWithheld": 35
+          },
+          "screened": {
+            "reported": 5,
+            "coverage": 0.052083333333333336,
+            "wrong": 0,
+            "correct": 5,
+            "risk": 0.0,
+            "abstained": 91,
+            "strictButWithheld": 52
+          },
+          "caught": 3,
+          "correctLost": 17,
+          "sensitivity": 1.0,
+          "alarmPrecision": 0.15,
+          "constant": {
+            "bins": [
+              {
+                "bin": 8,
+                "n": 61,
+                "estimated": 0.8769771528998243,
+                "observed": 0.819672131147541
+              }
+            ],
+            "ece": 0.05730502175228324,
+            "brier": 0.15109359408561904
+          },
+          "model": {
+            "bins": [
+              {
+                "bin": 3,
+                "n": 1,
+                "estimated": 0.3128585977745281,
+                "observed": 1.0
+              },
+              {
+                "bin": 4,
+                "n": 2,
+                "estimated": 0.44620497067070863,
+                "observed": 0.5
+              },
+              {
+                "bin": 5,
+                "n": 4,
+                "estimated": 0.55816743038182,
+                "observed": 0.75
+              },
+              {
+                "bin": 6,
+                "n": 3,
+                "estimated": 0.6500570574162863,
+                "observed": 0.6666666666666666
+              },
+              {
+                "bin": 7,
+                "n": 7,
+                "estimated": 0.7486383092526927,
+                "observed": 0.42857142857142855
+              },
+              {
+                "bin": 8,
+                "n": 7,
+                "estimated": 0.8543538120221917,
+                "observed": 0.5714285714285714
+              },
+              {
+                "bin": 9,
+                "n": 37,
+                "estimated": 0.9406551904095946,
+                "observed": 0.972972972972973
+              }
+            ],
+            "ece": 0.11522284214552642,
+            "brier": 0.13640685427933705
+          }
+        },
+        "narrow": {
+          "targets": 96,
+          "strict": 73,
+          "empty": 12,
+          "allAgreements": {
+            "reported": 78,
+            "coverage": 0.8125,
+            "wrong": 5,
+            "correct": 73,
+            "risk": 0.0641025641025641,
+            "abstained": 18,
+            "strictButWithheld": 0
+          },
+          "prior": {
+            "reported": 48,
+            "coverage": 0.5,
+            "wrong": 4,
+            "correct": 44,
+            "risk": 0.08333333333333333,
+            "abstained": 48,
+            "strictButWithheld": 29
+          },
+          "screened": {
+            "reported": 23,
+            "coverage": 0.23958333333333334,
+            "wrong": 0,
+            "correct": 23,
+            "risk": 0.0,
+            "abstained": 73,
+            "strictButWithheld": 50
+          },
+          "caught": 4,
+          "correctLost": 21,
+          "sensitivity": 1.0,
+          "alarmPrecision": 0.16,
+          "constant": {
+            "bins": [
+              {
+                "bin": 8,
+                "n": 78,
+                "estimated": 0.8769771528998243,
+                "observed": 0.9358974358974359
+              }
+            ],
+            "ece": 0.05892028299761165,
+            "brier": 0.06346502512655941
+          },
+          "model": {
+            "bins": [
+              {
+                "bin": 6,
+                "n": 3,
+                "estimated": 0.6899648145124164,
+                "observed": 0.6666666666666666
+              },
+              {
+                "bin": 7,
+                "n": 4,
+                "estimated": 0.731396279741175,
+                "observed": 1.0
+              },
+              {
+                "bin": 8,
+                "n": 5,
+                "estimated": 0.8685244603809904,
+                "observed": 1.0
+              },
+              {
+                "bin": 9,
+                "n": 66,
+                "estimated": 0.9437857616852063,
+                "observed": 0.9393939393939394
+              }
+            ],
+            "ece": 0.026814708896041175,
+            "brier": 0.0609586679278279
+          }
+        },
+        "instrument_curve": {
+          "targets": 48,
+          "strict": 17,
+          "empty": 20,
+          "allAgreements": {
+            "reported": 24,
+            "coverage": 0.5,
+            "wrong": 7,
+            "correct": 17,
+            "risk": 0.2916666666666667,
+            "abstained": 24,
+            "strictButWithheld": 0
+          },
+          "prior": {
+            "reported": 11,
+            "coverage": 0.22916666666666666,
+            "wrong": 1,
+            "correct": 10,
+            "risk": 0.09090909090909091,
+            "abstained": 37,
+            "strictButWithheld": 7
+          },
+          "screened": {
+            "reported": 0,
+            "coverage": 0.0,
+            "wrong": 0,
+            "correct": 0,
+            "risk": null,
+            "abstained": 48,
+            "strictButWithheld": 17
+          },
+          "caught": 1,
+          "correctLost": 10,
+          "sensitivity": 1.0,
+          "alarmPrecision": 0.09090909090909091,
+          "constant": {
+            "bins": [
+              {
+                "bin": 8,
+                "n": 24,
+                "estimated": 0.8769771528998241,
+                "observed": 0.7083333333333334
+              }
+            ],
+            "ece": 0.16864381956649077,
+            "brier": 0.2350379601001974
+          },
+          "model": {
+            "bins": [
+              {
+                "bin": 6,
+                "n": 2,
+                "estimated": 0.661903202344626,
+                "observed": 0.5
+              },
+              {
+                "bin": 7,
+                "n": 3,
+                "estimated": 0.7545736252680012,
+                "observed": 1.0
+              },
+              {
+                "bin": 8,
+                "n": 4,
+                "estimated": 0.8765394098796905,
+                "observed": 0.25
+              },
+              {
+                "bin": 9,
+                "n": 15,
+                "estimated": 0.9302086001284378,
+                "observed": 0.8
+              }
+            ],
+            "ece": 0.22997384043044067,
+            "brier": 0.23401868524060213
+          }
+        },
+        "shoulder": {
+          "targets": 48,
+          "strict": 18,
+          "empty": 24,
+          "allAgreements": {
+            "reported": 21,
+            "coverage": 0.4375,
+            "wrong": 4,
+            "correct": 17,
+            "risk": 0.19047619047619047,
+            "abstained": 27,
+            "strictButWithheld": 1
+          },
+          "prior": {
+            "reported": 6,
+            "coverage": 0.125,
+            "wrong": 1,
+            "correct": 5,
+            "risk": 0.16666666666666666,
+            "abstained": 42,
+            "strictButWithheld": 13
+          },
+          "screened": {
+            "reported": 0,
+            "coverage": 0.0,
+            "wrong": 0,
+            "correct": 0,
+            "risk": null,
+            "abstained": 48,
+            "strictButWithheld": 18
+          },
+          "caught": 1,
+          "correctLost": 5,
+          "sensitivity": 1.0,
+          "alarmPrecision": 0.16666666666666666,
+          "constant": {
+            "bins": [
+              {
+                "bin": 8,
+                "n": 21,
+                "estimated": 0.8769771528998243,
+                "observed": 0.8095238095238095
+              }
+            ],
+            "ece": 0.06745334337601472,
+            "brier": 0.15874496487047102
+          },
+          "model": {
+            "bins": [
+              {
+                "bin": 7,
+                "n": 6,
+                "estimated": 0.7751095760975469,
+                "observed": 0.8333333333333334
+              },
+              {
+                "bin": 8,
+                "n": 7,
+                "estimated": 0.8613400363929852,
+                "observed": 0.7142857142857143
+              },
+              {
+                "bin": 9,
+                "n": 8,
+                "estimated": 0.912485163856342,
+                "observed": 0.875
+              }
+            ],
+            "ece": 0.07993352900077862,
+            "brier": 0.15902599686556707
+          }
+        },
+        "ripple": {
+          "targets": 48,
+          "strict": 0,
+          "empty": 48,
+          "allAgreements": {
+            "reported": 0,
+            "coverage": 0.0,
+            "wrong": 0,
+            "correct": 0,
+            "risk": null,
+            "abstained": 48,
+            "strictButWithheld": 0
+          },
+          "prior": {
+            "reported": 0,
+            "coverage": 0.0,
+            "wrong": 0,
+            "correct": 0,
+            "risk": null,
+            "abstained": 48,
+            "strictButWithheld": 0
+          },
+          "screened": {
+            "reported": 0,
+            "coverage": 0.0,
+            "wrong": 0,
+            "correct": 0,
+            "risk": null,
+            "abstained": 48,
+            "strictButWithheld": 0
+          },
+          "caught": 0,
+          "correctLost": 0,
+          "sensitivity": null,
+          "alarmPrecision": null,
+          "constant": null,
+          "model": null
+        },
+        "offset": {
+          "targets": 48,
+          "strict": 9,
+          "empty": 36,
+          "allAgreements": {
+            "reported": 11,
+            "coverage": 0.22916666666666666,
+            "wrong": 2,
+            "correct": 9,
+            "risk": 0.18181818181818182,
+            "abstained": 37,
+            "strictButWithheld": 0
+          },
+          "prior": {
+            "reported": 6,
+            "coverage": 0.125,
+            "wrong": 0,
+            "correct": 6,
+            "risk": 0.0,
+            "abstained": 42,
+            "strictButWithheld": 3
+          },
+          "screened": {
+            "reported": 4,
+            "coverage": 0.08333333333333333,
+            "wrong": 0,
+            "correct": 4,
+            "risk": 0.0,
+            "abstained": 44,
+            "strictButWithheld": 5
+          },
+          "caught": 0,
+          "correctLost": 2,
+          "sensitivity": null,
+          "alarmPrecision": 0.0,
+          "constant": {
+            "bins": [
+              {
+                "bin": 8,
+                "n": 11,
+                "estimated": 0.8769771528998244,
+                "observed": 0.8181818181818182
+              }
+            ],
+            "ece": 0.05879533471800613,
+            "brier": 0.1522172219631148
+          },
+          "model": {
+            "bins": [
+              {
+                "bin": 7,
+                "n": 1,
+                "estimated": 0.7491505432999265,
+                "observed": 1.0
+              },
+              {
+                "bin": 8,
+                "n": 3,
+                "estimated": 0.8673325292296611,
+                "observed": 0.3333333333333333
+              },
+              {
+                "bin": 9,
+                "n": 7,
+                "estimated": 0.9573537991458749,
+                "observed": 1.0
+              }
+            ],
+            "ece": 0.1955791318516302,
+            "brier": 0.14866427908210075
+          }
+        }
+      },
+      "priorErrors": [
+        [
+          484,
+          2,
+          0.9330789023085407,
+          false
+        ],
+        [
+          494,
+          1,
+          0.6399534966614976,
+          false
+        ],
+        [
+          495,
+          1,
+          0.6889273092835435,
+          false
+        ],
+        [
+          497,
+          1,
+          0.6719137370524257,
+          false
+        ],
+        [
+          534,
+          1,
+          0.4230412125340278,
+          false
+        ],
+        [
+          593,
+          2,
+          0.8362395507571532,
+          false
+        ],
+        [
+          600,
+          1,
+          0.9261871604809071,
+          false
+        ],
+        [
+          601,
+          1,
+          0.9249337459117674,
+          false
+        ],
+        [
+          602,
+          1,
+          0.9483459384926318,
+          false
+        ],
+        [
+          603,
+          1,
+          0.9352476140274197,
+          false
+        ],
+        [
+          614,
+          1,
+          0.6913112213787337,
+          false
+        ],
+        [
+          633,
+          2,
+          0.5898433245115047,
+          false
+        ],
+        [
+          634,
+          2,
+          0.7571928595397892,
+          false
+        ],
+        [
+          638,
+          1,
+          0.7628373648341237,
+          false
+        ],
+        [
+          640,
+          1,
+          0.45952449506017673,
+          false
+        ],
+        [
+          640,
+          2,
+          0.7646111367050603,
+          false
+        ],
+        [
+          641,
+          1,
+          0.41944045642775235,
+          false
+        ],
+        [
+          641,
+          2,
+          0.871148032418925,
+          false
+        ],
+        [
+          693,
+          2,
+          0.8919046157350479,
+          false
+        ],
+        [
+          701,
+          2,
+          0.9012991116526522,
+          false
+        ]
+      ]
+    },
+    "grouped": {
+      "overall": {
+        "targets": 960,
+        "strict": 549,
+        "empty": 220,
+        "allAgreements": {
+          "reported": 579,
+          "coverage": 0.603125,
+          "wrong": 67,
+          "correct": 512,
+          "risk": 0.1157167530224525,
+          "abstained": 381,
+          "strictButWithheld": 37
+        },
+        "prior": {
+          "reported": 267,
+          "coverage": 0.278125,
+          "wrong": 20,
+          "correct": 247,
+          "risk": 0.0749063670411985,
+          "abstained": 693,
+          "strictButWithheld": 302
+        },
+        "screened": {
+          "reported": 74,
+          "coverage": 0.07708333333333334,
+          "wrong": 0,
+          "correct": 74,
+          "risk": 0.0,
+          "abstained": 886,
+          "strictButWithheld": 475
+        },
+        "caught": 20,
+        "correctLost": 173,
+        "sensitivity": 1.0,
+        "alarmPrecision": 0.10362694300518134,
+        "constant": {
+          "bins": [
+            {
+              "bin": 8,
+              "n": 579,
+              "estimated": 0.8769771528998243,
+              "observed": 0.8842832469775475
+            }
+          ],
+          "ece": 0.007306094077723202,
+          "brier": 0.10237976510306578
+        },
+        "model": {
+          "bins": [
+            {
+              "bin": 2,
+              "n": 4,
+              "estimated": 0.2810337057626572,
+              "observed": 0.5
+            },
+            {
+              "bin": 3,
+              "n": 8,
+              "estimated": 0.3549458308455221,
+              "observed": 0.75
+            },
+            {
+              "bin": 4,
+              "n": 7,
+              "estimated": 0.45625522843422667,
+              "observed": 0.42857142857142855
+            },
+            {
+              "bin": 5,
+              "n": 23,
+              "estimated": 0.556431642159235,
+              "observed": 0.6521739130434783
+            },
+            {
+              "bin": 6,
+              "n": 28,
+              "estimated": 0.6631333425426414,
+              "observed": 0.7857142857142857
+            },
+            {
+              "bin": 7,
+              "n": 42,
+              "estimated": 0.7593875755712114,
+              "observed": 0.7380952380952381
+            },
+            {
+              "bin": 8,
+              "n": 107,
+              "estimated": 0.8642435620324481,
+              "observed": 0.7757009345794392
+            },
+            {
+              "bin": 9,
+              "n": 360,
+              "estimated": 0.9392542398474422,
+              "observed": 0.9722222222222222
+            }
+          ],
+          "ece": 0.05544255049179977,
+          "brier": 0.09315872794861883
+        }
+      },
+      "provisional": {
+        "bins": [
+          {
+            "bin": 2,
+            "n": 4,
+            "estimated": 0.2810337057626572,
+            "observed": 0.5
+          },
+          {
+            "bin": 3,
+            "n": 6,
+            "estimated": 0.36050086753046817,
+            "observed": 0.8333333333333334
+          },
+          {
+            "bin": 4,
+            "n": 2,
+            "estimated": 0.4304162936435141,
+            "observed": 0.5
+          },
+          {
+            "bin": 5,
+            "n": 10,
+            "estimated": 0.55661607949682,
+            "observed": 0.6
+          },
+          {
+            "bin": 6,
+            "n": 16,
+            "estimated": 0.6622482780757932,
+            "observed": 0.8125
+          },
+          {
+            "bin": 7,
+            "n": 10,
+            "estimated": 0.7411214418860342,
+            "observed": 0.9
+          },
+          {
+            "bin": 8,
+            "n": 35,
+            "estimated": 0.8656758375914726,
+            "observed": 0.9142857142857143
+          },
+          {
+            "bin": 9,
+            "n": 184,
+            "estimated": 0.9402138498816478,
+            "observed": 0.9728260869565217
+          }
+        ],
+        "ece": 0.05985272294948899,
+        "brier": 0.06907303391242336
+      },
+      "decision": {
+        "criteria": {
+          "lowerRisk": true,
+          "retainedHalf": false,
+          "betterBrier": true
+        },
+        "promising": false,
+        "scientificStatus": "UNVERIFIED"
+      },
+      "uncertainty": {
+        "newMinusPriorRisk": {
+          "samples": 2000,
+          "bounds": [
+            -0.1274131274131274,
+            -0.032490974729241874
+          ]
+        },
+        "newMinusConstantBrier": {
+          "samples": 2000,
+          "bounds": [
+            -0.022538551425862165,
+            0.004316563753349437
+          ]
+        }
+      },
+      "familiar": {
+        "targets": 768,
+        "strict": 505,
+        "empty": 92,
+        "allAgreements": {
+          "reported": 523,
+          "coverage": 0.6809895833333334,
+          "wrong": 54,
+          "correct": 469,
+          "risk": 0.10325047801147227,
+          "abstained": 245,
+          "strictButWithheld": 36
+        },
+        "prior": {
+          "reported": 244,
+          "coverage": 0.3177083333333333,
+          "wrong": 18,
+          "correct": 226,
+          "risk": 0.07377049180327869,
+          "abstained": 524,
+          "strictButWithheld": 279
+        },
+        "screened": {
+          "reported": 70,
+          "coverage": 0.09114583333333333,
+          "wrong": 0,
+          "correct": 70,
+          "risk": 0.0,
+          "abstained": 698,
+          "strictButWithheld": 435
+        },
+        "caught": 18,
+        "correctLost": 156,
+        "sensitivity": 1.0,
+        "alarmPrecision": 0.10344827586206896,
+        "constant": {
+          "bins": [
+            {
+              "bin": 8,
+              "n": 523,
+              "estimated": 0.8769771528998243,
+              "observed": 0.8967495219885278
+            }
+          ],
+          "ece": 0.0197723690887035,
+          "brier": 0.09298076338125467
+        },
+        "model": {
+          "bins": [
+            {
+              "bin": 2,
+              "n": 4,
+              "estimated": 0.2810337057626572,
+              "observed": 0.5
+            },
+            {
+              "bin": 3,
+              "n": 8,
+              "estimated": 0.3549458308455221,
+              "observed": 0.75
+            },
+            {
+              "bin": 4,
+              "n": 7,
+              "estimated": 0.45625522843422667,
+              "observed": 0.42857142857142855
+            },
+            {
+              "bin": 5,
+              "n": 23,
+              "estimated": 0.556431642159235,
+              "observed": 0.6521739130434783
+            },
+            {
+              "bin": 6,
+              "n": 24,
+              "estimated": 0.6623314216308714,
+              "observed": 0.7916666666666666
+            },
+            {
+              "bin": 7,
+              "n": 34,
+              "estimated": 0.7587953324799552,
+              "observed": 0.7058823529411765
+            },
+            {
+              "bin": 8,
+              "n": 92,
+              "estimated": 0.8644724994149062,
+              "observed": 0.8260869565217391
+            },
+            {
+              "bin": 9,
+              "n": 331,
+              "estimated": 0.9399856297686451,
+              "observed": 0.9788519637462235
+            }
+          ],
+          "ece": 0.05302384519596515,
+          "brier": 0.08269190759174098
+        }
+      },
+      "novel": {
+        "targets": 192,
+        "strict": 44,
+        "empty": 128,
+        "allAgreements": {
+          "reported": 56,
+          "coverage": 0.2916666666666667,
+          "wrong": 13,
+          "correct": 43,
+          "risk": 0.23214285714285715,
+          "abstained": 136,
+          "strictButWithheld": 1
+        },
+        "prior": {
+          "reported": 23,
+          "coverage": 0.11979166666666667,
+          "wrong": 2,
+          "correct": 21,
+          "risk": 0.08695652173913043,
+          "abstained": 169,
+          "strictButWithheld": 23
+        },
+        "screened": {
+          "reported": 4,
+          "coverage": 0.020833333333333332,
+          "wrong": 0,
+          "correct": 4,
+          "risk": 0.0,
+          "abstained": 188,
+          "strictButWithheld": 40
+        },
+        "caught": 2,
+        "correctLost": 17,
+        "sensitivity": 1.0,
+        "alarmPrecision": 0.10526315789473684,
+        "constant": {
+          "bins": [
+            {
+              "bin": 8,
+              "n": 56,
+              "estimated": 0.8769771528998243,
+              "observed": 0.7678571428571429
+            }
+          ],
+          "ece": 0.10912001004268135,
+          "brier": 0.19015972761212305
+        },
+        "model": {
+          "bins": [
+            {
+              "bin": 6,
+              "n": 4,
+              "estimated": 0.6679448680132614,
+              "observed": 0.75
+            },
+            {
+              "bin": 7,
+              "n": 8,
+              "estimated": 0.7619046087090502,
+              "observed": 0.875
+            },
+            {
+              "bin": 8,
+              "n": 15,
+              "estimated": 0.8628394127533724,
+              "observed": 0.4666666666666667
+            },
+            {
+              "bin": 9,
+              "n": 29,
+              "estimated": 0.9309063066088842,
+              "observed": 0.896551724137931
+            }
+          ],
+          "ece": 0.1459260310934425,
+          "brier": 0.19091135378160287
+        }
+      },
+      "byGroup": {
+        "steady": {
+          "targets": 96,
+          "strict": 72,
+          "empty": 16,
+          "allAgreements": {
+            "reported": 80,
+            "coverage": 0.8333333333333334,
+            "wrong": 8,
+            "correct": 72,
+            "risk": 0.1,
+            "abstained": 16,
+            "strictButWithheld": 0
+          },
+          "prior": {
+            "reported": 42,
+            "coverage": 0.4375,
+            "wrong": 0,
+            "correct": 42,
+            "risk": 0.0,
+            "abstained": 54,
+            "strictButWithheld": 30
+          },
+          "screened": {
+            "reported": 7,
+            "coverage": 0.07291666666666667,
+            "wrong": 0,
+            "correct": 7,
+            "risk": 0.0,
+            "abstained": 89,
+            "strictButWithheld": 65
+          },
+          "caught": 0,
+          "correctLost": 35,
+          "sensitivity": null,
+          "alarmPrecision": 0.0,
+          "constant": {
+            "bins": [
+              {
+                "bin": 8,
+                "n": 80,
+                "estimated": 0.8769771528998243,
+                "observed": 0.9
+              }
+            ],
+            "ece": 0.02302284710017577,
+            "brier": 0.09053005148859808
+          },
+          "model": {
+            "bins": [
+              {
+                "bin": 4,
+                "n": 1,
+                "estimated": 0.43004835844968636,
+                "observed": 0.0
+              },
+              {
+                "bin": 5,
+                "n": 5,
+                "estimated": 0.5693860003815635,
+                "observed": 0.6
+              },
+              {
+                "bin": 6,
+                "n": 2,
+                "estimated": 0.6490900332289733,
+                "observed": 1.0
+              },
+              {
+                "bin": 7,
+                "n": 6,
+                "estimated": 0.7706496825582217,
+                "observed": 0.6666666666666666
+              },
+              {
+                "bin": 8,
+                "n": 17,
+                "estimated": 0.8675622125420097,
+                "observed": 0.8823529411764706
+              },
+              {
+                "bin": 9,
+                "n": 49,
+                "estimated": 0.9375535764363392,
+                "observed": 0.9795918367346939
+              }
+            ],
+            "ece": 0.052751919085480825,
+            "brier": 0.07193364533343036
+          }
+        },
+        "drift": {
+          "targets": 96,
+          "strict": 59,
+          "empty": 28,
+          "allAgreements": {
+            "reported": 61,
+            "coverage": 0.6354166666666666,
+            "wrong": 4,
+            "correct": 57,
+            "risk": 0.06557377049180328,
+            "abstained": 35,
+            "strictButWithheld": 2
+          },
+          "prior": {
+            "reported": 26,
+            "coverage": 0.2708333333333333,
+            "wrong": 1,
+            "correct": 25,
+            "risk": 0.038461538461538464,
+            "abstained": 70,
+            "strictButWithheld": 34
+          },
+          "screened": {
+            "reported": 3,
+            "coverage": 0.03125,
+            "wrong": 0,
+            "correct": 3,
+            "risk": 0.0,
+            "abstained": 93,
+            "strictButWithheld": 56
+          },
+          "caught": 1,
+          "correctLost": 22,
+          "sensitivity": 1.0,
+          "alarmPrecision": 0.043478260869565216,
+          "constant": {
+            "bins": [
+              {
+                "bin": 8,
+                "n": 61,
+                "estimated": 0.8769771528998243,
+                "observed": 0.9344262295081968
+              }
+            ],
+            "ece": 0.05744907660837251,
+            "brier": 0.06457424751844623
+          },
+          "model": {
+            "bins": [
+              {
+                "bin": 2,
+                "n": 1,
+                "estimated": 0.28598993401276646,
+                "observed": 1.0
+              },
+              {
+                "bin": 4,
+                "n": 2,
+                "estimated": 0.48149186394574295,
+                "observed": 0.5
+              },
+              {
+                "bin": 5,
+                "n": 2,
+                "estimated": 0.5526553120997457,
+                "observed": 0.5
+              },
+              {
+                "bin": 6,
+                "n": 4,
+                "estimated": 0.6783169832574095,
+                "observed": 1.0
+              },
+              {
+                "bin": 7,
+                "n": 5,
+                "estimated": 0.7707136759967586,
+                "observed": 0.6
+              },
+              {
+                "bin": 8,
+                "n": 14,
+                "estimated": 0.8740652309006686,
+                "observed": 1.0
+              },
+              {
+                "bin": 9,
+                "n": 33,
+                "estimated": 0.9324007864408949,
+                "observed": 1.0
+              }
+            ],
+            "ece": 0.11459833154246728,
+            "brier": 0.06244500507810675
+          }
+        },
+        "late": {
+          "targets": 96,
+          "strict": 68,
+          "empty": 16,
+          "allAgreements": {
+            "reported": 70,
+            "coverage": 0.7291666666666666,
+            "wrong": 5,
+            "correct": 65,
+            "risk": 0.07142857142857142,
+            "abstained": 26,
+            "strictButWithheld": 3
+          },
+          "prior": {
+            "reported": 35,
+            "coverage": 0.3645833333333333,
+            "wrong": 0,
+            "correct": 35,
+            "risk": 0.0,
+            "abstained": 61,
+            "strictButWithheld": 33
+          },
+          "screened": {
+            "reported": 14,
+            "coverage": 0.14583333333333334,
+            "wrong": 0,
+            "correct": 14,
+            "risk": 0.0,
+            "abstained": 82,
+            "strictButWithheld": 54
+          },
+          "caught": 0,
+          "correctLost": 21,
+          "sensitivity": null,
+          "alarmPrecision": 0.0,
+          "constant": {
+            "bins": [
+              {
+                "bin": 8,
+                "n": 70,
+                "estimated": 0.8769771528998243,
+                "observed": 0.9285714285714286
+              }
+            ],
+            "ece": 0.05159427567160435,
+            "brier": 0.0689884998943224
+          },
+          "model": {
+            "bins": [
+              {
+                "bin": 5,
+                "n": 3,
+                "estimated": 0.5415766165286399,
+                "observed": 0.3333333333333333
+              },
+              {
+                "bin": 6,
+                "n": 3,
+                "estimated": 0.6527430268385502,
+                "observed": 1.0
+              },
+              {
+                "bin": 7,
+                "n": 8,
+                "estimated": 0.7519352587488938,
+                "observed": 1.0
+              },
+              {
+                "bin": 8,
+                "n": 15,
+                "estimated": 0.8673311067558223,
+                "observed": 0.8
+              },
+              {
+                "bin": 9,
+                "n": 41,
+                "estimated": 0.9452642216413776,
+                "observed": 1.0
+              }
+            ],
+            "ece": 0.09864503161599958,
+            "brier": 0.05937094126586105
+          }
+        },
+        "transient": {
+          "targets": 96,
+          "strict": 76,
+          "empty": 4,
+          "allAgreements": {
+            "reported": 73,
+            "coverage": 0.7604166666666666,
+            "wrong": 1,
+            "correct": 72,
+            "risk": 0.0136986301369863,
+            "abstained": 23,
+            "strictButWithheld": 4
+          },
+          "prior": {
+            "reported": 29,
+            "coverage": 0.3020833333333333,
+            "wrong": 1,
+            "correct": 28,
+            "risk": 0.034482758620689655,
+            "abstained": 67,
+            "strictButWithheld": 48
+          },
+          "screened": {
+            "reported": 9,
+            "coverage": 0.09375,
+            "wrong": 0,
+            "correct": 9,
+            "risk": 0.0,
+            "abstained": 87,
+            "strictButWithheld": 67
+          },
+          "caught": 1,
+          "correctLost": 19,
+          "sensitivity": 1.0,
+          "alarmPrecision": 0.05,
+          "constant": {
+            "bins": [
+              {
+                "bin": 8,
+                "n": 73,
+                "estimated": 0.8769771528998243,
+                "observed": 0.9863013698630136
+              }
+            ],
+            "ece": 0.10932421696318939,
+            "brier": 0.025462762083970872
+          },
+          "model": {
+            "bins": [
+              {
+                "bin": 3,
+                "n": 3,
+                "estimated": 0.3931317203631668,
+                "observed": 1.0
+              },
+              {
+                "bin": 4,
+                "n": 2,
+                "estimated": 0.42849991019774475,
+                "observed": 1.0
+              },
+              {
+                "bin": 5,
+                "n": 4,
+                "estimated": 0.5576240539853753,
+                "observed": 1.0
+              },
+              {
+                "bin": 6,
+                "n": 3,
+                "estimated": 0.6660482476660987,
+                "observed": 1.0
+              },
+              {
+                "bin": 7,
+                "n": 3,
+                "estimated": 0.7770957906098729,
+                "observed": 1.0
+              },
+              {
+                "bin": 8,
+                "n": 11,
+                "estimated": 0.8572141736028714,
+                "observed": 1.0
+              },
+              {
+                "bin": 9,
+                "n": 47,
+                "estimated": 0.9418286488004456,
+                "observed": 0.9787234042553191
+              }
+            ],
+            "ece": 0.1329914285546995,
+            "brier": 0.058945551994103035
+          }
+        },
+        "weak": {
+          "targets": 96,
+          "strict": 34,
+          "empty": 0,
+          "allAgreements": {
+            "reported": 18,
+            "coverage": 0.1875,
+            "wrong": 0,
+            "correct": 18,
+            "risk": 0.0,
+            "abstained": 78,
+            "strictButWithheld": 16
+          },
+          "prior": {
+            "reported": 0,
+            "coverage": 0.0,
+            "wrong": 0,
+            "correct": 0,
+            "risk": null,
+            "abstained": 96,
+            "strictButWithheld": 34
+          },
+          "screened": {
+            "reported": 0,
+            "coverage": 0.0,
+            "wrong": 0,
+            "correct": 0,
+            "risk": null,
+            "abstained": 96,
+            "strictButWithheld": 34
+          },
+          "caught": 0,
+          "correctLost": 0,
+          "sensitivity": null,
+          "alarmPrecision": null,
+          "constant": {
+            "bins": [
+              {
+                "bin": 8,
+                "n": 18,
+                "estimated": 0.8769771528998243,
+                "observed": 1.0
+              }
+            ],
+            "ece": 0.12302284710017575,
+            "brier": 0.01513462090863322
+          },
+          "model": {
+            "bins": [
+              {
+                "bin": 7,
+                "n": 1,
+                "estimated": 0.7809824950762361,
+                "observed": 1.0
+              },
+              {
+                "bin": 8,
+                "n": 1,
+                "estimated": 0.8545255887573613,
+                "observed": 1.0
+              },
+              {
+                "bin": 9,
+                "n": 16,
+                "estimated": 0.9359128197465937,
+                "observed": 1.0
+              }
+            ],
+            "ece": 0.07721593334560577,
+            "brier": 0.007809639041379655
+          }
+        },
+        "gain": {
+          "targets": 96,
+          "strict": 66,
+          "empty": 4,
+          "allAgreements": {
+            "reported": 82,
+            "coverage": 0.8541666666666666,
+            "wrong": 20,
+            "correct": 62,
+            "risk": 0.24390243902439024,
+            "abstained": 14,
+            "strictButWithheld": 4
+          },
+          "prior": {
+            "reported": 39,
+            "coverage": 0.40625,
+            "wrong": 9,
+            "correct": 30,
+            "risk": 0.23076923076923078,
+            "abstained": 57,
+            "strictButWithheld": 36
+          },
+          "screened": {
+            "reported": 7,
+            "coverage": 0.07291666666666667,
+            "wrong": 0,
+            "correct": 7,
+            "risk": 0.0,
+            "abstained": 89,
+            "strictButWithheld": 59
+          },
+          "caught": 9,
+          "correctLost": 23,
+          "sensitivity": 1.0,
+          "alarmPrecision": 0.28125,
+          "constant": {
+            "bins": [
+              {
+                "bin": 8,
+                "n": 82,
+                "estimated": 0.8769771528998241,
+                "observed": 0.7560975609756098
+              }
+            ],
+            "ece": 0.12087959192421437,
+            "brier": 0.19902591500610844
+          },
+          "model": {
+            "bins": [
+              {
+                "bin": 2,
+                "n": 2,
+                "estimated": 0.28318822960924794,
+                "observed": 0.5
+              },
+              {
+                "bin": 3,
+                "n": 2,
+                "estimated": 0.3361702867087901,
+                "observed": 0.0
+              },
+              {
+                "bin": 4,
+                "n": 1,
+                "estimated": 0.4862543654964224,
+                "observed": 0.0
+              },
+              {
+                "bin": 5,
+                "n": 3,
+                "estimated": 0.5575461118633905,
+                "observed": 0.0
+              },
+              {
+                "bin": 6,
+                "n": 4,
+                "estimated": 0.6653714719698003,
+                "observed": 0.5
+              },
+              {
+                "bin": 7,
+                "n": 6,
+                "estimated": 0.74554696572326,
+                "observed": 0.5
+              },
+              {
+                "bin": 8,
+                "n": 18,
+                "estimated": 0.8550189465767537,
+                "observed": 0.5555555555555556
+              },
+              {
+                "bin": 9,
+                "n": 46,
+                "estimated": 0.9347884371199496,
+                "observed": 1.0
+              }
+            ],
+            "ece": 0.16816704180936975,
+            "brier": 0.13826934408903452
+          }
+        },
+        "jump": {
+          "targets": 96,
+          "strict": 57,
+          "empty": 12,
+          "allAgreements": {
+            "reported": 61,
+            "coverage": 0.6354166666666666,
+            "wrong": 11,
+            "correct": 50,
+            "risk": 0.18032786885245902,
+            "abstained": 35,
+            "strictButWithheld": 7
+          },
+          "prior": {
+            "reported": 25,
+            "coverage": 0.2604166666666667,
+            "wrong": 3,
+            "correct": 22,
+            "risk": 0.12,
+            "abstained": 71,
+            "strictButWithheld": 35
+          },
+          "screened": {
+            "reported": 5,
+            "coverage": 0.052083333333333336,
+            "wrong": 0,
+            "correct": 5,
+            "risk": 0.0,
+            "abstained": 91,
+            "strictButWithheld": 52
+          },
+          "caught": 3,
+          "correctLost": 17,
+          "sensitivity": 1.0,
+          "alarmPrecision": 0.15,
+          "constant": {
+            "bins": [
+              {
+                "bin": 8,
+                "n": 61,
+                "estimated": 0.8769771528998243,
+                "observed": 0.819672131147541
+              }
+            ],
+            "ece": 0.05730502175228324,
+            "brier": 0.15109359408561904
+          },
+          "model": {
+            "bins": [
+              {
+                "bin": 2,
+                "n": 1,
+                "estimated": 0.27176842981936644,
+                "observed": 0.0
+              },
+              {
+                "bin": 3,
+                "n": 3,
+                "estimated": 0.32927697075236534,
+                "observed": 1.0
+              },
+              {
+                "bin": 4,
+                "n": 1,
+                "estimated": 0.45750032680650227,
+                "observed": 0.0
+              },
+              {
+                "bin": 5,
+                "n": 4,
+                "estimated": 0.5371963577710934,
+                "observed": 1.0
+              },
+              {
+                "bin": 6,
+                "n": 3,
+                "estimated": 0.6618108680885667,
+                "observed": 0.3333333333333333
+              },
+              {
+                "bin": 7,
+                "n": 5,
+                "estimated": 0.7441082195497586,
+                "observed": 0.4
+              },
+              {
+                "bin": 8,
+                "n": 10,
+                "estimated": 0.8648011366756989,
+                "observed": 0.7
+              },
+              {
+                "bin": 9,
+                "n": 34,
+                "estimated": 0.9430095912577552,
+                "observed": 0.9705882352941176
+              }
+            ],
+            "ece": 0.16203789146380665,
+            "brier": 0.1416831107051099
+          }
+        },
+        "narrow": {
+          "targets": 96,
+          "strict": 73,
+          "empty": 12,
+          "allAgreements": {
+            "reported": 78,
+            "coverage": 0.8125,
+            "wrong": 5,
+            "correct": 73,
+            "risk": 0.0641025641025641,
+            "abstained": 18,
+            "strictButWithheld": 0
+          },
+          "prior": {
+            "reported": 48,
+            "coverage": 0.5,
+            "wrong": 4,
+            "correct": 44,
+            "risk": 0.08333333333333333,
+            "abstained": 48,
+            "strictButWithheld": 29
+          },
+          "screened": {
+            "reported": 25,
+            "coverage": 0.2604166666666667,
+            "wrong": 0,
+            "correct": 25,
+            "risk": 0.0,
+            "abstained": 71,
+            "strictButWithheld": 48
+          },
+          "caught": 4,
+          "correctLost": 19,
+          "sensitivity": 1.0,
+          "alarmPrecision": 0.17391304347826086,
+          "constant": {
+            "bins": [
+              {
+                "bin": 8,
+                "n": 78,
+                "estimated": 0.8769771528998243,
+                "observed": 0.9358974358974359
+              }
+            ],
+            "ece": 0.05892028299761165,
+            "brier": 0.06346502512655941
+          },
+          "model": {
+            "bins": [
+              {
+                "bin": 5,
+                "n": 2,
+                "estimated": 0.5845186556765662,
+                "observed": 1.0
+              },
+              {
+                "bin": 6,
+                "n": 5,
+                "estimated": 0.6562427607988964,
+                "observed": 0.8
+              },
+              {
+                "bin": 8,
+                "n": 6,
+                "estimated": 0.8689664325805001,
+                "observed": 1.0
+              },
+              {
+                "bin": 9,
+                "n": 65,
+                "estimated": 0.9441063592053397,
+                "observed": 0.9384615384615385
+              }
+            ],
+            "ece": 0.03465209791687776,
+            "brier": 0.0654321804974928
+          }
+        },
+        "instrument_curve": {
+          "targets": 48,
+          "strict": 17,
+          "empty": 20,
+          "allAgreements": {
+            "reported": 24,
+            "coverage": 0.5,
+            "wrong": 7,
+            "correct": 17,
+            "risk": 0.2916666666666667,
+            "abstained": 24,
+            "strictButWithheld": 0
+          },
+          "prior": {
+            "reported": 11,
+            "coverage": 0.22916666666666666,
+            "wrong": 1,
+            "correct": 10,
+            "risk": 0.09090909090909091,
+            "abstained": 37,
+            "strictButWithheld": 7
+          },
+          "screened": {
+            "reported": 0,
+            "coverage": 0.0,
+            "wrong": 0,
+            "correct": 0,
+            "risk": null,
+            "abstained": 48,
+            "strictButWithheld": 17
+          },
+          "caught": 1,
+          "correctLost": 10,
+          "sensitivity": 1.0,
+          "alarmPrecision": 0.09090909090909091,
+          "constant": {
+            "bins": [
+              {
+                "bin": 8,
+                "n": 24,
+                "estimated": 0.8769771528998241,
+                "observed": 0.7083333333333334
+              }
+            ],
+            "ece": 0.16864381956649077,
+            "brier": 0.2350379601001974
+          },
+          "model": {
+            "bins": [
+              {
+                "bin": 6,
+                "n": 3,
+                "estimated": 0.6668305044274735,
+                "observed": 0.6666666666666666
+              },
+              {
+                "bin": 7,
+                "n": 2,
+                "estimated": 0.7222897065435601,
+                "observed": 1.0
+              },
+              {
+                "bin": 8,
+                "n": 4,
+                "estimated": 0.8722598907087695,
+                "observed": 0.25
+              },
+              {
+                "bin": 9,
+                "n": 15,
+                "estimated": 0.92765399904076,
+                "observed": 0.8
+              }
+            ],
+            "ece": 0.20665673536007403,
+            "brier": 0.23624165573534298
+          }
+        },
+        "shoulder": {
+          "targets": 48,
+          "strict": 18,
+          "empty": 24,
+          "allAgreements": {
+            "reported": 21,
+            "coverage": 0.4375,
+            "wrong": 4,
+            "correct": 17,
+            "risk": 0.19047619047619047,
+            "abstained": 27,
+            "strictButWithheld": 1
+          },
+          "prior": {
+            "reported": 6,
+            "coverage": 0.125,
+            "wrong": 1,
+            "correct": 5,
+            "risk": 0.16666666666666666,
+            "abstained": 42,
+            "strictButWithheld": 13
+          },
+          "screened": {
+            "reported": 0,
+            "coverage": 0.0,
+            "wrong": 0,
+            "correct": 0,
+            "risk": null,
+            "abstained": 48,
+            "strictButWithheld": 18
+          },
+          "caught": 1,
+          "correctLost": 5,
+          "sensitivity": 1.0,
+          "alarmPrecision": 0.16666666666666666,
+          "constant": {
+            "bins": [
+              {
+                "bin": 8,
+                "n": 21,
+                "estimated": 0.8769771528998243,
+                "observed": 0.8095238095238095
+              }
+            ],
+            "ece": 0.06745334337601472,
+            "brier": 0.15874496487047102
+          },
+          "model": {
+            "bins": [
+              {
+                "bin": 7,
+                "n": 6,
+                "estimated": 0.7751095760975469,
+                "observed": 0.8333333333333334
+              },
+              {
+                "bin": 8,
+                "n": 8,
+                "estimated": 0.8607331652284355,
+                "observed": 0.625
+              },
+              {
+                "bin": 9,
+                "n": 7,
+                "estimated": 0.9098840280247363,
+                "observed": 1.0
+              }
+            ],
+            "ece": 0.13647712709852608,
+            "brier": 0.158571298028837
+          }
+        },
+        "ripple": {
+          "targets": 48,
+          "strict": 0,
+          "empty": 48,
+          "allAgreements": {
+            "reported": 0,
+            "coverage": 0.0,
+            "wrong": 0,
+            "correct": 0,
+            "risk": null,
+            "abstained": 48,
+            "strictButWithheld": 0
+          },
+          "prior": {
+            "reported": 0,
+            "coverage": 0.0,
+            "wrong": 0,
+            "correct": 0,
+            "risk": null,
+            "abstained": 48,
+            "strictButWithheld": 0
+          },
+          "screened": {
+            "reported": 0,
+            "coverage": 0.0,
+            "wrong": 0,
+            "correct": 0,
+            "risk": null,
+            "abstained": 48,
+            "strictButWithheld": 0
+          },
+          "caught": 0,
+          "correctLost": 0,
+          "sensitivity": null,
+          "alarmPrecision": null,
+          "constant": null,
+          "model": null
+        },
+        "offset": {
+          "targets": 48,
+          "strict": 9,
+          "empty": 36,
+          "allAgreements": {
+            "reported": 11,
+            "coverage": 0.22916666666666666,
+            "wrong": 2,
+            "correct": 9,
+            "risk": 0.18181818181818182,
+            "abstained": 37,
+            "strictButWithheld": 0
+          },
+          "prior": {
+            "reported": 6,
+            "coverage": 0.125,
+            "wrong": 0,
+            "correct": 6,
+            "risk": 0.0,
+            "abstained": 42,
+            "strictButWithheld": 3
+          },
+          "screened": {
+            "reported": 4,
+            "coverage": 0.08333333333333333,
+            "wrong": 0,
+            "correct": 4,
+            "risk": 0.0,
+            "abstained": 44,
+            "strictButWithheld": 5
+          },
+          "caught": 0,
+          "correctLost": 2,
+          "sensitivity": null,
+          "alarmPrecision": 0.0,
+          "constant": {
+            "bins": [
+              {
+                "bin": 8,
+                "n": 11,
+                "estimated": 0.8769771528998244,
+                "observed": 0.8181818181818182
+              }
+            ],
+            "ece": 0.05879533471800613,
+            "brier": 0.1522172219631148
+          },
+          "model": {
+            "bins": [
+              {
+                "bin": 6,
+                "n": 1,
+                "estimated": 0.6712879587706252,
+                "observed": 1.0
+              },
+              {
+                "bin": 8,
+                "n": 3,
+                "estimated": 0.8558954355460083,
+                "observed": 0.3333333333333333
+              },
+              {
+                "bin": 9,
+                "n": 7,
+                "estimated": 0.958897815696156,
+                "observed": 1.0
+              }
+            ],
+            "ece": 0.19855578527220982,
+            "brier": 0.15374898322872288
+          }
+        }
+      },
+      "priorErrors": [
+        [
+          484,
+          2,
+          0.9294913917468597,
+          false
+        ],
+        [
+          494,
+          1,
+          0.5214814299225804,
+          false
+        ],
+        [
+          495,
+          1,
+          0.5871444408668842,
+          false
+        ],
+        [
+          497,
+          1,
+          0.5640124648007069,
+          false
+        ],
+        [
+          534,
+          1,
+          0.27176842981936644,
+          false
+        ],
+        [
+          593,
+          2,
+          0.7962844383628879,
+          false
+        ],
+        [
+          600,
+          1,
+          0.9206566146290266,
+          false
+        ],
+        [
+          601,
+          1,
+          0.9190332771026433,
+          false
+        ],
+        [
+          602,
+          1,
+          0.9484334310713812,
+          false
+        ],
+        [
+          603,
+          1,
+          0.9322377836641138,
+          false
+        ],
+        [
+          614,
+          1,
+          0.5904109250385657,
+          false
+        ],
+        [
+          633,
+          2,
+          0.45750032680650227,
+          false
+        ],
+        [
+          634,
+          2,
+          0.6827365442756084,
+          false
+        ],
+        [
+          638,
+          1,
+          0.6907936127384147,
+          false
+        ],
+        [
+          640,
+          1,
+          0.30863772961074076,
+          false
+        ],
+        [
+          640,
+          2,
+          0.693328927431851,
+          false
+        ],
+        [
+          641,
+          1,
+          0.26824522798156664,
+          false
+        ],
+        [
+          641,
+          2,
+          0.8459102193279484,
+          false
+        ],
+        [
+          693,
+          2,
+          0.8747865390513637,
+          false
+        ],
+        [
+          701,
+          2,
+          0.8876220882707464,
+          false
+        ]
+      ]
+    }
+  }
+}

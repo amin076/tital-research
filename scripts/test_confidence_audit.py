@@ -16,6 +16,20 @@ class ResponseConfidence(unittest.TestCase):
         self.assertEqual(result['familiar']['targets'],768)
         self.assertEqual(len(result['priorErrors']),result['overall']['prior']['wrong'])
 
+    def test_grouped_replay_and_frozen_folds(self):
+        from confidence_followup import audit as followup
+        report=followup()
+        self.assertEqual(report,json.loads((Path(__file__).resolve().parents[1]/
+                                          'docs/confidence-followup.json').read_text()))
+        self.assertEqual(sum(report['adjustment']['counts']),220)
+        original,grouped=report['results']['first'],report['results']['grouped']
+        self.assertEqual(original['overall']['prior'],grouped['overall']['prior'])
+        self.assertEqual(original['overall']['allAgreements'],grouped['overall']['allAgreements'])
+
+    def test_ranking_can_flatten_but_never_invert(self):
+        from confidence_recalibration import link
+        self.assertEqual(link([(3.,0),(-3.,1)]*3),[0.,0.])
+
     def test_never_succeed_by_silence_and_keep_empty_targets_in_coverage(self):
         rows=[dict(prior=True,now=False,correct=v,agreement=True,p=.9,empty=False)
               for v in (True,True,False)]
