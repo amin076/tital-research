@@ -12,10 +12,14 @@ export async function withStore(path, operate, runId) {
     const saved=new WeakSet();
     // The lab may be changed by a review outside scienceCycle. A previous
     // receipt cannot attest to that new memory, even if the lab is paused.
-    const ledgers=new Map(state?.scienceLab?state.companies.map(c=>[c.id,c.scientificMemory]):[]);
+    // Memory and provenance transactions replace their respective records.
+    // A detached writer may supply a new state object for the same workspace.
+    const ledger=c=>[c.scientificMemory,c.provenance];
+    const ledgers=new Map(state?.scienceLab?state.companies.map(c=>[c.id,ledger(c)]):[]);
     return operate(state,async next=>{
-      const labWrite=state===next&&next?.scienceLab&&next.domain==='GENERAL';
-      if(labWrite&&next.companies.some(c=>!isDeepStrictEqual(ledgers.get(c.id),c.scientificMemory)))
+      const labWrite=next?.scienceLab&&next.domain==='GENERAL';
+      if(labWrite&&!next.scienceLab.pending&&ledgers.size&&
+          (ledgers.size!==next.companies.length||next.companies.some(c=>!isDeepStrictEqual(ledgers.get(c.id),ledger(c)))))
         next.scienceLab.pending=true;
       const changed=next?.domain==='GENERAL'?next.companies.filter(c=>
         c.autonomy?.enabled&&c.scientificMemory&&!saved.has(c.scientificMemory)):[];
@@ -26,7 +30,10 @@ export async function withStore(path, operate, runId) {
         for(const c of changed)checkpointCorrections(next,c);
       }
       await persist(next);
-      if(labWrite)for(const c of next.companies)ledgers.set(c.id,c.scientificMemory);
+      if(labWrite){
+        ledgers.clear();
+        for(const c of next.companies)ledgers.set(c.id,ledger(c));
+      }
       for(const c of changed)saved.add(c.scientificMemory);
     },readRun);
   };

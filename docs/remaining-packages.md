@@ -51,6 +51,8 @@ The [17dd22a test failure](https://github.com/amin076/tital-research/actions/run
 
 ## 13. Integrated storage and model boundaries
 
+[Post-round-6 review and tests](package13-integration.md) extend the synthetic checks below with pre-planning correction persistence, all ten model role contracts, stale archive protection and recovery of older pending stores. Live services remain unverified.
+
 [Integration tests](../test/integrated-boundaries.test.mjs) use a Firestore emulator, a synthetic planning reply through the Vertex adapter, create-only Storage requests to a test double, lost upload acknowledgement, retry and restoration in a fresh local store. Campaign revisions are also checked across handles. This does not exercise live service identities, billing, remote availability or a real model.
 
 [The download path](../src/director/research-store.mjs) requires a separate reader, a matching workspace and a trusted receipt. It requests the exact object generation, rejects redirects and unexpected generations, bounds the streamed response and verifies the digest before restoration. No expanded grant for the writer. No production operation.

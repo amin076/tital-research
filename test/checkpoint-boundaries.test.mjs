@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createHash,randomUUID} from 'node:crypto';
-import {mkdtemp,rm} from 'node:fs/promises';
+import {mkdtemp,rm,readFile,writeFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {tmpdir} from 'node:os';
 import {withStore} from '../src/director/store.mjs';
@@ -145,4 +145,51 @@ test('a review outside the cycle marks the archive pending and round-trips once 
   assert.equal((await run('status')).backupPending,false);
   assert.equal((await run('tick')).work,'PAUSED');
   assert.equal(objects.size,4);
+});
+
+test('a detached write of provenance alone invalidates the previous snapshot',async t=>{
+  const path=await file(t,'json'),objects=new Map();
+  const run=op=>scienceCycle(path,op,{clock:()=>T,upload:async(name,bytes)=>{
+    objects.set(name,Buffer.from(bytes));
+    return {name,size:bytes.length,generation:String(objects.size)};
+  }});
+  await run('init');await run('tick');
+  await withStore(path,async(s,save)=>{
+    const copy=structuredClone(s);
+    observation(copy.companies[0],'new-control',15,T+100);
+    assert.deepEqual(copy.companies[0].scientificMemory,s.companies[0].scientificMemory);
+    await save(copy);
+  });
+  const status=await run('status');
+  assert.equal(status.backupPending,true);
+  assert.equal(status.receipt,null);
+  const retry=await run('tick');
+  assert.equal(retry.work,'BACKUP_RETRY');
+  const state=verifyScienceSnapshot(objects.get(retry.receipt.name),retry.receipt);
+  assert.equal(state.companies[0].provenance.sources.length,3);
+  assert.equal(retry.attempts,1);
+});
+
+test('retrying an older pending checkpoint archives exactly the recovered correction queue',async t=>{
+  const path=await file(t,'json'),objects=new Map();
+  const run=op=>scienceCycle(path,op,{clock:()=>T,upload:async(name,bytes)=>{
+    objects.set(name,Buffer.from(bytes));
+    return {name,size:bytes.length,generation:String(objects.size)};
+  }});
+  await run('init');await run('tick');
+  // Historical layout after an invalidation but before the next planner tick.
+  const older=JSON.parse(await readFile(path)),c=older.companies[0];
+  applySourceNotice(c,{sourceId:c.provenance.sources[0].id,version:1,kind:'RETRACTION',
+    reason:'Reference withdrawn',actor:'operator',eventId:'earlier-withdrawal'},T+10);
+  assert.equal(c.autonomy.queue.length,0);
+  older.scienceLab.pending=true;
+  await writeFile(path,JSON.stringify(older));
+  const retry=await run('tick');
+  const copy=verifyScienceSnapshot(objects.get(retry.receipt.name),retry.receipt);
+  const saved=JSON.parse(await readFile(path));
+  assert.equal(retry.work,'BACKUP_RETRY');
+  assert.equal(retry.runs,1);
+  assert.equal(retry.attempts,1);
+  assert.equal(saved.companies[0].autonomy.queue.length,2);
+  assert.deepEqual(copy.companies[0].autonomy.queue,saved.companies[0].autonomy.queue);
 });

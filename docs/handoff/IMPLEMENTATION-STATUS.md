@@ -1,5 +1,7 @@
 # Current engineering state
 
+24 December. [Package 13 follow-up](../package13-integration.md). New development checkpoints persist correction targets with the memory changes and protect archive retries. Earlier registered scientific results remain negative. Live verification and operator release are outstanding.
+
 24 December 2026. The [independent evaluation](../../evaluation/scientific-results/round6/README.md) is complete and negative. The original baseline and b8e8649 candidate were unchanged. The [result verifier](../../scripts/test_round6_record.py) checks the archived inputs, outputs, gates and forecast arithmetic offline. Both GitHub checks passed on the freeze and on the attempt marker. The package 15 monitor reports HOLD with both scientific blockers, unverified live integration and no release authority. New development must preserve this history.
 
 ## Earlier engineering records

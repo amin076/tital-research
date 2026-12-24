@@ -138,6 +138,10 @@ export async function scienceCycle(path,command,{clock=Date.now,upload,study}={}
     };
     async function archive(){
       if(!upload||!lab.pending)return;
+      // Legacy pending stores can carry invalidated memory with no queue.
+      // Persist the reconciled identifiers before freezing the retry bytes.
+      // Losing another acknowledgement must not create new correction IDs.
+      if(work==='BACKUP_RETRY')await save(state);
       const packed=await snapshot(state,readRun);
       const name='science-lab/'+(cloud?path.slice(10):'local')+'/'+randomUUID()+'-'+packed.sha+'.json.gz';
       const receipt=await upload(name,packed.bytes);
