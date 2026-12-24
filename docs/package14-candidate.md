@@ -46,3 +46,15 @@ Package 15 handoff for an authorized operator
 2. Check the exact image in isolation with TITAL_PILOT_PROFILE=document-v2, free only, local-extractive and device disabled. Test unauthenticated rejection and operator-only access. Reject a silent fallback. Verify the UI targets the intended service.
 3. Use a synthetic record to test an authorized write, reload after restart, withdrawal and single correction in isolated Firestore. Verify a create-only archive and generation-exact restore via a separate reader in Cloud Storage. Preserve only aggregate receipts and hashes. Confirm pause, budget limits and rollback. Treat live Vertex and external search as separately scoped, potentially billable integrations.
 4. Require the operator decision on this exact revision, live checks and a bounded permitted input before a real-data test. On mismatch stop, leave the scheduler paused, and revert changed traffic, settings and images to the recorded revisions. The offline checks do not modify production.
+
+### Repeatable checks before live work
+
+The [registration commit](https://github.com/amin076/tital-research/commit/c5414505feaf2d2eeec04ced2fc1d0b0b8056790) passed [software tests](https://github.com/amin076/tital-research/actions/runs/51677983426) and [infrastructure checks](https://github.com/amin076/tital-research/actions/runs/51677983492). These are the original receipts. The following checks add development coverage without changing the registered implementation, score, fixtures or assessment tools.
+
+* [Handoff tests](../test/pilot-handoff.test.mjs) pass a fictional development document through annotation removal, the offline worker and scoring. A separate loopback API check supplies synthetic identities and replaces only source I/O. It covers denial of anonymous and ungranted requests, paid-profile rejection, a successful local run, reopening SQLite in a new server and recovering citations without another search. This checks the access rules after identity verification. It cannot certify a live Firebase identity or a live database.
+* [Health inspection](../scripts/pilot-health.mjs) reads a saved public health response on stdin and compares it with a revision obtained separately from the operator's release record. It makes no external request. The version 4 public response observed on 25 December failed the profile and evidence engine checks. No pilot revision was provided by that service. A match only establishes consistency with the supplied profile and revision.
+
+```sh
+node --test test/pilot-handoff.test.mjs
+node scripts/pilot-health.mjs "$EXPECTED_REVISION" < "$HEALTH_SNAPSHOT"
+```
