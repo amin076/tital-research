@@ -12,6 +12,8 @@ export const inductionInput=z.strictObject({
   fitIds:z.array(z.string().trim().min(1).max(100)).min(3).max(8),
   // Preserve earlier receipts. A forecast-only target must not create a fitted hinge.
   knotSource:z.literal('FIT_ONLY').optional(),
+  // Explicitly version this development option so old receipts replay verbatim.
+  emptyFit:z.literal('RECOMPOSE_V1').optional(),
   transfer:transferInput.optional(),
   mechanism:mechanismInput.optional(),
   discrimination:z.strictObject({
@@ -40,6 +42,8 @@ export function validateInduction(spec){
   if(s.induction.knotSource&&(s.induction.kind!=='SEGMENTED_RESPONSE_V3'||s.induction.mechanism||
      s.induction.diagnostics||s.induction.discrimination||s.induction.transfer))
     throw Error('Fit-only knots require the standalone V3 forecast');
+  if(s.induction.emptyFit&&(s.induction.knotSource!=='FIT_ONLY'||fitIds.length!==3))
+    throw Error('Recomposition requires the standalone fit-only design with three readings');
   if(s.induction.mechanism)validateMechanism(spec,all);
   const design=s.induction.discrimination;
   if(design){
@@ -166,7 +170,7 @@ function profileMinima(x,y,shape,lo,hi){
   return out;
 }
 
-function compose(grid,indices,ratios,scale,consider,rejected,domain=grid){
+function compose(grid,indices,ratios,scale,consider,rejected,domain=grid,remaining=false){
   for(const {name,encode,decode,show} of transforms){
     const y=ratios.map(encode);
     if(!y.every(Number.isFinite)){rejected.domain++;continue;}
@@ -180,11 +184,13 @@ function compose(grid,indices,ratios,scale,consider,rejected,domain=grid){
       }
       const u='('+term+')';
       // V1 already contains the untransformed linear and quadratic terms.
-      if(name!=='identity'||term==='r^2-1'){
+      if(!remaining&&(name!=='identity'||term==='r^2-1')){
         emit('b0*'+u,fit([x],y),(v,a)=>a*v);
         emit('b0*'+u+'+b1*'+u+'^2',fit([x,x.map(v=>v*v)],y),(v,a,b)=>v*(a+b*v));
       }
-      if(!['identity','inverse'].includes(name)||!['r-1','log(r)'].includes(term))continue;
+      // Partition the same bounded shapes by their input and response transforms.
+      const original=['identity','inverse'].includes(name)&&['r-1','log(r)'].includes(term);
+      if(original===remaining)continue;
       function vary(text,shape,lo,hi){
         if(!(hi>lo))return;
         for(const b of profileMinima(x,y,shape,lo,hi)){
@@ -310,22 +316,38 @@ function buildInduction(protocol,prefix) {
       predictions:Object.fromEntries(keys.map((k,i)=>[k,positive(values[i])?values[i]:null]))});
   }
   for(const h of spec.hypotheses)consider(h.statement,keys.map(k=>h.predictions[k]),[],[],h.id);
-  const y=ratios.map(v=>v-1);
-  function tryTerms(items){
+  function tryTerms(items,transform,y){
     const beta=fit(items.map(t=>indices.map(i=>t.values[i])),y);
     if(!beta){rejected.singular++;return;}
     if(beta.some(x=>!Number.isFinite(x)||Math.abs(x)<1e-10)){rejected.degenerate++;return;}
-    const values=grid.map((_,i)=>reference.y*(1+sum(items.map((t,j)=>beta[j]*t.values[i]))));
-    consider('1+'+items.map((t,i)=>'b'+i+'*('+t.term+')').join('+'),values,beta,items.map(t=>t.term));
+    const values=grid.map((_,i)=>reference.y*transform.decode(sum(items.map((t,j)=>beta[j]*t.values[i]))));
+    const text=items.map((t,i)=>'b'+i+'*('+t.term+')').join('+');
+    const basis=items.map(t=>t.term);
+    const original=transform.name==='identity';
+    consider(original?'1+'+text:transform.show(text),values,beta,original?basis:[transform.name,...basis]);
   }
-  for(const t of terms)tryTerms([t]);
+  const y=ratios.map(v=>v-1);
+  for(const t of terms)tryTerms([t],transforms[0],y);
   const power=fit([indices.map(i=>Math.log(grid[i]))],ratios.map(Math.log));
   if(power?.every(Number.isFinite))consider('r^b0',grid.map(r=>reference.y*r**power[0]),power,['power']);
   else rejected.domain++;
-  for(const [i,left] of terms.entries())for(const right of terms.slice(i+1))tryTerms([left,right]);
+  for(const [i,left] of terms.entries())for(const right of terms.slice(i+1))tryTerms([left,right],transforms[0],y);
   if(induction.kind==='SEGMENTED_RESPONSE_V3')segmented(grid,indices,ratios,reference.y,consider,rejected);
   if(induction.kind!=='SPARSE_RESPONSE_V1')compose(grid,indices,ratios,reference.y,consider,rejected,
     induction.discrimination||induction.mechanism?knots:grid);
+  // Only an empty prefix fit can trigger this branch. No check outcomes,
+  // added measurements, family labels, or ranking enter either pass.
+  if(induction.emptyFit&&!families.length){
+    for(const transform of transforms.slice(1)){
+      const encoded=ratios.map(transform.encode);
+      if(!encoded.every(Number.isFinite)){rejected.domain++;continue;}
+      for(const [i,left] of terms.entries()){
+        tryTerms([left],transform,encoded);
+        for(const right of terms.slice(i+1))tryTerms([left,right],transform,encoded);
+      }
+    }
+    compose(grid,indices,ratios,reference.y,consider,rejected,grid,true);
+  }
   const baseline={kind:induction.kind,protocolSHA256:protocol.sha256,fit:rows.map(a=>({id:a.id,sha256:a.sha256})),
     convention:'Generated expressions give y/y0 at r=x/x0. Fixed reference, no gain or correlated error inference.',
     rejected,families};

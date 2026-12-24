@@ -84,3 +84,25 @@ The archived candidate passed all 144 required spans into the passage selection.
 The numerical audit has 24 empty profile forecasts and 24 nonempty. Only six of twelve mechanisms had any survivors. Within a family all four variants had the same coverage outcome. No policy of picking among the survivors can repair the 72 empty targets. The original denominator, fixed observations and abstention rule remain intact. No extra readings or family-specific equations were added.
 
 Storage verification binds its separate receipt to the actual source before and after the synthetic operation. It cannot confer a scientific pass and must be repeated on any future accepted runtime before release. The current revision has no live storage receipt.
+
+### Numerical development after round 7
+
+[Prior revision](https://github.com/amin076/tital-research/commit/105d508ba9db311f9f21a28e242d23548cd8b440) passed [726 Node and 78 Python tests](https://github.com/amin076/tital-research/actions/runs/51682266826) and [image checks](https://github.com/amin076/tital-research/actions/runs/51682266829). The web UI loaded. A subsequent attempt to access the project console returned HTTP 403 from the browser. No trusted cloud writer or independent reader was available here. Live integration remains unverified.
+
+[Development record](composition-development.json.xz) · [fit driver](../scripts/composition-control.mjs) · [archived outcome checks](../scripts/test_candidate_results.py) · [protocol checks](../test/composition.test.mjs)
+
+The new opt-in setting emptyFit = RECOMPOSE_V1 reuses the existing one- and two-term fits with the four other output transforms, and the remaining coordinate and output combinations of the bounded variable-projection search. It runs only when no initial family survives. It requires the standalone fit-only V3 design with three readings. Every resulting rival is retained. Previously surviving sets are unchanged. An empty set still fails. The option is off by default. Old receipts keep their semantics. The frozen evaluator and data have not changed.
+
+The developer deliberately supplied four positive controls, four known combinations of the existing operations, and four stress families. Four amplitudes in each family are related. Both arms received only the three fit values, a unit reference and the same fixed settings. Both outputs were written before generating the scoring file. The original arm was also verified byte for byte against the previous induction module. Use python3 scripts/candidate-development.py --compose to check the cached comparison without generating predictions. The archive contains the raw generic scorer wording. All cases here are developer-authored and exposed.
+
+| Strict outcome | Original | Recomposition | Requirement |
+|---|---:|---:|---|
+| All targets | 54/144 | 103/144 | 130/144 |
+| Extrapolation | 16/48 | 32/48 | 44/48 |
+| Linear comparator | 75/144 | 75/144 | Match or exceed |
+| No prediction | 60 | 0 | Count as failures |
+| Mixed | 7 | 7 | Count as failures |
+
+**Failed.** Of 60 formerly empty targets, 49 became correct and 11 became incorrect nonempty predictions. No previously correct targets were lost. Both arms retained 48/48 positive control targets. The four intended combinations gained 48/48, so the improvement is concentrated inside the chosen grammar. On the stress families, logistic remained 0/12, cusp 2/12 and curved-wave 4/12. The remaining stress family attained 1/12. It agrees exactly with the coupled response at the reference and all three fitted settings but diverges elsewhere. For each of the four matched pairs the two forecasts are identical and the extrapolation truths differ by more than twice the tolerance. Counting more answers alone would hide this error. The results give no evidence of correction of the closed study cases. No release, independent assessment, or paid run.
+
+The source SHA-256 for this development change is db9503919eaea9ba59a7ee9e7e3feb129fb09282ac6b84d8aee44534e62126c4. The record SHA-256 is 49f9fb1acb983d3699d8eedc387ba0b521b5945313185c75d88b1b8536e8af44. Locally 83 focused Node tests ran with Firestore emulation and simulated storage and provider calls, alongside three developer archive and five closed record checks. All passed. The candidate readiness command kept HOLD on source mismatch, unverified cloud integration and operator release. No later change inherits the frozen study's status.
