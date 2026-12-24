@@ -150,7 +150,13 @@ export function api({path,adapter,authenticate=firebaseIdentity,grants}){
  if(req.method==='OPTIONS'){
   res.writeHead(204,{'Access-Control-Allow-Methods':'POST','Access-Control-Allow-Headers':'authorization,content-type,mcp-protocol-version,mcp-session-id'});return res.end()
  }
- if(req.method==='GET'&&req.url==='/health')return send(200,{service:'tital',version:4,deviceEngine:'gemini-nano',profiles:['free','economy','deep'],freeEngine:webAdapter('free').model})
+ if(req.method==='GET'&&req.url==='/health'){
+  const free=webAdapter('free')
+  const pilot=process.env.TITAL_PILOT_PROFILE==='document-v2'
+  return send(200,{service:'tital',version:4,deviceEngine:pilot?null:'gemini-nano',
+    profiles:pilot?['free']:['free','economy','deep'],freeEngine:free.model,
+    ...(pilot?{evidencePolicy:free.evidencePolicy,revision:process.env.K_REVISION??null}:{})})
+ }
  const token=/^Bearer (\S{1,8192})$/.exec(req.headers.authorization??'')?.[1]
  if(!token)return send(401,{error:'AUTH'})
  let user

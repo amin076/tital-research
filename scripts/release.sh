@@ -76,6 +76,12 @@ check_image() (
     await import('./src/director/research-store.mjs');
     try {accessSync('./src/director/firestore.mjs',constants.W_OK);throw Error('writable source')} catch(e){if(e.code!=='EACCES')throw e}
     console.log('Runtime import OK, source not writable, uid='+process.getuid())"
+  # Scripts are read-only test drivers, outside the allowlisted image.
+  docker run --rm --network none --read-only --tmpfs /tmp:rw,nosuid,size=64m \
+    -e TITAL_PILOT_PROFILE=document-v2 -e TITAL_PILOT_IMAGE_TEST=yes \
+    --mount "type=bind,src=$PWD/scripts/candidate-check.mjs,dst=/app/scripts/candidate-check.mjs,readonly" \
+    --mount "type=bind,src=$PWD/scripts/round7-forecast.mjs,dst=/app/scripts/round7-forecast.mjs,readonly" \
+    --entrypoint node research-after scripts/candidate-check.mjs
 )
 cloud_build() (
   set -euo pipefail

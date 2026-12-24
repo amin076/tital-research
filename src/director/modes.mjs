@@ -120,6 +120,13 @@ function localStep(role,args,context){
 }
 export function webAdapter(profile,env=process.env){
  if(!['free','economy','deep'].includes(profile))throw Error('Unknown research profile')
+ // A pilot image may also contain the neural default and provider credentials.
+ // Select the evaluated extractive route explicitly, without inheriting either.
+ if(env.TITAL_PILOT_PROFILE){
+   if(env.TITAL_PILOT_PROFILE!=='document-v2'||profile!=='free')
+     throw Error('Pilot requires the free document-v2 profile')
+   env={TITAL_LOCAL_EVIDENCE:'document-v2'}
+ }
  const free=profile==='free'
  // Never inherit the paid API key, cloud identity or search credentials in Free.
  const developer=free&&env.TITAL_FREE_TIER_CONFIRMED==='yes'&&!!env.TITAL_FREE_GEMINI_KEY
@@ -233,7 +240,7 @@ export function newEvidence(company,run){
 // One isolated, untrusted device response per round. A finding can only
 // quote server-held evidence. Model interpretations never count as proof.
 export function withNano(base,ask){
- if(base.neural||!base.local||base.profile!=='free')throw Error('Device mode unavailable')
+ if(base.neural||!base.local||base.profile!=='free'||base.evidencePolicy==='document-v2')throw Error('Device mode unavailable')
  let answer,row
  return {...base,model:'gemini-nano',location:'device',nano:true,
  async localStep(role,args,ctx){

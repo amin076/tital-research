@@ -10,6 +10,8 @@ import {transferInput,validateTransfer,transferPreview} from './transfer.mjs';
 export const inductionInput=z.strictObject({
   kind:z.enum(['SPARSE_RESPONSE_V1','COMPOSED_RESPONSE_V2','SEGMENTED_RESPONSE_V3']),
   fitIds:z.array(z.string().trim().min(1).max(100)).min(3).max(8),
+  // Preserve earlier receipts. A forecast-only target must not create a fitted hinge.
+  knotSource:z.literal('FIT_ONLY').optional(),
   transfer:transferInput.optional(),
   mechanism:mechanismInput.optional(),
   discrimination:z.strictObject({
@@ -35,6 +37,9 @@ export function validateInduction(spec){
      !s.requireRuntimeSetting||new Set(fitIds).size!==fitIds.length||
      new Set([s.reference.x,...s.levels.map(l=>l.x)]).size!==all.length+1||
      fitIds.some(k=>!all.includes(k)))throw Error('Requires distinct V3 settings, actual inputs and a fixed reference');
+  if(s.induction.knotSource&&(s.induction.kind!=='SEGMENTED_RESPONSE_V3'||s.induction.mechanism||
+     s.induction.diagnostics||s.induction.discrimination||s.induction.transfer))
+    throw Error('Fit-only knots require the standalone V3 forecast');
   if(s.induction.mechanism)validateMechanism(spec,all);
   const design=s.induction.discrimination;
   if(design){
@@ -290,7 +295,8 @@ function buildInduction(protocol,prefix) {
   // Diagnostic probes challenge existing functions. Adding a diagnostic
   // location must not create another potential threshold at that location.
   const probes=induction.diagnostics?.probes??induction.discrimination?.probes??induction.mechanism?.probes;
-  const knots=grid.filter((_,i)=>!probes?.includes(keys[i]));
+  const knots=induction.knotSource==='FIT_ONLY'?indices.map(i=>grid[i]):
+    grid.filter((_,i)=>!probes?.includes(keys[i]));
   // A proposed setting supplies no evidence. Its domain cannot change a
   // fit, rational parameter bounds, available knots or the control roster.
   const optional=new Set(induction.discrimination?.probes??induction.mechanism?.probes);

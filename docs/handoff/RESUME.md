@@ -1,4 +1,6 @@
-# Start here — 24 December 2026
+# Start here — 25 December 2026
+
+Package 14 candidate preparation on top of f730d5b. The explicit pilot profile enables document-v2 despite the image's neural default, disallows economy/deep and device mode, and retains former non-pilot behavior. The candidate V3 forecaster builds fixed hinges only at interior fitting settings. A reference plus three readings still leave competing predictions. No extra reading or result-dependent selection. Run node scripts/candidate-check.mjs for the long source, correction, restart and numerical path. The fixture initially expected one search, but the path runs two searches then one fetch. Both backends now pass with both searches accounted for. The packaged image must also pass loopback health and denial of anonymous status. Check branch CI. No new independent outcome, cloud promotion, merge or paid execution at this checkpoint.
 
 ## Development after the catalogue
 
