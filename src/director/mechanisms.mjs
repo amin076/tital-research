@@ -3,7 +3,7 @@
 // neural calls or withheld target outcomes enter the solver.
 import {createHash} from 'node:crypto';
 import {z} from 'zod';
-import {component,profiles,peakBudget,peakLesson,fitPeaks,planPeaks,balanceOptions} from './peak-search.mjs';
+import {component,kernels,profiles,peakBudget,peakLesson,fitPeaks,planPeaks,balanceOptions} from './peak-search.mjs';
 
 const id=z.string().trim().min(1).max(100);
 export const mechanismInput=z.strictObject({
@@ -122,10 +122,15 @@ parameters.edges=['p','q'];
 forms.modulated=([w,k],x)=>[...forms.swept([w,k],x),x*Math.sin(w*x+k*x*x)];
 formula.modulated='a*u + b*sin(w*u+k*u^2) + c*(cos(w*u+k*u^2)-1) + d*u*sin(w*u+k*u^2)';
 parameters.modulated=['w','k'];
-for(const [name,kernel] of Object.entries(profiles)){
-  forms[name]=([c,w,d,s],x)=>[x,component(kernel,c,w,x),component(kernel,d,s,x)];
+for(const [name,[first,second]] of Object.entries(kernels)){
+  forms[name]=([c,w,d,s],x)=>[x,component(first,c,w,x),component(second,d,s,x)];
   formula[name]='a*u + b*(K((u-c1)/w1)-K(-c1/w1)) + c*(K((u-c2)/w2)-K(-c2/w2)), K(t)='+
     (name==='doubleGaussian'?'exp(-t^2/2)':'1/(1+t^2)');
+  if(first!==second){
+    const eq=f=>f===profiles.doubleGaussian?'exp(-t^2/2)':'1/(1+t^2)';
+    formula[name]='a*u + b*(K((u-c1)/w1)-K(-c1/w1)) + c*(J((u-c2)/w2)-J(-c2/w2)), K(t)='+
+      eq(first)+', J(t)='+eq(second);
+  }
   parameters[name]=['c1','w1','c2','w2'];
 }
 const cache=new Map();
@@ -319,7 +324,7 @@ export function extendMechanisms(protocol,prefix,baseline){
     const allocation=planPeaks(mechanism.peaks,fitIds.map(x),y,eps,families,protocol.lessons);
     composition.peak={allocation,stats:null};
     if(allocation.used){
-      const extra=fitPeaks(fitIds.map(x),y,eps,project);
+      const extra=fitPeaks(fitIds.map(x),y,eps,project,mechanism.peaks.kernels==='MIXED');
       composition.peak.stats=extra.stats;
       retain(extra.candidates);
     }
@@ -384,7 +389,8 @@ export function mechanismLessons(spec,prior,events,at,preview){
       const {used,turns,empty,baseCount}=peak.allocation;
       const survivors=new Set(v.remaining);
       const any=rows=>rows.some(h=>survivors.has(h.id));
-      detail.peak={used,empty,turns,baseSurvived:any(v.frozen.families.slice(0,baseCount)),
+      const {shape}=peak.allocation;
+      detail.peak={used,empty,turns,...(shape?{shape}:{}),baseSurvived:any(v.frozen.families.slice(0,baseCount)),
         peakSurvived:any(v.frozen.families.slice(baseCount))};
     }
     lessons.unshift({source:p.id,...detail,exhausted:!v.remaining.length,origin:hash([p.sha256,past.map(a=>a.sha256)]),checks:tests});

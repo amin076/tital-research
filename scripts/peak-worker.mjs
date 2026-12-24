@@ -14,15 +14,19 @@ const source=hash(['peak-sensor',...['peak-worker','shape-worker'].map(name=>
 const latest=t=>t.protocols.records.at(-1);
 export const arms=['PAIR','ALWAYS','EMPTY','SIGNAL','HISTORY','BALANCED','FULL_BALANCED'];
 
+export const mixedArms=['FULL_BALANCED','MIX_FULL','MIX_EMPTY','MIX_SIGNAL','MIX_HISTORY','MIX_MATCHED'];
+
 export function setup(index,arm,grid){
-  assert.ok(arms.includes(arm)&&grid.length===20&&grid.every(x=>x>0));
+  assert.ok((arms.includes(arm)||mixedArms.includes(arm))&&grid.length===20&&grid.every(x=>x>0));
   const s=design(index,'PAIR');
   s.method={id:'synthetic-peak-meter',implementationSHA256:source};
   const m=s.scaling.induction.mechanism;
   if(arm!=='PAIR'){
-    const mode=arm==='BALANCED'?'HISTORY':arm==='FULL_BALANCED'?'ALWAYS':arm;
+    const mixed=arm.startsWith('MIX_');
+    const mode=mixed?(arm==='MIX_FULL'?'ALWAYS':arm.slice(4)):
+      arm==='BALANCED'?'HISTORY':arm==='FULL_BALANCED'?'ALWAYS':arm;
     m.peaks={profiles:6,slots:mode==='ALWAYS'?6:3,mode,
-      design:arm.endsWith('BALANCED')?'BALANCED':'STANDARD'};
+      ...(mixed?{kernels:'MIXED'}:{}),design:mixed||arm.endsWith('BALANCED')?'BALANCED':'STANDARD'};
   }
   for(const [i,r] of s.scaling.levels.entries()){
     r.x=grid[i];

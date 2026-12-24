@@ -3,18 +3,23 @@
 import {z} from 'zod';
 
 export const peakBudget=z.strictObject({
-  mode:z.enum(['ALWAYS','EMPTY','SIGNAL','HISTORY']),
+  mode:z.enum(['ALWAYS','EMPTY','SIGNAL','HISTORY','MATCHED']),
+  kernels:z.literal('MIXED').optional(),
   profiles:z.int().min(1).max(6),slots:z.int().min(1).max(6),
   design:z.enum(['STANDARD','BALANCED'])
 });
 export const peakLesson=z.strictObject({
   used:z.boolean(),empty:z.boolean(),turns:z.int().min(0).max(7),
+  shape:z.array(z.number().min(-1).max(1)).length(9).optional(),
   baseSurvived:z.boolean(),peakSurvived:z.boolean()
 });
 export const profiles={
   doubleGaussian:t=>Math.exp(-.5*t*t),
   doubleLorentz:t=>1/(1+t*t)
 };
+const {doubleGaussian:g,doubleLorentz:l}=profiles;
+export const kernels={doubleGaussian:[g,g],doubleLorentz:[l,l],gaussianLorentz:[g,l],lorentzGaussian:[l,g]};
+
 export function component(kernel,c,w,x){
   return kernel((x-c)/w)-kernel(-c/w);
 }
@@ -27,8 +32,8 @@ const LIMIT=32000;
 
 // Project out the slope and two amplitudes at each nonlinear setting.
 // Refine centres and log widths with a bounded Nelder-Mead simplex.
-export function fitPeaks(xs,y,eps,project){
-  const key=JSON.stringify([xs,y,eps]);
+export function fitPeaks(xs,y,eps,project,mixed=false){
+  const key=JSON.stringify([xs,y,eps,mixed]);
   if(memo.has(key))return structuredClone(memo.get(key));
   const lo=Math.min(0,...xs),span=Math.max(0,...xs)-lo;
   const norm=xs.map(x=>(x-lo)/span);
@@ -36,7 +41,8 @@ export function fitPeaks(xs,y,eps,project){
   const col=xs.map((x,i)=>x/eps[i]),rhs=y.map((v,i)=>v/eps[i]);
   const amplitude=Math.max(...y.map(Math.abs),...eps);
   const candidates=[];
-  for(const [name,kernel] of Object.entries(profiles)){
+  for(const [name,[first,second]] of Object.entries(kernels)){
+    if(!mixed&&first!==second)continue;
     const width=z=>span*.042*Math.exp(z*Math.log(8));
     const bad={loss:Infinity};
     function trial(u){
@@ -44,8 +50,8 @@ export function fitPeaks(xs,y,eps,project){
       stats.attempts++;
       const p=[lo+u[0]*span,width(u[2]),lo+u[1]*span,width(u[3]??u[2])];
       const [c,w,d,s]=p;
-      const a=xs.map((x,i)=>component(kernel,c,w,x)/eps[i]);
-      const b=xs.map((x,i)=>component(kernel,d,s,x)/eps[i]);
+      const a=xs.map((x,i)=>component(first,c,w,x)/eps[i]);
+      const b=xs.map((x,i)=>component(second,d,s,x)/eps[i]);
       const beta=project([col,a,b],rhs);
       if(!beta){stats.singular++;return bad;}
       if(Math.max(Math.abs(beta[1]),Math.abs(beta[2]))>4*amplitude){
@@ -112,7 +118,7 @@ export function fitPeaks(xs,y,eps,project){
         const v=refine(seed);
         if(!(v.peak<=1))continue;
         const [c,w,d,s]=v.p;
-        if([[c,w,v.beta[1]],[d,s,v.beta[2]]].some(([m,t,h])=>
+        if([[c,w,v.beta[1],first],[d,s,v.beta[2],second]].some(([m,t,h,kernel])=>
           !xs.some((x,i)=>Math.abs(h*component(kernel,m,t,x))>eps[i]))){
           stats.unresolved++;continue;
         }
@@ -154,13 +160,36 @@ export function planPeaks(config,xs,y,eps,base,lessons){
   const rescues=relevant.filter(v=>v.peakSurvived&&!v.baseSurvived).length;
   const wasted=relevant.filter(v=>v.used&&!v.peakSurvived).length;
   const surprises=relevant.filter(v=>!v.used&&!v.empty&&!v.baseSurvived).length;
-  const update=config.mode==='HISTORY'?
+  let update=config.mode==='HISTORY'?
     (.55*rescues-.43*wasted+.65*surprises)/(2+relevant.length):0;
+  const matched={};
+  if(config.mode==='MATCHED'){
+    // Compare the direction of departures from the endpoint chord.
+    // Reflection changes the signs of both amplitudes, not the search.
+    const residual=data.map(v=>v.y-data[0].y-(v.x-data[0].x)*slope);
+    const length=Math.hypot(...residual);
+    matched.shape=residual.map(v=>length>Math.max(...eps)?clamp(v/length,-1,1):0);
+    let weight=0,utility=0;
+    matched.matches=[];
+    for(const [j,h] of past.entries()){
+      const similarity=Math.abs(sum(h.shape.map((x,k)=>x*matched.shape[k])));
+      const w=clamp((similarity-.68)/.32,0,1)**2;
+      if(!w||h.empty!==empty)continue;
+      // No observation of success or failure was possible after
+      // skipping a search with an empty initial roster.
+      if(!h.used&&(h.empty||h.baseSurvived))continue;
+      weight+=w;
+      const reward=!h.used ? .65 : !h.peakSurvived ? -.43 : h.baseSurvived ? 0 : .55;
+      utility+=w*reward;
+      matched.matches.push({source:lessons[j].source,weight:w,reward});
+    }
+    update=utility/(2+weight);
+  }
   const threshold=.82-.52*left/remaining;
   const selected=config.mode==='ALWAYS'||(config.mode==='EMPTY'?empty:
     signal+update>=threshold||left>=remaining);
   const used=left>0&&selected;
-  return {index:past.length,spent,left,remaining,signal,update,threshold,turns,
+  return {...matched,index:past.length,spent,left,remaining,signal,update,threshold,turns,
     relevant:relevant.length,rescues,wasted,surprises,empty,used,baseCount:base.length};
 }
 

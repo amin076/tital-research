@@ -147,3 +147,30 @@ for(const ext of ['json','sqlite'])test('replay peak lessons and resume with ide
     assert.equal(validateProtocols(topic).attempts,20);
   });
 });
+
+test('mixed search keeps both kernel orders, with the same bound and frozen targets',()=>{
+  const t={},s=build(0,'MIX_FULL');
+  const f=x=>1+.18*component(profiles.doubleGaussian,.6,.24,x-1)
+                  -.145*component(profiles.doubleLorentz,1.1,.26,x-1);
+  const v=construct(t,s,fit.map(f));
+  assert.ok(v.frozen.search.peak.stats.attempts<=32000);
+  assert.ok(v.mechanisms.includes('gaussianLorentz'));
+  assert.ok(v.frozen.families.filter(h=>h.mechanism==='gaussianLorentz')
+    .every(h=>h.expression.includes('J(t)=1/(1+t^2)')));
+  const end=finish(t,v,f);
+  assert.equal(end.forecastSHA256,v.forecastSHA256);
+  assert.equal(end.spent,10);
+});
+
+test('matched transfer uses earlier shape and verified checks, replay rejects forged history',()=>{
+  const t={};
+  finish(t,construct(t,build(0,'MIX_MATCHED'),fit.map(curve)));
+  const v=construct(t,build(1,'MIX_MATCHED'),fit.map(curve));
+  const a=v.frozen.search.peak.allocation;
+  assert.equal(a.matches.length,1);
+  assert.ok(a.matches[0].weight>.999&&a.update>0);
+  assert.equal(a.matches[0].source,'run-0');
+  assert.deepEqual(view(JSON.parse(JSON.stringify(t))),v);
+  last(t).lessons[0].peak.shape.fill(0);
+  assert.throws(()=>validateProtocols(t),/lessons/);
+});

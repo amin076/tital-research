@@ -65,7 +65,7 @@ def measure(i,k):
     return response(i,grid(i//6)[k])+noise(i)*jitter('measurement',i,k)
 
 
-def run_series(root,j):
+def run_series(root,j,panel):
     worker=Path(__file__).with_name('peak-worker.mjs')
     process=subprocess.Popen(['node',worker],env={'PATH':os.environ['PATH']},text=True,
                              stdin=subprocess.PIPE,stdout=subprocess.PIPE)
@@ -77,12 +77,12 @@ def run_series(root,j):
         if not line:
             raise RuntimeError('incomplete series '+str(j))
         return json.loads(line)
-    coords=grid(j)
+    coords=panel.grid(j)
     try:
         with (root/f'locked-{j}.jsonl').open('x') as out:
             for i in range(j*6,j*6+6):
-                fit=[measure(i,k) for k in range(8)]
-                for arm in ARMS:
+                fit=[panel.measure(i,k) for k in range(8)]
+                for arm in panel.ARMS:
                     row=emit(dict(index=i,arm=arm,grid=coords,fit=fit))
                     for stage in range(3):
                         if (row['index'],row['arm'],row['stage'])!=(i,arm,stage):
@@ -95,7 +95,7 @@ def run_series(root,j):
                         k=int(key[1:])
                         if not (stage<2 and 0<=k<8 and key=='p'+str(k) and row['plan']['x']==coords[k+8]):
                             raise ValueError('off-plan reading')
-                        row=emit(dict(id=key,lock=row['lock'],value=measure(i,8+k)))
+                        row=emit(dict(id=key,lock=row['lock'],value=panel.measure(i,8+k)))
     finally:
         process.stdin.close()
         rc=process.wait()
@@ -104,14 +104,14 @@ def run_series(root,j):
     print('locked series',j,flush=True)
 
 
-def run(root):
+def run(root,panel):
     root.mkdir(parents=True,exist_ok=False)
     with ThreadPoolExecutor(max_workers=4) as pool:
-        list(pool.map(lambda j:run_series(root,j),range(len(SERIES))))
+        list(pool.map(lambda j:run_series(root,j,panel),range(len(panel.SERIES))))
     # Target answers are generated for the first time after all workers exit.
     for half in range(2):
         indices=range(half*5,half*5+5)
-        answers=[[response(i,x) for x in grid(j)[16:]] for j in indices for i in range(6*j,6*j+6)]
+        answers=[[panel.response(i,x) for x in panel.grid(j)[16:]] for j in indices for i in range(6*j,6*j+6)]
         with lzma.open(root/f'peaks-{half}.jsonl.xz','xb') as out:
             for j in indices:
                 out.write((root/f'locked-{j}.jsonl').read_bytes())
@@ -119,4 +119,4 @@ def run(root):
 
 
 if __name__=='__main__':
-    run(Path(sys.argv[1]))
+    run(Path(sys.argv[1]),sys.modules[__name__])
