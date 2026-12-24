@@ -3,6 +3,7 @@
 // neural calls or withheld target outcomes enter the solver.
 import {createHash} from 'node:crypto';
 import {z} from 'zod';
+import {responseConfidence} from './response-confidence.mjs';
 import {scheduleChange,reviseResponse,responseAdvice} from './response-change.mjs';
 import {revisit,component,kernels,profiles,peakBudget,peakLesson,fitPeaks,planPeaks,balanceOptions} from './peak-search.mjs';
 
@@ -499,7 +500,9 @@ export function mechanismPreview(protocol,frozen){
     actual.length<2?(plan?'NEEDS_CHALLENGE':'BUDGET_OR_DOMAIN_STOP'):
     ranges.some(r=>r.reason==='DISAGREEMENT')?'COMPETING_PREDICTIONS':'CONDITIONAL_AGREEMENT';
   const decision=reviseResponse(protocol,frozen,checks,live,status);
-  return {...decision,...responseAdvice(protocol,live,ranges,decision.revision),status,frozen,forecastSHA256,checks,remaining:live.map(h=>h.id),mechanisms:unique(live.map(canonical)),
+  const report={...decision,...responseAdvice(protocol,live,ranges,decision.revision)};
+  return {...report,...responseConfidence(protocol,frozen,forecastSHA256,ranges,report),
+    status,frozen,forecastSHA256,checks,remaining:live.map(h=>h.id),mechanisms:unique(live.map(canonical)),
     fittedOnIds:[reference.memberId,...fitIds],observationId:plan?.observationId??null,options,
     plan,experimentSHA256:plan?hash(plan):null,lessonSHA256,lessons:structuredClone(lessons),
     ranges,spent:cost,scientificStatus:'UNVERIFIED',
