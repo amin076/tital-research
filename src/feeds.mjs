@@ -1,9 +1,21 @@
 import {get,indicators,reason,submission,benchmark} from './sources.mjs';
 import {issuers,extract} from './market.mjs';
-import {discover} from './evidence.mjs';
+import {discover,latestBhpAnnual} from './evidence.mjs';
 import {extraFacts} from './priority.mjs';
 import {readFile} from 'node:fs/promises';
 const mirror='https://raw.githubusercontent.com/amin076/tital-research/market-data/annual.json';
+// Keep the annual record separate from the three recent notices shown in the UI.
+export function bhpAnnualSubmission(raw,observed){
+ const r=raw?.filings?.recent;
+ if(raw?.cik!==issuers.BHP||!Array.isArray(r?.form)||
+    ![r.accessionNumber,r.filingDate,r.reportDate].every(a=>Array.isArray(a)&&a.length===r.form.length))return null;
+ const candidates=[];
+ for(const [i,form] of r.form.entries()){
+  if(form==='20-F'||form==='20-F/A')candidates.push({cik:raw.cik,form,observed,
+   accn:r.accessionNumber[i],date:r.filingDate[i],end:r.reportDate[i]});
+ }
+ return latestBhpAnnual(candidates,Date.parse(observed));
+}
 export async function filings(request=fetch){
  const rows={};
  for(const [ticker,cik] of Object.entries(issuers)){
@@ -18,8 +30,10 @@ export async function filings(request=fetch){
   if(['HTTP 403','HTTP 429'].includes(row.error))continue;
   await new Promise(resolve=>setTimeout(resolve,250));
   try{
-   row.notices=submission(JSON.parse(await get('https://data.sec.gov/submissions/CIK'+cik+'.json',request,8000)),cik);
+   const raw=JSON.parse(await get('https://data.sec.gov/submissions/CIK'+cik+'.json',request,8000));
+   row.notices=submission(raw,cik);
    row.noticesChecked=new Date().toISOString();
+   if(ticker==='BHP')row.annualNotice=bhpAnnualSubmission(raw,row.noticesChecked);
   }catch(e){row.noticeError=reason(e)}
   await new Promise(resolve=>setTimeout(resolve,250));
  }
@@ -39,7 +53,7 @@ function cached(data,ticker){
  const info=data.origins?.[ticker];
  return {company,archiveDate:info?.archiveDate,checked:info?.checked??data.checked,observations:data.observations?.[ticker],extra:data.extra?.[ticker],notices:info?.notices,noticesChecked:info?.noticesChecked};
 }
-export function combine(old,saved,direct,relay,attempted){
+export function combine(old,saved,direct,relay,attempted,completed=Date.now()){
  const companies=[],origins={},observations={},extra={};
  for(const ticker of Object.keys(issuers)){
   const records=[['SEC',direct[ticker]],['GITHUB',relay[ticker]],['CACHE',cached(old,ticker)],['CACHE',cached(saved,ticker)]];
@@ -49,6 +63,11 @@ export function combine(old,saved,direct,relay,attempted){
   const recent=records.filter(([,r])=>r?.notices?.length&&Date.parse(r.noticesChecked)<=Date.now()+60000).sort(([,a],[,b])=>Date.parse(b.noticesChecked)-Date.parse(a.noticesChecked))[0];
   companies.push(x.company);observations[ticker]=x.observations;extra[ticker]=x.extra;
   origins[ticker]={route,archiveDate:x.archiveDate,checked:x.checked,direct:direct[ticker]?.error||'OK',notices:recent?.[1].notices,noticesChecked:recent?.[1].noticesChecked,noticeRoute:recent?.[0],noticeError:direct[ticker]?.noticeError};
+  if(ticker==='BHP'){
+   // A valid submission can arrive even when the facts request failed.
+   const signals=[direct.BHP,relay.BHP].filter(r=>r?.annualNotice&&r.annualNotice.observed===r.noticesChecked);
+   origins.BHP.annualNotice=latestBhpAnnual(signals.map(r=>r.annualNotice),completed);
+  }
  }
  const values=Object.values(origins);
  const source=values.every(r=>r.route==='SEC')?'SEC':values.some(r=>r.route==='CACHE')?'CACHE':'RELAY';

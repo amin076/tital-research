@@ -59,6 +59,12 @@ function showFeeds(c){
  if(watch){
   add(box,'p','Annual filing check · '+watch.status+' · minimum expected period '+watch.expectedEnd);
   if(watch.notice)add(box,'p','ASX notice '+watch.notice.id+' · '+watch.notice.date+' · issuer disclosure only');
+  if(watch.sec){
+   const {form,date,end,accn,observed}=watch.sec;
+   add(box,'p','SEC annual disclosure · period '+end+' · filed '+date+' · first seen '+observed);
+   link(box,form+' · '+accn+' ↗','https://www.sec.gov/Archives/edgar/data/811809/'+accn.replaceAll('-','')+'/'+accn+'-index.htm');
+   if(watch.status==='AMENDMENT_REVIEW')add(box,'p','Check the amendment against the original before relying on these figures. Its financial effect is unknown.');
+  }
   if(watch.issues.length)add(box,'p','Review figures · '+watch.issues.join(', '));
   add(box,'p','Only FY2026 and its comparative figures have a manual reference. Matching issuer data gives no independent confirmation.');
   link(box,'BHP FY2026 filing ↗','https://www.sec.gov/Archives/edgar/data/811809/000119312526354647/0001193125-26-354647-index.htm');
