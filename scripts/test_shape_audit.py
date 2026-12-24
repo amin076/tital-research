@@ -1,5 +1,6 @@
 import json
 import unittest
+from math import comb
 from copy import deepcopy
 from shape_audit import DOCS, OUT, audit, decode, summarize
 
@@ -11,6 +12,22 @@ class ShapeAuditTest(unittest.TestCase):
 
     def test_reports(self):
         self.assertEqual(audit(),json.loads(OUT.read_text()))
+
+    def test_matched_allocation_keeps_actual_cost_and_unsuccessful_targets(self):
+        panel=json.loads(OUT.read_text())['composition']
+        a=panel['allocation']
+        self.assertEqual(a['sameSearchCount']['allocations'],comb(42,a['pairSearches']))
+        self.assertEqual(a['checks'],panel['policies']['REVISE']['checks'])
+        self.assertGreater(a['sameSearchCountAndReadings']['allocations'],1)
+        for policy in panel['policies'].values():
+            self.assertEqual(sum(policy[k] for k in ['all','empty','mixed','miss']),168)
+
+    def test_unearned_composition(self):
+        rows,truth=decode((DOCS/'shape-composition.jsonl.xz').read_bytes())
+        row=next(r for r in rows if r['arm']=='REVISE' and r.get('search',{}).get('pairing'))
+        row['search']['pairing']['source']='run-41'
+        with self.assertRaisesRegex(ValueError,'pairing source'):
+            summarize('composition',rows,truth)
 
     def test_meter_or_budget(self):
         for field,value in [('id','t1'),('value',999),('cost',0)]:

@@ -172,3 +172,49 @@ for(const ext of ['json','sqlite'])test('learn from no fit and resume the locked
   });
   await withStore(path,async state=>assert.equal(validateProtocols(state.companies[0]).attempts,18));
 });
+
+const mixture=w=>x=>1+.023*(x-1)+.1*Math.sin(w*(x-1))+.073*(Math.cos((w-1.81)*(x-1))-1);
+test('revision opens a compositional search on a new specimen and retains broad rivals',()=>{
+  const t={},first=x=>mixture(3.63)(x)-.006*Math.sin(3.63*(x-1));
+  const start=begin(t,0,fit.map(first),design(0,'REVISE'));
+  assert.equal(start.frozen.search.pairing,undefined);
+  assert.equal(finish(t,start,first).status,'ALL_REJECTED_BY_MEASUREMENT');
+  const second=mixture(4.17);
+  const v=begin(t,1,fit.map(second),design(1,'REVISE'));
+  const broad=begin({},1,fit.map(second),design(1,'BROAD'));
+  const all=begin({},1,fit.map(second),design(1,'PAIR'));
+  assert.equal(v.frozen.search.pairing.source,'run-0');
+  assert.equal(all.frozen.search.pairing.source,null);
+  assert.deepEqual(v.frozen.families.slice(0,v.frozen.search.pairing.before),broad.frozen.families);
+  assert.deepEqual(v.frozen.families,all.frozen.families);
+  assert.ok(v.options.every(o=>o.risk===0));
+  const done=finish(t,v,second);
+  assert.ok(done.mechanisms.includes('sine-cosine'));
+  assert.equal(done.scientificStatus,'UNVERIFIED');
+});
+
+test('a refutation on the same class may add candidates but never erase a compatible forecast',()=>{
+  const t={},prior=begin(t,0,fit.map(wave),design(0,'REVISE'));
+  measure(t,prior,100);
+  const v=begin(t,1,fit.map(wave),design(1,'REVISE'));
+  const broad=begin({},1,fit.map(wave),design(1,'BROAD'));
+  assert.ok(broad.remaining.length>0);
+  assert.equal(v.frozen.search.pairing.source,'run-0');
+  assert.deepEqual(v.frozen.families.slice(0,broad.remaining.length),broad.frozen.families);
+  assert.deepEqual(v.remaining.slice(0,broad.remaining.length),broad.remaining);
+  last(t).lessons[0].exhausted=false;
+  assert.throws(()=>validateProtocols(t),/lessons/);
+});
+
+test('no forced pairing after agreement, and no short prefixes for compositions',()=>{
+  const t={};
+  finish(t,begin(t,0,fit.map(wave),design(0,'REVISE')),wave);
+  const v=begin(t,1,fit.map(wave),design(1,'REVISE'));
+  assert.equal(v.frozen.search.pairing,undefined);
+  for(const arm of ['REVISE','PAIR']){
+    const s=design(0,arm);
+    s.scaling.induction.fitIds.pop();
+    s.maximumAttempts=9;
+    assert.throws(()=>register({},s));
+  }
+});

@@ -16,7 +16,7 @@ The planner counts conflicts that affect at least one target. It rewards separat
 
 Each profile has eight construction readings and up to two challenges under a ceiling of ten units. Four unseen settings include one extrapolation. The same developer authored the generators and solver. The worker receives no generator name or target answers. Each plan is written before its measurement and the answer file is emitted after exit. The simulation uses no external service. These are different budgets from the earlier three-reading experiments. Direct historical score comparisons would be misleading.
 
-A strict success requires a nonempty set of survivors and every prediction within 0.01 of the target. Mixed predictions, complete misses and empty sets remain separate. A profile can have good targets and a failed challenge. Empty sets score zero. In the JSON, each string covers t0 to t3, with A for strict success, M for mixed, N for all wrong and E for empty. V3_subset is the pre-existing law subset filtered on FIXED readings, not a separately executed arm.
+A strict success requires a nonempty set of survivors and every prediction within 0.01 of the target. Mixed predictions, complete misses and empty sets remain separate. A profile can have good targets and still miss other targets. Empty sets score zero. In the JSON, each string covers t0 to t3, with A for strict success, M for mixed, N for all wrong and E for empty. V3_subset is the pre-existing law subset filtered on FIXED readings, not a separately executed arm.
 
 | Panel | Policy | Strict | Mixed | All wrong | Empty | Extra readings |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
@@ -36,6 +36,29 @@ The initial trial missed a narrow pulse and proposed unnecessary oscillations on
 On the corrected panel, design gained 11 targets and lost seven against FIXED. LEARNED changed three probe sequences with no net score change. RECOVERY added 40 strict successes on shifted frequency and saturation plus oscillation with 20 more readings. The first failure in a series has no precedent. BROAD can try those same extra expressions whenever the basic fit is empty, even without prior failures.
 
 The [additional fixtures](../scripts/shape_transfer.py) exposed a cold-start loss of four targets on profile 0. Two other profiles (38 and 39) lost three strict targets each because memory selected measurements that rejected every remaining candidate. Keeping this negative evidence is important even when it lowers a score. Recovery used fewer readings than BROAD, but no advantage in generalization is established. Both missed amplitude changes, soft clipping and beating. Neither high agreement nor rejection identifies a causal mechanism. Unobserved narrow events and extrapolation remain particularly uncertain.
+
+## Composition after a failed series
+
+[New development profiles](../scripts/shape_composition.py) · [Complete traces](shape-composition.jsonl.xz)
+
+A later development comparison uses 42 additional profiles, seven groups of six with the same grid and budget. The two composing policies require eight fitting readings. Both start from the complete BROAD roster and use the same challenge ranking as BROAD. They keep alternatives under the original tolerance. The search generates two-component expressions from sine, cosine, hyperbolic tangent and hinge terms, including repeated components. It also explores two abrupt changes and a changing amplitude on a varying phase. A new component must be numerically resolved on the construction readings. Families, centres and frequencies are bounded. The solver cannot discover arbitrary new physics.
+
+PAIR runs this search on every profile. REVISE uses the ledger to open it only after exhaustion in a compatible earlier specimen. The current roster must be empty or include a class refuted in that earlier failure. An earlier failure never removes a law. This isolates the decision to spend more computation from the previous policy's probe-risk bonus. The earlier search and its negative results remain available. None of these policies is activated by default.
+
+| Policy | Strict / 168 | Mixed | All wrong | Empty | Whole profiles / 42 | Extrapolation / 42 | Checks | Pair searches |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Fixed | 42 | 1 | 5 | 120 | 9 | 10 | 28 | 0 |
+| Broad | 53 | 1 | 6 | 108 | 10 | 10 | 38 | 0 |
+| Revise | 113 | 1 | 6 | 48 | 25 | 25 | 70 | 21 |
+| Pair | 139 | 4 | 1 | 24 | 31 | 32 | 75 | 42 |
+
+Each policy additionally spent 336 construction readings. REVISE used 841,536 candidate projections compared with 1,177,879 under PAIR. These count numerical trials, not wall time, money or model consumption. REVISE recovered 60 strict targets relative to BROAD at 32 more readings. Always composing added another 26 targets for five further readings and 21 additional searches. Both missed every target on overlapping peaks. PAIR made 24/24 strict predictions on drifting amplitudes, 24/24 on two-tone responses and 23/24 on double changes. Neither target counts nor exact recovery on a synthetic family proves mechanism identification.
+
+### Allocation diagnostic
+
+The auditor verifies that for each profile the REVISE decision selects an identical forecast roster, measurements and survivors to its corresponding BROAD or PAIR branch. It then uses dynamic programming to count all 538,257,874,440 ways of assigning 21 PAIR searches to 42 profiles using the two locked memory-free branches. The uniform mean is 96 strict targets. Among the 3,432,198 allocations also using exactly 70 follow-up readings, the mean is 117.23 with a range of 113 to 135. REVISE obtained 113. Always pairing when BROAD has no fit would give 117 at 22 searches and 73 readings. This arithmetic is exploratory. Realized cost depends on observed results. Matching it after opening the answers is not a prospective policy or a significance test.
+
+Use PAIR as the accuracy comparator, and retain the history policy as experimental. Compare adaptive scheduling to simple budgeted policies on disjoint future fixtures including close peaks, prior regime changes, noise and irregular sampling. Report complete rejection and wrong agreement separately. Keep every current failure and the original release hold.
 
 ## Verification
 

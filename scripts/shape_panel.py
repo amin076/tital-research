@@ -65,7 +65,8 @@ def run(root,cases=CASES,arms=ARMS,response=meter):
                     row=emit(dict(index=i,arm=arm,fit=inputs))
                     if initial is None:
                         initial=row['freeze']
-                    if row['freeze']!=initial and not (arm in ('RECOVERY','BROAD') and row['search']['recovery']):
+                    if row['freeze']!=initial and not ((arm in ('RECOVERY','BROAD','PAIR','REVISE') and row['search']['recovery']) or
+                            (arm in ('PAIR','REVISE') and row['search'].get('pairing'))):
                         raise ValueError('arms must freeze identical laws')
                     for n in range(3):
                         if (row['index'],row['arm'],row['stage'])!=(i,arm,n):

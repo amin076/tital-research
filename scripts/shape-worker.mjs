@@ -90,7 +90,7 @@ if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
       out.lessons=v.lessons;
       out.freeze=hash(v.frozen.families);
       out.search=v.frozen.search;
-      if(arm==='FIXED'||out.search.recovery)out.families=v.frozen.families;
+      if(arm==='FIXED'||out.search.recovery||out.search.pairing)out.families=v.frozen.families;
       out.baseline=v.frozen.controlCount;
     }
     if(!v.plan){

@@ -8,7 +8,7 @@ const id=z.string().trim().min(1).max(100);
 export const mechanismInput=z.strictObject({
   kind:z.literal('SHAPE_SEARCH_V1'),series:id,epoch:id,
   probes:z.array(id).min(2).max(12),
-  policy:z.enum(['FIXED','DESIGN','LEARNED','RECOVERY','BROAD'])
+  policy:z.enum(['FIXED','DESIGN','LEARNED','RECOVERY','BROAD','REVISE','PAIR'])
 });
 export const lessonsInput=z.array(z.strictObject({
   source:id,exhausted:z.boolean(),origin:z.string().regex(/^[a-f0-9]{64}$/),
@@ -26,7 +26,8 @@ export function validateMechanism(spec,all){
   const {kind,fitIds,mechanism,diagnostics,discrimination,transfer}=spec.scaling.induction;
   const used=[...fitIds,...mechanism.probes];
   if(kind!=='SEGMENTED_RESPONSE_V3'||diagnostics||discrimination||transfer||
-     fitIds.length<6||used.length>=all.length||new Set(used).size!==used.length||
+     fitIds.length<6||(['REVISE','PAIR'].includes(mechanism.policy)&&fitIds.length!==8)||
+     used.length>=all.length||new Set(used).size!==used.length||
      used.some(k=>!all.includes(k))||spec.maximumAttempts!==fitIds.length+2)
     throw Error('Shape search needs 6 to 8 fixed readings, two reserved checks and disjoint targets');
   const price=k=>spec.observations.find(o=>o.id===k)?.cost??Infinity;
@@ -91,6 +92,29 @@ const formula={
 };
 const parameters={swept:['w','k'],blend:['w','k'],periodic:['w'],damped:['w','d'],saturation:['k'],cubic:[],
   discontinuity:['c'],slopeChange:['c']};
+// Generate additive rivals from a closed vocabulary. No string evaluation.
+// Each ordered parameter multiplies a separate component. A repeated
+// primitive with exchanged parameters is the same model.
+const atoms={
+  sine:{expr:'sin(P*u)',term:(v,x)=>Math.sin(v*x)},
+  cosine:{expr:'(cos(P*u)-1)',term:(v,x)=>Math.cos(v*x)-1},
+  clip:{expr:'tanh(P*u)',term:(v,x)=>Math.tanh(v*x)},
+  hinge:{expr:'(max(0,u-P)-max(0,-P))',term:(v,x)=>Math.max(0,x-v)-Math.max(0,-v)}
+};
+const pairs=[];
+for(const [i,left] of Object.keys(atoms).entries())for(const right of Object.keys(atoms).slice(i)){
+  const name=left+'-'+right,a=atoms[left],b=atoms[right];
+  forms[name]=([p,q],x)=>[x,a.term(p,x),b.term(q,x)];
+  formula[name]='a*u + b*'+a.expr.replaceAll('P','p')+' + c*'+b.expr.replaceAll('P','q');
+  parameters[name]=['p','q'];
+  pairs.push({name,left,right});
+}
+forms.edges=([p,q],x)=>[x,Number(x>p)-Number(0>p),Number(x>q)-Number(0>q)];
+formula.edges='a*u + b*(I(u>p)-I(0>p)) + c*(I(u>q)-I(0>q))';
+parameters.edges=['p','q'];
+forms.modulated=([w,k],x)=>[...forms.swept([w,k],x),x*Math.sin(w*x+k*x*x)];
+formula.modulated='a*u + b*sin(w*u+k*u^2) + c*(cos(w*u+k*u^2)-1) + d*u*sin(w*u+k*u^2)';
+parameters.modulated=['w','k'];
 const cache=new Map();
 
 function fitShapes(xs,y,eps,recovery=false){
@@ -164,7 +188,18 @@ function fitShapes(xs,y,eps,recovery=false){
     }
   }
   const freq=[.6*Math.PI/span,8*Math.PI/span,48];
-  if(recovery){
+  if(recovery==='pairs'){
+    const axes={sine:[...freq.slice(0,2),24],cosine:[...freq.slice(0,2),24],
+      clip:[.1/span,24/span,14],hinge:[lo,hi,16]};
+    for(const {name,left,right} of pairs)
+      search(name,[axes[left],axes[right]],v=>left===right&&v[0]>v[1]?[v[1],v[0]]:v);
+    // A rectangular pulse has two different gaps. Preserve both ends
+    // of each interval instead of reporting an exact change point.
+    const gaps=sorted.slice(1).map((b,i)=>[.001,.999].map(t=>sorted[i]+t*(b-sorted[i])));
+    for(let i=0;i<gaps.length;i++)for(let j=i+1;j<gaps.length;j++)
+      for(const a of gaps[i])for(const b of gaps[j])best.push(trial('edges',[a,b]));
+    search('modulated',[freq,[-12/span**2,12/span**2,18]],([f,k])=>[f-k*(hi+lo),k]);
+  }else if(recovery){
     // Scan frequency at the midpoint of the observed window. Convert
     // back to the phase convention at the reference before projection.
     search('swept',[freq,[-12/span**2,12/span**2,18]],([f,k])=>[f-k*(hi+lo),k]);
@@ -186,6 +221,13 @@ function fitShapes(xs,y,eps,recovery=false){
   }
   const result={stats,candidates:best.filter(v=>{
     if(!v||v.peak>1)return false;
+    if(recovery==='pairs'){
+      const components=v.name==='modulated'?[3]:[1,2];
+      if(components.some(j=>!xs.some((x,i)=>Math.abs(forms[v.name](v.p,x)[j]*v.beta[j])>eps[i]))){
+        stats.unresolved++;
+        return false;
+      }
+    }
     const resolved=xs.some((x,i)=>{
       const u=forms[v.name](v.p,x);
       let change=dot(u,v.beta)-x*v.beta[0];
@@ -241,13 +283,28 @@ export function extendMechanisms(protocol,prefix,baseline){
     protocol.lessons?.findLast(l=>l.exhausted)?.source:null;
   let recovery=null;
   // BROAD is a memory-free comparator with the same search bounds.
-  if(source||(!families.length&&mechanism.policy==='BROAD')){
+  if(source||(!families.length&&['BROAD','REVISE','PAIR'].includes(mechanism.policy))){
     const extra=fitShapes(fitIds.map(x),y,eps,true);
     recovery={source,...extra.stats};
     retain(extra.candidates);
   }
+  // Compare unrestricted pairing to pairing prompted by an earlier
+  // exhaustion. Include the entire broad roster, even the refuted kinds.
+  // Neither path uses history to change which challenge wins a tie.
+  const composition={};
+  if(['REVISE','PAIR'].includes(mechanism.policy)){
+    const kinds=new Set(families.map(canonical));
+    const reason=protocol.lessons?.findLast(l=>l.exhausted&&(!families.length||
+      l.checks.some(c=>c.refuted.some(t=>kinds.has(t)))));
+    if(fitIds.length===8&&(reason||mechanism.policy==='PAIR')){
+      const extra=fitShapes(fitIds.map(x),y,eps,'pairs');
+      composition.pairing={source:reason?.source??null,before:families.length,...extra.stats};
+      retain(extra.candidates);
+    }
+  }
   return {...baseline,kind:mechanism.kind,controlCount:baseline.families.length,
-    search:{...stats,recovery,retained:Object.fromEntries([...byName].map(([k,v])=>[k,v.length]))},
+    search:{...stats,recovery,...composition,retained:Object.fromEntries([...byName].map(([k,v])=>[k,v.length]))},
+    ...(composition.pairing?{fourthCoefficient:'d is the fourth linear coefficient for modulated responses'}:{}),
     shapeConvention:'New expressions predict y/y0-1 using u=x/x0-1. Linear coefficients follow a,b,c. A compatible response shape is not causal identification.',
     families};
 }
@@ -259,7 +316,7 @@ const context=spec=>hash([spec.method,spec.conditions,spec.memoryBasis??[],spec.
   spec.scaling.induction]);
 export function mechanismLessons(spec,prior,events,at,preview){
   const config=spec.scaling?.induction?.mechanism;
-  if(!['LEARNED','RECOVERY'].includes(config?.policy))return undefined;
+  if(!['LEARNED','RECOVERY','REVISE'].includes(config?.policy))return undefined;
   const cutoff=Math.min(Date.parse(at),Date.parse(spec.asOf));
   const seen=new Set();
   function overlap(row){
@@ -349,7 +406,7 @@ export function mechanismPreview(protocol,frozen){
   const eligible=!live.length||actual.length>=2?[]:remaining.filter(o=>
     cost+o.cost+(actual.length?0:Math.min(...remaining.filter(v=>v!==o).map(v=>v.cost)))<=spec.maximumCost);
   const points=[reference.x,...[...used].map(id=>settings.get(id))];
-  const options=priorities(eligible,live,targets,settings,points,lessons);
+  const options=priorities(eligible,live,targets,settings,points,mechanism.policy==='REVISE'?[]:lessons);
   options.sort((a,b)=>mechanism.policy==='FIXED'?
     (actual.length?b.x-a.x:a.x-b.x):b.score-a.score||a.cost-b.cost||order(a.observationId,b.observationId));
   const forecastSHA256=hash(frozen),lessonSHA256=hash(lessons);
