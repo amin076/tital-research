@@ -129,7 +129,10 @@ export function audit(snap,c,r,prior){
  }
  const issues=[];
  const watch=snap.filingWatch?.[t];
- if(watch?.hold)issues.push('Historical use only · annual filing check '+watch.status+' · expected through '+watch.expectedEnd);
+ if(watch?.hold){
+  const filing=watch.sec?.end===watch.expectedEnd?' · '+watch.sec.form+' '+watch.sec.accn:'';
+  issues.push('Historical use only · annual filing check '+watch.status+' · expected through '+watch.expectedEnd+filing);
+ }
  if(r.external.reconciliation==='CONFLICT')issues.push('Revenue differs between publications');
  const bound=claim&&a?.sha===claim.sha&&a.status==='OK'&&c.years.every((y,i)=>y.start===(2024+i)+'-01-01'&&y.end===(2024+i)+'-12-31')&&c.years.length===2;
  const available=obs?.status==='OK'&&b?.key===claim?.key&&Number.isFinite(b?.change);
@@ -148,7 +151,7 @@ export function audit(snap,c,r,prior){
  const previous=prior?.id===r.id&&prior.accn===r.accn?prior.audit:null;
  const past=previous?.past?.slice(-4)??[];
  if(previous&&(previous.confidence!==confidence||previous.support!==support))past.push({confidence:previous.confidence,support:previous.support,at:previous.asOf});
- return {sources,issues,management,failed,support,confidence,past,asOf:previous&&previous.confidence===confidence&&previous.support===support?previous.asOf:snap.attempted};
+ return {sources,issues,management,failed,support,confidence,past,asOf:previous&&previous.confidence===confidence&&previous.support===support&&JSON.stringify(previous.issues)===JSON.stringify(issues)?previous.asOf:snap.attempted};
 }
 
 // BHP Form 20-F, section 5.3, USD millions.
@@ -182,21 +185,46 @@ function annualNotice(asx,prior,now,today){
  }
  return best;
 }
-export function filingWatch(c,asx,previous,now){
+// Annual disclosure metadata is a review trigger, never a replacement for facts.
+// Revalidate relay and persisted records. Retain only bounded, public fields.
+export function latestBhpAnnual(candidates,now){
+ if(!Number.isFinite(now))return null;
+ const key=r=>[r.end,r.form==='20-F/A'?1:0,r.date,r.accn].join('|');
+ let best=null;
+ for(const x of candidates){
+  if(x?.cik!=='0000811809'||!['20-F','20-F/A'].includes(x.form))continue;
+  const {cik,form,accn,date,end,observed}=x;
+  if(typeof accn!=='string'||!/^\d{10}-\d{2}-\d{6}$/.test(accn)||
+     !isoDay(date)||!isoDay(end)||!end.endsWith('-06-30')||date<end||
+     typeof observed!=='string'||!Number.isFinite(Date.parse(observed))||
+     new Date(observed).toISOString()!==observed||Date.parse(observed)>now||date>observed.slice(0,10))continue;
+  // An amendment takes precedence over the original for the same period.
+  // A later correction to an older year cannot displace a newer fiscal year.
+  const row={cik,form,accn,date,end,observed};
+  if(!best||key(row)>key(best))best=row;
+ }
+ return best;
+}
+export function filingWatch(c,asx,previous,now,annual){
  if(c.ticker!=='BHP'||c.cik!=='0000811809')return null;
  const today=new Date(now).toISOString().slice(0,10);
  // Filing date has day precision. Wait for the following UTC day in historical replays.
  if(today<=bhp26.filed)return null;
  const notice=annualNotice(asx,previous?.notice,now,today);
- const year=Math.max(2026,notice?.year??0),expectedEnd=year+'-06-30';
+ const sec=latestBhpAnnual([previous?.sec,annual],now);
+ const expectedEnd=['2026-06-30',notice?notice.year+'-06-30':'',sec?.end??''].sort().at(-1);
  const end=c.years?.[1]?.end;
- const result={expectedEnd,notice,independent:false,issues:[]};
+ const result={expectedEnd,notice,sec,independent:false,issues:[]};
  const finish=(status,hold=true)=>({...result,status,hold});
  if(!isoDay(end)||!end.endsWith('-06-30')||!isoDay(c.filed)||c.filed<end||c.filed>today)return finish('PERIOD_REVIEW');
  const y=Number(end.slice(0,4));
  if(c.years.length!==2||!c.years.every((row,i)=>row?.start===(y-2+i)+'-07-01'&&row.end===(y-1+i)+'-06-30'&&
     Array.isArray(row.values)&&row.values.length===3&&row.values.every(Number.isFinite)))return finish('PERIOD_REVIEW');
  if(end<expectedEnd)return finish('NEWER_FILING');
+ if(sec?.end===end){
+  if(sec.form==='20-F/A')return finish('AMENDMENT_REVIEW');
+  if(sec.accn!==c.accn||sec.date!==c.filed)return finish('VERSION_REVIEW');
+ }
  if(end!=='2026-06-30')return finish('PERIOD_ONLY',false);
  if(c.accn!==bhp26.accn||c.filed!==bhp26.filed)return finish('VERSION_REVIEW');
  for(const [i,expected] of bhp26.rows.entries()){

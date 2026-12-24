@@ -65,7 +65,7 @@ export async function marketInput(old,gather=collect){
   return {companies:latest.companies,extra:latest.extra??saved.extra,observations:latest.observations??saved.observations,checked:latest.checked,attempted,source:'CACHE',sourceStatus:code};
  }
 }
-export async function refresh(db,token,now=Date.now(),gather=collect,predict=analyse){
+export async function refresh(db,token,now=Date.now(),gather=collect,predict=analyse,clock=()=>now){
  const day=new Date(now).toISOString().slice(0,10);
  const old=await db.read();
  if(old&&now-Date.parse(old.attempted??old.checked)<(old.analysis&&old.source!=='CACHE'?21600000:3600000)){
@@ -80,9 +80,10 @@ export async function refresh(db,token,now=Date.now(),gather=collect,predict=ana
  const input=await gather(old);
  const {analysis:unused,reviews:ignored,generated:previous,model:priorModel,...snap}=input;
  // Recheck evidence even for cached analysis and filings-only refreshes.
+ const observedAt=clock();
  snap.filingWatch={};
  for(const c of snap.companies){
-  const watch=filingWatch(c,snap.coverage?.[c.ticker]?.asx,old?.filingWatch?.[c.ticker],now);
+  const watch=filingWatch(c,snap.coverage?.[c.ticker]?.asx,old?.filingWatch?.[c.ticker],observedAt,snap.origins?.[c.ticker]?.annualNotice);
   if(watch)snap.filingWatch[c.ticker]=watch;
  }
  const digest=createHash('sha256').update(JSON.stringify(snap.companies)).digest('hex');
@@ -130,7 +131,7 @@ export async function scheduled(force=false){
  async reserve(day){
    return (await call('marketReservations/'+day+'?currentDocument.exists=false',{day})).ok},
  async save(data){await call(path+'?'+precondition,data)}
- },token,Date.now(),(await import("./feeds.mjs")).connected);
+ },token,Date.now(),(await import("./feeds.mjs")).connected,analyse,Date.now);
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
  const snap=await collect();
