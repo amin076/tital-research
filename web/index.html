@@ -174,17 +174,62 @@ function privateLabels(){
  $('lock').textContent=t('Sign out','خروج از حساب')
  $('notice').textContent=t('Public questions only. Evidence is saved in Firestore. Closing this tab does not stop a running cycle.','فقط پرسش‌های عمومی وارد کنید. شواهد در پایگاه ابری ذخیره می‌شوند. بستن صفحه اجرای جاری را متوقف نمی‌کند.')
 }
-let freeEngine=''
+let freeEngine='',deviceEngine=null,offeredProfiles=['free'],profileEpoch=0
+function setServiceModes(data){
+ const known=['free','economy','deep']
+ const pilot=data?.evidencePolicy==='document-v2'
+ const modes=data?.profiles
+ if(data?.service!=='tital'||data.version!==4||!Array.isArray(modes)||!modes.includes('free')||
+    !modes.every(m=>known.includes(m))||new Set(modes).size!==modes.length||
+    typeof data.freeEngine!=='string'||!data.freeEngine||
+    ![null,'gemini-nano'].includes(data.deviceEngine)||
+    (data.evidencePolicy!=null&&!pilot)||
+    (pilot&&(modes.length!==1||data.deviceEngine!==null||data.freeEngine!=='local-extractive')))
+   throw Error('Unsupported research service configuration')
+ offeredProfiles=known.filter(m=>modes.includes(m))
+ freeEngine=data.freeEngine
+ deviceEngine=data.deviceEngine
+ for(const select of document.querySelectorAll('select[data-research-profile]'))profiles(select)
+ $('profile').onchange()
+}
+async function refreshServiceModes(signal){
+ const ticket=++profileEpoch
+ try{
+  const r=await fetch(endpoint+'/health',{credentials:'omit',redirect:'error',cache:'no-store',
+    signal:signal?AbortSignal.any([signal,AbortSignal.timeout(10000)]):AbortSignal.timeout(10000)})
+  if(!r.ok)throw Error('Health unavailable')
+  const data=await r.json()
+  if(signal?.aborted||ticket!==profileEpoch)throw Error('Stale health')
+  setServiceModes(data)
+ }catch{
+  if(ticket===profileEpoch)resetServiceModes()
+  throw Object.assign(Error('Research mode unavailable'),{code:'PROFILE_UNAVAILABLE'})
+ }
+}
+function resetServiceModes(){
+ profileEpoch++
+ freeEngine=''
+ deviceEngine=null
+ offeredProfiles=['free']
+ for(const select of document.querySelectorAll('select[data-research-profile]'))profiles(select)
+ $('profile').onchange()
+}
 function profiles(el){
+ const previous=el.value
+ el.dataset.researchProfile=''
  el.replaceChildren()
  for(const [key,label] of [['free',t('Free · no paid model','رایگان · بدون مدل پولی')],['economy',t('Economy · Flash-Lite','اقتصادی · فلش لایت')],['deep',t('Deep · Flash','عمیق · فلش')]]){
+   if(!offeredProfiles.includes(key))continue
    const opt=element('option',label,el);opt.value=key
  }
+ el.value=offeredProfiles.includes(previous)?previous:'free'
  el.ariaLabel=t('Research mode','حالت پژوهش')
 }
 function explain(key){
  if(key==='free'&&freeEngine==='flan-t5-small')return t('FLAN-T5 Small · Server CPU · Source-grounded terms and test proposals. No paid API fallback. Hosting may cost extra.','مدل فلن روی سرور · استخراج مفاهیم و پیشنهاد آزمون با استناد به متن، بدون انتقال به مدل پولی. زیرساخت ممکن است هزینه داشته باشد.')
- if(key==='free'&&(!freeEngine||freeEngine==='local-extractive'))return t('Gemini Nano on compatible desktop Chrome · Keep this tab open. Text extraction only with permission if unavailable. No paid fallback. Infrastructure may cost extra.','جمینای نانو در کروم سازگار روی رایانه. صفحه را باز نگه دارید. در صورت نبود مدل، استخراج متن فقط با تأیید شما انجام می‌شود. بدون جایگزین پولی. زیرساخت ممکن است هزینه داشته باشد.')
+ if(key==='free'&&!freeEngine)return t('The service checks available modes before each request.','سرویس پیش از هر درخواست حالت‌های موجود را بررسی می‌کند.')
+ if(key==='free'&&freeEngine==='local-extractive'&&deviceEngine===null)return t('Server-side evidence extraction. No on-device model or paid fallback.','استخراج شواهد روی سرور انجام می‌شود. مدل دستگاه و مدل پولی در این حالت غیرفعال‌اند.')
+ if(key==='free'&&freeEngine==='local-extractive'&&deviceEngine==='gemini-nano')return t('Gemini Nano on compatible desktop Chrome · Keep this tab open. Text extraction only with permission if unavailable. No paid fallback. Infrastructure may cost extra.','جمینای نانو در کروم سازگار روی رایانه. صفحه را باز نگه دارید. در صورت نبود مدل، استخراج متن فقط با تأیید شما انجام می‌شود. بدون جایگزین پولی. زیرساخت ممکن است هزینه داشته باشد.')
  return key==='free'?t('Free model budget · Local extractive search unless a dedicated Gemini free tier is configured. Stops on quota. No paid fallback. Cloud infrastructure may cost extra.','استخراج محلی از منابع، مگر اینکه سهمیهٔ رایگان اختصاصی جمینای تنظیم شده باشد. توقف با اتمام سهمیه، بدون انتقال به مدل پولی. زیرساخت ابری ممکن است هزینه داشته باشد.'):
  (key==='economy'?'Vertex AI · Gemini 3.1 Flash-Lite':'Vertex AI · Gemini 3.5 Flash')+t(' · Paid. Estimated model limits US$0.60 per cycle and US$2 per UTC day. Search and infrastructure separate.',' · پولی. سقف برآورد مدل ۶۰ سنت آمریکا در هر دور و ۲ دلار در روز جهانی. جست‌وجو و زیرساخت جداگانه‌اند.')
 }
@@ -342,8 +387,9 @@ function receipt(reports,budget){
  d.onclose=()=>d.remove();d.showModal()
 }
 async function prepareDevice(input,stage,signal){
- if(input.profile==='free'&&!freeEngine)freeEngine=(await (await fetch(endpoint+'/health',{signal})).json()).freeEngine
- if(input.profile!=='free'||(freeEngine&&freeEngine!=='local-extractive'))return
+ await refreshServiceModes(signal)
+ if(!offeredProfiles.includes(input.profile))throw Object.assign(Error('Research mode unavailable'),{code:'PROFILE_UNAVAILABLE'})
+ if(input.profile!=='free'||freeEngine!=='local-extractive'||deviceEngine!=='gemini-nano')return
  const options={expectedOutputs:[{type:'text',languages:['en']}]}
  try{
   const model=window.LanguageModel
@@ -461,6 +507,11 @@ async function runResearch(input,id,signal){
   receipt(rows,result.modelBudget)
  }catch(e){
   if(seq===id){
+   if(e.code==='PROFILE_UNAVAILABLE'){
+    bar.remove()
+    $('status').textContent=stage.textContent=t('Could not confirm this mode. No research request was sent. Check the available modes.','این حالت تأیید نشد. درخواست پژوهش ارسال نشد. حالت‌های موجود را بررسی کنید.')
+    return
+   }
    if(['CANCEL','QUESTION_QUALITY'].includes(e.code)){
     bar.remove();$('status').textContent=stage.textContent=e.code==='CANCEL'?t('Cancelled. No request sent.','لغو شد. درخواستی ارسال نشد.'):t('Malformed legacy question. Add a precise hypothesis to its parent instead.','این پرسش قدیمی نامعتبر است. فرضیه‌ای دقیق به گره والد اضافه کنید.');return
    }
@@ -898,10 +949,8 @@ function initAuth(){
  })().catch(e=>{ready=null;throw e})
 }
 function displaySession(){
- if(role==='admin'&&!freeEngine)fetch(endpoint+'/health',{credentials:'omit',redirect:'error'}).then(r=>r.json()).then(data=>{
-  freeEngine=data.freeEngine||''
-  $('profile').onchange()
- }).catch(()=>{})
+ if(role==='admin'&&!freeEngine)refreshServiceModes().catch(()=>{})
+ if(role!=='admin')resetServiceModes()
  if(!role){$('historyCsv').value='';$('outputTest').replaceChildren();$('profile').value='free';$('profile').onchange()}
  $('login').hidden=!!role
  $('session').hidden=$('saved').hidden=!role
