@@ -19,3 +19,21 @@ The [advisory](../src/director/response-confidence.mjs) uses an intercept, extra
 Only the specific synthetic meter and grid envelope are in scope. A valid reporting context requires the TREND policy, ratio reference, ten unit costs, matching method and two successful challenges. An agreement probability estimates a bounded event under a synthetic distribution. It has no interpretation for a general textual claim, a causal mechanism or an unseen instrument. No agreement means no probability. Earlier cautions are never lifted. A delayed reference must match the report lock and target. The audit checks both extremes of the frozen range without changing it. Digest binding cannot authenticate the reference. No automatic promotion or memory rewrite.
 
 Reproduce the calibration with python3 scripts/confidence_audit.py. The fitted model is frozen before test collection. The evaluation phase uses the exact same fit, threshold and feature definitions.
+
+## First comparison · failed
+
+[Full scorecard](confidence-results.json) and locked traces [4](r09-4.jsonl.xz), [5](r09-5.jsonl.xz), [6](r09-6.jsonl.xz), [7](r09-7.jsonl.xz). The model and data plan were frozen at 60b43e0. Both code workflows passed there with 696 Node and 66 Python tests. The comparison used 240 further specimens, with 1,920 construction readings, 409 executed challenges and 71 separately logged unused-slot readings. All reporting rules used the same 120 full searches. The worker strictly succeeded on 446/960 targets. There were 308 empty outcomes. Reporting did not improve these forecasts.
+
+| Output rule | Shown | Wrong | Correct | Share of all targets |
+| --- | ---: | ---: | ---: | ---: |
+| Any conditional agreement | 484 | 83 | 401 | 50.42% |
+| Prior caution | 195 | 27 | 168 | 20.31% |
+| R09 probability screen | 35 | 0 | 35 | 3.65% |
+
+The screen identified all 27 errors in prior provisional answers but flagged another 133 correct answers. Only 16.88% of its new warnings corresponded to an actual mistake. Retaining 35 of 168 correct provisional answers failed the required minimum of 84. Observing zero errors among just 35 outputs gives no guarantee. All 27 errors remain in the scorecard.
+
+Brier loss on agreements was 0.12747 versus 0.14443 for the constant, with ten-bin expected calibration error 0.04361 versus 0.04846. The paired 2,000-resample series bootstrap produced descriptive 95% intervals for the Brier difference of −0.03035 to −0.00556 and for the screened minus prior error fraction of −0.2194 to −0.0728. Resampling does not generate unseen errors when the original screened count is zero. On new departure types the model's calibration error was 0.16274 versus 0.15788 for the constant. The improvement did not transfer consistently. Gain errors alone account for eight prior mistaken provisional answers.
+
+## Bounded follow-up plan
+
+The model estimated agreement success on a broader set than the provisional subset it ultimately filtered. For one further comparison, recalibrate logits only within prior provisional answers, with out-of-fold scores from the original 40 calibration series. Leave the four test archives above out of fitting. Leave all other probabilities and earlier cautions alone. Use five folds of eight whole series, a single logistic intercept and nonnegative slope with unit penalty towards slope one. No change to 0.95, 0.01, the prior caution, the ten readings or the three fixed decision conditions. Compare the original and adjusted models on the same 40 fresh series with new grids, alternating disturbance orders and the same 32/8 split. Report calibration within the affected subset as well as overall. Stop after scoring, regardless of the result. No promotion, release or independent acceptance.

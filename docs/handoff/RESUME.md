@@ -2,6 +2,8 @@
 
 ## Development after the catalogue
 
+24 December. [R09 first result](../confidence.md#first-comparison--failed). The 60b43e0 model passed software checks and failed the reporting comparison. It retained 35/168 correct provisional answers and caught 27/27 wrong ones. The four evaluation archives are exposed and excluded from fitting. Preserve all eight archives. One bounded cross-fitted follow-up on fresh series planned. No independent rerun. HOLD.
+
 24 December. [R09 calibration freeze](../confidence.md). The scope checkpoint f6d5ac3 passed 691 Node and 66 Python tests. Added bounded synthetic TREND self-checks, locked forecast auditing and four calibration archives, with 499/569 strict successes among agreements. Preserve these records and the prespecified comparison. Await separate evaluation results before interpreting uncertainty. Scientific release remains on hold.
 
 24 December. Start with the [15 delivery items and separate research map](../delivery-status.md). Both workflows passed on dfd4214 (691 Node and 66 Python tests). The [R09 development comparison](../confidence.md) is scoped to error detection on a fixed ten-reading budget. Check the subsequent checkpoint before running anything. Acceptance and live operation remain on hold.
