@@ -6,6 +6,7 @@ from math import hypot, isclose
 import sys
 import peak_panel
 import peak_mixed
+import peak_reuse
 from shape_audit import DOCS, decode, require, score, names, TOL
 
 OUT=DOCS/'peak-results.json'
@@ -86,6 +87,38 @@ def allocation(arm,row,prior,grid,values,base):
     return detail,pk['stats']['attempts'] if used else 0
 
 
+def geometry(model):
+    p=model['nonlinear']
+    return dict(name=model['mechanism'],p=[p[k] for k in ['c1','w1','c2','w2']])
+
+
+def templates(arm,history,grid,record,extra):
+    expected=[]
+    if arm=='SURVIVORS':
+        for h in reversed(history):
+            for template in h['peak']['templates']:
+                if len(expected)>=12 or any(v['name']==template['name'] and
+                        max(abs(x-y) for x,y in zip(v['p'],template['p']))<1e-5 for v in expected):
+                    continue
+                expected.append(dict(source=h['source'],**template))
+    borrowed=len(expected)
+    low=min(grid)-1
+    span=max(grid)-1-low
+    for width in [.1,.19,.06]:
+        for name in ['doubleGaussian','doubleLorentz','gaussianLorentz','lorentzGaussian']:
+            if len(expected)<12:
+                expected.append(dict(source=None,name=name,p=[low+.35*span,width*span,low+.65*span,width*span]))
+    require(record['attempts']==len(record['templates'])==12 and record['borrowed']==borrowed,
+            'unequal light budget')
+    for x,y in zip(expected,record['templates']):
+        require(x['source']==y['source'] and x['name']==y['name'] and len(y['p'])==4 and
+                all(close(a,b) for a,b in zip(x['p'],y['p'])),'template source')
+    require(len(extra)<=record['accepted']<=12 and
+            all(any(dict(source=t['source'],**geometry(h))==t for t in record['templates']) for h in extra),
+            'unearned template')
+    return borrowed
+
+
 def inspect(panel,i,arm,records,truth,models,base,history):
     initial,end=records[0],records[-1]
     meter=end['meter']
@@ -105,9 +138,12 @@ def inspect(panel,i,arm,records,truth,models,base,history):
     for h in models:
         require(all(abs(h['predictions'][m['id']]-m['value'])<=TOL for m in meter[:8]),'construction')
     detail,projections=allocation(arm,initial,history,grid[:8],[m['value'] for m in meter[:8]],base)
+    replay=initial['search'].get('peak',{}).get('replay')
+    require(bool(replay)==(arm in ('GRID','SURVIVORS') and not projections),'unexpected replay')
+    borrowed=templates(arm,history,grid[:8],replay,models[len(base):]) if replay else 0
     if detail:
         require(initial['search']['peak']['allocation']['baseCount']==len(base) and
-                (detail['used'] or models==base),'unallocated law')
+                (detail['used'] or replay or models==base),'unallocated law')
     live=models
     checks=[]
     for j,row in enumerate(records):
@@ -124,7 +160,7 @@ def inspect(panel,i,arm,records,truth,models,base,history):
                 and p['cost']==1 and p['tolerance']==TOL and p['spent']==8+j and p['risk']==0
                 and p['prefix']==[a['sha'] for a in meter[:8+j]] and p['forecastSHA256']==row['forecast']
                 and p['lessonSHA256']==initial['lessonSHA256'],'off plan')
-        if arm.endswith('BALANCED') or arm.startswith('MIX_'):
+        if arm.endswith('BALANCED') or arm.startswith('MIX_') or arm in ('GRID','SURVIVORS'):
             require(p['patterns']>=p['worstSurvivors']>0 and
                     close(p['guaranteedFraction'],1-p['worstSurvivors']/p['patterns']),'separation')
         tested=names(live)
@@ -132,6 +168,9 @@ def inspect(panel,i,arm,records,truth,models,base,history):
         checks.append(dict(probe=k,miss=not live,tested=sorted(tested),refuted=sorted(tested-names(live))))
     if detail:
         detail.update(baseSurvived=bool(names(live)-PEAKS),peakSurvived=bool(names(live)&PEAKS))
+        if arm=='SURVIVORS':
+            detail['templates']=([geometry(m) for m in live if m.get('mechanism') in PEAKS][:6]
+                                 if projections and len(checks)==2 else [])
         history.append(dict(source='run-'+str(i),checks=checks,peak=detail,exhausted=not live))
     codes=score(live,truth)
     agree=''
@@ -147,7 +186,7 @@ def inspect(panel,i,arm,records,truth,models,base,history):
     require(end['status']==expected,'terminal status')
     common=sum((initial['search'].get(k) or {}).get('attempts',0) for k in ['pairing','recovery'])
     return dict(codes=codes,agreement=agree,spent=end['spent'],status=expected,probes=measured[8:],
-                used=bool(projections),peakTrials=projections,otherTrials=common+initial['search']['attempts'],
+                light=12 if replay else 0,borrowed=borrowed,used=bool(projections),peakTrials=projections,otherTrials=common+initial['search']['attempts'],
                 laws=len(models),retained=len(live))
 
 
@@ -178,9 +217,12 @@ def block(panel,half,rows,answers):
                 base=[m for m in models if m.get('mechanism') not in PEAKS]
             data=inspect(panel,i,arm,rows[start:pos],truth,models,base,histories[arm])
             if data['used']:
-                key=arm.startswith('MIX_')
+                key=arm.startswith('MIX_') or arm in ('GRID','SURVIVORS')
                 require(extensions.setdefault(key,r['freeze'])==r['freeze'],'different grammar for same search')
             result[arm]=data
+        if panel is peak_reuse:
+            for arm in ('GRID','SURVIVORS'):
+                require(result[arm]['peakTrials']==result['MIX_SIGNAL']['peakTrials'],'unequal search')
         cases.append(result)
     require(pos==len(rows),'extra record')
     return cases
@@ -204,7 +246,19 @@ def report(panel,cases):
                status=dict(Counter(r['status'] for r in rows)),codes=[r['codes'] for r in rows])
         for key in ('peakTrials','otherTrials','laws','retained'):
             s[key]=sum(r[key] for r in rows)
-        ref={'HISTORY':'SIGNAL','BALANCED':'HISTORY','FULL_BALANCED':'ALWAYS',
+        if panel is peak_reuse:
+            s.pop('byNoise')
+            sections={'stable':range(24),'drift':range(24,42),
+                      'beforeSwitch':[i for i in range(42,60) if i%6<3],
+                      'afterSwitch':[i for i in range(42,60) if i%6>=3],
+                      'sameRealizedGridAndReuseCost':[i for i,c in enumerate(cases)
+                                                    if c['GRID']['spent']==c['SURVIVORS']['spent']]}
+            s['regimes']={k:dict(targets=4*len(ids),strict=sum(rows[i]['codes'].count('A') for i in ids),
+                                 checks=sum(rows[i]['spent']-8 for i in ids)) for k,ids in sections.items()}
+            s['lightTrials']=sum(r['light'] for r in rows)
+            s['borrowed']=sum(r['borrowed'] for r in rows)
+            s['profilesWithBorrowing']=sum(r['borrowed']>0 for r in rows)
+        ref={'GRID':'MIX_SIGNAL','SURVIVORS':'GRID','HISTORY':'SIGNAL','BALANCED':'HISTORY','FULL_BALANCED':'ALWAYS',
              'MIX_HISTORY':'MIX_SIGNAL','MIX_MATCHED':'MIX_SIGNAL'}.get(arm,panel.ARMS[0])
         if ref in panel.ARMS and arm!=ref:
             pairs=list(zip(''.join(c[ref]['codes'] for c in cases),codes))
@@ -219,7 +273,7 @@ def report(panel,cases):
 def audit():
     result={'scope':'Exposed synthetic development. No independent acceptance.',
             'tolerance':TOL,'codes':{'A':'all','N':'none correct','M':'mixed','E':'empty'}}
-    for name,panel in [('peaks',peak_panel),('mixed',peak_mixed)]:
+    for name,panel in [('peaks',peak_panel),('mixed',peak_mixed),('reuse',peak_reuse)]:
         cases=[]
         digests={}
         for half in range(2):
@@ -236,6 +290,6 @@ if __name__=='__main__':
     if sys.argv[1:]==['--write']:
         OUT.write_text(json.dumps(result,indent=2)+'\n')
     require(json.loads(OUT.read_bytes())==result,'scorecard changed')
-    for p in ('peaks','mixed'):
+    for p in ('peaks','mixed','reuse'):
         for k,r in result[p]['results'].items():
             print(p,k,r['strict'],r['double'],r['checks'],r['falseAgreement'],r['conditional'])

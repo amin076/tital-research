@@ -3,7 +3,7 @@
 // neural calls or withheld target outcomes enter the solver.
 import {createHash} from 'node:crypto';
 import {z} from 'zod';
-import {component,kernels,profiles,peakBudget,peakLesson,fitPeaks,planPeaks,balanceOptions} from './peak-search.mjs';
+import {revisit,component,kernels,profiles,peakBudget,peakLesson,fitPeaks,planPeaks,balanceOptions} from './peak-search.mjs';
 
 const id=z.string().trim().min(1).max(100);
 export const mechanismInput=z.strictObject({
@@ -28,6 +28,8 @@ const ok='MATCHES_REGISTERED_METADATA';
 export function validateMechanism(spec,all){
   const {kind,fitIds,mechanism,diagnostics,discrimination,transfer}=spec.scaling.induction;
   const cfg=mechanism.peaks;
+  if(cfg?.reuse&&(cfg.kernels!=='MIXED'||cfg.mode!=='SIGNAL'))
+    throw Error('Template reuse requires mixed signal allocation');
   if(cfg&&(mechanism.policy!=='PAIR'||cfg.slots>cfg.profiles||
     cfg.mode==='ALWAYS'&&cfg.slots!==cfg.profiles))
     throw Error('Peak extensions require a bounded PAIR series');
@@ -327,6 +329,10 @@ export function extendMechanisms(protocol,prefix,baseline){
       const extra=fitPeaks(fitIds.map(x),y,eps,project,mechanism.peaks.kernels==='MIXED');
       composition.peak.stats=extra.stats;
       retain(extra.candidates);
+    }else if(mechanism.peaks.reuse){
+      const replay=revisit(mechanism.peaks,protocol.lessons,fitIds.map(x),y,eps,project);
+      composition.peak.replay=replay.stats;
+      retain(replay.candidates);
     }
   }
   return {...baseline,kind:mechanism.kind,controlCount:baseline.families.length,
@@ -392,6 +398,14 @@ export function mechanismLessons(spec,prior,events,at,preview){
       const {shape}=peak.allocation;
       detail.peak={used,empty,turns,...(shape?{shape}:{}),baseSurvived:any(v.frozen.families.slice(0,baseCount)),
         peakSurvived:any(v.frozen.families.slice(baseCount))};
+      if(budget.reuse==='SURVIVORS'){
+        const eligible=used&&tests.length===2?v.frozen.families.slice(baseCount)
+          .filter(h=>survivors.has(h.id)).slice(0,6):[];
+        detail.peak.templates=eligible.map(h=>{
+          const {c1,w1,c2,w2}=h.nonlinear;
+          return {name:h.mechanism,p:[c1,w1,c2,w2]};
+        });
+      }
     }
     lessons.unshift({source:p.id,...detail,exhausted:!v.remaining.length,origin:hash([p.sha256,past.map(a=>a.sha256)]),checks:tests});
   }

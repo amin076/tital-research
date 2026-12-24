@@ -1,4 +1,5 @@
 import unittest
+import peak_reuse
 from copy import deepcopy
 import json
 from peak_audit import DOCS,OUT,audit,block,decode,peak_panel,peak_mixed
@@ -41,6 +42,23 @@ class PeakAuditTest(unittest.TestCase):
         next(r for r in rows if 'ranges' in r)['ranges'][0]['reason']='UNKNOWN'
         with self.assertRaisesRegex(ValueError,'interval'):
             block(peak_panel,0,rows,self.answers)
+
+    def test_transfer_rejects_unearned_geometry(self):
+        rows,answers=decode((DOCS/'reuse-0.jsonl.xz').read_bytes())
+        r=next(r for r in rows if r['arm']=='SURVIVORS' and not r['stage']
+               and r['search']['peak'].get('replay',{}).get('borrowed'))
+        r['search']['peak']['replay']['templates'][0]['source']='future'
+        with self.assertRaisesRegex(ValueError,'template source'):
+            block(peak_reuse,0,rows,answers)
+
+    def test_equal_projection_budgets_do_not_imply_equal_realized_cost(self):
+        results=json.loads(OUT.read_bytes())['reuse']['results']
+        fixed,used=results['GRID'],results['SURVIVORS']
+        for k in ['peakTrials','lightTrials','otherTrials','searches']:
+            self.assertEqual(fixed[k],used[k])
+        self.assertNotEqual(fixed['checks'],used['checks'])
+        self.assertEqual(sum(v['targets'] for k,v in used['regimes'].items()
+                             if k!='sameRealizedGridAndReuseCost'),240)
 
     def test_wrong_similarity(self):
         rows,answers=decode((DOCS/'mixed-0.jsonl.xz').read_bytes())

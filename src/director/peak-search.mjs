@@ -5,11 +5,16 @@ import {z} from 'zod';
 export const peakBudget=z.strictObject({
   mode:z.enum(['ALWAYS','EMPTY','SIGNAL','HISTORY','MATCHED']),
   kernels:z.literal('MIXED').optional(),
+  reuse:z.enum(['GRID','SURVIVORS']).optional(),
   profiles:z.int().min(1).max(6),slots:z.int().min(1).max(6),
   design:z.enum(['STANDARD','BALANCED'])
 });
 export const peakLesson=z.strictObject({
   used:z.boolean(),empty:z.boolean(),turns:z.int().min(0).max(7),
+  templates:z.array(z.strictObject({
+    name:z.enum(['doubleGaussian','doubleLorentz','gaussianLorentz','lorentzGaussian']),
+    p:z.tuple([z.number(),z.number().positive(),z.number(),z.number().positive()])
+  })).max(6).optional(),
   shape:z.array(z.number().min(-1).max(1)).length(9).optional(),
   baseSurvived:z.boolean(),peakSurvived:z.boolean()
 });
@@ -210,4 +215,43 @@ export function balanceOptions(options,live,targets){
     o.guaranteedFraction=1-max/sorted.length;
     if(o.conflicts)o.score+=o.guaranteedFraction/o.cost;
   }
+}
+
+// When a full search is skipped, spend exactly twelve cheap projections.
+// Only geometry from a full search that survived both checks transfers.
+// Never copy amplitudes, raw observations, target values or a prior verdict.
+export function revisit(config,lessons,xs,y,eps,project){
+  const templates=[];
+  if(config.reuse==='SURVIVORS'){
+    for(const {source,peak} of [...lessons].reverse()){
+      if(!peak.used)continue;
+      for(const {name,p} of peak.templates){
+        if(templates.some(t=>t.name===name&&distance(t.p,p)<1e-5))continue;
+        templates.push({source,name,p});
+        if(templates.length===12)break;
+      }
+      if(templates.length===12)break;
+    }
+  }
+  const lo=Math.min(0,...xs),span=Math.max(0,...xs)-lo;
+  const [left,right]=[.35,.65].map(t=>lo+t*span);
+  for(const width of [.1,.19,.06])for(const name of Object.keys(kernels)){
+    if(templates.length<12)templates.push({source:null,name,p:[left,width*span,right,width*span]});
+  }
+  const candidates=[];
+  const stats={attempts:12,borrowed:templates.filter(t=>t.source).length,accepted:0,templates};
+  const col=xs.map((x,i)=>x/eps[i]),rhs=y.map((v,i)=>v/eps[i]);
+  const limit=4*Math.max(...y.map(Math.abs),...eps);
+  for(const {name,p} of templates){
+    const [a,b]=kernels[name],[c,w,d,s]=p;
+    const q=xs.map((x,i)=>component(a,c,w,x)/eps[i]);
+    const r=xs.map((x,i)=>component(b,d,s,x)/eps[i]);
+    const beta=project([col,q,r],rhs);
+    if(!beta||Math.abs(beta[1])>limit||Math.abs(beta[2])>limit||
+       !q.some(x=>Math.abs(beta[1]*x)>1)||!r.some(x=>Math.abs(beta[2]*x)>1))continue;
+    const errors=rhs.map((v,i)=>col[i]*beta[0]+q[i]*beta[1]+r[i]*beta[2]-v);
+    if(errors.every(v=>Math.abs(v)<=1))candidates.push({name,p,beta,loss:sum(errors.map(v=>v*v))});
+  }
+  stats.accepted=candidates.length;
+  return {stats,candidates};
 }

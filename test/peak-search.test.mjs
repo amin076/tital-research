@@ -174,3 +174,51 @@ test('matched transfer uses earlier shape and verified checks, replay rejects fo
   last(t).lessons[0].peak.shape.fill(0);
   assert.throws(()=>validateProtocols(t),/lessons/);
 });
+
+test('only earlier fully challenged geometry transfers, amplitudes are fitted again',()=>{
+  const t={};
+  function spec(i){
+    const s=build(i,'SURVIVORS');
+    cfg(s).profiles=2;cfg(s).slots=1;
+    return s;
+  }
+  const first=finish(t,construct(t,spec(0),fit.map(curve)));
+  assert.ok(first.remaining.length>0);
+  const changed=x=>1+.82*(curve(x)-1)+.017*(x-1);
+  const next=construct(t,spec(1),fit.map(changed));
+  const {allocation,stats,replay}=next.frozen.search.peak;
+  assert.equal(allocation.left,0);
+  assert.equal(stats,null);
+  assert.ok(replay.borrowed>0&&replay.borrowed<=6);
+  assert.equal(replay.attempts,12);
+  const prior=first.frozen.families.filter(h=>first.remaining.includes(h.id));
+  for(const {source,name,p} of replay.templates.filter(h=>h.source)){
+    assert.equal(source,'run-0');
+    assert.ok(prior.some(h=>h.mechanism===name&&p.every((v,k)=>v===Object.values(h.nonlinear)[k])));
+  }
+  const newLaws=next.frozen.families.slice(allocation.baseCount);
+  assert.ok(newLaws.length>0);
+  for(const h of newLaws){
+    assert.ok(fit.every((x,j)=>Math.abs(changed(x)-h.predictions['f'+j])<=.01));
+    assert.ok(!prior.some(a=>JSON.stringify(a.coefficients)===JSON.stringify(h.coefficients)));
+  }
+  assert.deepEqual(view(JSON.parse(JSON.stringify(t))),next);
+  last(t).lessons[0].peak.templates[0].p[0]+=.05;
+  assert.throws(()=>validateProtocols(t),/lessons/);
+});
+
+test('no inheritance after rejection and no hidden reallocation of a failed search',()=>{
+  const t={};
+  function spec(i){
+    const s=build(i,'SURVIVORS');cfg(s).profiles=2;cfg(s).slots=1;return s;
+  }
+  finish(t,construct(t,spec(0),fit.map(curve)),()=>100);
+  const v=construct(t,spec(1),fit.map(curve));
+  assert.equal(v.frozen.search.peak.replay.borrowed,0);
+  assert.equal(v.frozen.search.peak.replay.templates.length,12);
+  assert.equal(v.frozen.search.peak.allocation.used,false);
+  assert.deepEqual(v.lessons[0].peak.templates,[]);
+  const s=build(0,'SURVIVORS');
+  cfg(s).mode='MATCHED';
+  assert.throws(()=>start({},s),/Template reuse/);
+});
