@@ -1,5 +1,7 @@
 # Package 14 candidate and package 15 preflight · 25 December 2026
 
+**Superseded by the [seventh decision](../evaluation/scientific-results/round7/README.md).** Candidate 45290e7 was assessed once and failed. [All retained results](https://github.com/amin076/tital-research/commit/1d094ce17852de78f88778272595d426aafbd9e4) passed [713 Node and 78 Python tests](https://github.com/amin076/tital-research/actions/runs/51681706414) and [image checks](https://github.com/amin076/tital-research/actions/runs/51681706394). These software checks preserve a negative scientific decision.
+
 [Delivery boundaries](delivery-status.md) · [closed round 6](../evaluation/scientific-results/round6/README.md)
 
 The existing branch starts at f730d5b. The candidate integration at 488c85a selects document-v2 via an explicit pilot setting. It retains the application source selection, review and durability paths. Economy, deep and device substitution are rejected in this mode. The ordinary service configuration is unchanged. External search may still have its own terms and cost. Only fixture search and fetch are used here.
@@ -72,3 +74,13 @@ GOOGLE_CLOUD_PROJECT=tital-research-234612f6c9 DATABASE=research-memory node scr
 ```
 
 The first live attempt ended with exit 2 at existing-writer before any remote write. Firebase CLI also reported missing authentication. The branch lacks the main release workflow's federation grant. The previously released worker does not implement science-init. A local emulator plus simulated object transport passed the same sequence. Treat any live failure as unverified, preserve the error stage and inspect the isolated workspace before considering a retry. Live validation does not grant release approval.
+
+### Post-assessment development
+
+The archived candidate passed all 144 required spans into the passage selection. The next stage dropped 51 across completed runs. The remaining six came from three empty executions. In separate development cases a rejected proposal could suppress selection when the only directly relevant observation was qualitative. The reader now considers a past observation with two substantive matching terms when no qualifying or quantitative anchor survives. It can retain an immediately following explicit scope sentence in the same paragraph, bounded to the same 480-character verbatim quote. Rejected, mismatched and speculative text remains excluded. No change to sampling, budgets, classification or acceptance criteria.
+
+[Developer fixtures](../test/qualitative-evidence.test.mjs) and [per-test outcomes](round7-development.json) compare identical new checks against the exact registered source and the updated development source. Seven of 13 passed before. All 13 now pass. Six failures were the four observation examples, the context-and-second-quote case and the repeated distractors. The controls are narrow and correlated. These gains say nothing about how many of the independent misses are now fixed. No seventh-round question was executed again. The changed source cannot inherit acceptance and is expected to fail the historical identity check.
+
+The numerical audit has 24 empty profile forecasts and 24 nonempty. Only six of twelve mechanisms had any survivors. Within a family all four variants had the same coverage outcome. No policy of picking among the survivors can repair the 72 empty targets. The original denominator, fixed observations and abstention rule remain intact. No extra readings or family-specific equations were added.
+
+Storage verification binds its separate receipt to the actual source before and after the synthetic operation. It cannot confer a scientific pass and must be repeated on any future accepted runtime before release. The current revision has no live storage receipt.

@@ -910,12 +910,18 @@ const opposing = /\b(?:repeat|replica|reanalysis|replication|contrary|contradict
 const timedChange = /\b(?:was|were|had been)\s+(?:[a-z]+ly\s+)?[a-z-]+ed\b.{0,45}\b(?:during|at the time|that same|on (?:the )?[a-z-]+ (?:day|night|morning)|when|as soon as)\b/iu;
 const genericRestriction = /\b(?:copyright|permission|reproduction|printer|page numbers?|distribution|licen[cs]e|shipping|print run|typesetting|watermark)\b/iu;
 
+// A source may give the outcome as a category rather than a quantity.
+// Keep such outcomes separate from measured amounts. Explicit references
+// can scope an adjacent sentence without repeating the query vocabulary.
+const scopeReference=/^(?:these|those|the|this|that|such)\s+(?:observations?|measurements?|samples?|findings?|results?|readings?|estimates?|figures?|conclusions?|tests?|values?|records?)\s+(?:(?:apply|applies|refer|refers|relate|relates) to|came from|were from|come from|comes from|concern(?:s|ed)?|cover(?:s|ed)?|pertain(?:s|ed)? to|are based on|is based on|were based on|was based on|describe[sd]?)\b/iu;
+const conditionalResult=/\b(?:if|shall|should|must|may|hypothesis|assume[sd]?|predict(?:s|ed)?|simulate[sd]?|potential|design goal)\b/iu;
+
 function linkedSelection(doc,query,accept){
   const wanted=sites(query),ids=serials(query);
   const exact=s=>ids.some(x=>serials(s).some(y=>x.id===y.id));
   const conflict=s=>ids.some(x=>serials(s).some(y=>x.key===y.key&&x.id!==y.id))&&!exact(s);
   const terms=doc.terms.filter(t=>t.length>=3&&/\p{L}/u.test(t)&&!genericMatch.has(t));
-  const headings=new Map(),rows=[];
+  const headings=new Map(),rows=[],context=new Set();
   let linkedNoise=false;
   for(const u of doc.units){
     if(u.text.length<10||u.text.length>EXCERPT_BUDGET)continue;
@@ -935,20 +941,27 @@ function linkedSelection(doc,query,accept){
       if(direct||body.length)linkedNoise=true;
       continue;
     }
+    if(scopeReference.test(s)&&!conditionalResult.test(s)&&!nonObservation(s,false,false))
+      context.add(u);
     const amount=hasAmount(s),contrastive=comparison.test(s);
     const measured=amount&&(observation.test(s)||resultVerb.test(s)||contrastive||numericalInformation(s)===2);
     const correction=revision.test(s);
     const qualified=correction||warning.test(s)||contrast.test(s)||exclusion.test(s)||dependence.test(s)||
       opposing.test(s)||cues.counterevidence.test(s)||cues.limitation.test(s);
     const simultaneous=timedChange.test(s);
-    if(!measured&&!qualified&&!simultaneous)continue;
+    // A suppressed navigation or planning sentence is never an anchor.
+    // Require a match inside the observation itself, not its heading alone.
+    const qualitative=!amount&&direct&&body.length>=2&&observation.test(s)&&
+      !conditionalResult.test(s)&&!nonObservation(s,false,false);
+    if(!measured&&!qualified&&!simultaneous&&!qualitative)continue;
     const score=Number(key)*7+Math.min(5,body.length)*2+Math.min(5,head.length)+
       Number(measured)*4+Number(contrastive)*2-Math.min(3,u.repetitions-1);
-    rows.push({u,h,direct,measured,qualified,simultaneous,correction,score,body});
+    rows.push({u,h,direct,measured,qualitative,qualified,simultaneous,correction,score,body});
   }
   const byScore=(a,b)=>b.score-a.score||a.u.start-b.u.start;
   const linked=rows.filter(r=>r.direct&&(r.measured||r.qualified)).sort(byScore);
-  const anchor=linked.find(r=>r.measured&&!r.correction)??linked[0];
+  const anchor=linked.find(r=>r.measured&&!r.correction)??
+    linked[0]??rows.filter(r=>r.qualitative&&!r.correction).sort(byScore)[0];
   if(!anchor)return {selected:[],linkedNoise};
   const alternatives=[];
   for(const row of rows){
@@ -980,6 +993,22 @@ function linkedSelection(doc,query,accept){
       !doc.content.slice(h.end,u.start).trim()&&accept(doc.content.slice(h.start,u.end))?h.start:u.start;
     const contextStart=h?doc.content.lastIndexOf('\n',h.start-1)+1:start;
     selected.push({start,end:u.end,section:u.section,group:u.group,contextStart});
+  }
+  // At most one adjacent, explicit scope reference in the same paragraph.
+  // Preserve the original intervening whitespace. Never splice or truncate.
+  if(context.size){
+    const nextByEnd=new Map();
+    for(let i=1;i<doc.units.length;i++){
+      const prev=doc.units[i-1],next=doc.units[i];
+      if(prev.paragraph===next.paragraph&&prev.group===next.group&&prev.section===next.section&&
+         context.has(next))nextByEnd.set(prev.end,next);
+    }
+    for(const [i,span] of selected.entries()){
+      const next=nextByEnd.get(span.end);
+      if(!next||next.end-span.start>EXCERPT_BUDGET||next.end>(selected[i+1]?.start??Infinity)||
+         doc.content.slice(span.end,next.start).trim())continue;
+      if(accept(doc.content.slice(span.start,next.end)))span.end=next.end;
+    }
   }
   return {linkedNoise,selected:selected.map(span=>{
     const row=doc.describe({start:span.start,end:span.end});

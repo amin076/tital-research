@@ -1,5 +1,7 @@
 # Delivery queue · 25 December 2026
 
+**After the qualitative extraction fix.** No replay or new round started. Preserve the [independent failures](../../evaluation/scientific-results/round7/README.md). Only development coverage has improved. The remaining scientific work is qualification and support retention across unseen documents, and numerical coverage under the unchanged observation limit. Validate isolated memory through an authorized writer and separate archive reader. Keep deployment and the public-data Vertex comparison behind scientific acceptance. No production switch from this branch.
+
 **Superseding decision · [round 7](../../evaluation/scientific-results/round7/README.md) is closed.** Retain all failures. No retry or tuning on the exposed records. Investigate empty extraction and selection in new synthetic cases and preserve abstention when the model set is empty. New acceptance requires a new frozen revision and fresh independent work. The service remains on main. Check separate storage credentials before a synthetic verification. Real-data and Vertex testing of the accepted release remain blocked. Earlier queue at registration follows.
 
 1. Use [the committed registration](../../evaluation/scientific-results/round7/README.md). Check the branch and ledger for a later receipt first. Require explicit permission for a fresh independent author. Keep cases unseen until the commitment and freeze. Only one authorized attempt. No recycling or extending development panels for acceptance.

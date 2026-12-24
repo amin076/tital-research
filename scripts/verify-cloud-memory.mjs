@@ -4,14 +4,14 @@ import {randomUUID} from 'node:crypto';
 import {mkdtemp,rm} from 'node:fs/promises';
 import {join} from 'node:path';
 import {tmpdir} from 'node:os';
-import {pathToFileURL} from 'node:url';
+import {pathToFileURL,fileURLToPath} from 'node:url';
 import assert from 'node:assert/strict';
 import {GoogleAuth} from 'google-auth-library';
 import {withStore} from '../src/director/store.mjs';
 import {scienceCycle,restoreScienceSnapshot} from '../src/director/science-cycle.mjs';
 import {scienceUpload,downloadScienceArchive} from '../src/director/research-store.mjs';
 import {applySourceNotice,memoryEligibility} from '../src/director/memory.mjs';
-import {preflight} from './round7-preflight.mjs';
+import {sourceIdentity} from '../evaluation/identity.mjs';
 
 const project='tital-research-234612f6c9';
 const database='research-memory';
@@ -85,8 +85,11 @@ async function live(){
   try{
     if(process.argv.length!==3||process.argv[2]!=='--live-synthetic')throw Error('Explicit storage check required');
     requireTarget(process.env);
-    stage='candidate';
-    const current=await preflight();
+    // Storage can be checked independently of scientific acceptance.
+    // Bind its own receipt to the actual runtime, including development drift.
+    stage='source';
+    const identify=async()=>(await sourceIdentity(fileURLToPath(new URL('../',import.meta.url)))).repositorySourceSHA256;
+    const sourceSHA256=await identify();
     stage='existing-writer';
     const writer=new GoogleAuth({scopes:['https://www.googleapis.com/auth/devstorage.read_write']});
     if((await writer.getCredentials()).client_email!==writerEmail)throw Error('Unexpected writer');
@@ -101,7 +104,9 @@ async function live(){
     if(!await reader.getAccessToken()||!await writer.getAccessToken())throw Error('Identity unavailable');
     stage='isolated-storage';
     const result=await probe(project+'-documents-v2',writer,reader,fetch);
-    console.log(JSON.stringify({...result,live:true,sourceSHA256:current.sourceSHA256}));
+    stage='source-confirmation';
+    assert.equal(await identify(),sourceSHA256);
+    console.log(JSON.stringify({...result,live:true,sourceSHA256}));
   }catch{
     console.error(JSON.stringify({live:false,completed:false,stage,releaseAuthorized:false}));
     process.exitCode=2;
