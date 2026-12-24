@@ -54,6 +54,25 @@ function reviewGroups(rows,company){
   return [...groups.values()];
 }
 
+// Keep a review lead visible even after a later compatible measurement.
+// A reviewed claim can change only through the ordinary review path.
+function responseReviews(company,protocols){
+  const leads=[];
+  for(const [index,row] of protocols.entries()){
+    const v=row.next.induction;
+    if(!v?.revision?.closed||!v.revision.reviewRequired)continue;
+    const mechanism=company.protocols.records[index].spec.scaling.induction.mechanism;
+    const {revision}=v;
+    leads.push({protocolId:row.id,series:mechanism.series,epoch:mechanism.epoch,
+      policy:mechanism.peaks.revision,action:revision.action,
+      event:v.frozen.search.peak.change.event,scopeVersion:revision.state.version,
+      earlierAnchor:v.frozen.search.peak.change.previous.anchor,
+      pinnedVersions:revision.reviewPins,forecastSHA256:v.forecastSHA256,
+      scientificStatus:'UNVERIFIED'});
+  }
+  return leads.length?{responseReviews:leads}:{};
+}
+
 export function scientificActions(path){
  const manual=c=>{if(c.study)throw Error('Only the study worker can append experiments');return c;};
  const access=(write,fn)=>async(input,identity)=>withStore(path,async(state,save)=>{
@@ -84,7 +103,7 @@ export function scientificActions(path){
       if(status.eligible&&status.effectiveReviewScope==='SCIENTIFIC_CLAIM')
         pins.push({kind:node.kind,text:node.versions.at(-1).text,pin:protocolMemoryBasis(c,node.id)});
     }
-    return {schedule,protocols,pins,review:memory.counts,reviewGroups:reviewGroups(memory.pendingReview,c),
+    return {schedule,protocols,pins,...responseReviews(c,protocols),review:memory.counts,reviewGroups:reviewGroups(memory.pendingReview,c),
       blockedProtocols:protocols.filter(p=>p.next.status==='REVIEW_PROTOCOL_BASIS').map(p=>p.id),
       scientificStatus:'UNVERIFIED',scope:'Read-only preview. Pins record reviewed premises, not tested conclusions.'};
   }),'Preview manager decisions, corrections, experiment holds and exact reviewed memory references.'],

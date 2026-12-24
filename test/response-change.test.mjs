@@ -164,3 +164,69 @@ for(const ext of ['json','sqlite'])test('restore a pending change and close exac
     assert.ok(peak.replay.borrowed>0);
   });
 });
+
+for(const [delta,expected] of [[.042,'UNCERTAIN'],[.055,'POSSIBLE_CHANGE']])
+test('distinguish cumulative drift from a jump, original detector '+expected,()=>{
+  const lessons=[];
+  for(let j=0;j<4;j++){
+    const r=detectChange(xs,signal(curve(delta*j)),eps,[]);
+    lessons.push({source:'s'+j,peak:{templates:[],revision:{residual:r.residual,
+      state:{version:1,anchor:'s0',candidate:null,bank:[]}}}});
+  }
+  const step=(policy,f)=>scheduleChange(policy,{left:2,remaining:2,index:4},xs,signal(f),eps,lessons);
+  assert.equal(step('ADAPTIVE',curve(delta*4)).event,expected);
+  const slow=step('TREND',curve(delta*4));
+  assert.equal(slow.event,'GRADUAL');
+  assert.ok(slow.trajectory.moving);
+  assert.equal(step('TREND',changed).event,'POSSIBLE_CHANGE');
+});
+
+test('a reporting caution cannot change forecasts or silently approve a target',()=>{
+  const t={};
+  const v=finish(t,begin(t,0,original,'TREND'));
+  assert.deepEqual(v.frozen.families,base.frozen.families);
+  assert.deepEqual(v.ranges,base.ranges);
+  assert.equal(v.advice.length,4);
+  assert.notEqual(v.advice[3].decision,'PROVISIONAL');
+  assert.equal(v.scientificStatus,'UNVERIFIED');
+  const vv=finish(t,begin(t,1,changed,'TREND'),changed);
+  assert.equal(vv.revision.action,'QUARANTINE');
+  assert.ok(vv.advice.every(d=>d.decision!=='PROVISIONAL'));
+});
+
+test('agenda surfaces pinned premises without changing a reviewed claim',async ctx=>{
+  const {scientificActions}=await import('../src/director/research-controls.mjs');
+  const {observeRunSources,recordMemory,reviewMemory}=await import('../src/director/memory.mjs');
+  const {protocolMemoryBasis}=await import('../src/director/protocol.mjs');
+  const {createDirector}=await import('../src/director/model.mjs');
+  const {addTopic}=await import('../src/director/topics.mjs');
+  const dir=await mkdtemp(join(tmpdir(),'tital-revision-agenda-'));
+  ctx.after(()=>rm(dir,{recursive:true,force:true}));
+  const path=join(dir,'scope.json');
+  const state={...createDirector({mode:'FIXTURE',now:1000}),domain:'GENERAL'};
+  const spec=config(0,'TREND');
+  const topic=addTopic(state,{name:'Double peaks',question:spec.question,conditions:spec.conditions},1100);
+  const text='Synthetic response uses a fixed calibration.';
+  const {sources}=observeRunSources(topic,{id:'simulated',research:{snapshots:[
+    {id:'calibration',url:'https://example.org/fixture',content:text,publishDate:'2025-01-01'}]}},1150);
+  const claim=recordMemory(topic,{kind:'claim',text,sourceRefs:sources,verdict:'SUPPORTED'},1200);
+  reviewMemory(topic,{actor:'fixture',nodeId:claim.nodeId,decision:'APPROVE',reason:'Synthetic fixture',
+    expectedVersion:1},1300);
+  const before=structuredClone(topic.scientificMemory);
+  const pin=protocolMemoryBasis(topic,claim.nodeId);
+  for(const [i,f] of [original,changed].entries()){
+    const s=config(i,'TREND');s.memoryBasis=[pin];
+    finish(topic,construct(topic,s,fit.map(f)),f);
+  }
+  assert.deepEqual(topic.scientificMemory,before);
+  await withStore(path,(_,save)=>save(state));
+  const get=()=>scientificActions(path).research_agenda[1]({topicId:topic.id});
+  const a=await get();
+  assert.equal(a.responseReviews.length,1);
+  const lead=a.responseReviews[0];
+  assert.equal(lead.action,'QUARANTINE');
+  assert.equal(lead.protocolId,'run-1');
+  assert.deepEqual(lead.pinnedVersions,[{nodeId:pin.nodeId,version:1}]);
+  assert.deepEqual((await get()).responseReviews,a.responseReviews);
+  await withStore(path,async saved=>assert.deepEqual(saved.companies[0].scientificMemory,before));
+});

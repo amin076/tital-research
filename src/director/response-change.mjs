@@ -10,7 +10,7 @@ const state=z.strictObject({
 export const changeLesson=z.strictObject({
   residual:z.array(z.number()).length(8),state,action:id
 });
-export const changePolicy=z.enum(['LATE','TIMING','ADAPTIVE']);
+export const changePolicy=z.enum(['LATE','TIMING','ADAPTIVE','TREND']);
 const dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0);
 const empty=()=>({version:0,anchor:null,candidate:null,bank:[]});
 
@@ -54,17 +54,39 @@ export function detectChange(xs,y,eps,lessons){
   return {previous,residual,event,strength,anchor,candidate};
 }
 
+// A missed challenge can leave the reference several specimens behind.
+// Compare recent neighbours as well. Gradual accumulation requires two
+// compatible local steps and movement away from the version's origin.
+function trajectory(change,xs,eps,lessons){
+  const {previous,residual,event}=change;
+  if(lessons.length<2||previous.candidate||!previous.anchor||event==='WEAK_SIGNAL')return;
+  const start=lessons.findIndex(l=>l.peak.revision.state.version===previous.version);
+  if(start<0||lessons.length-start<2)return;
+  const axis=xs.map((v,i)=>v/eps[i]);
+  const prior=i=>lessons.at(i).peak.revision.residual;
+  const recent=compare(prior(-1),residual,axis);
+  const earlier=compare(prior(-2),prior(-1),axis);
+  const total=compare(prior(start),residual,axis);
+  const largest=Math.max(recent.rms,earlier.rms);
+  const moving=total.rms>=1.85&&total.angle>=.22&&largest<.8*total.rms&&
+    !recent.conflict&&!earlier.conflict&&total.robust>=.85&&
+    [prior(-2),prior(-1)].every(v=>Math.hypot(...v)>=2*Math.sqrt(8));
+  change.trajectory={recent,earlier,total,moving,origin:lessons[start].source};
+  if(moving)change.event='GRADUAL';
+}
+
 // Reuse is permitted only inside the current scope. A pending replacement
 // may be challenged on a second specimen. All historical receipts survive.
 export function scheduleChange(policy,allocation,xs,y,eps,lessons){
   const change=detectChange(xs,y,eps,lessons);
+  if(policy==='TREND')trajectory(change,xs,eps,lessons);
   const {previous,event}=change;
   const sources=lessons.filter(l=>l.peak.templates.length).map(l=>l.source);
   const repeat=event==='REPEATED_CHANGE';
   const alert=repeat||event==='POSSIBLE_CHANGE';
   const allowed=event==='COMPATIBLE'||event==='RETURN'?previous.bank:
     repeat?[previous.candidate]:[];
-  const permitted=policy==='ADAPTIVE'?allowed:sources;
+  const permitted=['ADAPTIVE','TREND'].includes(policy)?allowed:sources;
   const eligible=sources.filter(id=>permitted.includes(id));
   const withheld=sources.filter(id=>!permitted.includes(id));
   const {index,left,remaining}=allocation;
@@ -76,6 +98,7 @@ export function scheduleChange(policy,allocation,xs,y,eps,lessons){
   else if(left>=remaining)reason='REMAINING_SLOTS';
   else if(alert)reason='INVESTIGATE';
   else if(left===1)reason='RESERVE';
+  else if(event==='GRADUAL')reason='REFRESH';
   else if(!index||event==='INITIAL')reason='ESTABLISH';
   else if(!previous.bank.length&&event!=='WEAK_SIGNAL')reason='NO_VALIDATED_TEMPLATE';
   else reason='WAIT';
@@ -116,6 +139,17 @@ export function reviseResponse(protocol,frozen,checks,live,status){
         state.candidate=id;
         action='QUARANTINE';
       }
+    }else if(event==='GRADUAL'){
+      state.candidate=null;
+      if(supported){
+        state.version++;
+        state.anchor=id;
+        state.bank=[];
+        action='REFRESH_DRIFT';
+      }else action='TRACK_DRIFT';
+    }else if(event==='RETURN'&&policy==='TREND'&&!supported){
+      state.candidate=null;
+      action='WITHHOLD';
     }else if(event==='COMPATIBLE'||event==='RETURN'){
       if(supported)state.anchor=id;
       state.candidate=null;
@@ -128,9 +162,33 @@ export function reviseResponse(protocol,frozen,checks,live,status){
     }
     if(learned&&!['QUARANTINE','WITHHOLD'].includes(action))state.bank.push(id);
   }
-  const reviewRequired=['QUARANTINE','REVISE_SCOPE','WITHHOLD'].includes(action);
+  const reviewRequired=['QUARANTINE','REVISE_SCOPE','WITHHOLD','TRACK_DRIFT','REFRESH_DRIFT'].includes(action);
   return {revision:{action,state,closed,supported,learned,reviewRequired,
-    withheldByPolicy:policy==='ADAPTIVE',instrument:protocol.spec.method.id,
+    withheldByPolicy:['ADAPTIVE','TREND'].includes(policy),instrument:protocol.spec.method.id,
     reviewPins:reviewRequired?(protocol.spec.memoryBasis??[]).map(p=>({nodeId:p.nodeId,version:p.version})):[],
     scope:'Provisional response geometry only. A change can reflect noise or calibration. Reviewed knowledge remains unchanged.'}};
+}
+
+// An additional advisory layer, reported alongside the unchanged scores.
+// Neither a probability nor a certified uncertainty interval. Poor probe
+// fit and surviving spread both consume the available tolerance margin.
+export function responseAdvice(protocol,live,ranges,revision){
+  const s=protocol.spec;
+  if(s.scaling.induction.mechanism.peaks?.revision!=='TREND'||!revision.closed)return {};
+  const n=s.scaling.induction.fitIds.length;
+  const readings=protocol.attempts.slice(n).map(a=>a.receipt);
+  const level=id=>s.scaling.levels.find(l=>l.observationId===id).x;
+  const measured=[s.scaling.reference.x,...protocol.attempts.map(a=>level(a.receipt.observationId))];
+  const worst=live.length&&readings.length===2?Math.max(...live.flatMap(h=>readings.map(r=>
+    Math.abs(h.predictions[r.observationId]-r.result.value)/s.observations.find(o=>o.id===r.observationId).tolerance))):null;
+  const advice=ranges.map(r=>{
+    const x=level(r.observationId);
+    const spread=r.high===null?null:(r.high-r.low)/r.tolerance;
+    const decision=r.reason!=='CONDITIONAL_AGREEMENT'?'NO_AGREEMENT':
+      !revision.supported||['WITHHOLD','QUARANTINE','TRACK_DRIFT'].includes(revision.action)?'SCOPE_REVIEW':
+      x<Math.min(...measured)||x>Math.max(...measured)?'OUTSIDE_READINGS':
+      worst+spread>1?'LOW_MARGIN':'PROVISIONAL';
+    return {observationId:r.observationId,decision,spread,worst};
+  });
+  return {advice};
 }

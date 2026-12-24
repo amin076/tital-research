@@ -191,6 +191,17 @@ def inspect(panel,i,arm,records,truth,models,base,history,change=None):
     expected=('NO_COMPATIBLE_FIT' if not models else 'ALL_REJECTED_BY_MEASUREMENT' if not live
               else 'COMPETING_PREDICTIONS' if '0' in agree else 'CONDITIONAL_AGREEMENT')
     require(end['status']==expected,'terminal status')
+    if arm=='TREND':
+        require(len(end['advice'])==4,'missing advice')
+        error=max((abs(h['predictions'][m['id']]-m['value'])/TOL for m in meter[8:] for h in live),default=None)
+        for r,t in zip(end['ranges'],end['advice']):
+            k=r['observationId']
+            spread=None if not live else (r['high']-r['low'])/TOL
+            inside=min([1]+[xs[z] for z in measured])<=xs[k]<=max([1]+[xs[z] for z in measured])
+            expected_advice=('NO_AGREEMENT' if r['reason']!='CONDITIONAL_AGREEMENT' else
+                'SCOPE_REVIEW' if end['revision']['action'] in ('QUARANTINE','WITHHOLD','TRACK_DRIFT') else
+                'OUTSIDE_READINGS' if not inside else 'LOW_MARGIN' if error+spread>1 else 'PROVISIONAL')
+            require(t==dict(observationId=k,decision=expected_advice,spread=spread,worst=error),'invalid advice')
     common=sum((initial['search'].get(k) or {}).get('attempts',0) for k in ['pairing','recovery'])
     return dict(codes=codes,agreement=agree,spent=end['spent'],status=expected,probes=measured[8:],
                 light=12 if replay else 0,borrowed=borrowed,used=bool(projections),peakTrials=projections,otherTrials=common+initial['search']['attempts'],
@@ -228,6 +239,8 @@ def block(panel,half,rows,answers,revision=None):
                 data.update(event=r['search']['peak']['change']['event'],
                             action=rows[pos-1]['revision']['action'],
                             version=rows[pos-1]['revision']['state']['version'])
+            if arm=='TREND':
+                data['advice']=[x['decision'] for x in rows[pos-1]['advice']]
             if data['used']:
                 key=arm.startswith('MIX_') or arm in ('GRID','SURVIVORS') or bool(change)
                 require(extensions.setdefault(key,r['freeze'])==r['freeze'],'different grammar for same search')

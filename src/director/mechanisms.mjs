@@ -3,7 +3,7 @@
 // neural calls or withheld target outcomes enter the solver.
 import {createHash} from 'node:crypto';
 import {z} from 'zod';
-import {scheduleChange,reviseResponse} from './response-change.mjs';
+import {scheduleChange,reviseResponse,responseAdvice} from './response-change.mjs';
 import {revisit,component,kernels,profiles,peakBudget,peakLesson,fitPeaks,planPeaks,balanceOptions} from './peak-search.mjs';
 
 const id=z.string().trim().min(1).max(100);
@@ -498,7 +498,8 @@ export function mechanismPreview(protocol,frozen){
   const status=!live.length?(checks.length?'ALL_REJECTED_BY_MEASUREMENT':'NO_COMPATIBLE_FIT'):
     actual.length<2?(plan?'NEEDS_CHALLENGE':'BUDGET_OR_DOMAIN_STOP'):
     ranges.some(r=>r.reason==='DISAGREEMENT')?'COMPETING_PREDICTIONS':'CONDITIONAL_AGREEMENT';
-  return {...reviseResponse(protocol,frozen,checks,live,status),status,frozen,forecastSHA256,checks,remaining:live.map(h=>h.id),mechanisms:unique(live.map(canonical)),
+  const decision=reviseResponse(protocol,frozen,checks,live,status);
+  return {...decision,...responseAdvice(protocol,live,ranges,decision.revision),status,frozen,forecastSHA256,checks,remaining:live.map(h=>h.id),mechanisms:unique(live.map(canonical)),
     fittedOnIds:[reference.memberId,...fitIds],observationId:plan?.observationId??null,options,
     plan,experimentSHA256:plan?hash(plan):null,lessonSHA256,lessons:structuredClone(lessons),
     ranges,spent:cost,scientificStatus:'UNVERIFIED',

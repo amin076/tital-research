@@ -1,5 +1,6 @@
 import json
 import unittest
+import change_followup
 from copy import deepcopy
 from change_audit import DOCS,OUT,RevisionAudit,audit,block,decode,panel
 
@@ -14,6 +15,27 @@ class ChangeAuditTest(unittest.TestCase):
 
     def test_all_saved_results(self):
         self.assertEqual(audit(),json.loads(OUT.read_bytes()))
+
+    def test_followup_bytes_and_advisory_coverage(self):
+        data=audit(change_followup,'trend')
+        self.assertEqual(data,json.loads((DOCS/'trend-results.json').read_bytes()))
+        entry=data['arms']['TREND']
+        self.assertEqual(sum(m['count'] for m in entry['advice'].values()),entry['overall']['targets'])
+        self.assertEqual(sum(m['failed'] for m in entry['advice'].values()),
+                         entry['overall']['targets']-entry['overall']['strict'])
+
+    def test_trajectory_and_quality_flag_tampering(self):
+        first,answers=decode((DOCS/'trend-0.jsonl.xz').read_bytes())
+        for field in ('trajectory','advice'):
+            rows=deepcopy(first)
+            if field=='trajectory':
+                p=next(r['search']['peak']['change']['trajectory'] for r in rows if r['arm']=='TREND'
+                       and not r['stage'] and 'trajectory' in r['search']['peak']['change'])
+                p['moving']=not p['moving']
+            else:
+                next(r for r in rows if 'advice' in r)['advice'][0]['decision']='APPROVED'
+            with self.assertRaisesRegex(ValueError,'trajectory|invalid advice'):
+                block(change_followup,0,rows,answers,revision=RevisionAudit)
 
     def test_hidden_answers_and_missing_terminal(self):
         with self.assertRaisesRegex(ValueError,'answer'):

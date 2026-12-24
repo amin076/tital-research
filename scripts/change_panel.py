@@ -54,14 +54,14 @@ def measure(i,k):
     return response(i,grid(j)[k])+noise*jitter('change-reading',i,k)+outlier
 
 
-def run(root):
+def run(root,panel):
     root.mkdir(parents=True,exist_ok=False)
     with ThreadPoolExecutor(max_workers=4) as pool:
-        list(pool.map(lambda j:run_series(root,j,sys.modules[__name__]),range(len(SERIES))))
+        list(pool.map(lambda j:run_series(root,j,panel),range(len(panel.SERIES))))
     # All workers have exited before the first held response is requested.
     for part in range(4):
         indices=range(5*part,5*part+5)
-        answers=[[response(i,x) for x in grid(j)[16:]] for j in indices for i in range(6*j,6*j+6)]
+        answers=[[panel.response(i,x) for x in panel.grid(j)[16:]] for j in indices for i in range(6*j,6*j+6)]
         with lzma.open(root/f'change-{part}.jsonl.xz','xb') as out:
             for j in indices:
                 out.write((root/f'locked-{j}.jsonl').read_bytes())
@@ -69,4 +69,4 @@ def run(root):
 
 
 if __name__=='__main__':
-    run(Path(sys.argv[1]))
+    run(Path(sys.argv[1]),sys.modules[__name__])

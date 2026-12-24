@@ -45,3 +45,39 @@ python3 scripts/test_change_audit.py
 node --test test/response-change.test.mjs
 python3 scripts/test_round6_record.py
 ```
+
+## Follow-up on different development fixtures
+
+[Second generator](../scripts/change_followup.py) · [Second scorecard](trend-results.json) · [Archive 1](trend-0.jsonl.xz) · [Archive 2](trend-1.jsonl.xz) · [Archive 3](trend-2.jsonl.xz) · [Archive 4](trend-3.jsonl.xz)
+
+The first trial motivated a further opt-in policy. Set revision to TREND in the example above. A failed challenge can leave an old reference in place for several specimens. TREND also compares two successive local steps to the whole displacement from the first specimen of the current version. Both steps must be free of abrupt conflicts. A drift indication requires a cumulative separation of at least 1.85 RMS, 0.22 in sine units and 0.85 under a single omission. Neither local step can reach 80% of that cumulative separation. Low signals and a pending abrupt revision are excluded. A qualifying drift can spend an available nonreserved search and refresh the scope after two checks. Unresolved drift withholds old geometry. A return to prior conditions now also requires two checks before restoration. A single corrupt reading can prompt withholding without authorizing a new version.
+
+The [agenda](../src/director/research-controls.mjs) displays responseReviews for closed review leads. Each includes protocol ID, series, epoch, policy, scope version, prior anchor, digest and any pinned node versions. Inspection is read-only. Review leads can coexist with continued eligibility of an approved scientific premise. No reviewer approval, retraction or automatic rewrite follows from a detector alarm. The version applies to the response bank inside this registered series.
+
+### Outcomes
+
+Another 120 specimens, six persistent jump series, six gradual series and two each of the other controls. This time the jumps moved left, the grids changed and the noise bounds were 0.003 and 0.0065. Do not pool the two studies or infer independent acceptance. Each arm paid another 960 construction readings.
+
+| Policy | Strict / 480 | Before / 72 | After / 72 | Post-switch checks | All checks | Searches | False / conditional |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Full search | 379 | 57 | 61 | 36 | 232 | 120 | 23 / 384 |
+| Earlier signal and reuse | 279 | 55 | 33 | 19 | 187 | 60 | 23 / 288 |
+| Fixed late | 303 | 61 | 38 | 25 | 189 | 60 | 27 / 315 |
+| Adaptive | 322 | 60 | 62 | 35 | 198 | 60 | 26 / 323 |
+| Trend | 324 | 60 | 62 | 35 | 200 | 60 | 28 / 328 |
+
+Both responsive methods signalled all six persistent jumps at onset and revised five scopes on the next specimen. One jump occurred on the last observation with no confirmation opportunity. Of six gradual series, the original detector raised abrupt alarms on five and revised one as abrupt. TREND flagged gradual movement in five of six, missed a slow case at series 0, and classified none as abrupt. Two transient shifts were quarantined and then restored. Stable, isolated-corruption and narrow controls did not produce abrupt revisions. The narrow controls cannot establish reliable detection of sub-grid events.
+
+Across all targets, TREND gained 93 and lost 48 relative to earlier signal and reuse. Against ADAPTIVE it gained 23 and lost 21, with no change in post-switch successes. On the 84 profiles with equal realized reading counts for TREND and earlier signal, scores were 251 and 247 out of 336. This is a post-hoc subset. The full comparison used different measurement counts, so the timing gain cannot be attributed solely to better use of memory. TREND used 1,568,822 peak projections versus 3,138,247 with unrestricted search. No production default changed.
+
+### Caution on agreement
+
+The TREND preview includes a separate per-target advice field. It flags unresolved scopes, extrapolation and a combined margin where normalized spread plus worst normalized error on either check exceeds one. The heuristic changes neither forecasts nor acceptance scores. Of 328 conditional agreements, 28 missed strict success. The advisory retained 136 as provisional, of which 12 still failed. The remaining 192 included 176 correct targets. This trade-off does not establish calibration. Do not promote provisional predictions to verified claims. Further work should compare explicit equal reading budgets and test uncertainty against new, unseen departures in the measurement process.
+
+The first boundary unit fixture at a 0.042 increment produced UNCERTAIN under the original detector. The original single expected label was inaccurate. Retain that boundary and the added 0.055 increment as separate tests. No detector threshold or archived answer changed to pass the test.
+
+```sh
+python3 scripts/change_audit.py --followup
+python3 scripts/test_change_audit.py
+node --test test/response-change.test.mjs test/peak-search.test.mjs
+```

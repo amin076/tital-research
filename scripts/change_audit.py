@@ -6,6 +6,7 @@ from math import hypot, sqrt, isclose
 from hashlib import sha256
 import sys
 import change_panel as panel
+import change_followup
 from peak_audit import DOCS, TOL, block, decode, require
 
 OUT=DOCS/'change-results.json'
@@ -44,7 +45,7 @@ def compare(reference,observed,axis,reported):
 
 
 class RevisionAudit:
-    modes={'LATE','TIMING','ADAPTIVE'}
+    modes={'LATE','TIMING','ADAPTIVE','TREND'}
 
     @staticmethod
     def allocate(arm,pk,prior,grid,values,left,remaining):
@@ -69,11 +70,27 @@ class RevisionAudit:
             event='RETURN' if prev['candidate'] else 'COMPATIBLE'
         else:
             event='UNCERTAIN'
+        if arm=='TREND' and len(prior)>=2 and not prev['candidate'] and prev['anchor']:
+            start=next(j for j,l in enumerate(prior) if l['peak']['revision']['state']['version']==prev['version'])
+            if len(prior)-start>=2 and strength>=2:
+                path=p['trajectory']
+                values=[h['peak']['revision']['residual'] for h in prior]
+                recent=compare(values[-1],feature,axis,path['recent'])
+                old=compare(values[-2],values[-1],axis,path['earlier'])
+                compare(values[start],feature,axis,path['total'])
+                r=path['total']
+                moving=(r['rms']>=1.85 and r['angle']>=.22 and r['robust']>=.85 and
+                        max(path['recent']['rms'],path['earlier']['rms'])<.8*r['rms']
+                        and not recent[0] and not old[0] and
+                        all(hypot(*a)>=2*sqrt(8) for a in values[-2:]))
+                require(path['origin']==prior[start]['source'] and path['moving']==moving,'trajectory')
+                if moving:
+                    event='GRADUAL'
         require(event==p['event'],'event')
         sources=[l['source'] for l in prior if l['peak']['templates']]
         allowed=(prev['bank'] if event in ('RETURN','COMPATIBLE') else
                  [prev['candidate']] if event=='REPEATED_CHANGE' else [])
-        if arm!='ADAPTIVE':
+        if arm not in ('ADAPTIVE','TREND'):
             allowed=sources
         require(p['eligible']==[s for s in sources if s in allowed] and
                 p['withheld']==[s for s in sources if s not in allowed],'borrowed across change')
@@ -87,6 +104,8 @@ class RevisionAudit:
             reason='INVESTIGATE'
         elif left==1:
             reason='RESERVE'
+        elif event=='GRADUAL':
+            reason='REFRESH'
         elif not prior or event=='INITIAL':
             reason='ESTABLISH'
         elif not prev['bank'] and event!='WEAK_SIGNAL':
@@ -116,6 +135,16 @@ class RevisionAudit:
             else:
                 state.update(candidate=source)
                 action='QUARANTINE'
+        elif event=='GRADUAL':
+            state.update(candidate=None)
+            if supported:
+                state.update(version=state['version']+1,anchor=source,bank=[])
+                action='REFRESH_DRIFT'
+            else:
+                action='TRACK_DRIFT'
+        elif event=='RETURN' and arm=='TREND' and not supported:
+            state.update(candidate=None)
+            action='WITHHOLD'
         elif event in ('COMPATIBLE','RETURN'):
             if supported:
                 state.update(anchor=source)
@@ -129,8 +158,8 @@ class RevisionAudit:
         decision=end['revision']
         require(decision['state']==state and decision['action']==action and decision['closed'] and
                 decision['supported']==supported and decision['learned']==learned and
-                decision['reviewRequired']==(action in ('QUARANTINE','REVISE_SCOPE','WITHHOLD')) and
-                decision['withheldByPolicy']==(arm=='ADAPTIVE') and not decision['reviewPins'],'invalid revision')
+                decision['reviewRequired']==(action in ('QUARANTINE','REVISE_SCOPE','WITHHOLD','TRACK_DRIFT','REFRESH_DRIFT')) and
+                decision['withheldByPolicy']==(arm in ('ADAPTIVE','TREND')) and not decision['reviewPins'],'invalid revision')
         return dict(residual=plan['residual'],state=state,action=action)
 
 
@@ -147,7 +176,7 @@ def metrics(rows):
                 commonTrials=sum(r['otherTrials'] for r in rows),borrowed=sum(r['borrowed'] for r in rows))
 
 
-def summarize(cases):
+def summarize(cases,panel=panel):
     require(len(cases)==6*len(panel.SERIES),'incomplete study')
     summary={}
     for arm in panel.ARMS:
@@ -180,32 +209,55 @@ def summarize(cases):
                 controlsAlerted=sum(bool(d['alerts']) for d in other),
                 controlsRevised=sum(bool(d['revisions']) for d in other),
                 actions=dict(Counter(r['action'] for r in rows)),series=timing)
+        if arm=='TREND':
+            advice=[(d,c) for r in rows for d,c in zip(r['advice'],r['codes'])]
+            result['advice']={d:dict(count=sum(v==d for v,c in advice),
+                failed=sum(v==d and c!='A' for v,c in advice)) for d in sorted(set(v for v,c in advice))}
+            result['gradualSeries']=[j for j,(kind,_) in enumerate(panel.SERIES)
+                if kind=='drift' and any(r['event']=='GRADUAL' for r in rows[6*j:6*j+6])]
+            result['events']={k:dict(Counter(r['event'] for r in subset)) for k,subset in groups.items()}
         summary[arm]=result
     for key in ['SURVIVORS','LATE','TIMING']:
+        if key not in summary:
+            continue
         before=summary[key]['codes']
         after=summary['ADAPTIVE']['codes']
         pairs=list(zip(''.join(before),''.join(after)))
         summary[key]['adaptiveVsThisArm']=dict(gains=sum(a!='A' and b=='A' for a,b in pairs),
             losses=sum(a=='A' and b!='A' for a,b in pairs),
             changedSearches=sum(c[key]['used']!=c['ADAPTIVE']['used'] for c in cases))
+    if 'TREND' in summary:
+        for key in ['SURVIVORS','LATE','ADAPTIVE','MIX_FULL']:
+            before=summary[key]['codes']
+            after=summary['TREND']['codes']
+            pairs=list(zip(''.join(before),''.join(after)))
+            subset=[c for c in cases if c[key]['spent']==c['TREND']['spent']]
+            summary[key]['trendVsThisArm']=dict(gains=sum(a!='A' and b=='A' for a,b in pairs),
+                losses=sum(a=='A' and b!='A' for a,b in pairs),
+                sameRealizedReadingCount=dict(profiles=len(subset),
+                    control=sum(c[key]['codes'].count('A') for c in subset),
+                    trend=sum(c['TREND']['codes'].count('A') for c in subset)))
     return summary
 
 
-def audit():
+def audit(panel=panel,prefix='change'):
     digests={}
     cases=[]
     for part in range(4):
-        path=DOCS/f'change-{part}.jsonl.xz'
+        path=DOCS/f'{prefix}-{part}.jsonl.xz'
         data=path.read_bytes()
         digests[path.name]=sha256(data).hexdigest()
         cases.extend(block(panel,part,*decode(data),revision=RevisionAudit))
     return dict(scope='Development only. All fixtures exposed. No causal identification or release.',
-                tolerance=TOL,fitPerArm=8*len(cases),archives=digests,arms=summarize(cases))
+                tolerance=TOL,fitPerArm=8*len(cases),archives=digests,arms=summarize(cases,panel))
 
 
 if __name__=='__main__':
-    result=audit()
-    if sys.argv[1:]==['--write']:
+    followup='--followup' in sys.argv
+    if followup:
+        OUT=DOCS/'trend-results.json'
+    result=audit(change_followup,'trend') if followup else audit()
+    if '--write' in sys.argv:
         OUT.write_text(json.dumps(result,indent=2)+'\n')
     require(json.loads(OUT.read_bytes())==result,'scorecard changed')
     for name,arm in result['arms'].items():

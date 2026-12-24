@@ -18,7 +18,7 @@ export const mixedArms=['FULL_BALANCED','MIX_FULL','MIX_EMPTY','MIX_SIGNAL','MIX
 
 export const transferArms=['MIX_FULL','MIX_SIGNAL','GRID','SURVIVORS'];
 
-export const changeArms=['MIX_FULL','SURVIVORS','LATE','TIMING','ADAPTIVE'];
+export const changeArms=['MIX_FULL','SURVIVORS','LATE','TIMING','ADAPTIVE','TREND'];
 
 export function setup(index,arm,grid){
   assert.ok((arms.includes(arm)||mixedArms.includes(arm)||transferArms.includes(arm)||changeArms.includes(arm))&&grid.length===20&&grid.every(x=>x>0));
@@ -26,7 +26,7 @@ export function setup(index,arm,grid){
   s.method={id:'synthetic-peak-meter',implementationSHA256:source};
   const m=s.scaling.induction.mechanism;
   if(arm!=='PAIR'){
-    const revision=['LATE','TIMING','ADAPTIVE'].includes(arm);
+    const revision=['LATE','TIMING','ADAPTIVE','TREND'].includes(arm);
     const reuse=revision||['GRID','SURVIVORS'].includes(arm);
     const mixed=reuse||arm.startsWith('MIX_');
     const mode=reuse?'SIGNAL':mixed?(arm==='MIX_FULL'?'ALWAYS':arm.slice(4)):
@@ -101,6 +101,7 @@ if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
       out.spent=v.spent;
       out.ranges=v.ranges;
       if(v.revision)out.revision=v.revision;
+      if(v.advice)out.advice=v.advice;
       topics.set(arm,JSON.parse(JSON.stringify(topic)));
       stage=null;
     }
