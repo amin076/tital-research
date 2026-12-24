@@ -1,0 +1,1796 @@
+{
+  "after": {
+    "completeProfiles": 4,
+    "diagnoses": {
+      "ALL_REJECTED_BY_MEASUREMENT": 11,
+      "COMPETING_PREDICTIONS": 56,
+      "NO_TARGET_DISAGREEMENT": 5
+    },
+    "extrapolation": {
+      "all": 4,
+      "empty": 11,
+      "miss": 5,
+      "mixed": 52
+    },
+    "outcomes": {
+      "all": 86,
+      "empty": 33,
+      "miss": 20,
+      "mixed": 77
+    },
+    "units": 357
+  },
+  "before": {
+    "completeProfiles": 1,
+    "diagnoses": {
+      "COMPETING_PREDICTIONS": 71,
+      "NO_TARGET_DISAGREEMENT": 1
+    },
+    "extrapolation": {
+      "all": 1,
+      "miss": 12,
+      "mixed": 59
+    },
+    "outcomes": {
+      "all": 39,
+      "miss": 22,
+      "mixed": 155
+    },
+    "units": 216
+  },
+  "cases": [
+    {
+      "after": [
+        "all",
+        "all",
+        "mixed"
+      ],
+      "before": [
+        "all",
+        "mixed",
+        "mixed"
+      ],
+      "cost": 2,
+      "diagnosis": [
+        "COMPETING_PREDICTIONS",
+        "COMPETING_PREDICTIONS"
+      ],
+      "family": "offset",
+      "laws": [
+        126,
+        68
+      ],
+      "probe": "p6",
+      "variant": 0
+    },
+    {
+      "after": [
+        "all",
+        "all",
+        "mixed"
+      ],
+      "before": [
+        "all",
+        "mixed",
+        "mixed"
+      ],
+      "cost": 3,
+      "diagnosis": [
+        "COMPETING_PREDICTIONS",
+        "COMPETING_PREDICTIONS"
+      ],
+      "family": "root",
+      "laws": [
+        145,
+        111
+      ],
+      "probe": "p7",
+      "variant": 0
+    },
+    {
+      "after": [
+        "all",
+        "mixed",
+        "mixed"
+      ],
+      "before": [
+        "mixed",
+        "mixed",
+        "mixed"
+      ],
+      "cost": 2,
+      "diagnosis": [
+        "COMPETING_PREDICTIONS",
+        "COMPETING_PREDICTIONS"
+      ],
+      "family": "elastic",
+      "laws": [
+        87,
+        14
+      ],
+      "probe": "p6",
+      "variant": 0
+    },
+    {
+      "after": [
+        "all",
+        "all",
+        "mixed"
+      ],
+      "before": [
+        "all",
+        "mixed",
+        "mixed"
+      ],
+      "cost": 2,
+      "diagnosis": [
+        "COMPETING_PREDICTIONS",
+        "COMPETING_PREDICTIONS"
+      ],
+      "family": "log_decay",
+      "laws": [
+        152,
+        118
+      ],
+      "probe": "p6",
+      "variant": 0
+    },
+    {
+      "after": [
+        "mixed",
+        "mixed",
+        "mixed"
+      ],
+      "before": [
+        "mixed",
+        "mixed",
+        "mixed"
+      ],
+      "cost": 1,
+      "diagnosis": [
+        "COMPETING_PREDICTIONS",
+        "COMPETING_PREDICTIONS"
+      ],
+      "family": "damped",
+      "laws": [
+        23,
+        12
+      ],
+      "probe": "p4",
+      "variant": 0
+    },
+    {
+      "after": [
+        "all",
+        "all",
+        "mixed"
+      ],
+      "before": [
+        "all",
+        "mixed",
+        "mixed"
+      ],
+      "cost": 2,
+      "diagnosis": [
+        "COMPETING_PREDICTIONS",
+        "COMPETING_PREDICTIONS"
+      ],
+      "family": "shoulder",
+      "laws": [
+        203,
+        50
+      ],
+      "probe": "p6",
+      "variant": 0
+    },
+    {
+      "after": [
+        "all",
+        "miss",
+        "mixed"
+      ],
+      "before": [
+        "all",
+        "miss",
+        "mixed"
+      ],
+      "cost": 2,
+      "diagnosis": [
+        "COMPETING_PREDICTIONS",
+        "COMPETING_PREDICTIONS"
+      ],
+      "family": "local_band",
+      "laws": [
+        154,
+        115
+      ],
+      "probe": "p6",
+      "variant": 0
+    },
+    {
+      "after": [
+        "all",
+        "all",
+        "mixed"
+      ],
+      "before": [
+        "all",
+        "mixed",
+        "mixed"
+      ],
+      "cost": 2,
+      "diagnosis": [
+        "COMPETING_PREDICTIONS",
+        "COMPETING_PREDICTIONS"
+      ],
+      "family": "soft_limit",
+      "laws": [
+        155,
+        36
+      ],
+      "probe": "p6",
+      "variant": 0
+    },
+    {
+      "after": [
+        "all",
+        "all",
+        "mixed"
+      ],
+      "before": [
+        "all",
+        "mixed",
+        "mixed"
+      ],
+      "cost": 2,
+      "diagnosis": [
+        "COMPETING_PREDICTIONS",
+        "COMPETING_PREDICTIONS"
+      ],
+      "family": "two_scales",
+      "laws": [
+        126,
+        65
+      ],
+      "probe": "p6",
+      "variant": 0
+    },
+    {
+      "after": [
+        "empty",
+        "empty",
+        "empty"
+      ],
+      "before": [
+        "mixed",
+        "mixed",
+        "miss"
+      ],
+      "cost": 2,
+      "diagnosis": [
+        "COMPETING_PREDICTIONS",
+        "ALL_REJECTED_BY_MEASUREMENT"
+      ],
+      "family": "turn",
+      "laws": [
+        92,
+        0
+      ],
+      "probe": "p6",
+      "variant": 0
+    },
+    {
+      "after": [
+        "miss",
+        "miss",
+        "miss"
+      ],
+      "before": [
+        "miss",
+        "mixed",
+        "mixed"
+      ],
+      "cost": 2,
+      "diagnosis": [
+        "COMPETING_PREDICTIONS",
+        "NO_TARGET_DISAGREEMENT"
+      ],
+      "family": "drift",
+      "laws": [
+        56,
+        1
+      ],
+      "probe": "p6",
+      "variant": 0
+    },
+    {
+      "after": [
+        "all",
+        "all",
+        "all"
+      ],
+      "before": [
+        "all",
+        "all",
+        "all"
+      ],
+      "cost": 0,
+      "diagnosis": [
+        "NO_TARGET_DISAGREEMENT",
+        "NO_TARGET_DISAGREEMENT"
+      ],
+      "family": "flat",
+      "laws": [
+        2,
+        2
+      ],
+      "probe": null,
+      "variant": 0
+    },
+    {
+      "after": [
+        "all",
+        "all",
+        "mixed"
+      ],
+      "before": [
+        "mixed",
+        "mixed",
+        "mixed"
+      ],
+      "cost": 2,
+      "diagnosis": [
+        "COMPETING_PREDICTIONS",
+        "COMPETING_PREDICTIONS"
+      ],
+      "family": "offset",
+      "laws": [
+        110,
+        51
+      ],
+      "probe": "p6",
+      "variant": 1
+    },
+    {
+      "after": [
+        "all",
+        "all",
+        "mixed"
+      ],
+      "before": [
+        "all",
+        "mixed",
+        "mixed"
+      ],
+      "cost": 2,
+      "diagnosis": [
+        "COMPETING_PREDICTIONS",
+        "COMPETING_PREDICTIONS"
+      ],
+      "family": "root",
+      "laws": [
+        143,
+        109
+      ],
+      "probe": "p6",
+      "variant": 1
+    },
+    {
+      "after": [
+        "all",
+        "all",
+        "mixed"
+      ],
+      "before": [
+        "all",
+        "mixed",
+        "mixed"
+      ],
+      "cost": 2,
+      "diagnosis": [
+        "COMPETING_PREDICTIONS",
+        "COMPETING_PREDICTIONS"
+      ],
+      "family": "elastic",
+      "laws": [
+        78,
+        9
+      ],
+      "probe": "p6",
+      "variant": 1
+    },
+    {
+      "after": [
+        "all",
+        "all",
+        "mixed"
+      ],
+      "before": [
+        "mixed",
+        "mixed",
+        "mixed"
+      ],
+      "cost": 2,
+      "diagnosis": [
+        "COMPETING_PREDICTIONS",
+        "COMPETING_PREDICTIONS"
+      ],
+      "family": "log_decay",
+      "laws": [
+        142,
+        108
+      ],
+      "probe": "p6",
+      "variant": 1
+    },
+    {
+      "after": [
+        "mixed",
+        "mixed",
+        "mixed"
+      ],
+      "before": [
+        "mixed",
+        "mixed",
+        "mixed"
+      ],
+      "cost": 1,
+      "diagnosis": [
+        "COMPETING_PREDICTIONS",
+        "COMPETING_PREDICTIONS"
+      ],
+      "family": "damped",
+      "laws": [
+        13,
+        7
+      ],
+      "probe": "p4",
+      "variant": 1
+    },
+    {
+      "after": [
+        "all",
+        "all",
+        "all"
+      ],
+      "before": [
+        "all",
+        "mixed",
+        "mixed"
+      ],
+      "cost": 2,
+      "diagnosis": [
+        "COMPETING_PREDICTIONS",
+        "NO_TARGET_DISAGREEMENT"
+      ],
+      "family": "shoulder",
+      "laws": [
+        91,
+        2
+      ],
+      "probe": "p6",
+      "variant": 1
+    },
+    {
+      "after": [
+        "all",
+        "miss",
+        "mixed"
+      ],
+      "before": [
+        "all",
+        "miss",
+        "mixed"
+      ],
+      "cost": 2,
+      "diagnosis": [
+        "COMPETING_PREDICTIONS",
+        "COMPETING_PREDICTIONS"
+      ],
+      "family": "local_band",
+      "laws": [
+        154,
+        116
+      ],
+      "probe": "p6",
+      "variant": 1
+    },
+    {
+      "after": [
+        "all",
+        "mixed",
+        "mixed"
+      ],
+      "before": [
+        "all",
+        "mixed",
+        "mixed"
+      ],
+      "cost": 2,
+      "diagnosis": [
+        "COMPETING_PREDICTIONS",
+        "COMPETING_PREDICTIONS"
+      ],
+      "family": "soft_limit",
+      "laws": [
+        142,
+        19
+      ],
+      "probe": "p6",
+      "variant": 1
+    },
+    {
+      "after": [
+        "mixed",
+        "all",
+        "mixed"
+      ],
+      "before": [
+        "mixed",
+        "mixed",
+        "mixed"
+      ],
+      "cost": 2,
+      "diagnosis": [
+        "COMPETING_PREDICTIONS",
+        "COMPETING_PREDICTIONS"
+      ],
+      "family": "two_scales",
+      "laws": [
+        112,
+        38
+      ],
+      "probe": "p6",
+      "variant": 1
+    },
+    {
+      "after": [
+        "empty",
+        "empty",
+        "empty"
+      ],
+      "before": [
+        "mixed",
+        "mixed",
+        "miss"
+      ],
+      "cost": 2,
+      "diagnosis": [
+        "COMPETING_PREDICTIONS",
+        "ALL_REJECTED_BY_MEASUREMENT"
+      ],
+      "family": "turn",
+      "laws": [
+        106,
+        0
+      ],
+      "probe": "p6",
+      "variant": 1
+    },
+    {
+      "after": [
+        "miss",
+        "all",
+        "mixed"
+      ],
+      "before": [
+        "miss",
+        "mixed",
+        "mixed"
+      ],
+      "cost": 2,
+      "diagnosis": [
+        "COMPETING_PREDICTIONS",
+        "COMPETING_PREDICTIONS"
+      ],
+      "family": "drift",
+      "laws": [
+        84,
+        33
+      ],
+      "probe": "p6",
+      "variant": 1
+    },
+    {
+      "after": [
+        "all",
+        "all",
+        "all"
+      ],
+      "before": [
+        "all",
+        "all",
+        "mixed"
+      ],
+      "cost": 3,
+      "diagnosis": [
+        "COMPETING_PREDICTIONS",
+        "COMPETING_PREDICTIONS"
+      ],
+      "family": "flat",
+      "laws": [
+        341,
+        337
+      ],
+      "probe": "p7",
+      "variant": 1
+    },
+    {
+      "after": [
+        "mixed",
+        "all",
+        "mixed"
+      ],
+      "before": [
+        "mixed",
+        "mixed",
+        "mixed"
+      ],
+      "cost": 2,
+      "diagnosis": [
+        "COMPETING_PREDICTIONS",
+        "COMPETING_PREDICTIONS"
+      ],
+      "family": "offset",
+      "laws": [
+        99,
+        42
+      ],
+      "probe": "p6",
+      "variant": 2
+    },
+    {
+      "after": [
+        "all",
+        "all",
+        "mixed"
+      ],
+      "before": [
+        "all",
+        "mixed",
+        "mixed"
+      ],
+      "cost": 2,
+      "diagnosis": [
+        "COMPETING_PREDICTIONS",
+        "COMPETING_PREDICTIONS"
+      ],
+      "family": "root",
+      "laws": [
+        137,
+        98
+      ],
+      "probe": "p6",
+      "variant": 2
+    },
+    {
+      "after": [
+        "all",
+        "all",
+        "mixed"
+      ],
+      "before": [
+        "all",
+        "mixed",
+        "mixed"
+      ],
+      "cost": 2,
+      "diagnosis": [
+        "COMPETING_PREDICTIONS",
+        "COMPETING_PREDICTIONS"
+      ],
+      "family": "elastic",
+      "laws": [
+        77,
+        12
+      ],
+      "probe": "p6",
+      "variant": 2
+    },
+    {
+      "after": [
+        "mixed",
+        "all",
+        "mixed"
+      ],
+      "before": [
+        "mixed",
+        "mixed",
+        "mixed"
+      ],
+      "cost": 2,
+      "diagnosis": [
+        "COMPETING_PREDICTIONS",
+        "COMPETING_PREDICTIONS"
+      ],
+      "family": "log_decay",
+      "laws": [
+        134,
+        92
+      ],
+      "probe": "p6",
+      "variant": 2
+    },
+    {
+      "after": [
+        "mixed",
+        "all",
+        "miss"
+      ],
+      "before": [
+        "mixed",
+        "mixed",
+        "mixed"
+      ],
+      "cost": 1,
+      "diagnosis": [
+        "COMPETING_PREDICTIONS",
+        "COMPETING_PREDICTIONS"
+      ],
+      "family": "damped",
+      "laws": [
+        10,
+        3
+      ],
+      "probe": "p4",
+      "variant": 2
+    },
+    {
+      "after": [
+        "empty",
+        "empty",
+        "empty"
+      ],
+      "before": [
+        "all",
+        "mixed",
+        "miss"
+      ],
+      "cost": 2,
+      "diagnosis": [
+        "COMPETING_PREDICTIONS",
+        "ALL_REJECTED_BY_MEASUREMENT"
+      ],
+      "family": "shoulder",
+      "laws": [
+        75,
+        0
+      ],
+      "probe": "p6",
+      "variant": 2
+    },
+    {
+      "after": [
+        "all",
+        "miss",
+        "mixed"
+      ],
+      "before": [
+        "all",
+        "miss",
+        "mixed"
+      ],
+      "cost": 2,
+      "diagnosis": [
+        "COMPETING_PREDICTIONS",
+        "COMPETING_PREDICTIONS"
+      ],
+      "family": "local_band",
+      "laws": [
+        154,
+        115
+      ],
+      "probe": "p6",
+      "variant": 2
+    },
+    {
+      "after": [
+        "mixed",
+        "mixed",
+        "mixed"
+      ],
+      "before": [
+        "mixed",
+        "mixed",
+        "mixed"
+      ],
+      "cost": 2,
+      "diagnosis": [
+        "COMPETING_PREDICTIONS",
+        "COMPETING_PREDICTIONS"
+      ],
+      "family": "soft_limit",
+      "laws": [
+        127,
+        9
+      ],
+      "probe": "p6",
+      "variant": 2
+    },
+    {
+      "after": [
+        "all",
+        "all",
+        "mixed"
+      ],
+      "before": [
+        "mixed",
+        "mixed",
+        "mixed"
+      ],
+      "cost": 2,
+      "diagnosis": [
+        "COMPETING_PREDICTIONS",
+        "COMPETING_PREDICTIONS"
+      ],
+      "family": "two_scales",
+      "laws": [
+        104,
+        15
+      ],
+      "probe": "p6",
+      "variant": 2
+    },
+    {
+      "after": [
+        "empty",
+        "empty",
+        "empty"
+      ],
+      "before": [
+        "mixed",
+        "mixed",
+        "miss"
+      ],
+      "cost": 2,
+      "diagnosis": [
+        "COMPETING_PREDICTIONS",
+        "ALL_REJECTED_BY_MEASUREMENT"
+      ],
+      "family": "turn",
+      "laws": [
+        109,
+        0
+      ],
+      "probe": "p6",
+      "variant": 2
+    },
+    {
+      "after": [
+        "miss",
+        "miss",
+        "miss"
+      ],
+      "before": [
+        "mixed",
+        "mixed",
+        "mixed"
+      ],
+      "cost": 2,
+      "diagnosis": [
+        "COMPETING_PREDICTIONS",
+        "COMPETING_PREDICTIONS"
+      ],
+      "family": "drift",
+      "laws": [
+        104,
+        5
+      ],
+      "probe": "p6",
+      "variant": 2
+    },
+    {
+      "after": [
+        "all",
+        "all",
+        "mixed"
+      ],
+      "before": [
+        "all",
+        "all",
+        "mixed"
+      ],
+      "cost": 3,
+      "diagnosis": [
+        "COMPETING_PREDICTIONS",
+        "COMPETING_PREDICTIONS"
+      ],
+      "family": "flat",
+      "laws": [
+        341,
+        311
+      ],
+      "probe": "p7",
+      "variant": 2
+    },
+    {
+      "after": [
+        "mixed",
+        "all",
+        "mixed"
+      ],
+      "before": [
+        "mixed",
+        "mixed",
+        "mixed"
+      ],
+      "cost": 2,
+      "diagnosis": [
+        "COMPETING_PREDICTIONS",
+        "COMPETING_PREDICTIONS"
+      ],
+      "family": "offset",
+      "laws": [
+        91,
+        33
+      ],
+      "probe": "p6",
+      "variant": 3
+    },
+    {
+      "after": [
+        "all",
+        "all",
+        "mixed"
+      ],
+      "before": [
+        "all",
+        "mixed",
+        "mixed"
+      ],
+      "cost": 2,
+      "diagnosis": [
+        "COMPETING_PREDICTIONS",
+        "COMPETING_PREDICTIONS"
+      ],
+      "family": "root",
+      "laws": [
+        131,
+        85
+      ],
+      "probe": "p6",
+      "variant": 3
+    },
+    {
+      "after": [
+        "all",
+        "all",
+        "mixed"
+      ],
+      "before": [
+        "all",
+        "mixed",
+        "mixed"
+      ],
+      "cost": 2,
+      "diagnosis": [
+        "COMPETING_PREDICTIONS",
+        "COMPETING_PREDICTIONS"
+      ],
+      "family": "elastic",
+      "laws": [
+        72,
+        8
+      ],
+      "probe": "p6",
+      "variant": 3
+    },
+    {
+      "after": [
+        "mixed",
+        "all",
+        "mixed"
+      ],
+      "before": [
+        "mixed",
+        "mixed",
+        "mixed"
+      ],
+      "cost": 2,
+      "diagnosis": [
+        "COMPETING_PREDICTIONS",
+        "COMPETING_PREDICTIONS"
+      ],
+      "family": "log_decay",
+      "laws": [
+        126,
+        77
+      ],
+      "probe": "p6",
+      "variant": 3
+    },
+    {
+      "after": [
+        "empty",
+        "empty",
+        "empty"
+      ],
+      "before": [
+        "mixed",
+        "mixed",
+        "miss"
+      ],
+      "cost": 1,
+      "diagnosis": [
+        "COMPETING_PREDICTIONS",
+        "ALL_REJECTED_BY_MEASUREMENT"
+      ],
+      "family": "damped",
+      "laws": [
+        5,
+        0
+      ],
+      "probe": "p4",
+      "variant": 3
+    },
+    {
+      "after": [
+        "empty",
+        "empty",
+        "empty"
+      ],
+      "before": [
+        "all",
+        "mixed",
+        "miss"
+      ],
+      "cost": 2,
+      "diagnosis": [
+        "COMPETING_PREDICTIONS",
+        "ALL_REJECTED_BY_MEASUREMENT"
+      ],
+      "family": "shoulder",
+      "laws": [
+        68,
+        0
+      ],
+      "probe": "p6",
+      "variant": 3
+    },
+    {
+      "after": [
+        "all",
+        "miss",
+        "mixed"
+      ],
+      "before": [
+        "all",
+        "miss",
+        "mixed"
+      ],
+      "cost": 2,
+      "diagnosis": [
+        "COMPETING_PREDICTIONS",
+        "COMPETING_PREDICTIONS"
+      ],
+      "family": "local_band",
+      "laws": [
+        154,
+        117
+      ],
+      "probe": "p6",
+      "variant": 3
+    },
+    {
+      "after": [
+        "mixed",
+        "all",
+        "mixed"
+      ],
+      "before": [
+        "mixed",
+        "mixed",
+        "mixed"
+      ],
+      "cost": 2,
+      "diagnosis": [
+        "COMPETING_PREDICTIONS",
+        "COMPETING_PREDICTIONS"
+      ],
+      "family": "soft_limit",
+      "laws": [
+        74,
+        6
+      ],
+      "probe": "p6",
+      "variant": 3
+    },
+    {
+      "after": [
+        "all",
+        "all",
+        "mixed"
+      ],
+      "before": [
+        "mixed",
+        "mixed",
+        "mixed"
+      ],
+      "cost": 2,
+      "diagnosis": [
+        "COMPETING_PREDICTIONS",
+        "COMPETING_PREDICTIONS"
+      ],
+      "family": "two_scales",
+      "laws": [
+        102,
+        3
+      ],
+      "probe": "p6",
+      "variant": 3
+    },
+    {
+      "after": [
+        "empty",
+        "empty",
+        "empty"
+      ],
+      "before": [
+        "mixed",
+        "mixed",
+        "miss"
+      ],
+      "cost": 2,
+      "diagnosis": [
+        "COMPETING_PREDICTIONS",
+        "ALL_REJECTED_BY_MEASUREMENT"
+      ],
+      "family": "turn",
+      "laws": [
+        110,
+        0
+      ],
+      "probe": "p6",
+      "variant": 3
+    },
+    {
+      "after": [
+        "miss",
+        "miss",
+        "mixed"
+      ],
+      "before": [
+        "mixed",
+        "mixed",
+        "mixed"
+      ],
+      "cost": 2,
+      "diagnosis": [
+        "COMPETING_PREDICTIONS",
+        "COMPETING_PREDICTIONS"
+      ],
+      "family": "drift",
+      "laws": [
+        100,
+        19
+      ],
+      "probe": "p6",
+      "variant": 3
+    },
+    {
+      "after": [
+        "all",
+        "all",
+        "mixed"
+      ],
+      "before": [
+        "all",
+        "all",
+        "mixed"
+      ],
+      "cost": 3,
+      "diagnosis": [
+        "COMPETING_PREDICTIONS",
+        "COMPETING_PREDICTIONS"
+      ],
+      "family": "flat",
+      "laws": [
+        341,
+        161
+      ],
+      "probe": "p7",
+      "variant": 3
+    },
+    {
+      "after": [
+        "mixed",
+        "all",
+        "mixed"
+      ],
+      "before": [
+        "mixed",
+        "mixed",
+        "mixed"
+      ],
+      "cost": 2,
+      "diagnosis": [
+        "COMPETING_PREDICTIONS",
+        "COMPETING_PREDICTIONS"
+      ],
+      "family": "offset",
+      "laws": [
+        82,
+        27
+      ],
+      "probe": "p6",
+      "variant": 4
+    },
+    {
+      "after": [
+        "all",
+        "all",
+        "mixed"
+      ],
+      "before": [
+        "all",
+        "mixed",
+        "mixed"
+      ],
+      "cost": 2,
+      "diagnosis": [
+        "COMPETING_PREDICTIONS",
+        "COMPETING_PREDICTIONS"
+      ],
+      "family": "root",
+      "laws": [
+        126,
+        77
+      ],
+      "probe": "p6",
+      "variant": 4
+    },
+    {
+      "after": [
+        "all",
+        "all",
+        "mixed"
+      ],
+      "before": [
+        "all",
+        "mixed",
+        "mixed"
+      ],
+      "cost": 2,
+      "diagnosis": [
+        "COMPETING_PREDICTIONS",
+        "COMPETING_PREDICTIONS"
+      ],
+      "family": "elastic",
+      "laws": [
+        73,
+        6
+      ],
+      "probe": "p6",
+      "variant": 4
+    },
+    {
+      "after": [
+        "mixed",
+        "all",
+        "mixed"
+      ],
+      "before": [
+        "mixed",
+        "mixed",
+        "mixed"
+      ],
+      "cost": 2,
+      "diagnosis": [
+        "COMPETING_PREDICTIONS",
+        "COMPETING_PREDICTIONS"
+      ],
+      "family": "log_decay",
+      "laws": [
+        122,
+        67
+      ],
+      "probe": "p6",
+      "variant": 4
+    },
+    {
+      "after": [
+        "empty",
+        "empty",
+        "empty"
+      ],
+      "before": [
+        "mixed",
+        "miss",
+        "miss"
+      ],
+      "cost": 1,
+      "diagnosis": [
+        "COMPETING_PREDICTIONS",
+        "ALL_REJECTED_BY_MEASUREMENT"
+      ],
+      "family": "damped",
+      "laws": [
+        4,
+        0
+      ],
+      "probe": "p4",
+      "variant": 4
+    },
+    {
+      "after": [
+        "all",
+        "miss",
+        "mixed"
+      ],
+      "before": [
+        "all",
+        "mixed",
+        "mixed"
+      ],
+      "cost": 2,
+      "diagnosis": [
+        "COMPETING_PREDICTIONS",
+        "COMPETING_PREDICTIONS"
+      ],
+      "family": "shoulder",
+      "laws": [
+        75,
+        21
+      ],
+      "probe": "p6",
+      "variant": 4
+    },
+    {
+      "after": [
+        "all",
+        "miss",
+        "mixed"
+      ],
+      "before": [
+        "all",
+        "miss",
+        "mixed"
+      ],
+      "cost": 2,
+      "diagnosis": [
+        "COMPETING_PREDICTIONS",
+        "COMPETING_PREDICTIONS"
+      ],
+      "family": "local_band",
+      "laws": [
+        156,
+        118
+      ],
+      "probe": "p6",
+      "variant": 4
+    },
+    {
+      "after": [
+        "mixed",
+        "all",
+        "mixed"
+      ],
+      "before": [
+        "mixed",
+        "mixed",
+        "mixed"
+      ],
+      "cost": 2,
+      "diagnosis": [
+        "COMPETING_PREDICTIONS",
+        "COMPETING_PREDICTIONS"
+      ],
+      "family": "soft_limit",
+      "laws": [
+        40,
+        4
+      ],
+      "probe": "p6",
+      "variant": 4
+    },
+    {
+      "after": [
+        "empty",
+        "empty",
+        "empty"
+      ],
+      "before": [
+        "mixed",
+        "mixed",
+        "miss"
+      ],
+      "cost": 2,
+      "diagnosis": [
+        "COMPETING_PREDICTIONS",
+        "ALL_REJECTED_BY_MEASUREMENT"
+      ],
+      "family": "two_scales",
+      "laws": [
+        96,
+        0
+      ],
+      "probe": "p6",
+      "variant": 4
+    },
+    {
+      "after": [
+        "empty",
+        "empty",
+        "empty"
+      ],
+      "before": [
+        "mixed",
+        "mixed",
+        "miss"
+      ],
+      "cost": 2,
+      "diagnosis": [
+        "COMPETING_PREDICTIONS",
+        "ALL_REJECTED_BY_MEASUREMENT"
+      ],
+      "family": "turn",
+      "laws": [
+        108,
+        0
+      ],
+      "probe": "p6",
+      "variant": 4
+    },
+    {
+      "after": [
+        "all",
+        "all",
+        "miss"
+      ],
+      "before": [
+        "mixed",
+        "mixed",
+        "mixed"
+      ],
+      "cost": 2,
+      "diagnosis": [
+        "COMPETING_PREDICTIONS",
+        "COMPETING_PREDICTIONS"
+      ],
+      "family": "drift",
+      "laws": [
+        98,
+        28
+      ],
+      "probe": "p6",
+      "variant": 4
+    },
+    {
+      "after": [
+        "all",
+        "mixed",
+        "mixed"
+      ],
+      "before": [
+        "all",
+        "mixed",
+        "mixed"
+      ],
+      "cost": 3,
+      "diagnosis": [
+        "COMPETING_PREDICTIONS",
+        "COMPETING_PREDICTIONS"
+      ],
+      "family": "flat",
+      "laws": [
+        341,
+        62
+      ],
+      "probe": "p7",
+      "variant": 4
+    },
+    {
+      "after": [
+        "mixed",
+        "all",
+        "mixed"
+      ],
+      "before": [
+        "mixed",
+        "mixed",
+        "mixed"
+      ],
+      "cost": 2,
+      "diagnosis": [
+        "COMPETING_PREDICTIONS",
+        "COMPETING_PREDICTIONS"
+      ],
+      "family": "offset",
+      "laws": [
+        74,
+        22
+      ],
+      "probe": "p6",
+      "variant": 5
+    },
+    {
+      "after": [
+        "all",
+        "all",
+        "mixed"
+      ],
+      "before": [
+        "mixed",
+        "mixed",
+        "mixed"
+      ],
+      "cost": 2,
+      "diagnosis": [
+        "COMPETING_PREDICTIONS",
+        "COMPETING_PREDICTIONS"
+      ],
+      "family": "root",
+      "laws": [
+        121,
+        72
+      ],
+      "probe": "p6",
+      "variant": 5
+    },
+    {
+      "after": [
+        "all",
+        "all",
+        "mixed"
+      ],
+      "before": [
+        "all",
+        "mixed",
+        "mixed"
+      ],
+      "cost": 2,
+      "diagnosis": [
+        "COMPETING_PREDICTIONS",
+        "COMPETING_PREDICTIONS"
+      ],
+      "family": "elastic",
+      "laws": [
+        71,
+        6
+      ],
+      "probe": "p6",
+      "variant": 5
+    },
+    {
+      "after": [
+        "mixed",
+        "all",
+        "mixed"
+      ],
+      "before": [
+        "mixed",
+        "mixed",
+        "mixed"
+      ],
+      "cost": 2,
+      "diagnosis": [
+        "COMPETING_PREDICTIONS",
+        "COMPETING_PREDICTIONS"
+      ],
+      "family": "log_decay",
+      "laws": [
+        118,
+        61
+      ],
+      "probe": "p6",
+      "variant": 5
+    },
+    {
+      "after": [
+        "all",
+        "miss",
+        "miss"
+      ],
+      "before": [
+        "mixed",
+        "miss",
+        "miss"
+      ],
+      "cost": 1,
+      "diagnosis": [
+        "COMPETING_PREDICTIONS",
+        "NO_TARGET_DISAGREEMENT"
+      ],
+      "family": "damped",
+      "laws": [
+        3,
+        1
+      ],
+      "probe": "p4",
+      "variant": 5
+    },
+    {
+      "after": [
+        "all",
+        "mixed",
+        "mixed"
+      ],
+      "before": [
+        "all",
+        "mixed",
+        "mixed"
+      ],
+      "cost": 2,
+      "diagnosis": [
+        "COMPETING_PREDICTIONS",
+        "COMPETING_PREDICTIONS"
+      ],
+      "family": "shoulder",
+      "laws": [
+        91,
+        9
+      ],
+      "probe": "p6",
+      "variant": 5
+    },
+    {
+      "after": [
+        "all",
+        "miss",
+        "mixed"
+      ],
+      "before": [
+        "all",
+        "miss",
+        "mixed"
+      ],
+      "cost": 2,
+      "diagnosis": [
+        "COMPETING_PREDICTIONS",
+        "COMPETING_PREDICTIONS"
+      ],
+      "family": "local_band",
+      "laws": [
+        156,
+        118
+      ],
+      "probe": "p6",
+      "variant": 5
+    },
+    {
+      "after": [
+        "mixed",
+        "all",
+        "mixed"
+      ],
+      "before": [
+        "mixed",
+        "mixed",
+        "mixed"
+      ],
+      "cost": 2,
+      "diagnosis": [
+        "COMPETING_PREDICTIONS",
+        "COMPETING_PREDICTIONS"
+      ],
+      "family": "soft_limit",
+      "laws": [
+        21,
+        3
+      ],
+      "probe": "p6",
+      "variant": 5
+    },
+    {
+      "after": [
+        "all",
+        "all",
+        "all"
+      ],
+      "before": [
+        "mixed",
+        "mixed",
+        "mixed"
+      ],
+      "cost": 2,
+      "diagnosis": [
+        "COMPETING_PREDICTIONS",
+        "NO_TARGET_DISAGREEMENT"
+      ],
+      "family": "two_scales",
+      "laws": [
+        97,
+        1
+      ],
+      "probe": "p6",
+      "variant": 5
+    },
+    {
+      "after": [
+        "empty",
+        "empty",
+        "empty"
+      ],
+      "before": [
+        "mixed",
+        "mixed",
+        "miss"
+      ],
+      "cost": 2,
+      "diagnosis": [
+        "COMPETING_PREDICTIONS",
+        "ALL_REJECTED_BY_MEASUREMENT"
+      ],
+      "family": "turn",
+      "laws": [
+        108,
+        0
+      ],
+      "probe": "p6",
+      "variant": 5
+    },
+    {
+      "after": [
+        "all",
+        "mixed",
+        "mixed"
+      ],
+      "before": [
+        "all",
+        "mixed",
+        "mixed"
+      ],
+      "cost": 2,
+      "diagnosis": [
+        "COMPETING_PREDICTIONS",
+        "COMPETING_PREDICTIONS"
+      ],
+      "family": "drift",
+      "laws": [
+        125,
+        16
+      ],
+      "probe": "p6",
+      "variant": 5
+    },
+    {
+      "after": [
+        "all",
+        "mixed",
+        "mixed"
+      ],
+      "before": [
+        "all",
+        "mixed",
+        "mixed"
+      ],
+      "cost": 2,
+      "diagnosis": [
+        "COMPETING_PREDICTIONS",
+        "COMPETING_PREDICTIONS"
+      ],
+      "family": "flat",
+      "laws": [
+        341,
+        55
+      ],
+      "probe": "p6",
+      "variant": 5
+    }
+  ],
+  "developmentOnly": true,
+  "files": {
+    "fit": "c0623f50d7b6375a3c1b6122c853373671c4934353759b76fdba418d49828f15",
+    "frozen": "aa2f792132ec53feb76adb345363a36b23c07296c79657fcef6630e9603f49d6",
+    "measurements": "5990cce933a6690f10223a2d3595ac2fc15533123331f9ddd6531924c9e45990",
+    "targets": "12e0ca00ec97da3ec2694774ee284a14ac737c9bf190aa904842449151cff0cb",
+    "updated": "5a5ff1f84ff44f2a7a36aa0f88367359668d327784f14ccaf07960e39001a536"
+  },
+  "probeCounts": {
+    "none": 1,
+    "p4": 6,
+    "p6": 60,
+    "p7": 5
+  },
+  "traceSHA256": "5e4a289b218d0d5ebf811caf7895aa8a93c60054b1caa0aac53dce73e70c2a6f",
+  "transitions": {
+    "all -> all": 37,
+    "all -> empty": 2,
+    "miss -> empty": 12,
+    "miss -> miss": 10,
+    "mixed -> all": 49,
+    "mixed -> empty": 19,
+    "mixed -> miss": 10,
+    "mixed -> mixed": 77
+  }
+}

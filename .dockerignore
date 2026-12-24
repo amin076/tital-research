@@ -44,6 +44,7 @@
 !src/director/supervisor.mjs
 !src/director/protocol.mjs
 !src/director/induction.mjs
+!src/director/rivals.mjs
 !src/director/transfer.mjs
 !src/director/quantity.mjs
 !src/director/document.mjs
