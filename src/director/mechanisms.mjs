@@ -3,15 +3,18 @@
 // neural calls or withheld target outcomes enter the solver.
 import {createHash} from 'node:crypto';
 import {z} from 'zod';
+import {component,profiles,peakBudget,peakLesson,fitPeaks,planPeaks,balanceOptions} from './peak-search.mjs';
 
 const id=z.string().trim().min(1).max(100);
 export const mechanismInput=z.strictObject({
   kind:z.literal('SHAPE_SEARCH_V1'),series:id,epoch:id,
+  peaks:peakBudget.optional(),
   probes:z.array(id).min(2).max(12),
   policy:z.enum(['FIXED','DESIGN','LEARNED','RECOVERY','BROAD','REVISE','PAIR'])
 });
 export const lessonsInput=z.array(z.strictObject({
   source:id,exhausted:z.boolean(),origin:z.string().regex(/^[a-f0-9]{64}$/),
+  peak:peakLesson.optional(),
   checks:z.array(z.strictObject({probe:id,miss:z.boolean(),refuted:z.array(id),tested:z.array(id)})).max(2)
 })).max(6);
 const hash=x=>createHash('sha256').update(JSON.stringify(x)).digest('hex');
@@ -24,6 +27,10 @@ const ok='MATCHES_REGISTERED_METADATA';
 
 export function validateMechanism(spec,all){
   const {kind,fitIds,mechanism,diagnostics,discrimination,transfer}=spec.scaling.induction;
+  const cfg=mechanism.peaks;
+  if(cfg&&(mechanism.policy!=='PAIR'||cfg.slots>cfg.profiles||
+    cfg.mode==='ALWAYS'&&cfg.slots!==cfg.profiles))
+    throw Error('Peak extensions require a bounded PAIR series');
   const used=[...fitIds,...mechanism.probes];
   if(kind!=='SEGMENTED_RESPONSE_V3'||diagnostics||discrimination||transfer||
      fitIds.length<6||(['REVISE','PAIR'].includes(mechanism.policy)&&fitIds.length!==8)||
@@ -115,6 +122,12 @@ parameters.edges=['p','q'];
 forms.modulated=([w,k],x)=>[...forms.swept([w,k],x),x*Math.sin(w*x+k*x*x)];
 formula.modulated='a*u + b*sin(w*u+k*u^2) + c*(cos(w*u+k*u^2)-1) + d*u*sin(w*u+k*u^2)';
 parameters.modulated=['w','k'];
+for(const [name,kernel] of Object.entries(profiles)){
+  forms[name]=([c,w,d,s],x)=>[x,component(kernel,c,w,x),component(kernel,d,s,x)];
+  formula[name]='a*u + b*(K((u-c1)/w1)-K(-c1/w1)) + c*(K((u-c2)/w2)-K(-c2/w2)), K(t)='+
+    (name==='doubleGaussian'?'exp(-t^2/2)':'1/(1+t^2)');
+  parameters[name]=['c1','w1','c2','w2'];
+}
 const cache=new Map();
 
 function fitShapes(xs,y,eps,recovery=false){
@@ -302,6 +315,15 @@ export function extendMechanisms(protocol,prefix,baseline){
       retain(extra.candidates);
     }
   }
+  if(mechanism.peaks){
+    const allocation=planPeaks(mechanism.peaks,fitIds.map(x),y,eps,families,protocol.lessons);
+    composition.peak={allocation,stats:null};
+    if(allocation.used){
+      const extra=fitPeaks(fitIds.map(x),y,eps,project);
+      composition.peak.stats=extra.stats;
+      retain(extra.candidates);
+    }
+  }
   return {...baseline,kind:mechanism.kind,controlCount:baseline.families.length,
     search:{...stats,recovery,...composition,retained:Object.fromEntries([...byName].map(([k,v])=>[k,v.length]))},
     ...(composition.pairing?{fourthCoefficient:'d is the fourth linear coefficient for modulated responses'}:{}),
@@ -316,7 +338,15 @@ const context=spec=>hash([spec.method,spec.conditions,spec.memoryBasis??[],spec.
   spec.scaling.induction]);
 export function mechanismLessons(spec,prior,events,at,preview){
   const config=spec.scaling?.induction?.mechanism;
-  if(!['LEARNED','RECOVERY','REVISE'].includes(config?.policy))return undefined;
+  const budget=config?.peaks;
+  if(!budget&&!['LEARNED','RECOVERY','REVISE'].includes(config?.policy))return undefined;
+  // A peak budget cannot be renewed by changing configuration, opening a
+  // concurrent registration, interleaving an epoch or reusing a specimen.
+  const sameSeries=budget?prior.filter(p=>{
+    const m=p.spec.scaling?.induction?.mechanism;
+    return m?.series===config.series&&m.epoch===config.epoch;
+  }):[];
+  if(budget&&sameSeries.length>=budget.profiles)throw Error('Peak series profile limit');
   const cutoff=Math.min(Date.parse(at),Date.parse(spec.asOf));
   const seen=new Set();
   function overlap(row){
@@ -348,8 +378,19 @@ export function mechanismLessons(spec,prior,events,at,preview){
         Math.abs(h.predictions[probe]-a.receipt.result.value)<=tol).map(canonical));
       return {probe,tested,refuted:tested.filter(t=>!surviving.has(t)),miss:!surviving.size};
     });
-    lessons.unshift({source:p.id,exhausted:!v.remaining.length,origin:hash([p.sha256,past.map(a=>a.sha256)]),checks:tests});
+    const peak=v.frozen.search.peak;
+    const detail={};
+    if(budget){
+      const {used,turns,empty,baseCount}=peak.allocation;
+      const survivors=new Set(v.remaining);
+      const any=rows=>rows.some(h=>survivors.has(h.id));
+      detail.peak={used,empty,turns,baseSurvived:any(v.frozen.families.slice(0,baseCount)),
+        peakSurvived:any(v.frozen.families.slice(baseCount))};
+    }
+    lessons.unshift({source:p.id,...detail,exhausted:!v.remaining.length,origin:hash([p.sha256,past.map(a=>a.sha256)]),checks:tests});
   }
+  if(budget&&lessons.length!==sameSeries.length)
+    throw Error('Peak series requires complete compatible chronological history');
   return lessons;
 }
 
@@ -406,7 +447,8 @@ export function mechanismPreview(protocol,frozen){
   const eligible=!live.length||actual.length>=2?[]:remaining.filter(o=>
     cost+o.cost+(actual.length?0:Math.min(...remaining.filter(v=>v!==o).map(v=>v.cost)))<=spec.maximumCost);
   const points=[reference.x,...[...used].map(id=>settings.get(id))];
-  const options=priorities(eligible,live,targets,settings,points,mechanism.policy==='REVISE'?[]:lessons);
+  const options=priorities(eligible,live,targets,settings,points,mechanism.policy==='REVISE'||mechanism.peaks?[]:lessons);
+  if(mechanism.peaks?.design==='BALANCED')balanceOptions(options,live,targets);
   options.sort((a,b)=>mechanism.policy==='FIXED'?
     (actual.length?b.x-a.x:a.x-b.x):b.score-a.score||a.cost-b.cost||order(a.observationId,b.observationId));
   const forecastSHA256=hash(frozen),lessonSHA256=hash(lessons);
