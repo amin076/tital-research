@@ -1,5 +1,7 @@
 # Delivery boundaries · 25 December 2026
 
+**25 December · [round 7](../evaluation/scientific-results/round7/README.md) complete, acceptance failed.** Eight evidence gates and two additional prediction checks failed. All memory scenarios passed on both stores. [Package 15 remains on hold](../evaluation/scientific-results/round7/readiness-after.json). The public service is unchanged.
+
 **25 December.** [Package 14 candidate and evidence](package14-candidate.md#release-evidence) registered. The independent decision for this revision is outstanding. [Package 15](../evaluation/scientific-results/round7/readiness.json) remains on hold. The previous failure and the development screens below retain their original scope.
 
 [Operational sequence](remaining-packages.md) · [current queue](handoff/NEXT-TASKS.md) · [independent decision](../evaluation/scientific-results/round6/README.md) · [release checks](../scripts/research-ops.mjs)

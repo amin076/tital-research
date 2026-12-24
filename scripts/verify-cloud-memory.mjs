@@ -1,0 +1,110 @@
+// A bounded synthetic storage check. No scheduler, live research, deployment,
+// provider key, IAM edit, existing workspace, document listing or user input.
+import {randomUUID} from 'node:crypto';
+import {mkdtemp,rm} from 'node:fs/promises';
+import {join} from 'node:path';
+import {tmpdir} from 'node:os';
+import {pathToFileURL} from 'node:url';
+import assert from 'node:assert/strict';
+import {GoogleAuth} from 'google-auth-library';
+import {withStore} from '../src/director/store.mjs';
+import {scienceCycle,restoreScienceSnapshot} from '../src/director/science-cycle.mjs';
+import {scienceUpload,downloadScienceArchive} from '../src/director/research-store.mjs';
+import {applySourceNotice,memoryEligibility} from '../src/director/memory.mjs';
+import {preflight} from './round7-preflight.mjs';
+
+const project='tital-research-234612f6c9';
+const database='research-memory';
+const writerEmail='research-worker@'+project+'.iam.gserviceaccount.com';
+const isTest=()=>process.env.GOOGLE_CLOUD_PROJECT==='demo-tital'&&
+  /^127\.0\.0\.1:\d+$/.test(process.env.FIRESTORE_EMULATOR_HOST||'');
+
+async function probe(bucket,writer,reader,transport){
+  const space='science-lab-'+randomUUID();
+  const path='firestore:'+space;
+  const upload=scienceUpload(bucket,writer,transport);
+  const run=op=>scienceCycle(path,op,{upload});
+  const init=await run('init');
+  assert.ok(!init.backupPending&&init.runs===0);
+  const first=await run('tick');
+  assert.equal(first.runs,1);
+  assert.equal(first.attempts,1);
+  assert.equal((await run('pause')).paused,true);
+  const targets=await withStore(path,async(state,save)=>{
+    assert.equal(state.mode,'FIXTURE');
+    const c=state.companies[0];
+    const change=applySourceNotice(c,{sourceId:c.provenance.sources[0].id,version:1,
+      kind:'CORRECTION',actor:'storage-check',reason:'Synthetic reference calibration change',eventId:'storage-correction'},Date.now());
+    await save(state);
+    assert.equal(state.scienceLab.pending,true);
+    return change.invalidatedNodeIds.sort();
+  });
+  assert.equal(targets.length,2);
+  const saved=await run('tick');
+  assert.equal(saved.work,'BACKUP_RETRY');
+  assert.equal(saved.runs,1);
+  assert.equal(saved.attempts,1);
+  assert.equal(saved.backupPending,false);
+  const reopened=await run('status');
+  assert.deepEqual(reopened.receipt,saved.receipt);
+  assert.ok(reopened.paused&&!reopened.backupPending);
+  const bytes=await downloadScienceArchive(bucket,space,reopened.receipt,reader,transport);
+  const dir=await mkdtemp(join(tmpdir(),'tital-recovery-'));
+  try{
+    const local=join(dir,'recovered.sqlite');
+    const restored=await restoreScienceSnapshot(local,bytes,reopened.receipt);
+    assert.equal(restored.restoredRuns,1);
+    const inspect=async state=>{
+      assert.ok(state.paused);
+      const c=state.companies[0];
+      assert.deepEqual(c.autonomy.queue.map(row=>row.targetId).sort(),targets);
+      for(const id of targets)assert.equal(memoryEligibility(c,id).eligible,false);
+      return {ids:state.scienceLab.runIds,queue:c.autonomy.queue,usage:state.usage};
+    };
+    assert.deepEqual(await withStore(local,inspect),await withStore(path,inspect));
+    assert.equal((await scienceCycle(local,'tick')).work,'PAUSED');
+    return {runs:1,readings:1,corrections:targets.length,paused:true,restored:true,
+      workspace:space,archiveSHA256:reopened.receipt.sha,generation:reopened.receipt.generation,
+      scientificStatus:'UNVERIFIED',releaseAuthorized:false};
+  }finally{await rm(dir,{recursive:true,force:true});}
+}
+
+// The injected path can never emit a live verification.
+export async function emulateMemoryCheck(writer,reader,transport){
+  if(!isTest()||typeof transport!=='function')throw Error('Local emulator and synthetic transport required');
+  return {...await probe('demo-tital-documents-v2',writer,reader,transport),live:false};
+}
+export function requireTarget(env){
+  if(env.GOOGLE_CLOUD_PROJECT!==project||env.DATABASE!==database||
+     (env.PROJECT_ID&&env.PROJECT_ID!==project)||env.TITAL_PRODUCTION==='1'||
+     env.FIRESTORE_EMULATOR_HOST||env.STORAGE_EMULATOR_HOST||env.GOOGLE_API_USE_MTLS_ENDPOINT==='always')
+    throw Error('Unexpected cloud target');
+}
+async function live(){
+  let stage='configuration';
+  try{
+    if(process.argv.length!==3||process.argv[2]!=='--live-synthetic')throw Error('Explicit storage check required');
+    requireTarget(process.env);
+    stage='candidate';
+    const current=await preflight();
+    stage='existing-writer';
+    const writer=new GoogleAuth({scopes:['https://www.googleapis.com/auth/devstorage.read_write']});
+    if((await writer.getCredentials()).client_email!==writerEmail)throw Error('Unexpected writer');
+    stage='existing-reader';
+    // Require an independently provisioned, read-only recovery identity.
+    // Do not grant read access to the create-only worker.
+    const config=process.env.TITAL_RECOVERY_CREDENTIALS;
+    if(!config)throw Error('Missing recovery identity');
+    const reader=new GoogleAuth({keyFilename:config,scopes:['https://www.googleapis.com/auth/devstorage.read_only']});
+    const mail=(await reader.getCredentials()).client_email;
+    if(!mail||mail===writerEmail)throw Error('Unexpected reader');
+    if(!await reader.getAccessToken()||!await writer.getAccessToken())throw Error('Identity unavailable');
+    stage='isolated-storage';
+    const result=await probe(project+'-documents-v2',writer,reader,fetch);
+    console.log(JSON.stringify({...result,live:true,sourceSHA256:current.sourceSHA256}));
+  }catch{
+    console.error(JSON.stringify({live:false,completed:false,stage,releaseAuthorized:false}));
+    process.exitCode=2;
+  }
+}
+if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href)await live();

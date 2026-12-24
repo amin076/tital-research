@@ -58,3 +58,17 @@ The [registration commit](https://github.com/amin076/tital-research/commit/c5414
 node --test test/pilot-handoff.test.mjs
 node scripts/pilot-health.mjs "$EXPECTED_REVISION" < "$HEALTH_SNAPSHOT"
 ```
+
+### Isolated storage verification and web checks
+
+[Web mode handling](https://github.com/amin076/tital-research/commit/321372b2463a3ba27155c9c1fa6645d07a413fac) passed the [test workflow](https://github.com/amin076/tital-research/actions/runs/51680694014) with 711 Node and 73 Python tests and the [image workflow](https://github.com/amin076/tital-research/actions/runs/51680693970). The web client previously presented paid modes and could attempt a device handoff even when the pilot advertised server-only extraction. It now checks modes on each request, including after a revision change. The established service can still offer its usual provider choices. The evaluated pilot explicitly excludes Vertex. A live paid comparison would exercise a separate configuration, with separate results.
+
+[Storage probe](../scripts/verify-cloud-memory.mjs) uses the registered synthetic circuit in a new random science-lab namespace. It exercises one run, one reading, a pause, a synthetic source correction affecting two records and a backup retry without a repeated reading. It compares a reopened Firestore record with an exact-generation Cloud Storage download restored to a clean temporary SQLite store. No existing workspace is supplied to the probe. It has no scheduler, release or model action. The temporary local restore is removed. Retain the synthetic cloud workspace and four create-only archives if the check completes. Storage and operations may incur charges.
+
+Use an existing authorized environment with locked dependencies. The writer uses application default credentials for the project's research-worker. TITAL_RECOVERY_CREDENTIALS points to an already trusted separate reader configuration on the operator machine. Do not share credential material or grant the writer read access. Neither control emits access tokens. Use only the named native database and bucket specified in infra/platform.tf.
+
+```sh
+GOOGLE_CLOUD_PROJECT=tital-research-234612f6c9 DATABASE=research-memory node scripts/verify-cloud-memory.mjs --live-synthetic
+```
+
+The first live attempt ended with exit 2 at existing-writer before any remote write. Firebase CLI also reported missing authentication. The branch lacks the main release workflow's federation grant. The previously released worker does not implement science-init. A local emulator plus simulated object transport passed the same sequence. Treat any live failure as unverified, preserve the error stage and inspect the isolated workspace before considering a retry. Live validation does not grant release approval.

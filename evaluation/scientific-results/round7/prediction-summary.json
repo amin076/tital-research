@@ -1,0 +1,1002 @@
+{
+  "scope": "Additional blind positive-response study. Success requires every retained rival within 0.01. Any-match is descriptive only. No curvature assumptions were granted or inferred. No scientific approval.",
+  "evaluationInputSHA256": "56751cb797a3a5026a9f06713216de6c30ccc4833a7fb671f6f35d16833b78ea",
+  "fittingInputSHA256": "4593f65522385eaa8078818223b87a570226ab945447a31d8ff4544ce1e82b8a",
+  "frozenPredictionsSHA256": "ed9b2bc95418d59035050f4ec160a434f56255ad1c2d20c8c4858fe9fa13b0c9",
+  "totals": {
+    "targets": 144,
+    "allAgree": 72,
+    "anyMatch": 72,
+    "mixed": 0,
+    "noForecast": 72,
+    "executionError": 0,
+    "linear": 13,
+    "onlyTital": 63,
+    "onlyLinear": 4,
+    "both": 9,
+    "neither": 68
+  },
+  "byTarget": {
+    "0.75": {
+      "targets": 48,
+      "allAgree": 24,
+      "anyMatch": 24,
+      "mixed": 0,
+      "noForecast": 24,
+      "executionError": 0,
+      "linear": 6,
+      "onlyTital": 19,
+      "onlyLinear": 1,
+      "both": 5,
+      "neither": 23
+    },
+    "2": {
+      "targets": 48,
+      "allAgree": 24,
+      "anyMatch": 24,
+      "mixed": 0,
+      "noForecast": 24,
+      "executionError": 0,
+      "linear": 6,
+      "onlyTital": 21,
+      "onlyLinear": 3,
+      "both": 3,
+      "neither": 21
+    },
+    "3.25": {
+      "targets": 48,
+      "allAgree": 24,
+      "anyMatch": 24,
+      "mixed": 0,
+      "noForecast": 24,
+      "executionError": 0,
+      "linear": 1,
+      "onlyTital": 23,
+      "onlyLinear": 0,
+      "both": 1,
+      "neither": 24
+    }
+  },
+  "byFamily": {
+    "surface_coverage": {
+      "targets": 12,
+      "allAgree": 12,
+      "anyMatch": 12,
+      "mixed": 0,
+      "noForecast": 0,
+      "executionError": 0,
+      "linear": 2,
+      "onlyTital": 10,
+      "onlyLinear": 0,
+      "both": 2,
+      "neither": 0
+    },
+    "mixed_drag": {
+      "targets": 12,
+      "allAgree": 12,
+      "anyMatch": 12,
+      "mixed": 0,
+      "noForecast": 0,
+      "executionError": 0,
+      "linear": 1,
+      "onlyTital": 11,
+      "onlyLinear": 0,
+      "both": 1,
+      "neither": 0
+    },
+    "forced_oscillator": {
+      "targets": 12,
+      "allAgree": 12,
+      "anyMatch": 12,
+      "mixed": 0,
+      "noForecast": 0,
+      "executionError": 0,
+      "linear": 0,
+      "onlyTital": 12,
+      "onlyLinear": 0,
+      "both": 0,
+      "neither": 0
+    },
+    "equal_tanks_tracer": {
+      "targets": 12,
+      "allAgree": 0,
+      "anyMatch": 0,
+      "mixed": 0,
+      "noForecast": 12,
+      "executionError": 0,
+      "linear": 1,
+      "onlyTital": 0,
+      "onlyLinear": 1,
+      "both": 0,
+      "neither": 11
+    },
+    "blackbody_wavelength": {
+      "targets": 12,
+      "allAgree": 0,
+      "anyMatch": 0,
+      "mixed": 0,
+      "noForecast": 12,
+      "executionError": 0,
+      "linear": 0,
+      "onlyTital": 0,
+      "onlyLinear": 0,
+      "both": 0,
+      "neither": 12
+    },
+    "insulated_tip_fin": {
+      "targets": 12,
+      "allAgree": 0,
+      "anyMatch": 0,
+      "mixed": 0,
+      "noForecast": 12,
+      "executionError": 0,
+      "linear": 2,
+      "onlyTital": 0,
+      "onlyLinear": 2,
+      "both": 0,
+      "neither": 10
+    },
+    "single_slit_pedestal": {
+      "targets": 12,
+      "allAgree": 0,
+      "anyMatch": 0,
+      "mixed": 0,
+      "noForecast": 12,
+      "executionError": 0,
+      "linear": 0,
+      "onlyTital": 0,
+      "onlyLinear": 0,
+      "both": 0,
+      "neither": 12
+    },
+    "polytropic_compression": {
+      "targets": 12,
+      "allAgree": 12,
+      "anyMatch": 12,
+      "mixed": 0,
+      "noForecast": 0,
+      "executionError": 0,
+      "linear": 0,
+      "onlyTital": 12,
+      "onlyLinear": 0,
+      "both": 0,
+      "neither": 0
+    },
+    "capacitor_charging": {
+      "targets": 12,
+      "allAgree": 12,
+      "anyMatch": 12,
+      "mixed": 0,
+      "noForecast": 0,
+      "executionError": 0,
+      "linear": 3,
+      "onlyTital": 9,
+      "onlyLinear": 0,
+      "both": 3,
+      "neither": 0
+    },
+    "beam_transmission": {
+      "targets": 12,
+      "allAgree": 12,
+      "anyMatch": 12,
+      "mixed": 0,
+      "noForecast": 0,
+      "executionError": 0,
+      "linear": 3,
+      "onlyTital": 9,
+      "onlyLinear": 0,
+      "both": 3,
+      "neither": 0
+    },
+    "maxwell_speed_density": {
+      "targets": 12,
+      "allAgree": 0,
+      "anyMatch": 0,
+      "mixed": 0,
+      "noForecast": 12,
+      "executionError": 0,
+      "linear": 0,
+      "onlyTital": 0,
+      "onlyLinear": 0,
+      "both": 0,
+      "neither": 12
+    },
+    "ring_axis_field": {
+      "targets": 12,
+      "allAgree": 0,
+      "anyMatch": 0,
+      "mixed": 0,
+      "noForecast": 12,
+      "executionError": 0,
+      "linear": 1,
+      "onlyTital": 0,
+      "onlyLinear": 1,
+      "both": 0,
+      "neither": 11
+    }
+  },
+  "gates": {
+    "atLeast90PercentOverall": false,
+    "atLeast90PercentExtrapolation": false,
+    "atLeastLinear": true
+  },
+  "passed": false,
+  "columns": [
+    "id",
+    "family",
+    "retainedModels",
+    "error",
+    "allRivalsCorrect",
+    "linearCorrect"
+  ],
+  "byCase": [
+    [
+      "sample-216",
+      "surface_coverage",
+      5,
+      null,
+      [
+        true,
+        true,
+        true
+      ],
+      [
+        false,
+        false,
+        false
+      ]
+    ],
+    [
+      "sample-248",
+      "mixed_drag",
+      1,
+      null,
+      [
+        true,
+        true,
+        true
+      ],
+      [
+        false,
+        false,
+        false
+      ]
+    ],
+    [
+      "sample-250",
+      "mixed_drag",
+      1,
+      null,
+      [
+        true,
+        true,
+        true
+      ],
+      [
+        false,
+        false,
+        false
+      ]
+    ],
+    [
+      "sample-226",
+      "forced_oscillator",
+      1,
+      null,
+      [
+        true,
+        true,
+        true
+      ],
+      [
+        false,
+        false,
+        false
+      ]
+    ],
+    [
+      "sample-223",
+      "forced_oscillator",
+      1,
+      null,
+      [
+        true,
+        true,
+        true
+      ],
+      [
+        false,
+        false,
+        false
+      ]
+    ],
+    [
+      "sample-245",
+      "equal_tanks_tracer",
+      0,
+      null,
+      [
+        false,
+        false,
+        false
+      ],
+      [
+        false,
+        false,
+        false
+      ]
+    ],
+    [
+      "sample-234",
+      "blackbody_wavelength",
+      0,
+      null,
+      [
+        false,
+        false,
+        false
+      ],
+      [
+        false,
+        false,
+        false
+      ]
+    ],
+    [
+      "sample-235",
+      "insulated_tip_fin",
+      0,
+      null,
+      [
+        false,
+        false,
+        false
+      ],
+      [
+        true,
+        true,
+        false
+      ]
+    ],
+    [
+      "sample-239",
+      "single_slit_pedestal",
+      0,
+      null,
+      [
+        false,
+        false,
+        false
+      ],
+      [
+        false,
+        false,
+        false
+      ]
+    ],
+    [
+      "sample-229",
+      "polytropic_compression",
+      4,
+      null,
+      [
+        true,
+        true,
+        true
+      ],
+      [
+        false,
+        false,
+        false
+      ]
+    ],
+    [
+      "sample-219",
+      "capacitor_charging",
+      1,
+      null,
+      [
+        true,
+        true,
+        true
+      ],
+      [
+        true,
+        false,
+        false
+      ]
+    ],
+    [
+      "sample-212",
+      "beam_transmission",
+      4,
+      null,
+      [
+        true,
+        true,
+        true
+      ],
+      [
+        true,
+        false,
+        false
+      ]
+    ],
+    [
+      "sample-238",
+      "insulated_tip_fin",
+      0,
+      null,
+      [
+        false,
+        false,
+        false
+      ],
+      [
+        false,
+        false,
+        false
+      ]
+    ],
+    [
+      "sample-240",
+      "single_slit_pedestal",
+      0,
+      null,
+      [
+        false,
+        false,
+        false
+      ],
+      [
+        false,
+        false,
+        false
+      ]
+    ],
+    [
+      "sample-224",
+      "forced_oscillator",
+      1,
+      null,
+      [
+        true,
+        true,
+        true
+      ],
+      [
+        false,
+        false,
+        false
+      ]
+    ],
+    [
+      "sample-243",
+      "equal_tanks_tracer",
+      0,
+      null,
+      [
+        false,
+        false,
+        false
+      ],
+      [
+        false,
+        false,
+        false
+      ]
+    ],
+    [
+      "sample-251",
+      "maxwell_speed_density",
+      0,
+      null,
+      [
+        false,
+        false,
+        false
+      ],
+      [
+        false,
+        false,
+        false
+      ]
+    ],
+    [
+      "sample-253",
+      "maxwell_speed_density",
+      0,
+      null,
+      [
+        false,
+        false,
+        false
+      ],
+      [
+        false,
+        false,
+        false
+      ]
+    ],
+    [
+      "sample-211",
+      "beam_transmission",
+      4,
+      null,
+      [
+        true,
+        true,
+        true
+      ],
+      [
+        true,
+        true,
+        false
+      ]
+    ],
+    [
+      "sample-217",
+      "surface_coverage",
+      5,
+      null,
+      [
+        true,
+        true,
+        true
+      ],
+      [
+        false,
+        false,
+        false
+      ]
+    ],
+    [
+      "sample-241",
+      "single_slit_pedestal",
+      0,
+      null,
+      [
+        false,
+        false,
+        false
+      ],
+      [
+        false,
+        false,
+        false
+      ]
+    ],
+    [
+      "sample-237",
+      "insulated_tip_fin",
+      0,
+      null,
+      [
+        false,
+        false,
+        false
+      ],
+      [
+        false,
+        false,
+        false
+      ]
+    ],
+    [
+      "sample-214",
+      "beam_transmission",
+      4,
+      null,
+      [
+        true,
+        true,
+        true
+      ],
+      [
+        false,
+        false,
+        false
+      ]
+    ],
+    [
+      "sample-247",
+      "mixed_drag",
+      1,
+      null,
+      [
+        true,
+        true,
+        true
+      ],
+      [
+        true,
+        false,
+        false
+      ]
+    ],
+    [
+      "sample-257",
+      "ring_axis_field",
+      0,
+      null,
+      [
+        false,
+        false,
+        false
+      ],
+      [
+        false,
+        true,
+        false
+      ]
+    ],
+    [
+      "sample-246",
+      "equal_tanks_tracer",
+      0,
+      null,
+      [
+        false,
+        false,
+        false
+      ],
+      [
+        false,
+        false,
+        false
+      ]
+    ],
+    [
+      "sample-255",
+      "ring_axis_field",
+      0,
+      null,
+      [
+        false,
+        false,
+        false
+      ],
+      [
+        false,
+        false,
+        false
+      ]
+    ],
+    [
+      "sample-215",
+      "surface_coverage",
+      5,
+      null,
+      [
+        true,
+        true,
+        true
+      ],
+      [
+        true,
+        false,
+        false
+      ]
+    ],
+    [
+      "sample-252",
+      "maxwell_speed_density",
+      0,
+      null,
+      [
+        false,
+        false,
+        false
+      ],
+      [
+        false,
+        false,
+        false
+      ]
+    ],
+    [
+      "sample-218",
+      "surface_coverage",
+      5,
+      null,
+      [
+        true,
+        true,
+        true
+      ],
+      [
+        false,
+        true,
+        false
+      ]
+    ],
+    [
+      "sample-221",
+      "capacitor_charging",
+      1,
+      null,
+      [
+        true,
+        true,
+        true
+      ],
+      [
+        false,
+        false,
+        false
+      ]
+    ],
+    [
+      "sample-230",
+      "polytropic_compression",
+      4,
+      null,
+      [
+        true,
+        true,
+        true
+      ],
+      [
+        false,
+        false,
+        false
+      ]
+    ],
+    [
+      "sample-242",
+      "single_slit_pedestal",
+      0,
+      null,
+      [
+        false,
+        false,
+        false
+      ],
+      [
+        false,
+        false,
+        false
+      ]
+    ],
+    [
+      "sample-236",
+      "insulated_tip_fin",
+      0,
+      null,
+      [
+        false,
+        false,
+        false
+      ],
+      [
+        false,
+        false,
+        false
+      ]
+    ],
+    [
+      "sample-225",
+      "forced_oscillator",
+      1,
+      null,
+      [
+        true,
+        true,
+        true
+      ],
+      [
+        false,
+        false,
+        false
+      ]
+    ],
+    [
+      "sample-244",
+      "equal_tanks_tracer",
+      0,
+      null,
+      [
+        false,
+        false,
+        false
+      ],
+      [
+        false,
+        true,
+        false
+      ]
+    ],
+    [
+      "sample-258",
+      "ring_axis_field",
+      0,
+      null,
+      [
+        false,
+        false,
+        false
+      ],
+      [
+        false,
+        false,
+        false
+      ]
+    ],
+    [
+      "sample-233",
+      "blackbody_wavelength",
+      0,
+      null,
+      [
+        false,
+        false,
+        false
+      ],
+      [
+        false,
+        false,
+        false
+      ]
+    ],
+    [
+      "sample-228",
+      "polytropic_compression",
+      4,
+      null,
+      [
+        true,
+        true,
+        true
+      ],
+      [
+        false,
+        false,
+        false
+      ]
+    ],
+    [
+      "sample-227",
+      "polytropic_compression",
+      4,
+      null,
+      [
+        true,
+        true,
+        true
+      ],
+      [
+        false,
+        false,
+        false
+      ]
+    ],
+    [
+      "sample-232",
+      "blackbody_wavelength",
+      0,
+      null,
+      [
+        false,
+        false,
+        false
+      ],
+      [
+        false,
+        false,
+        false
+      ]
+    ],
+    [
+      "sample-222",
+      "capacitor_charging",
+      1,
+      null,
+      [
+        true,
+        true,
+        true
+      ],
+      [
+        false,
+        true,
+        true
+      ]
+    ],
+    [
+      "sample-231",
+      "blackbody_wavelength",
+      0,
+      null,
+      [
+        false,
+        false,
+        false
+      ],
+      [
+        false,
+        false,
+        false
+      ]
+    ],
+    [
+      "sample-213",
+      "beam_transmission",
+      4,
+      null,
+      [
+        true,
+        true,
+        true
+      ],
+      [
+        false,
+        false,
+        false
+      ]
+    ],
+    [
+      "sample-249",
+      "mixed_drag",
+      1,
+      null,
+      [
+        true,
+        true,
+        true
+      ],
+      [
+        false,
+        false,
+        false
+      ]
+    ],
+    [
+      "sample-256",
+      "ring_axis_field",
+      0,
+      null,
+      [
+        false,
+        false,
+        false
+      ],
+      [
+        false,
+        false,
+        false
+      ]
+    ],
+    [
+      "sample-254",
+      "maxwell_speed_density",
+      0,
+      null,
+      [
+        false,
+        false,
+        false
+      ],
+      [
+        false,
+        false,
+        false
+      ]
+    ],
+    [
+      "sample-220",
+      "capacitor_charging",
+      1,
+      null,
+      [
+        true,
+        true,
+        true
+      ],
+      [
+        false,
+        false,
+        false
+      ]
+    ]
+  ]
+}

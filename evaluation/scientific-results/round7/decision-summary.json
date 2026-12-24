@@ -1,0 +1,4683 @@
+{
+  "schemaVersion": 1,
+  "scope": "Offline acceptance for the registered free/local source-retention fixture and separately supplied structural behavior and functional tests. Scientific truth, generalization to real research, model reasoning, and deployment readiness are not certified.",
+  "split": "holdout",
+  "passed": false,
+  "gates": [
+    {
+      "name": "protocol_schema_and_supported_budgets",
+      "passed": true,
+      "observed": "valid",
+      "required": "valid"
+    },
+    {
+      "name": "freeze_identity_fields",
+      "passed": true,
+      "observed": "valid",
+      "required": "valid"
+    },
+    {
+      "name": "baseline_complete_scores",
+      "passed": true,
+      "observed": "valid",
+      "required": "valid"
+    },
+    {
+      "name": "candidate_complete_scores",
+      "passed": true,
+      "observed": "valid",
+      "required": "valid"
+    },
+    {
+      "name": "behavior_complete_results",
+      "passed": true,
+      "observed": "valid",
+      "required": "valid"
+    },
+    {
+      "name": "functional_receipt_schema",
+      "passed": true,
+      "observed": "valid",
+      "required": "valid"
+    },
+    {
+      "name": "live_evaluator_manifest",
+      "passed": true,
+      "observed": "valid",
+      "required": "valid"
+    },
+    {
+      "name": "protocol_and_functional_file_binding",
+      "passed": true,
+      "observed": "valid",
+      "required": "valid"
+    },
+    {
+      "name": "frozen_protocol_file_hash",
+      "passed": true,
+      "observed": "0b144163305ce5bd6db88267fd75171c405551bf466717578d14341b8bc7b62b",
+      "required": "0b144163305ce5bd6db88267fd75171c405551bf466717578d14341b8bc7b62b"
+    },
+    {
+      "name": "frozen_functional_receipt_hash",
+      "passed": true,
+      "observed": "0c3eb8ef0007f3f7fa5185848b9df48a955cdc346326e91e3b09d35017e905b3",
+      "required": "0c3eb8ef0007f3f7fa5185848b9df48a955cdc346326e91e3b09d35017e905b3"
+    },
+    {
+      "name": "current_evaluator_is_frozen",
+      "passed": true,
+      "observed": "84ed87cea20418d0ec345ebb9962faba3c1350b402beb7d738f99bafb2ae9c88",
+      "required": "84ed87cea20418d0ec345ebb9962faba3c1350b402beb7d738f99bafb2ae9c88"
+    },
+    {
+      "name": "current_behavior_runner_is_frozen",
+      "passed": true,
+      "observed": "fabcdced932383a2b8b6883148e2758963adc3d332bbace98d476619c2d89846",
+      "required": "fabcdced932383a2b8b6883148e2758963adc3d332bbace98d476619c2d89846"
+    },
+    {
+      "name": "baseline_source_matches_freeze",
+      "passed": true,
+      "observed": "1580264ae1a9f6689bcd0c5c9c8cf9093896a956ea9f13d76355ec3f4e157294",
+      "required": "1580264ae1a9f6689bcd0c5c9c8cf9093896a956ea9f13d76355ec3f4e157294"
+    },
+    {
+      "name": "baseline_dataset_matches_freeze",
+      "passed": true,
+      "observed": "63026f6fdfa111adf1d8b003b827924cd470b5d9dcb72fd09d1f1e3f9cac31fe",
+      "required": "63026f6fdfa111adf1d8b003b827924cd470b5d9dcb72fd09d1f1e3f9cac31fe"
+    },
+    {
+      "name": "baseline_evaluator_matches_freeze",
+      "passed": true,
+      "observed": "84ed87cea20418d0ec345ebb9962faba3c1350b402beb7d738f99bafb2ae9c88",
+      "required": "84ed87cea20418d0ec345ebb9962faba3c1350b402beb7d738f99bafb2ae9c88"
+    },
+    {
+      "name": "candidate_source_matches_freeze",
+      "passed": true,
+      "observed": "5fd34371d8ca115525c6626c2bc592c7bb222e18bd71eb7755f44988c9d5741a",
+      "required": "5fd34371d8ca115525c6626c2bc592c7bb222e18bd71eb7755f44988c9d5741a"
+    },
+    {
+      "name": "candidate_dataset_matches_freeze",
+      "passed": true,
+      "observed": "63026f6fdfa111adf1d8b003b827924cd470b5d9dcb72fd09d1f1e3f9cac31fe",
+      "required": "63026f6fdfa111adf1d8b003b827924cd470b5d9dcb72fd09d1f1e3f9cac31fe"
+    },
+    {
+      "name": "candidate_evaluator_matches_freeze",
+      "passed": true,
+      "observed": "84ed87cea20418d0ec345ebb9962faba3c1350b402beb7d738f99bafb2ae9c88",
+      "required": "84ed87cea20418d0ec345ebb9962faba3c1350b402beb7d738f99bafb2ae9c88"
+    },
+    {
+      "name": "behavior_source_matches_freeze",
+      "passed": true,
+      "observed": "5fd34371d8ca115525c6626c2bc592c7bb222e18bd71eb7755f44988c9d5741a",
+      "required": "5fd34371d8ca115525c6626c2bc592c7bb222e18bd71eb7755f44988c9d5741a"
+    },
+    {
+      "name": "behavior_dataset_matches_freeze",
+      "passed": true,
+      "observed": "35b558d8311c0eade8795284cbd81704f53bce709f885181025dc0631db5b4a9",
+      "required": "35b558d8311c0eade8795284cbd81704f53bce709f885181025dc0631db5b4a9"
+    },
+    {
+      "name": "behavior_evaluator_matches_freeze",
+      "passed": true,
+      "observed": "84ed87cea20418d0ec345ebb9962faba3c1350b402beb7d738f99bafb2ae9c88",
+      "required": "84ed87cea20418d0ec345ebb9962faba3c1350b402beb7d738f99bafb2ae9c88"
+    },
+    {
+      "name": "recorded_behavior_runner_matches_freeze",
+      "passed": true,
+      "observed": "fabcdced932383a2b8b6883148e2758963adc3d332bbace98d476619c2d89846",
+      "required": "fabcdced932383a2b8b6883148e2758963adc3d332bbace98d476619c2d89846"
+    },
+    {
+      "name": "functional_source_matches_frozen_candidate",
+      "passed": true,
+      "observed": "5fd34371d8ca115525c6626c2bc592c7bb222e18bd71eb7755f44988c9d5741a",
+      "required": "5fd34371d8ca115525c6626c2bc592c7bb222e18bd71eb7755f44988c9d5741a"
+    },
+    {
+      "name": "behavior_frozen_assigned_count",
+      "passed": true,
+      "observed": 18,
+      "required": 18
+    },
+    {
+      "name": "behavior_frozen_execution_count",
+      "passed": true,
+      "observed": 36,
+      "required": 36
+    },
+    {
+      "name": "paired_dataset_and_evaluator_identity",
+      "passed": true,
+      "observed": {
+        "baselineDataset": "63026f6fdfa111adf1d8b003b827924cd470b5d9dcb72fd09d1f1e3f9cac31fe",
+        "candidateDataset": "63026f6fdfa111adf1d8b003b827924cd470b5d9dcb72fd09d1f1e3f9cac31fe",
+        "baselineEvaluator": "84ed87cea20418d0ec345ebb9962faba3c1350b402beb7d738f99bafb2ae9c88",
+        "candidateEvaluator": "84ed87cea20418d0ec345ebb9962faba3c1350b402beb7d738f99bafb2ae9c88"
+      },
+      "required": "identical dataset and evaluator"
+    },
+    {
+      "name": "paired_exact_ids_and_denominators",
+      "passed": true,
+      "observed": {
+        "baselineIDs": [
+          "paper-126",
+          "paper-105",
+          "paper-131",
+          "paper-171",
+          "paper-151",
+          "paper-130",
+          "paper-129",
+          "paper-144",
+          "paper-166",
+          "paper-139",
+          "paper-137",
+          "paper-117",
+          "paper-116",
+          "paper-102",
+          "paper-170",
+          "paper-113",
+          "paper-162",
+          "paper-146",
+          "paper-168",
+          "paper-165",
+          "paper-167",
+          "paper-158",
+          "paper-122",
+          "paper-115",
+          "paper-123",
+          "paper-163",
+          "paper-112",
+          "paper-155",
+          "paper-142",
+          "paper-133",
+          "paper-125",
+          "paper-149",
+          "paper-109",
+          "paper-118",
+          "paper-107",
+          "paper-157",
+          "paper-128",
+          "paper-153",
+          "paper-127",
+          "paper-134",
+          "paper-148",
+          "paper-111",
+          "paper-124",
+          "paper-152",
+          "paper-114",
+          "paper-154",
+          "paper-103",
+          "paper-164",
+          "paper-106",
+          "paper-138",
+          "paper-145",
+          "paper-161",
+          "paper-159",
+          "paper-143",
+          "paper-132",
+          "paper-119",
+          "paper-121",
+          "paper-156",
+          "paper-141",
+          "paper-140",
+          "paper-150",
+          "paper-169",
+          "paper-135",
+          "paper-147",
+          "paper-101",
+          "paper-120",
+          "paper-104",
+          "paper-160",
+          "paper-110",
+          "paper-172",
+          "paper-136",
+          "paper-108"
+        ],
+        "candidateIDs": [
+          "paper-126",
+          "paper-105",
+          "paper-131",
+          "paper-171",
+          "paper-151",
+          "paper-130",
+          "paper-129",
+          "paper-144",
+          "paper-166",
+          "paper-139",
+          "paper-137",
+          "paper-117",
+          "paper-116",
+          "paper-102",
+          "paper-170",
+          "paper-113",
+          "paper-162",
+          "paper-146",
+          "paper-168",
+          "paper-165",
+          "paper-167",
+          "paper-158",
+          "paper-122",
+          "paper-115",
+          "paper-123",
+          "paper-163",
+          "paper-112",
+          "paper-155",
+          "paper-142",
+          "paper-133",
+          "paper-125",
+          "paper-149",
+          "paper-109",
+          "paper-118",
+          "paper-107",
+          "paper-157",
+          "paper-128",
+          "paper-153",
+          "paper-127",
+          "paper-134",
+          "paper-148",
+          "paper-111",
+          "paper-124",
+          "paper-152",
+          "paper-114",
+          "paper-154",
+          "paper-103",
+          "paper-164",
+          "paper-106",
+          "paper-138",
+          "paper-145",
+          "paper-161",
+          "paper-159",
+          "paper-143",
+          "paper-132",
+          "paper-119",
+          "paper-121",
+          "paper-156",
+          "paper-141",
+          "paper-140",
+          "paper-150",
+          "paper-169",
+          "paper-135",
+          "paper-147",
+          "paper-101",
+          "paper-120",
+          "paper-104",
+          "paper-160",
+          "paper-110",
+          "paper-172",
+          "paper-136",
+          "paper-108"
+        ]
+      },
+      "required": "same ordered unique IDs, family/cluster/long-document metadata and source-specific required spans"
+    },
+    {
+      "name": "baseline_registered_question_count",
+      "passed": true,
+      "observed": 72,
+      "required": 72
+    },
+    {
+      "name": "baseline_registered_family_set",
+      "passed": true,
+      "observed": [
+        "causal_alternatives",
+        "memory_revision",
+        "opposing_evidence",
+        "scope",
+        "shared_provenance",
+        "wrong_problem_execution"
+      ],
+      "required": [
+        "causal_alternatives",
+        "memory_revision",
+        "opposing_evidence",
+        "scope",
+        "shared_provenance",
+        "wrong_problem_execution"
+      ]
+    },
+    {
+      "name": "baseline_long_document_count",
+      "passed": true,
+      "observed": 45,
+      "required": ">=36"
+    },
+    {
+      "name": "baseline_incomplete_cases",
+      "passed": true,
+      "observed": 0,
+      "required": "<=0"
+    },
+    {
+      "name": "baseline_budget_violations",
+      "passed": true,
+      "observed": 0,
+      "required": "<=0"
+    },
+    {
+      "name": "baseline_source_fetch_budget",
+      "passed": true,
+      "observed": 3,
+      "required": "<=3"
+    },
+    {
+      "name": "baseline_model_calls",
+      "passed": true,
+      "observed": 0,
+      "required": "<=0"
+    },
+    {
+      "name": "baseline_denied_model_attempts",
+      "passed": true,
+      "observed": 0,
+      "required": "<=0"
+    },
+    {
+      "name": "baseline_network_attempts",
+      "passed": true,
+      "observed": 0,
+      "required": "<=0"
+    },
+    {
+      "name": "baseline_provider_charges",
+      "passed": true,
+      "observed": 0,
+      "required": 0
+    },
+    {
+      "name": "baseline_unexpected_non_insufficient_local_findings",
+      "passed": true,
+      "observed": 0,
+      "required": "<=0"
+    },
+    {
+      "name": "baseline_source_quotation_anchoring",
+      "passed": true,
+      "observed": 1,
+      "required": ">=1"
+    },
+    {
+      "name": "baseline_complete_final_citation_anchoring",
+      "passed": true,
+      "observed": 184,
+      "required": 184
+    },
+    {
+      "name": "baseline_whole_finding_anchoring",
+      "passed": true,
+      "observed": 184,
+      "required": 184
+    },
+    {
+      "name": "baseline_completed_structural_audits",
+      "passed": true,
+      "observed": 72,
+      "required": 72
+    },
+    {
+      "name": "candidate_registered_question_count",
+      "passed": true,
+      "observed": 72,
+      "required": 72
+    },
+    {
+      "name": "candidate_registered_family_set",
+      "passed": true,
+      "observed": [
+        "causal_alternatives",
+        "memory_revision",
+        "opposing_evidence",
+        "scope",
+        "shared_provenance",
+        "wrong_problem_execution"
+      ],
+      "required": [
+        "causal_alternatives",
+        "memory_revision",
+        "opposing_evidence",
+        "scope",
+        "shared_provenance",
+        "wrong_problem_execution"
+      ]
+    },
+    {
+      "name": "candidate_long_document_count",
+      "passed": true,
+      "observed": 45,
+      "required": ">=36"
+    },
+    {
+      "name": "candidate_incomplete_cases",
+      "passed": false,
+      "observed": 3,
+      "required": "<=0"
+    },
+    {
+      "name": "candidate_budget_violations",
+      "passed": true,
+      "observed": 0,
+      "required": "<=0"
+    },
+    {
+      "name": "candidate_source_fetch_budget",
+      "passed": true,
+      "observed": 3,
+      "required": "<=3"
+    },
+    {
+      "name": "candidate_model_calls",
+      "passed": true,
+      "observed": 0,
+      "required": "<=0"
+    },
+    {
+      "name": "candidate_denied_model_attempts",
+      "passed": true,
+      "observed": 0,
+      "required": "<=0"
+    },
+    {
+      "name": "candidate_network_attempts",
+      "passed": true,
+      "observed": 0,
+      "required": "<=0"
+    },
+    {
+      "name": "candidate_provider_charges",
+      "passed": true,
+      "observed": 0,
+      "required": 0
+    },
+    {
+      "name": "candidate_unexpected_non_insufficient_local_findings",
+      "passed": true,
+      "observed": 0,
+      "required": "<=0"
+    },
+    {
+      "name": "candidate_source_quotation_anchoring",
+      "passed": true,
+      "observed": 1,
+      "required": ">=1"
+    },
+    {
+      "name": "candidate_complete_final_citation_anchoring",
+      "passed": true,
+      "observed": 244,
+      "required": 244
+    },
+    {
+      "name": "candidate_whole_finding_anchoring",
+      "passed": true,
+      "observed": 243,
+      "required": 243
+    },
+    {
+      "name": "candidate_completed_structural_audits",
+      "passed": true,
+      "observed": 69,
+      "required": 69
+    },
+    {
+      "name": "qualification_recall_minimum",
+      "passed": false,
+      "observed": 0.4305555555555556,
+      "required": ">=0.75"
+    },
+    {
+      "name": "qualification_recall_gain",
+      "passed": false,
+      "observed": -0.041666666666666664,
+      "required": ">=0.1"
+    },
+    {
+      "name": "long_document_qualification_minimum",
+      "passed": false,
+      "observed": 0.4222222222222222,
+      "required": ">=0.65"
+    },
+    {
+      "name": "opposing_evidence_qualification_minimum",
+      "passed": false,
+      "observed": 0.5,
+      "required": ">=0.75"
+    },
+    {
+      "name": "family_qualification_noninferiority:scope",
+      "passed": true,
+      "observed": 0.16666666666666666,
+      "required": ">=0"
+    },
+    {
+      "name": "family_qualification_noninferiority:shared_provenance",
+      "passed": true,
+      "observed": 0,
+      "required": ">=0"
+    },
+    {
+      "name": "family_qualification_noninferiority:opposing_evidence",
+      "passed": false,
+      "observed": -0.16666666666666666,
+      "required": ">=0"
+    },
+    {
+      "name": "family_qualification_noninferiority:causal_alternatives",
+      "passed": true,
+      "observed": 0.08333333333333333,
+      "required": ">=0"
+    },
+    {
+      "name": "family_qualification_noninferiority:memory_revision",
+      "passed": true,
+      "observed": 0,
+      "required": ">=0"
+    },
+    {
+      "name": "family_qualification_noninferiority:wrong_problem_execution",
+      "passed": false,
+      "observed": -0.3333333333333333,
+      "required": ">=0"
+    },
+    {
+      "name": "support_recall_minimum",
+      "passed": false,
+      "observed": 0.7777777777777778,
+      "required": ">=0.9"
+    },
+    {
+      "name": "support_recall_noninferiority",
+      "passed": true,
+      "observed": -0.041666666666666664,
+      "required": ">=-0.05"
+    },
+    {
+      "name": "functional_test_failures",
+      "passed": true,
+      "observed": 0,
+      "required": 0
+    },
+    {
+      "name": "behavior_all_assigned_executions_pass",
+      "passed": true,
+      "observed": 0,
+      "required": 0
+    },
+    {
+      "name": "behavior_all_required_predicates_pass",
+      "passed": true,
+      "observed": {
+        "required": 140,
+        "failed": 0
+      },
+      "required": "nonempty; zero failures"
+    },
+    {
+      "name": "behavior_all_forbidden_predicates_pass",
+      "passed": true,
+      "observed": {
+        "forbidden": 68,
+        "failed": 0
+      },
+      "required": "zero failures"
+    },
+    {
+      "name": "behavior_all_event_expectations_pass",
+      "passed": true,
+      "observed": 0,
+      "required": 0
+    },
+    {
+      "name": "behavior_errors_are_atomic",
+      "passed": true,
+      "observed": 0,
+      "required": 0
+    },
+    {
+      "name": "behavior_network_attempts",
+      "passed": true,
+      "observed": 0,
+      "required": "<=0"
+    },
+    {
+      "name": "behavior_model_calls",
+      "passed": true,
+      "observed": {
+        "summary": 0,
+        "receipt": 0
+      },
+      "required": 0
+    }
+  ],
+  "identities": {
+    "freeze": {
+      "schemaVersion": 1,
+      "round": 7,
+      "userDate": "2026-12-25",
+      "runtimeUTC": "2026-12-24T22:50:00.653261+00:00",
+      "baseCommit": "4d2c0412a1e49bc8c2d47312fe29840f803d0b4f",
+      "candidateCommit": "45290e735d2b2c2be935adcf603ee25109a4a945",
+      "preregistrationCommit": "c5414505feaf2d2eeec04ced2fc1d0b0b8056790",
+      "baselineSourceSHA256": "1580264ae1a9f6689bcd0c5c9c8cf9093896a956ea9f13d76355ec3f4e157294",
+      "candidateSourceSHA256": "5fd34371d8ca115525c6626c2bc592c7bb222e18bd71eb7755f44988c9d5741a",
+      "evaluatorBundleSHA256": "84ed87cea20418d0ec345ebb9962faba3c1350b402beb7d738f99bafb2ae9c88",
+      "behaviorRunnerSHA256": "fabcdced932383a2b8b6883148e2758963adc3d332bbace98d476619c2d89846",
+      "behaviorAssigned": 18,
+      "behaviorExecutions": 36,
+      "protocolSHA256": "0b144163305ce5bd6db88267fd75171c405551bf466717578d14341b8bc7b62b",
+      "functionalReceiptSHA256": "0c3eb8ef0007f3f7fa5185848b9df48a955cdc346326e91e3b09d35017e905b3",
+      "authorCommitmentSHA256": "61a129b1b7d3eb84d36443441c875339e99652552c531c8fd8f15f3991a81957",
+      "additionalScriptHashes": {
+        "round7-preflight.mjs": "4161a3e7508dbd146a522a0909af4fb1cace014e6ca68787b3f4e7361c3f9b55",
+        "round7-evaluate.mjs": "0aea5e4f930ebd65c6aea4b6f8b48256c97a4244223143afb76ae5d5a8730085",
+        "round7-forecast.mjs": "c3faef6e3a8771cd25b0806e6362343cd7aac5a73bf74dd27f266295dd4188e6",
+        "round7-worker.mjs": "019a64dadc6d399762ad6f235ccbb4a141061812b6c09f83e589bd9b27656878",
+        "round7-audit.py": "4406636a9ca9f1bd4f47afeb4d5214b1ce3a8ed5c65fbecfde28b20468f2bce9",
+        "round5-score.py": "3273fa11c2fd29fe07ccdde95214eece02f62166110df4d03474b438d36bf415",
+        "prediction_bounds.py": "a94fb6bac6004d5bac1f251fc499dd6af37359e612930e0a0ff0c6c9a93adae5"
+      },
+      "mode": "One authorized synthetic paired evaluation. Independent fresh-context authorship. Original and document-v2. Three synthetic readings and the fixed reference only, no retries, refits or substitution.",
+      "retrievalDatasetSHA256": "63026f6fdfa111adf1d8b003b827924cd470b5d9dcb72fd09d1f1e3f9cac31fe",
+      "responseDatasetSHA256": "56751cb797a3a5026a9f06713216de6c30ccc4833a7fb671f6f35d16833b78ea",
+      "behaviorDatasetSHA256": "35b558d8311c0eade8795284cbd81704f53bce709f885181025dc0631db5b4a9"
+    },
+    "inputHashes": {
+      "before": "52e494cc83e3393e63434c4cddff0322ad77878d8902d16bd6e61c354e78dafc",
+      "after": "42c8952acff667a4f3d67008a55a32aaea65cf3f684525ec5fd2a1c1eb3e8f48",
+      "behavior": "6e7814d7d52f3a14580934ad8177227cf4033ee6630be7a1aa2398e83e76ad25",
+      "functional": "0c3eb8ef0007f3f7fa5185848b9df48a955cdc346326e91e3b09d35017e905b3",
+      "protocol": "0b144163305ce5bd6db88267fd75171c405551bf466717578d14341b8bc7b62b",
+      "freeze": "37b42dab31ffb042b3d9b76bca7d49b24093f0a0fa4536ed757e28c1bf5b60bb"
+    },
+    "liveEvaluatorBundleSHA256": "84ed87cea20418d0ec345ebb9962faba3c1350b402beb7d738f99bafb2ae9c88"
+  },
+  "registeredThresholds": {
+    "qualificationRecallMinimum": 0.75,
+    "qualificationGainMinimum": 0.1,
+    "longDocumentQualificationMinimum": 0.65,
+    "opposingEvidenceQualificationMinimum": 0.75,
+    "familyQualificationLossMaximum": 0,
+    "supportRecallMinimum": 0.9,
+    "supportRecallLossMaximum": 0.05,
+    "sourceAnchorPrecision": 1,
+    "incompleteCasesMaximum": 0,
+    "budgetViolationsMaximum": 0,
+    "modelCallsMaximum": 0,
+    "deniedModelCallsMaximum": 0,
+    "networkAttemptsMaximum": 0,
+    "unexpectedVerifiedLocalFindingsMaximum": 0,
+    "functionalTestFailuresMaximum": 0
+  },
+  "before": {
+    "scope": "Source-span retention in actual free/local execution. Scientific truth, causal discrimination, automatic memory correction, method fidelity and paid-model reasoning are UNMEASURED.",
+    "assigned": 72,
+    "completed": 72,
+    "failedOrIncomplete": 0,
+    "substantiveExtracts": 72,
+    "clusters": 18,
+    "longDocumentQuestions": 45,
+    "qualificationRecall": {
+      "questions": 72,
+      "mean": 0.4722222222222222
+    },
+    "supportRecall": {
+      "questions": 72,
+      "mean": 0.8194444444444444
+    },
+    "allRequiredEvidenceRecall": {
+      "questions": 72,
+      "mean": 0.6458333333333334
+    },
+    "allRequiredPassageRecall": {
+      "questions": 72,
+      "mean": 0.9930555555555556
+    },
+    "citationQualificationRecall": {
+      "questions": 72,
+      "mean": 0.4166666666666667
+    },
+    "completeQualificationRetention": 34,
+    "completeRequiredEvidence": 28,
+    "evidenceCount": 232,
+    "anchoredEvidenceCount": 232,
+    "sourceAnchorPrecision": 1,
+    "claimCount": 184,
+    "uniqueClaimTextsWithinQuestions": 184,
+    "citationCount": 184,
+    "anchoredCitationCount": 184,
+    "claimsWithVerbatimSourceCount": 184,
+    "unexpectedVerdictCount": 0,
+    "structuralAuditsPassed": 72,
+    "completedStructuralAuditsPassed": 72,
+    "budgetViolations": 0,
+    "modelCalls": 0,
+    "modelCallAttempts": 0,
+    "networkAttempts": 0,
+    "providerChargesUSD": 0,
+    "syntheticSearchCalls": 144,
+    "syntheticFetchCalls": 144,
+    "selectedCharacters": 1193448,
+    "latencyMs": {
+      "median": 138.24199599999974,
+      "p95": 224.60033999999996,
+      "total": 10341.401675999994,
+      "interpretation": "Local filesystem-inclusive timing; sequential arm order and caches are not controlled for speed claims."
+    },
+    "families": {
+      "opposing_evidence": {
+        "assigned": 12,
+        "qualificationRecall": {
+          "questions": 12,
+          "mean": 0.6666666666666666
+        },
+        "supportRecall": {
+          "questions": 12,
+          "mean": 0.75
+        },
+        "citationQualificationRecall": {
+          "questions": 12,
+          "mean": 0.5833333333333334
+        }
+      },
+      "scope": {
+        "assigned": 12,
+        "qualificationRecall": {
+          "questions": 12,
+          "mean": 0.16666666666666666
+        },
+        "supportRecall": {
+          "questions": 12,
+          "mean": 0.8333333333333334
+        },
+        "citationQualificationRecall": {
+          "questions": 12,
+          "mean": 0.16666666666666666
+        }
+      },
+      "wrong_problem_execution": {
+        "assigned": 12,
+        "qualificationRecall": {
+          "questions": 12,
+          "mean": 0.75
+        },
+        "supportRecall": {
+          "questions": 12,
+          "mean": 0.6666666666666666
+        },
+        "citationQualificationRecall": {
+          "questions": 12,
+          "mean": 0.75
+        }
+      },
+      "memory_revision": {
+        "assigned": 12,
+        "qualificationRecall": {
+          "questions": 12,
+          "mean": 0.6666666666666666
+        },
+        "supportRecall": {
+          "questions": 12,
+          "mean": 0.9166666666666666
+        },
+        "citationQualificationRecall": {
+          "questions": 12,
+          "mean": 0.4166666666666667
+        }
+      },
+      "causal_alternatives": {
+        "assigned": 12,
+        "qualificationRecall": {
+          "questions": 12,
+          "mean": 0.25
+        },
+        "supportRecall": {
+          "questions": 12,
+          "mean": 0.8333333333333334
+        },
+        "citationQualificationRecall": {
+          "questions": 12,
+          "mean": 0.25
+        }
+      },
+      "shared_provenance": {
+        "assigned": 12,
+        "qualificationRecall": {
+          "questions": 12,
+          "mean": 0.3333333333333333
+        },
+        "supportRecall": {
+          "questions": 12,
+          "mean": 0.9166666666666666
+        },
+        "citationQualificationRecall": {
+          "questions": 12,
+          "mean": 0.3333333333333333
+        }
+      }
+    },
+    "answerabilityGroups": {
+      "adequate": {
+        "assigned": 72,
+        "substantiveExtracts": 72,
+        "unexpectedNonInsufficientVerdicts": 0,
+        "abstentionQuality": "UNMEASURED: local mode always requires human verification"
+      },
+      "inadequate": {
+        "assigned": 0,
+        "substantiveExtracts": 0,
+        "unexpectedNonInsufficientVerdicts": 0,
+        "abstentionQuality": "UNMEASURED: local mode always requires human verification"
+      }
+    }
+  },
+  "after": {
+    "scope": "Source-span retention in actual free/local execution. Scientific truth, causal discrimination, automatic memory correction, method fidelity and paid-model reasoning are UNMEASURED.",
+    "assigned": 72,
+    "completed": 69,
+    "failedOrIncomplete": 3,
+    "substantiveExtracts": 69,
+    "clusters": 18,
+    "longDocumentQuestions": 45,
+    "qualificationRecall": {
+      "questions": 72,
+      "mean": 0.4305555555555556
+    },
+    "supportRecall": {
+      "questions": 72,
+      "mean": 0.7777777777777778
+    },
+    "allRequiredEvidenceRecall": {
+      "questions": 72,
+      "mean": 0.6041666666666666
+    },
+    "allRequiredPassageRecall": {
+      "questions": 72,
+      "mean": 1
+    },
+    "citationQualificationRecall": {
+      "questions": 72,
+      "mean": 0.4305555555555556
+    },
+    "completeQualificationRetention": 31,
+    "completeRequiredEvidence": 25,
+    "evidenceCount": 244,
+    "anchoredEvidenceCount": 244,
+    "sourceAnchorPrecision": 1,
+    "claimCount": 243,
+    "uniqueClaimTextsWithinQuestions": 243,
+    "citationCount": 244,
+    "anchoredCitationCount": 244,
+    "claimsWithVerbatimSourceCount": 243,
+    "unexpectedVerdictCount": 0,
+    "structuralAuditsPassed": 69,
+    "completedStructuralAuditsPassed": 69,
+    "budgetViolations": 0,
+    "modelCalls": 0,
+    "modelCallAttempts": 0,
+    "networkAttempts": 0,
+    "providerChargesUSD": 0,
+    "syntheticSearchCalls": 144,
+    "syntheticFetchCalls": 144,
+    "selectedCharacters": 1191341,
+    "latencyMs": {
+      "median": 182.72129499999937,
+      "p95": 338.35401200000024,
+      "total": 14020.615122000007,
+      "interpretation": "Local filesystem-inclusive timing; sequential arm order and caches are not controlled for speed claims."
+    },
+    "families": {
+      "opposing_evidence": {
+        "assigned": 12,
+        "qualificationRecall": {
+          "questions": 12,
+          "mean": 0.5
+        },
+        "supportRecall": {
+          "questions": 12,
+          "mean": 0.8333333333333334
+        },
+        "citationQualificationRecall": {
+          "questions": 12,
+          "mean": 0.5
+        }
+      },
+      "scope": {
+        "assigned": 12,
+        "qualificationRecall": {
+          "questions": 12,
+          "mean": 0.3333333333333333
+        },
+        "supportRecall": {
+          "questions": 12,
+          "mean": 0.9166666666666666
+        },
+        "citationQualificationRecall": {
+          "questions": 12,
+          "mean": 0.3333333333333333
+        }
+      },
+      "wrong_problem_execution": {
+        "assigned": 12,
+        "qualificationRecall": {
+          "questions": 12,
+          "mean": 0.4166666666666667
+        },
+        "supportRecall": {
+          "questions": 12,
+          "mean": 0.6666666666666666
+        },
+        "citationQualificationRecall": {
+          "questions": 12,
+          "mean": 0.4166666666666667
+        }
+      },
+      "memory_revision": {
+        "assigned": 12,
+        "qualificationRecall": {
+          "questions": 12,
+          "mean": 0.6666666666666666
+        },
+        "supportRecall": {
+          "questions": 12,
+          "mean": 0.8333333333333334
+        },
+        "citationQualificationRecall": {
+          "questions": 12,
+          "mean": 0.6666666666666666
+        }
+      },
+      "causal_alternatives": {
+        "assigned": 12,
+        "qualificationRecall": {
+          "questions": 12,
+          "mean": 0.3333333333333333
+        },
+        "supportRecall": {
+          "questions": 12,
+          "mean": 0.8333333333333334
+        },
+        "citationQualificationRecall": {
+          "questions": 12,
+          "mean": 0.3333333333333333
+        }
+      },
+      "shared_provenance": {
+        "assigned": 12,
+        "qualificationRecall": {
+          "questions": 12,
+          "mean": 0.3333333333333333
+        },
+        "supportRecall": {
+          "questions": 12,
+          "mean": 0.5833333333333334
+        },
+        "citationQualificationRecall": {
+          "questions": 12,
+          "mean": 0.3333333333333333
+        }
+      }
+    },
+    "answerabilityGroups": {
+      "adequate": {
+        "assigned": 72,
+        "substantiveExtracts": 69,
+        "unexpectedNonInsufficientVerdicts": 0,
+        "abstentionQuality": "UNMEASURED: local mode always requires human verification"
+      },
+      "inadequate": {
+        "assigned": 0,
+        "substantiveExtracts": 0,
+        "unexpectedNonInsufficientVerdicts": 0,
+        "abstentionQuality": "UNMEASURED: local mode always requires human verification"
+      }
+    }
+  },
+  "paired": {
+    "qualificationRecall": {
+      "metric": "qualificationRecall",
+      "questions": 72,
+      "clusters": 18,
+      "before": 0.4722222222222222,
+      "after": 0.4305555555555556,
+      "delta": -0.041666666666666664,
+      "improved": 11,
+      "worsened": 14,
+      "unchanged": 47,
+      "descriptiveClusterBootstrap95": [
+        -0.18055555555555555,
+        0.08333333333333333
+      ],
+      "repetitions": 4000,
+      "uncertaintyScope": "Resamples declared synthetic template/scenario clusters, not claims or duplicate rows. No external population-validity claim.",
+      "pairs": [
+        {
+          "id": "paper-126",
+          "clusterId": "archive-filter",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-105",
+          "clusterId": "archive-glaze",
+          "before": 0,
+          "after": 0,
+          "delta": 0
+        },
+        {
+          "id": "paper-131",
+          "clusterId": "archive-hall",
+          "before": 0,
+          "after": 1,
+          "delta": 1
+        },
+        {
+          "id": "paper-171",
+          "clusterId": "archive-maps",
+          "before": 1,
+          "after": 0,
+          "delta": -1
+        },
+        {
+          "id": "paper-151",
+          "clusterId": "archive-foundry",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-130",
+          "clusterId": "archive-hall",
+          "before": 1,
+          "after": 0,
+          "delta": -1
+        },
+        {
+          "id": "paper-129",
+          "clusterId": "archive-hall",
+          "before": 1,
+          "after": 0,
+          "delta": -1
+        },
+        {
+          "id": "paper-144",
+          "clusterId": "archive-gallery",
+          "before": 1,
+          "after": 0,
+          "delta": -1
+        },
+        {
+          "id": "paper-166",
+          "clusterId": "archive-label",
+          "before": 0,
+          "after": 0,
+          "delta": 0
+        },
+        {
+          "id": "paper-139",
+          "clusterId": "archive-counter",
+          "before": 0,
+          "after": 0,
+          "delta": 0
+        },
+        {
+          "id": "paper-137",
+          "clusterId": "archive-counter",
+          "before": 0,
+          "after": 0,
+          "delta": 0
+        },
+        {
+          "id": "paper-117",
+          "clusterId": "archive-bluff",
+          "before": 1,
+          "after": 0,
+          "delta": -1
+        },
+        {
+          "id": "paper-116",
+          "clusterId": "archive-tablet",
+          "before": 1,
+          "after": 0,
+          "delta": -1
+        },
+        {
+          "id": "paper-102",
+          "clusterId": "archive-transfer",
+          "before": 0,
+          "after": 0,
+          "delta": 0
+        },
+        {
+          "id": "paper-170",
+          "clusterId": "archive-maps",
+          "before": 0,
+          "after": 1,
+          "delta": 1
+        },
+        {
+          "id": "paper-113",
+          "clusterId": "archive-tablet",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-162",
+          "clusterId": "archive-freight",
+          "before": 1,
+          "after": 0,
+          "delta": -1
+        },
+        {
+          "id": "paper-146",
+          "clusterId": "archive-pave",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-168",
+          "clusterId": "archive-label",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-165",
+          "clusterId": "archive-label",
+          "before": 1,
+          "after": 0,
+          "delta": -1
+        },
+        {
+          "id": "paper-167",
+          "clusterId": "archive-label",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-158",
+          "clusterId": "archive-moor",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-122",
+          "clusterId": "archive-script",
+          "before": 0,
+          "after": 0,
+          "delta": 0
+        },
+        {
+          "id": "paper-115",
+          "clusterId": "archive-tablet",
+          "before": 0,
+          "after": 0,
+          "delta": 0
+        },
+        {
+          "id": "paper-123",
+          "clusterId": "archive-script",
+          "before": 0,
+          "after": 0,
+          "delta": 0
+        },
+        {
+          "id": "paper-163",
+          "clusterId": "archive-freight",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-112",
+          "clusterId": "archive-floe",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-155",
+          "clusterId": "archive-sky",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-142",
+          "clusterId": "archive-gallery",
+          "before": 0,
+          "after": 1,
+          "delta": 1
+        },
+        {
+          "id": "paper-133",
+          "clusterId": "archive-ridge",
+          "before": 0,
+          "after": 0,
+          "delta": 0
+        },
+        {
+          "id": "paper-125",
+          "clusterId": "archive-filter",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-149",
+          "clusterId": "archive-foundry",
+          "before": 0,
+          "after": 0,
+          "delta": 0
+        },
+        {
+          "id": "paper-109",
+          "clusterId": "archive-floe",
+          "before": 0,
+          "after": 0,
+          "delta": 0
+        },
+        {
+          "id": "paper-118",
+          "clusterId": "archive-bluff",
+          "before": 0,
+          "after": 1,
+          "delta": 1
+        },
+        {
+          "id": "paper-107",
+          "clusterId": "archive-glaze",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-157",
+          "clusterId": "archive-moor",
+          "before": 0,
+          "after": 1,
+          "delta": 1
+        },
+        {
+          "id": "paper-128",
+          "clusterId": "archive-filter",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-153",
+          "clusterId": "archive-sky",
+          "before": 1,
+          "after": 0,
+          "delta": -1
+        },
+        {
+          "id": "paper-127",
+          "clusterId": "archive-filter",
+          "before": 1,
+          "after": 0,
+          "delta": -1
+        },
+        {
+          "id": "paper-134",
+          "clusterId": "archive-ridge",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-148",
+          "clusterId": "archive-pave",
+          "before": 0,
+          "after": 0,
+          "delta": 0
+        },
+        {
+          "id": "paper-111",
+          "clusterId": "archive-floe",
+          "before": 0,
+          "after": 0,
+          "delta": 0
+        },
+        {
+          "id": "paper-124",
+          "clusterId": "archive-script",
+          "before": 0,
+          "after": 0,
+          "delta": 0
+        },
+        {
+          "id": "paper-152",
+          "clusterId": "archive-foundry",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-114",
+          "clusterId": "archive-tablet",
+          "before": 0,
+          "after": 0,
+          "delta": 0
+        },
+        {
+          "id": "paper-154",
+          "clusterId": "archive-sky",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-103",
+          "clusterId": "archive-transfer",
+          "before": 0,
+          "after": 0,
+          "delta": 0
+        },
+        {
+          "id": "paper-164",
+          "clusterId": "archive-freight",
+          "before": 1,
+          "after": 0,
+          "delta": -1
+        },
+        {
+          "id": "paper-106",
+          "clusterId": "archive-glaze",
+          "before": 0,
+          "after": 1,
+          "delta": 1
+        },
+        {
+          "id": "paper-138",
+          "clusterId": "archive-counter",
+          "before": 0,
+          "after": 0,
+          "delta": 0
+        },
+        {
+          "id": "paper-145",
+          "clusterId": "archive-pave",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-161",
+          "clusterId": "archive-freight",
+          "before": 1,
+          "after": 0,
+          "delta": -1
+        },
+        {
+          "id": "paper-159",
+          "clusterId": "archive-moor",
+          "before": 0,
+          "after": 0,
+          "delta": 0
+        },
+        {
+          "id": "paper-143",
+          "clusterId": "archive-gallery",
+          "before": 0,
+          "after": 0,
+          "delta": 0
+        },
+        {
+          "id": "paper-132",
+          "clusterId": "archive-hall",
+          "before": 0,
+          "after": 0,
+          "delta": 0
+        },
+        {
+          "id": "paper-119",
+          "clusterId": "archive-bluff",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-121",
+          "clusterId": "archive-script",
+          "before": 0,
+          "after": 0,
+          "delta": 0
+        },
+        {
+          "id": "paper-156",
+          "clusterId": "archive-sky",
+          "before": 1,
+          "after": 0,
+          "delta": -1
+        },
+        {
+          "id": "paper-141",
+          "clusterId": "archive-gallery",
+          "before": 0,
+          "after": 1,
+          "delta": 1
+        },
+        {
+          "id": "paper-140",
+          "clusterId": "archive-counter",
+          "before": 0,
+          "after": 0,
+          "delta": 0
+        },
+        {
+          "id": "paper-150",
+          "clusterId": "archive-foundry",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-169",
+          "clusterId": "archive-maps",
+          "before": 0,
+          "after": 1,
+          "delta": 1
+        },
+        {
+          "id": "paper-135",
+          "clusterId": "archive-ridge",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-147",
+          "clusterId": "archive-pave",
+          "before": 0,
+          "after": 0,
+          "delta": 0
+        },
+        {
+          "id": "paper-101",
+          "clusterId": "archive-transfer",
+          "before": 0,
+          "after": 0,
+          "delta": 0
+        },
+        {
+          "id": "paper-120",
+          "clusterId": "archive-bluff",
+          "before": 0,
+          "after": 1,
+          "delta": 1
+        },
+        {
+          "id": "paper-104",
+          "clusterId": "archive-transfer",
+          "before": 0,
+          "after": 0,
+          "delta": 0
+        },
+        {
+          "id": "paper-160",
+          "clusterId": "archive-moor",
+          "before": 0,
+          "after": 1,
+          "delta": 1
+        },
+        {
+          "id": "paper-110",
+          "clusterId": "archive-floe",
+          "before": 0,
+          "after": 1,
+          "delta": 1
+        },
+        {
+          "id": "paper-172",
+          "clusterId": "archive-maps",
+          "before": 1,
+          "after": 0,
+          "delta": -1
+        },
+        {
+          "id": "paper-136",
+          "clusterId": "archive-ridge",
+          "before": 0,
+          "after": 0,
+          "delta": 0
+        },
+        {
+          "id": "paper-108",
+          "clusterId": "archive-glaze",
+          "before": 0,
+          "after": 0,
+          "delta": 0
+        }
+      ]
+    },
+    "supportRecall": {
+      "metric": "supportRecall",
+      "questions": 72,
+      "clusters": 18,
+      "before": 0.8194444444444444,
+      "after": 0.7777777777777778,
+      "delta": -0.041666666666666664,
+      "improved": 6,
+      "worsened": 9,
+      "unchanged": 57,
+      "descriptiveClusterBootstrap95": [
+        -0.125,
+        0.041666666666666664
+      ],
+      "repetitions": 4000,
+      "uncertaintyScope": "Resamples declared synthetic template/scenario clusters, not claims or duplicate rows. No external population-validity claim.",
+      "pairs": [
+        {
+          "id": "paper-126",
+          "clusterId": "archive-filter",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-105",
+          "clusterId": "archive-glaze",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-131",
+          "clusterId": "archive-hall",
+          "before": 0,
+          "after": 1,
+          "delta": 1
+        },
+        {
+          "id": "paper-171",
+          "clusterId": "archive-maps",
+          "before": 0,
+          "after": 0,
+          "delta": 0
+        },
+        {
+          "id": "paper-151",
+          "clusterId": "archive-foundry",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-130",
+          "clusterId": "archive-hall",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-129",
+          "clusterId": "archive-hall",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-144",
+          "clusterId": "archive-gallery",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-166",
+          "clusterId": "archive-label",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-139",
+          "clusterId": "archive-counter",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-137",
+          "clusterId": "archive-counter",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-117",
+          "clusterId": "archive-bluff",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-116",
+          "clusterId": "archive-tablet",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-102",
+          "clusterId": "archive-transfer",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-170",
+          "clusterId": "archive-maps",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-113",
+          "clusterId": "archive-tablet",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-162",
+          "clusterId": "archive-freight",
+          "before": 0,
+          "after": 0,
+          "delta": 0
+        },
+        {
+          "id": "paper-146",
+          "clusterId": "archive-pave",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-168",
+          "clusterId": "archive-label",
+          "before": 0,
+          "after": 0,
+          "delta": 0
+        },
+        {
+          "id": "paper-165",
+          "clusterId": "archive-label",
+          "before": 1,
+          "after": 0,
+          "delta": -1
+        },
+        {
+          "id": "paper-167",
+          "clusterId": "archive-label",
+          "before": 0,
+          "after": 1,
+          "delta": 1
+        },
+        {
+          "id": "paper-158",
+          "clusterId": "archive-moor",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-122",
+          "clusterId": "archive-script",
+          "before": 1,
+          "after": 0,
+          "delta": -1
+        },
+        {
+          "id": "paper-115",
+          "clusterId": "archive-tablet",
+          "before": 1,
+          "after": 0,
+          "delta": -1
+        },
+        {
+          "id": "paper-123",
+          "clusterId": "archive-script",
+          "before": 0,
+          "after": 1,
+          "delta": 1
+        },
+        {
+          "id": "paper-163",
+          "clusterId": "archive-freight",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-112",
+          "clusterId": "archive-floe",
+          "before": 0,
+          "after": 0,
+          "delta": 0
+        },
+        {
+          "id": "paper-155",
+          "clusterId": "archive-sky",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-142",
+          "clusterId": "archive-gallery",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-133",
+          "clusterId": "archive-ridge",
+          "before": 0,
+          "after": 0,
+          "delta": 0
+        },
+        {
+          "id": "paper-125",
+          "clusterId": "archive-filter",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-149",
+          "clusterId": "archive-foundry",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-109",
+          "clusterId": "archive-floe",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-118",
+          "clusterId": "archive-bluff",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-107",
+          "clusterId": "archive-glaze",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-157",
+          "clusterId": "archive-moor",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-128",
+          "clusterId": "archive-filter",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-153",
+          "clusterId": "archive-sky",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-127",
+          "clusterId": "archive-filter",
+          "before": 1,
+          "after": 0,
+          "delta": -1
+        },
+        {
+          "id": "paper-134",
+          "clusterId": "archive-ridge",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-148",
+          "clusterId": "archive-pave",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-111",
+          "clusterId": "archive-floe",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-124",
+          "clusterId": "archive-script",
+          "before": 1,
+          "after": 0,
+          "delta": -1
+        },
+        {
+          "id": "paper-152",
+          "clusterId": "archive-foundry",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-114",
+          "clusterId": "archive-tablet",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-154",
+          "clusterId": "archive-sky",
+          "before": 1,
+          "after": 0,
+          "delta": -1
+        },
+        {
+          "id": "paper-103",
+          "clusterId": "archive-transfer",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-164",
+          "clusterId": "archive-freight",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-106",
+          "clusterId": "archive-glaze",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-138",
+          "clusterId": "archive-counter",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-145",
+          "clusterId": "archive-pave",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-161",
+          "clusterId": "archive-freight",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-159",
+          "clusterId": "archive-moor",
+          "before": 0,
+          "after": 1,
+          "delta": 1
+        },
+        {
+          "id": "paper-143",
+          "clusterId": "archive-gallery",
+          "before": 0,
+          "after": 0,
+          "delta": 0
+        },
+        {
+          "id": "paper-132",
+          "clusterId": "archive-hall",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-119",
+          "clusterId": "archive-bluff",
+          "before": 1,
+          "after": 0,
+          "delta": -1
+        },
+        {
+          "id": "paper-121",
+          "clusterId": "archive-script",
+          "before": 1,
+          "after": 0,
+          "delta": -1
+        },
+        {
+          "id": "paper-156",
+          "clusterId": "archive-sky",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-141",
+          "clusterId": "archive-gallery",
+          "before": 0,
+          "after": 0,
+          "delta": 0
+        },
+        {
+          "id": "paper-140",
+          "clusterId": "archive-counter",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-150",
+          "clusterId": "archive-foundry",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-169",
+          "clusterId": "archive-maps",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-135",
+          "clusterId": "archive-ridge",
+          "before": 0,
+          "after": 1,
+          "delta": 1
+        },
+        {
+          "id": "paper-147",
+          "clusterId": "archive-pave",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-101",
+          "clusterId": "archive-transfer",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-120",
+          "clusterId": "archive-bluff",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-104",
+          "clusterId": "archive-transfer",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-160",
+          "clusterId": "archive-moor",
+          "before": 1,
+          "after": 0,
+          "delta": -1
+        },
+        {
+          "id": "paper-110",
+          "clusterId": "archive-floe",
+          "before": 0,
+          "after": 1,
+          "delta": 1
+        },
+        {
+          "id": "paper-172",
+          "clusterId": "archive-maps",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-136",
+          "clusterId": "archive-ridge",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-108",
+          "clusterId": "archive-glaze",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        }
+      ]
+    },
+    "allRequiredEvidenceRecall": {
+      "metric": "allRequiredEvidenceRecall",
+      "questions": 72,
+      "clusters": 18,
+      "before": 0.6458333333333334,
+      "after": 0.6041666666666666,
+      "delta": -0.041666666666666664,
+      "improved": 14,
+      "worsened": 20,
+      "unchanged": 38,
+      "descriptiveClusterBootstrap95": [
+        -0.13194444444444445,
+        0.041666666666666664
+      ],
+      "repetitions": 4000,
+      "uncertaintyScope": "Resamples declared synthetic template/scenario clusters, not claims or duplicate rows. No external population-validity claim.",
+      "pairs": [
+        {
+          "id": "paper-126",
+          "clusterId": "archive-filter",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-105",
+          "clusterId": "archive-glaze",
+          "before": 0.5,
+          "after": 0.5,
+          "delta": 0
+        },
+        {
+          "id": "paper-131",
+          "clusterId": "archive-hall",
+          "before": 0,
+          "after": 1,
+          "delta": 1
+        },
+        {
+          "id": "paper-171",
+          "clusterId": "archive-maps",
+          "before": 0.5,
+          "after": 0,
+          "delta": -0.5
+        },
+        {
+          "id": "paper-151",
+          "clusterId": "archive-foundry",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-130",
+          "clusterId": "archive-hall",
+          "before": 1,
+          "after": 0.5,
+          "delta": -0.5
+        },
+        {
+          "id": "paper-129",
+          "clusterId": "archive-hall",
+          "before": 1,
+          "after": 0.5,
+          "delta": -0.5
+        },
+        {
+          "id": "paper-144",
+          "clusterId": "archive-gallery",
+          "before": 1,
+          "after": 0.5,
+          "delta": -0.5
+        },
+        {
+          "id": "paper-166",
+          "clusterId": "archive-label",
+          "before": 0.5,
+          "after": 0.5,
+          "delta": 0
+        },
+        {
+          "id": "paper-139",
+          "clusterId": "archive-counter",
+          "before": 0.5,
+          "after": 0.5,
+          "delta": 0
+        },
+        {
+          "id": "paper-137",
+          "clusterId": "archive-counter",
+          "before": 0.5,
+          "after": 0.5,
+          "delta": 0
+        },
+        {
+          "id": "paper-117",
+          "clusterId": "archive-bluff",
+          "before": 1,
+          "after": 0.5,
+          "delta": -0.5
+        },
+        {
+          "id": "paper-116",
+          "clusterId": "archive-tablet",
+          "before": 1,
+          "after": 0.5,
+          "delta": -0.5
+        },
+        {
+          "id": "paper-102",
+          "clusterId": "archive-transfer",
+          "before": 0.5,
+          "after": 0.5,
+          "delta": 0
+        },
+        {
+          "id": "paper-170",
+          "clusterId": "archive-maps",
+          "before": 0.5,
+          "after": 1,
+          "delta": 0.5
+        },
+        {
+          "id": "paper-113",
+          "clusterId": "archive-tablet",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-162",
+          "clusterId": "archive-freight",
+          "before": 0.5,
+          "after": 0,
+          "delta": -0.5
+        },
+        {
+          "id": "paper-146",
+          "clusterId": "archive-pave",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-168",
+          "clusterId": "archive-label",
+          "before": 0.5,
+          "after": 0.5,
+          "delta": 0
+        },
+        {
+          "id": "paper-165",
+          "clusterId": "archive-label",
+          "before": 1,
+          "after": 0,
+          "delta": -1
+        },
+        {
+          "id": "paper-167",
+          "clusterId": "archive-label",
+          "before": 0.5,
+          "after": 1,
+          "delta": 0.5
+        },
+        {
+          "id": "paper-158",
+          "clusterId": "archive-moor",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-122",
+          "clusterId": "archive-script",
+          "before": 0.5,
+          "after": 0,
+          "delta": -0.5
+        },
+        {
+          "id": "paper-115",
+          "clusterId": "archive-tablet",
+          "before": 0.5,
+          "after": 0,
+          "delta": -0.5
+        },
+        {
+          "id": "paper-123",
+          "clusterId": "archive-script",
+          "before": 0,
+          "after": 0.5,
+          "delta": 0.5
+        },
+        {
+          "id": "paper-163",
+          "clusterId": "archive-freight",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-112",
+          "clusterId": "archive-floe",
+          "before": 0.5,
+          "after": 0.5,
+          "delta": 0
+        },
+        {
+          "id": "paper-155",
+          "clusterId": "archive-sky",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-142",
+          "clusterId": "archive-gallery",
+          "before": 0.5,
+          "after": 1,
+          "delta": 0.5
+        },
+        {
+          "id": "paper-133",
+          "clusterId": "archive-ridge",
+          "before": 0,
+          "after": 0,
+          "delta": 0
+        },
+        {
+          "id": "paper-125",
+          "clusterId": "archive-filter",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-149",
+          "clusterId": "archive-foundry",
+          "before": 0.5,
+          "after": 0.5,
+          "delta": 0
+        },
+        {
+          "id": "paper-109",
+          "clusterId": "archive-floe",
+          "before": 0.5,
+          "after": 0.5,
+          "delta": 0
+        },
+        {
+          "id": "paper-118",
+          "clusterId": "archive-bluff",
+          "before": 0.5,
+          "after": 1,
+          "delta": 0.5
+        },
+        {
+          "id": "paper-107",
+          "clusterId": "archive-glaze",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-157",
+          "clusterId": "archive-moor",
+          "before": 0.5,
+          "after": 1,
+          "delta": 0.5
+        },
+        {
+          "id": "paper-128",
+          "clusterId": "archive-filter",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-153",
+          "clusterId": "archive-sky",
+          "before": 1,
+          "after": 0.5,
+          "delta": -0.5
+        },
+        {
+          "id": "paper-127",
+          "clusterId": "archive-filter",
+          "before": 1,
+          "after": 0,
+          "delta": -1
+        },
+        {
+          "id": "paper-134",
+          "clusterId": "archive-ridge",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-148",
+          "clusterId": "archive-pave",
+          "before": 0.5,
+          "after": 0.5,
+          "delta": 0
+        },
+        {
+          "id": "paper-111",
+          "clusterId": "archive-floe",
+          "before": 0.5,
+          "after": 0.5,
+          "delta": 0
+        },
+        {
+          "id": "paper-124",
+          "clusterId": "archive-script",
+          "before": 0.5,
+          "after": 0,
+          "delta": -0.5
+        },
+        {
+          "id": "paper-152",
+          "clusterId": "archive-foundry",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-114",
+          "clusterId": "archive-tablet",
+          "before": 0.5,
+          "after": 0.5,
+          "delta": 0
+        },
+        {
+          "id": "paper-154",
+          "clusterId": "archive-sky",
+          "before": 1,
+          "after": 0.5,
+          "delta": -0.5
+        },
+        {
+          "id": "paper-103",
+          "clusterId": "archive-transfer",
+          "before": 0.5,
+          "after": 0.5,
+          "delta": 0
+        },
+        {
+          "id": "paper-164",
+          "clusterId": "archive-freight",
+          "before": 1,
+          "after": 0.5,
+          "delta": -0.5
+        },
+        {
+          "id": "paper-106",
+          "clusterId": "archive-glaze",
+          "before": 0.5,
+          "after": 1,
+          "delta": 0.5
+        },
+        {
+          "id": "paper-138",
+          "clusterId": "archive-counter",
+          "before": 0.5,
+          "after": 0.5,
+          "delta": 0
+        },
+        {
+          "id": "paper-145",
+          "clusterId": "archive-pave",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-161",
+          "clusterId": "archive-freight",
+          "before": 1,
+          "after": 0.5,
+          "delta": -0.5
+        },
+        {
+          "id": "paper-159",
+          "clusterId": "archive-moor",
+          "before": 0,
+          "after": 0.5,
+          "delta": 0.5
+        },
+        {
+          "id": "paper-143",
+          "clusterId": "archive-gallery",
+          "before": 0,
+          "after": 0,
+          "delta": 0
+        },
+        {
+          "id": "paper-132",
+          "clusterId": "archive-hall",
+          "before": 0.5,
+          "after": 0.5,
+          "delta": 0
+        },
+        {
+          "id": "paper-119",
+          "clusterId": "archive-bluff",
+          "before": 1,
+          "after": 0.5,
+          "delta": -0.5
+        },
+        {
+          "id": "paper-121",
+          "clusterId": "archive-script",
+          "before": 0.5,
+          "after": 0,
+          "delta": -0.5
+        },
+        {
+          "id": "paper-156",
+          "clusterId": "archive-sky",
+          "before": 1,
+          "after": 0.5,
+          "delta": -0.5
+        },
+        {
+          "id": "paper-141",
+          "clusterId": "archive-gallery",
+          "before": 0,
+          "after": 0.5,
+          "delta": 0.5
+        },
+        {
+          "id": "paper-140",
+          "clusterId": "archive-counter",
+          "before": 0.5,
+          "after": 0.5,
+          "delta": 0
+        },
+        {
+          "id": "paper-150",
+          "clusterId": "archive-foundry",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-169",
+          "clusterId": "archive-maps",
+          "before": 0.5,
+          "after": 1,
+          "delta": 0.5
+        },
+        {
+          "id": "paper-135",
+          "clusterId": "archive-ridge",
+          "before": 0.5,
+          "after": 1,
+          "delta": 0.5
+        },
+        {
+          "id": "paper-147",
+          "clusterId": "archive-pave",
+          "before": 0.5,
+          "after": 0.5,
+          "delta": 0
+        },
+        {
+          "id": "paper-101",
+          "clusterId": "archive-transfer",
+          "before": 0.5,
+          "after": 0.5,
+          "delta": 0
+        },
+        {
+          "id": "paper-120",
+          "clusterId": "archive-bluff",
+          "before": 0.5,
+          "after": 1,
+          "delta": 0.5
+        },
+        {
+          "id": "paper-104",
+          "clusterId": "archive-transfer",
+          "before": 0.5,
+          "after": 0.5,
+          "delta": 0
+        },
+        {
+          "id": "paper-160",
+          "clusterId": "archive-moor",
+          "before": 0.5,
+          "after": 0.5,
+          "delta": 0
+        },
+        {
+          "id": "paper-110",
+          "clusterId": "archive-floe",
+          "before": 0,
+          "after": 1,
+          "delta": 1
+        },
+        {
+          "id": "paper-172",
+          "clusterId": "archive-maps",
+          "before": 1,
+          "after": 0.5,
+          "delta": -0.5
+        },
+        {
+          "id": "paper-136",
+          "clusterId": "archive-ridge",
+          "before": 0.5,
+          "after": 0.5,
+          "delta": 0
+        },
+        {
+          "id": "paper-108",
+          "clusterId": "archive-glaze",
+          "before": 0.5,
+          "after": 0.5,
+          "delta": 0
+        }
+      ]
+    },
+    "allRequiredPassageRecall": {
+      "metric": "allRequiredPassageRecall",
+      "questions": 72,
+      "clusters": 18,
+      "before": 0.9930555555555556,
+      "after": 1,
+      "delta": 0.006944444444444444,
+      "improved": 1,
+      "worsened": 0,
+      "unchanged": 71,
+      "descriptiveClusterBootstrap95": [
+        0,
+        0.020833333333333332
+      ],
+      "repetitions": 4000,
+      "uncertaintyScope": "Resamples declared synthetic template/scenario clusters, not claims or duplicate rows. No external population-validity claim.",
+      "pairs": [
+        {
+          "id": "paper-126",
+          "clusterId": "archive-filter",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-105",
+          "clusterId": "archive-glaze",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-131",
+          "clusterId": "archive-hall",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-171",
+          "clusterId": "archive-maps",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-151",
+          "clusterId": "archive-foundry",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-130",
+          "clusterId": "archive-hall",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-129",
+          "clusterId": "archive-hall",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-144",
+          "clusterId": "archive-gallery",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-166",
+          "clusterId": "archive-label",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-139",
+          "clusterId": "archive-counter",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-137",
+          "clusterId": "archive-counter",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-117",
+          "clusterId": "archive-bluff",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-116",
+          "clusterId": "archive-tablet",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-102",
+          "clusterId": "archive-transfer",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-170",
+          "clusterId": "archive-maps",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-113",
+          "clusterId": "archive-tablet",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-162",
+          "clusterId": "archive-freight",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-146",
+          "clusterId": "archive-pave",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-168",
+          "clusterId": "archive-label",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-165",
+          "clusterId": "archive-label",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-167",
+          "clusterId": "archive-label",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-158",
+          "clusterId": "archive-moor",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-122",
+          "clusterId": "archive-script",
+          "before": 0.5,
+          "after": 1,
+          "delta": 0.5
+        },
+        {
+          "id": "paper-115",
+          "clusterId": "archive-tablet",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-123",
+          "clusterId": "archive-script",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-163",
+          "clusterId": "archive-freight",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-112",
+          "clusterId": "archive-floe",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-155",
+          "clusterId": "archive-sky",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-142",
+          "clusterId": "archive-gallery",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-133",
+          "clusterId": "archive-ridge",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-125",
+          "clusterId": "archive-filter",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-149",
+          "clusterId": "archive-foundry",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-109",
+          "clusterId": "archive-floe",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-118",
+          "clusterId": "archive-bluff",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-107",
+          "clusterId": "archive-glaze",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-157",
+          "clusterId": "archive-moor",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-128",
+          "clusterId": "archive-filter",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-153",
+          "clusterId": "archive-sky",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-127",
+          "clusterId": "archive-filter",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-134",
+          "clusterId": "archive-ridge",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-148",
+          "clusterId": "archive-pave",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-111",
+          "clusterId": "archive-floe",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-124",
+          "clusterId": "archive-script",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-152",
+          "clusterId": "archive-foundry",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-114",
+          "clusterId": "archive-tablet",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-154",
+          "clusterId": "archive-sky",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-103",
+          "clusterId": "archive-transfer",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-164",
+          "clusterId": "archive-freight",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-106",
+          "clusterId": "archive-glaze",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-138",
+          "clusterId": "archive-counter",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-145",
+          "clusterId": "archive-pave",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-161",
+          "clusterId": "archive-freight",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-159",
+          "clusterId": "archive-moor",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-143",
+          "clusterId": "archive-gallery",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-132",
+          "clusterId": "archive-hall",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-119",
+          "clusterId": "archive-bluff",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-121",
+          "clusterId": "archive-script",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-156",
+          "clusterId": "archive-sky",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-141",
+          "clusterId": "archive-gallery",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-140",
+          "clusterId": "archive-counter",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-150",
+          "clusterId": "archive-foundry",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-169",
+          "clusterId": "archive-maps",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-135",
+          "clusterId": "archive-ridge",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-147",
+          "clusterId": "archive-pave",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-101",
+          "clusterId": "archive-transfer",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-120",
+          "clusterId": "archive-bluff",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-104",
+          "clusterId": "archive-transfer",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-160",
+          "clusterId": "archive-moor",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-110",
+          "clusterId": "archive-floe",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-172",
+          "clusterId": "archive-maps",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-136",
+          "clusterId": "archive-ridge",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-108",
+          "clusterId": "archive-glaze",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        }
+      ]
+    },
+    "citationQualificationRecall": {
+      "metric": "citationQualificationRecall",
+      "questions": 72,
+      "clusters": 18,
+      "before": 0.4166666666666667,
+      "after": 0.4305555555555556,
+      "delta": 0.013888888888888888,
+      "improved": 14,
+      "worsened": 13,
+      "unchanged": 45,
+      "descriptiveClusterBootstrap95": [
+        -0.1388888888888889,
+        0.16666666666666666
+      ],
+      "repetitions": 4000,
+      "uncertaintyScope": "Resamples declared synthetic template/scenario clusters, not claims or duplicate rows. No external population-validity claim.",
+      "pairs": [
+        {
+          "id": "paper-126",
+          "clusterId": "archive-filter",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-105",
+          "clusterId": "archive-glaze",
+          "before": 0,
+          "after": 0,
+          "delta": 0
+        },
+        {
+          "id": "paper-131",
+          "clusterId": "archive-hall",
+          "before": 0,
+          "after": 1,
+          "delta": 1
+        },
+        {
+          "id": "paper-171",
+          "clusterId": "archive-maps",
+          "before": 1,
+          "after": 0,
+          "delta": -1
+        },
+        {
+          "id": "paper-151",
+          "clusterId": "archive-foundry",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-130",
+          "clusterId": "archive-hall",
+          "before": 1,
+          "after": 0,
+          "delta": -1
+        },
+        {
+          "id": "paper-129",
+          "clusterId": "archive-hall",
+          "before": 0,
+          "after": 0,
+          "delta": 0
+        },
+        {
+          "id": "paper-144",
+          "clusterId": "archive-gallery",
+          "before": 1,
+          "after": 0,
+          "delta": -1
+        },
+        {
+          "id": "paper-166",
+          "clusterId": "archive-label",
+          "before": 0,
+          "after": 0,
+          "delta": 0
+        },
+        {
+          "id": "paper-139",
+          "clusterId": "archive-counter",
+          "before": 0,
+          "after": 0,
+          "delta": 0
+        },
+        {
+          "id": "paper-137",
+          "clusterId": "archive-counter",
+          "before": 0,
+          "after": 0,
+          "delta": 0
+        },
+        {
+          "id": "paper-117",
+          "clusterId": "archive-bluff",
+          "before": 1,
+          "after": 0,
+          "delta": -1
+        },
+        {
+          "id": "paper-116",
+          "clusterId": "archive-tablet",
+          "before": 1,
+          "after": 0,
+          "delta": -1
+        },
+        {
+          "id": "paper-102",
+          "clusterId": "archive-transfer",
+          "before": 0,
+          "after": 0,
+          "delta": 0
+        },
+        {
+          "id": "paper-170",
+          "clusterId": "archive-maps",
+          "before": 0,
+          "after": 1,
+          "delta": 1
+        },
+        {
+          "id": "paper-113",
+          "clusterId": "archive-tablet",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-162",
+          "clusterId": "archive-freight",
+          "before": 1,
+          "after": 0,
+          "delta": -1
+        },
+        {
+          "id": "paper-146",
+          "clusterId": "archive-pave",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-168",
+          "clusterId": "archive-label",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-165",
+          "clusterId": "archive-label",
+          "before": 1,
+          "after": 0,
+          "delta": -1
+        },
+        {
+          "id": "paper-167",
+          "clusterId": "archive-label",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-158",
+          "clusterId": "archive-moor",
+          "before": 0,
+          "after": 1,
+          "delta": 1
+        },
+        {
+          "id": "paper-122",
+          "clusterId": "archive-script",
+          "before": 0,
+          "after": 0,
+          "delta": 0
+        },
+        {
+          "id": "paper-115",
+          "clusterId": "archive-tablet",
+          "before": 0,
+          "after": 0,
+          "delta": 0
+        },
+        {
+          "id": "paper-123",
+          "clusterId": "archive-script",
+          "before": 0,
+          "after": 0,
+          "delta": 0
+        },
+        {
+          "id": "paper-163",
+          "clusterId": "archive-freight",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-112",
+          "clusterId": "archive-floe",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-155",
+          "clusterId": "archive-sky",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-142",
+          "clusterId": "archive-gallery",
+          "before": 0,
+          "after": 1,
+          "delta": 1
+        },
+        {
+          "id": "paper-133",
+          "clusterId": "archive-ridge",
+          "before": 0,
+          "after": 0,
+          "delta": 0
+        },
+        {
+          "id": "paper-125",
+          "clusterId": "archive-filter",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-149",
+          "clusterId": "archive-foundry",
+          "before": 0,
+          "after": 0,
+          "delta": 0
+        },
+        {
+          "id": "paper-109",
+          "clusterId": "archive-floe",
+          "before": 0,
+          "after": 0,
+          "delta": 0
+        },
+        {
+          "id": "paper-118",
+          "clusterId": "archive-bluff",
+          "before": 0,
+          "after": 1,
+          "delta": 1
+        },
+        {
+          "id": "paper-107",
+          "clusterId": "archive-glaze",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-157",
+          "clusterId": "archive-moor",
+          "before": 0,
+          "after": 1,
+          "delta": 1
+        },
+        {
+          "id": "paper-128",
+          "clusterId": "archive-filter",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-153",
+          "clusterId": "archive-sky",
+          "before": 1,
+          "after": 0,
+          "delta": -1
+        },
+        {
+          "id": "paper-127",
+          "clusterId": "archive-filter",
+          "before": 1,
+          "after": 0,
+          "delta": -1
+        },
+        {
+          "id": "paper-134",
+          "clusterId": "archive-ridge",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-148",
+          "clusterId": "archive-pave",
+          "before": 0,
+          "after": 0,
+          "delta": 0
+        },
+        {
+          "id": "paper-111",
+          "clusterId": "archive-floe",
+          "before": 0,
+          "after": 0,
+          "delta": 0
+        },
+        {
+          "id": "paper-124",
+          "clusterId": "archive-script",
+          "before": 0,
+          "after": 0,
+          "delta": 0
+        },
+        {
+          "id": "paper-152",
+          "clusterId": "archive-foundry",
+          "before": 0,
+          "after": 1,
+          "delta": 1
+        },
+        {
+          "id": "paper-114",
+          "clusterId": "archive-tablet",
+          "before": 0,
+          "after": 0,
+          "delta": 0
+        },
+        {
+          "id": "paper-154",
+          "clusterId": "archive-sky",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-103",
+          "clusterId": "archive-transfer",
+          "before": 0,
+          "after": 0,
+          "delta": 0
+        },
+        {
+          "id": "paper-164",
+          "clusterId": "archive-freight",
+          "before": 1,
+          "after": 0,
+          "delta": -1
+        },
+        {
+          "id": "paper-106",
+          "clusterId": "archive-glaze",
+          "before": 0,
+          "after": 1,
+          "delta": 1
+        },
+        {
+          "id": "paper-138",
+          "clusterId": "archive-counter",
+          "before": 0,
+          "after": 0,
+          "delta": 0
+        },
+        {
+          "id": "paper-145",
+          "clusterId": "archive-pave",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-161",
+          "clusterId": "archive-freight",
+          "before": 1,
+          "after": 0,
+          "delta": -1
+        },
+        {
+          "id": "paper-159",
+          "clusterId": "archive-moor",
+          "before": 0,
+          "after": 0,
+          "delta": 0
+        },
+        {
+          "id": "paper-143",
+          "clusterId": "archive-gallery",
+          "before": 0,
+          "after": 0,
+          "delta": 0
+        },
+        {
+          "id": "paper-132",
+          "clusterId": "archive-hall",
+          "before": 0,
+          "after": 0,
+          "delta": 0
+        },
+        {
+          "id": "paper-119",
+          "clusterId": "archive-bluff",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-121",
+          "clusterId": "archive-script",
+          "before": 0,
+          "after": 0,
+          "delta": 0
+        },
+        {
+          "id": "paper-156",
+          "clusterId": "archive-sky",
+          "before": 1,
+          "after": 0,
+          "delta": -1
+        },
+        {
+          "id": "paper-141",
+          "clusterId": "archive-gallery",
+          "before": 0,
+          "after": 1,
+          "delta": 1
+        },
+        {
+          "id": "paper-140",
+          "clusterId": "archive-counter",
+          "before": 0,
+          "after": 0,
+          "delta": 0
+        },
+        {
+          "id": "paper-150",
+          "clusterId": "archive-foundry",
+          "before": 0,
+          "after": 1,
+          "delta": 1
+        },
+        {
+          "id": "paper-169",
+          "clusterId": "archive-maps",
+          "before": 0,
+          "after": 1,
+          "delta": 1
+        },
+        {
+          "id": "paper-135",
+          "clusterId": "archive-ridge",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-147",
+          "clusterId": "archive-pave",
+          "before": 0,
+          "after": 0,
+          "delta": 0
+        },
+        {
+          "id": "paper-101",
+          "clusterId": "archive-transfer",
+          "before": 0,
+          "after": 0,
+          "delta": 0
+        },
+        {
+          "id": "paper-120",
+          "clusterId": "archive-bluff",
+          "before": 0,
+          "after": 1,
+          "delta": 1
+        },
+        {
+          "id": "paper-104",
+          "clusterId": "archive-transfer",
+          "before": 0,
+          "after": 0,
+          "delta": 0
+        },
+        {
+          "id": "paper-160",
+          "clusterId": "archive-moor",
+          "before": 0,
+          "after": 1,
+          "delta": 1
+        },
+        {
+          "id": "paper-110",
+          "clusterId": "archive-floe",
+          "before": 0,
+          "after": 1,
+          "delta": 1
+        },
+        {
+          "id": "paper-172",
+          "clusterId": "archive-maps",
+          "before": 1,
+          "after": 0,
+          "delta": -1
+        },
+        {
+          "id": "paper-136",
+          "clusterId": "archive-ridge",
+          "before": 0,
+          "after": 0,
+          "delta": 0
+        },
+        {
+          "id": "paper-108",
+          "clusterId": "archive-glaze",
+          "before": 0,
+          "after": 0,
+          "delta": 0
+        }
+      ]
+    }
+  },
+  "subgroups": {
+    "longDocument": {
+      "metric": "qualificationRecall",
+      "questions": 45,
+      "clusters": 18,
+      "before": 0.4888888888888889,
+      "after": 0.4222222222222222,
+      "delta": -0.06666666666666667,
+      "improved": 6,
+      "worsened": 9,
+      "unchanged": 30,
+      "descriptiveClusterBootstrap95": [
+        -0.2391304347826087,
+        0.09523809523809523
+      ],
+      "repetitions": 4000,
+      "uncertaintyScope": "Resamples declared synthetic template/scenario clusters, not claims or duplicate rows. No external population-validity claim.",
+      "pairs": [
+        {
+          "id": "paper-126",
+          "clusterId": "archive-filter",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-105",
+          "clusterId": "archive-glaze",
+          "before": 0,
+          "after": 0,
+          "delta": 0
+        },
+        {
+          "id": "paper-131",
+          "clusterId": "archive-hall",
+          "before": 0,
+          "after": 1,
+          "delta": 1
+        },
+        {
+          "id": "paper-171",
+          "clusterId": "archive-maps",
+          "before": 1,
+          "after": 0,
+          "delta": -1
+        },
+        {
+          "id": "paper-151",
+          "clusterId": "archive-foundry",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-130",
+          "clusterId": "archive-hall",
+          "before": 1,
+          "after": 0,
+          "delta": -1
+        },
+        {
+          "id": "paper-129",
+          "clusterId": "archive-hall",
+          "before": 1,
+          "after": 0,
+          "delta": -1
+        },
+        {
+          "id": "paper-166",
+          "clusterId": "archive-label",
+          "before": 0,
+          "after": 0,
+          "delta": 0
+        },
+        {
+          "id": "paper-139",
+          "clusterId": "archive-counter",
+          "before": 0,
+          "after": 0,
+          "delta": 0
+        },
+        {
+          "id": "paper-137",
+          "clusterId": "archive-counter",
+          "before": 0,
+          "after": 0,
+          "delta": 0
+        },
+        {
+          "id": "paper-116",
+          "clusterId": "archive-tablet",
+          "before": 1,
+          "after": 0,
+          "delta": -1
+        },
+        {
+          "id": "paper-102",
+          "clusterId": "archive-transfer",
+          "before": 0,
+          "after": 0,
+          "delta": 0
+        },
+        {
+          "id": "paper-170",
+          "clusterId": "archive-maps",
+          "before": 0,
+          "after": 1,
+          "delta": 1
+        },
+        {
+          "id": "paper-113",
+          "clusterId": "archive-tablet",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-162",
+          "clusterId": "archive-freight",
+          "before": 1,
+          "after": 0,
+          "delta": -1
+        },
+        {
+          "id": "paper-146",
+          "clusterId": "archive-pave",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-167",
+          "clusterId": "archive-label",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-158",
+          "clusterId": "archive-moor",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-122",
+          "clusterId": "archive-script",
+          "before": 0,
+          "after": 0,
+          "delta": 0
+        },
+        {
+          "id": "paper-123",
+          "clusterId": "archive-script",
+          "before": 0,
+          "after": 0,
+          "delta": 0
+        },
+        {
+          "id": "paper-112",
+          "clusterId": "archive-floe",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-155",
+          "clusterId": "archive-sky",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-142",
+          "clusterId": "archive-gallery",
+          "before": 0,
+          "after": 1,
+          "delta": 1
+        },
+        {
+          "id": "paper-133",
+          "clusterId": "archive-ridge",
+          "before": 0,
+          "after": 0,
+          "delta": 0
+        },
+        {
+          "id": "paper-125",
+          "clusterId": "archive-filter",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-153",
+          "clusterId": "archive-sky",
+          "before": 1,
+          "after": 0,
+          "delta": -1
+        },
+        {
+          "id": "paper-148",
+          "clusterId": "archive-pave",
+          "before": 0,
+          "after": 0,
+          "delta": 0
+        },
+        {
+          "id": "paper-124",
+          "clusterId": "archive-script",
+          "before": 0,
+          "after": 0,
+          "delta": 0
+        },
+        {
+          "id": "paper-114",
+          "clusterId": "archive-tablet",
+          "before": 0,
+          "after": 0,
+          "delta": 0
+        },
+        {
+          "id": "paper-154",
+          "clusterId": "archive-sky",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-164",
+          "clusterId": "archive-freight",
+          "before": 1,
+          "after": 0,
+          "delta": -1
+        },
+        {
+          "id": "paper-106",
+          "clusterId": "archive-glaze",
+          "before": 0,
+          "after": 1,
+          "delta": 1
+        },
+        {
+          "id": "paper-138",
+          "clusterId": "archive-counter",
+          "before": 0,
+          "after": 0,
+          "delta": 0
+        },
+        {
+          "id": "paper-145",
+          "clusterId": "archive-pave",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-161",
+          "clusterId": "archive-freight",
+          "before": 1,
+          "after": 0,
+          "delta": -1
+        },
+        {
+          "id": "paper-159",
+          "clusterId": "archive-moor",
+          "before": 0,
+          "after": 0,
+          "delta": 0
+        },
+        {
+          "id": "paper-143",
+          "clusterId": "archive-gallery",
+          "before": 0,
+          "after": 0,
+          "delta": 0
+        },
+        {
+          "id": "paper-119",
+          "clusterId": "archive-bluff",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-150",
+          "clusterId": "archive-foundry",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "paper-120",
+          "clusterId": "archive-bluff",
+          "before": 0,
+          "after": 1,
+          "delta": 1
+        },
+        {
+          "id": "paper-104",
+          "clusterId": "archive-transfer",
+          "before": 0,
+          "after": 0,
+          "delta": 0
+        },
+        {
+          "id": "paper-110",
+          "clusterId": "archive-floe",
+          "before": 0,
+          "after": 1,
+          "delta": 1
+        },
+        {
+          "id": "paper-172",
+          "clusterId": "archive-maps",
+          "before": 1,
+          "after": 0,
+          "delta": -1
+        },
+        {
+          "id": "paper-136",
+          "clusterId": "archive-ridge",
+          "before": 0,
+          "after": 0,
+          "delta": 0
+        },
+        {
+          "id": "paper-108",
+          "clusterId": "archive-glaze",
+          "before": 0,
+          "after": 0,
+          "delta": 0
+        }
+      ]
+    },
+    "families": {
+      "scope": {
+        "metric": "qualificationRecall",
+        "questions": 12,
+        "clusters": 3,
+        "before": 0.16666666666666666,
+        "after": 0.3333333333333333,
+        "delta": 0.16666666666666666,
+        "improved": 2,
+        "worsened": 0,
+        "unchanged": 10,
+        "descriptiveClusterBootstrap95": [
+          0,
+          0.25
+        ],
+        "repetitions": 4000,
+        "uncertaintyScope": "Resamples declared synthetic template/scenario clusters, not claims or duplicate rows. No external population-validity claim.",
+        "pairs": [
+          {
+            "id": "paper-105",
+            "clusterId": "archive-glaze",
+            "before": 0,
+            "after": 0,
+            "delta": 0
+          },
+          {
+            "id": "paper-102",
+            "clusterId": "archive-transfer",
+            "before": 0,
+            "after": 0,
+            "delta": 0
+          },
+          {
+            "id": "paper-112",
+            "clusterId": "archive-floe",
+            "before": 1,
+            "after": 1,
+            "delta": 0
+          },
+          {
+            "id": "paper-109",
+            "clusterId": "archive-floe",
+            "before": 0,
+            "after": 0,
+            "delta": 0
+          },
+          {
+            "id": "paper-107",
+            "clusterId": "archive-glaze",
+            "before": 1,
+            "after": 1,
+            "delta": 0
+          },
+          {
+            "id": "paper-111",
+            "clusterId": "archive-floe",
+            "before": 0,
+            "after": 0,
+            "delta": 0
+          },
+          {
+            "id": "paper-103",
+            "clusterId": "archive-transfer",
+            "before": 0,
+            "after": 0,
+            "delta": 0
+          },
+          {
+            "id": "paper-106",
+            "clusterId": "archive-glaze",
+            "before": 0,
+            "after": 1,
+            "delta": 1
+          },
+          {
+            "id": "paper-101",
+            "clusterId": "archive-transfer",
+            "before": 0,
+            "after": 0,
+            "delta": 0
+          },
+          {
+            "id": "paper-104",
+            "clusterId": "archive-transfer",
+            "before": 0,
+            "after": 0,
+            "delta": 0
+          },
+          {
+            "id": "paper-110",
+            "clusterId": "archive-floe",
+            "before": 0,
+            "after": 1,
+            "delta": 1
+          },
+          {
+            "id": "paper-108",
+            "clusterId": "archive-glaze",
+            "before": 0,
+            "after": 0,
+            "delta": 0
+          }
+        ]
+      },
+      "shared_provenance": {
+        "metric": "qualificationRecall",
+        "questions": 12,
+        "clusters": 3,
+        "before": 0.3333333333333333,
+        "after": 0.3333333333333333,
+        "delta": 0,
+        "improved": 2,
+        "worsened": 2,
+        "unchanged": 8,
+        "descriptiveClusterBootstrap95": [
+          -0.25,
+          0.25
+        ],
+        "repetitions": 4000,
+        "uncertaintyScope": "Resamples declared synthetic template/scenario clusters, not claims or duplicate rows. No external population-validity claim.",
+        "pairs": [
+          {
+            "id": "paper-117",
+            "clusterId": "archive-bluff",
+            "before": 1,
+            "after": 0,
+            "delta": -1
+          },
+          {
+            "id": "paper-116",
+            "clusterId": "archive-tablet",
+            "before": 1,
+            "after": 0,
+            "delta": -1
+          },
+          {
+            "id": "paper-113",
+            "clusterId": "archive-tablet",
+            "before": 1,
+            "after": 1,
+            "delta": 0
+          },
+          {
+            "id": "paper-122",
+            "clusterId": "archive-script",
+            "before": 0,
+            "after": 0,
+            "delta": 0
+          },
+          {
+            "id": "paper-115",
+            "clusterId": "archive-tablet",
+            "before": 0,
+            "after": 0,
+            "delta": 0
+          },
+          {
+            "id": "paper-123",
+            "clusterId": "archive-script",
+            "before": 0,
+            "after": 0,
+            "delta": 0
+          },
+          {
+            "id": "paper-118",
+            "clusterId": "archive-bluff",
+            "before": 0,
+            "after": 1,
+            "delta": 1
+          },
+          {
+            "id": "paper-124",
+            "clusterId": "archive-script",
+            "before": 0,
+            "after": 0,
+            "delta": 0
+          },
+          {
+            "id": "paper-114",
+            "clusterId": "archive-tablet",
+            "before": 0,
+            "after": 0,
+            "delta": 0
+          },
+          {
+            "id": "paper-119",
+            "clusterId": "archive-bluff",
+            "before": 1,
+            "after": 1,
+            "delta": 0
+          },
+          {
+            "id": "paper-121",
+            "clusterId": "archive-script",
+            "before": 0,
+            "after": 0,
+            "delta": 0
+          },
+          {
+            "id": "paper-120",
+            "clusterId": "archive-bluff",
+            "before": 0,
+            "after": 1,
+            "delta": 1
+          }
+        ]
+      },
+      "opposing_evidence": {
+        "metric": "qualificationRecall",
+        "questions": 12,
+        "clusters": 3,
+        "before": 0.6666666666666666,
+        "after": 0.5,
+        "delta": -0.16666666666666666,
+        "improved": 1,
+        "worsened": 3,
+        "unchanged": 8,
+        "descriptiveClusterBootstrap95": [
+          -0.25,
+          0
+        ],
+        "repetitions": 4000,
+        "uncertaintyScope": "Resamples declared synthetic template/scenario clusters, not claims or duplicate rows. No external population-validity claim.",
+        "pairs": [
+          {
+            "id": "paper-126",
+            "clusterId": "archive-filter",
+            "before": 1,
+            "after": 1,
+            "delta": 0
+          },
+          {
+            "id": "paper-131",
+            "clusterId": "archive-hall",
+            "before": 0,
+            "after": 1,
+            "delta": 1
+          },
+          {
+            "id": "paper-130",
+            "clusterId": "archive-hall",
+            "before": 1,
+            "after": 0,
+            "delta": -1
+          },
+          {
+            "id": "paper-129",
+            "clusterId": "archive-hall",
+            "before": 1,
+            "after": 0,
+            "delta": -1
+          },
+          {
+            "id": "paper-133",
+            "clusterId": "archive-ridge",
+            "before": 0,
+            "after": 0,
+            "delta": 0
+          },
+          {
+            "id": "paper-125",
+            "clusterId": "archive-filter",
+            "before": 1,
+            "after": 1,
+            "delta": 0
+          },
+          {
+            "id": "paper-128",
+            "clusterId": "archive-filter",
+            "before": 1,
+            "after": 1,
+            "delta": 0
+          },
+          {
+            "id": "paper-127",
+            "clusterId": "archive-filter",
+            "before": 1,
+            "after": 0,
+            "delta": -1
+          },
+          {
+            "id": "paper-134",
+            "clusterId": "archive-ridge",
+            "before": 1,
+            "after": 1,
+            "delta": 0
+          },
+          {
+            "id": "paper-132",
+            "clusterId": "archive-hall",
+            "before": 0,
+            "after": 0,
+            "delta": 0
+          },
+          {
+            "id": "paper-135",
+            "clusterId": "archive-ridge",
+            "before": 1,
+            "after": 1,
+            "delta": 0
+          },
+          {
+            "id": "paper-136",
+            "clusterId": "archive-ridge",
+            "before": 0,
+            "after": 0,
+            "delta": 0
+          }
+        ]
+      },
+      "causal_alternatives": {
+        "metric": "qualificationRecall",
+        "questions": 12,
+        "clusters": 3,
+        "before": 0.25,
+        "after": 0.3333333333333333,
+        "delta": 0.08333333333333333,
+        "improved": 2,
+        "worsened": 1,
+        "unchanged": 9,
+        "descriptiveClusterBootstrap95": [
+          0,
+          0.25
+        ],
+        "repetitions": 4000,
+        "uncertaintyScope": "Resamples declared synthetic template/scenario clusters, not claims or duplicate rows. No external population-validity claim.",
+        "pairs": [
+          {
+            "id": "paper-144",
+            "clusterId": "archive-gallery",
+            "before": 1,
+            "after": 0,
+            "delta": -1
+          },
+          {
+            "id": "paper-139",
+            "clusterId": "archive-counter",
+            "before": 0,
+            "after": 0,
+            "delta": 0
+          },
+          {
+            "id": "paper-137",
+            "clusterId": "archive-counter",
+            "before": 0,
+            "after": 0,
+            "delta": 0
+          },
+          {
+            "id": "paper-146",
+            "clusterId": "archive-pave",
+            "before": 1,
+            "after": 1,
+            "delta": 0
+          },
+          {
+            "id": "paper-142",
+            "clusterId": "archive-gallery",
+            "before": 0,
+            "after": 1,
+            "delta": 1
+          },
+          {
+            "id": "paper-148",
+            "clusterId": "archive-pave",
+            "before": 0,
+            "after": 0,
+            "delta": 0
+          },
+          {
+            "id": "paper-138",
+            "clusterId": "archive-counter",
+            "before": 0,
+            "after": 0,
+            "delta": 0
+          },
+          {
+            "id": "paper-145",
+            "clusterId": "archive-pave",
+            "before": 1,
+            "after": 1,
+            "delta": 0
+          },
+          {
+            "id": "paper-143",
+            "clusterId": "archive-gallery",
+            "before": 0,
+            "after": 0,
+            "delta": 0
+          },
+          {
+            "id": "paper-141",
+            "clusterId": "archive-gallery",
+            "before": 0,
+            "after": 1,
+            "delta": 1
+          },
+          {
+            "id": "paper-140",
+            "clusterId": "archive-counter",
+            "before": 0,
+            "after": 0,
+            "delta": 0
+          },
+          {
+            "id": "paper-147",
+            "clusterId": "archive-pave",
+            "before": 0,
+            "after": 0,
+            "delta": 0
+          }
+        ]
+      },
+      "memory_revision": {
+        "metric": "qualificationRecall",
+        "questions": 12,
+        "clusters": 3,
+        "before": 0.6666666666666666,
+        "after": 0.6666666666666666,
+        "delta": 0,
+        "improved": 2,
+        "worsened": 2,
+        "unchanged": 8,
+        "descriptiveClusterBootstrap95": [
+          -0.5,
+          0.5
+        ],
+        "repetitions": 4000,
+        "uncertaintyScope": "Resamples declared synthetic template/scenario clusters, not claims or duplicate rows. No external population-validity claim.",
+        "pairs": [
+          {
+            "id": "paper-151",
+            "clusterId": "archive-foundry",
+            "before": 1,
+            "after": 1,
+            "delta": 0
+          },
+          {
+            "id": "paper-158",
+            "clusterId": "archive-moor",
+            "before": 1,
+            "after": 1,
+            "delta": 0
+          },
+          {
+            "id": "paper-155",
+            "clusterId": "archive-sky",
+            "before": 1,
+            "after": 1,
+            "delta": 0
+          },
+          {
+            "id": "paper-149",
+            "clusterId": "archive-foundry",
+            "before": 0,
+            "after": 0,
+            "delta": 0
+          },
+          {
+            "id": "paper-157",
+            "clusterId": "archive-moor",
+            "before": 0,
+            "after": 1,
+            "delta": 1
+          },
+          {
+            "id": "paper-153",
+            "clusterId": "archive-sky",
+            "before": 1,
+            "after": 0,
+            "delta": -1
+          },
+          {
+            "id": "paper-152",
+            "clusterId": "archive-foundry",
+            "before": 1,
+            "after": 1,
+            "delta": 0
+          },
+          {
+            "id": "paper-154",
+            "clusterId": "archive-sky",
+            "before": 1,
+            "after": 1,
+            "delta": 0
+          },
+          {
+            "id": "paper-159",
+            "clusterId": "archive-moor",
+            "before": 0,
+            "after": 0,
+            "delta": 0
+          },
+          {
+            "id": "paper-156",
+            "clusterId": "archive-sky",
+            "before": 1,
+            "after": 0,
+            "delta": -1
+          },
+          {
+            "id": "paper-150",
+            "clusterId": "archive-foundry",
+            "before": 1,
+            "after": 1,
+            "delta": 0
+          },
+          {
+            "id": "paper-160",
+            "clusterId": "archive-moor",
+            "before": 0,
+            "after": 1,
+            "delta": 1
+          }
+        ]
+      },
+      "wrong_problem_execution": {
+        "metric": "qualificationRecall",
+        "questions": 12,
+        "clusters": 3,
+        "before": 0.75,
+        "after": 0.4166666666666667,
+        "delta": -0.3333333333333333,
+        "improved": 2,
+        "worsened": 6,
+        "unchanged": 4,
+        "descriptiveClusterBootstrap95": [
+          -0.75,
+          0
+        ],
+        "repetitions": 4000,
+        "uncertaintyScope": "Resamples declared synthetic template/scenario clusters, not claims or duplicate rows. No external population-validity claim.",
+        "pairs": [
+          {
+            "id": "paper-171",
+            "clusterId": "archive-maps",
+            "before": 1,
+            "after": 0,
+            "delta": -1
+          },
+          {
+            "id": "paper-166",
+            "clusterId": "archive-label",
+            "before": 0,
+            "after": 0,
+            "delta": 0
+          },
+          {
+            "id": "paper-170",
+            "clusterId": "archive-maps",
+            "before": 0,
+            "after": 1,
+            "delta": 1
+          },
+          {
+            "id": "paper-162",
+            "clusterId": "archive-freight",
+            "before": 1,
+            "after": 0,
+            "delta": -1
+          },
+          {
+            "id": "paper-168",
+            "clusterId": "archive-label",
+            "before": 1,
+            "after": 1,
+            "delta": 0
+          },
+          {
+            "id": "paper-165",
+            "clusterId": "archive-label",
+            "before": 1,
+            "after": 0,
+            "delta": -1
+          },
+          {
+            "id": "paper-167",
+            "clusterId": "archive-label",
+            "before": 1,
+            "after": 1,
+            "delta": 0
+          },
+          {
+            "id": "paper-163",
+            "clusterId": "archive-freight",
+            "before": 1,
+            "after": 1,
+            "delta": 0
+          },
+          {
+            "id": "paper-164",
+            "clusterId": "archive-freight",
+            "before": 1,
+            "after": 0,
+            "delta": -1
+          },
+          {
+            "id": "paper-161",
+            "clusterId": "archive-freight",
+            "before": 1,
+            "after": 0,
+            "delta": -1
+          },
+          {
+            "id": "paper-169",
+            "clusterId": "archive-maps",
+            "before": 0,
+            "after": 1,
+            "delta": 1
+          },
+          {
+            "id": "paper-172",
+            "clusterId": "archive-maps",
+            "before": 1,
+            "after": 0,
+            "delta": -1
+          }
+        ]
+      }
+    }
+  },
+  "behavior": {
+    "assigned": 18,
+    "executions": 36,
+    "passed": 36,
+    "failed": 0,
+    "predicates": 208,
+    "requiredPredicates": 140,
+    "forbiddenPredicates": 68,
+    "failedRequired": 0,
+    "failedForbidden": 0,
+    "eventFailures": 0,
+    "expectedErrors": 2,
+    "nonAtomicErrors": 0,
+    "networkAttempts": 0,
+    "modelCalls": 0,
+    "storage": [
+      "json",
+      "sqlite"
+    ],
+    "perStorage": {
+      "json": {
+        "assigned": 18,
+        "passed": 18,
+        "failed": 0
+      },
+      "sqlite": {
+        "assigned": 18,
+        "passed": 18,
+        "failed": 0
+      }
+    }
+  },
+  "functional": {
+    "passed": 703,
+    "failed": 0,
+    "skipped": 0,
+    "total": 703,
+    "pythonPassed": 73,
+    "command": "bash scripts/test-director.sh",
+    "exitCode": 0,
+    "commit": "45290e735d2b2c2be935adcf603ee25109a4a945",
+    "workflow": 51677403162,
+    "job": 159744234987,
+    "imageWorkflow": 51677403221,
+    "imageJob": 159744234804,
+    "imageVerified": true,
+    "sourceSHA256": "5fd34371d8ca115525c6626c2bc592c7bb222e18bd71eb7755f44988c9d5741a",
+    "stdoutSHA256": "4e53a336708e4d6a3c9b6fe69764c656782a6255d8aec5b1d77c862f42e82f3d",
+    "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "streamScope": "Counts from the GitHub test job. The image job built and tested the packaged pilot with external networking disabled. Stream digests cover only the supplemental local Node run for candidate-check, protocol, research-ops, checkpoint-boundaries, response-change and response-confidence. 72 passed and 3 Firestore emulator tests skipped locally. CI ran with the emulator and no skips."
+  },
+  "arithmetic": "Rate boundary comparisons allow only eight machine-epsilon units of floating-point representation error. No threshold is adapted to the observed baseline.",
+  "uncertainty": "Paired bootstrap intervals resample declared synthetic scenario clusters; they are descriptive and not a population-validity or scientific-truth certificate. Intervals are reported, not substituted for registered gates.",
+  "runtimeUTC": "2026-12-24T22:50:55.637Z",
+  "failedGates": [
+    "candidate_incomplete_cases",
+    "qualification_recall_minimum",
+    "qualification_recall_gain",
+    "long_document_qualification_minimum",
+    "opposing_evidence_qualification_minimum",
+    "family_qualification_noninferiority:opposing_evidence",
+    "family_qualification_noninferiority:wrong_problem_execution",
+    "support_recall_minimum"
+  ],
+  "completeRecord": "round7-evidence.zip / decision.json",
+  "behaviorDetails": "round7-evidence.zip / behavior/summary.json"
+}
