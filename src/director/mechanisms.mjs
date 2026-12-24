@@ -3,6 +3,7 @@
 // neural calls or withheld target outcomes enter the solver.
 import {createHash} from 'node:crypto';
 import {z} from 'zod';
+import {scheduleChange,reviseResponse} from './response-change.mjs';
 import {revisit,component,kernels,profiles,peakBudget,peakLesson,fitPeaks,planPeaks,balanceOptions} from './peak-search.mjs';
 
 const id=z.string().trim().min(1).max(100);
@@ -28,6 +29,8 @@ const ok='MATCHES_REGISTERED_METADATA';
 export function validateMechanism(spec,all){
   const {kind,fitIds,mechanism,diagnostics,discrimination,transfer}=spec.scaling.induction;
   const cfg=mechanism.peaks;
+  if(cfg?.revision&&(cfg.reuse!=='SURVIVORS'||cfg.profiles!==6||cfg.slots!==3||cfg.design!=='BALANCED'))
+    throw Error('Response revision requires six specimens, three slots and balanced survivor reuse');
   if(cfg?.reuse&&(cfg.kernels!=='MIXED'||cfg.mode!=='SIGNAL'))
     throw Error('Template reuse requires mixed signal allocation');
   if(cfg&&(mechanism.policy!=='PAIR'||cfg.slots>cfg.profiles||
@@ -325,12 +328,18 @@ export function extendMechanisms(protocol,prefix,baseline){
   if(mechanism.peaks){
     const allocation=planPeaks(mechanism.peaks,fitIds.map(x),y,eps,families,protocol.lessons);
     composition.peak={allocation,stats:null};
+    let reusable=protocol.lessons;
+    if(mechanism.peaks.revision){
+      const change=scheduleChange(mechanism.peaks.revision,allocation,fitIds.map(x),y,eps,protocol.lessons);
+      composition.peak.change=change;
+      reusable=protocol.lessons.filter(l=>change.eligible.includes(l.source));
+    }
     if(allocation.used){
       const extra=fitPeaks(fitIds.map(x),y,eps,project,mechanism.peaks.kernels==='MIXED');
       composition.peak.stats=extra.stats;
       retain(extra.candidates);
     }else if(mechanism.peaks.reuse){
-      const replay=revisit(mechanism.peaks,protocol.lessons,fitIds.map(x),y,eps,project);
+      const replay=revisit(mechanism.peaks,reusable,fitIds.map(x),y,eps,project);
       composition.peak.replay=replay.stats;
       retain(replay.candidates);
     }
@@ -398,6 +407,10 @@ export function mechanismLessons(spec,prior,events,at,preview){
       const {shape}=peak.allocation;
       detail.peak={used,empty,turns,...(shape?{shape}:{}),baseSurvived:any(v.frozen.families.slice(0,baseCount)),
         peakSurvived:any(v.frozen.families.slice(baseCount))};
+      if(budget.revision){
+        if(!v.revision?.closed)throw Error('Unresolved revision history');
+        detail.peak.revision={residual:peak.change.residual,state:v.revision.state,action:v.revision.action};
+      }
       if(budget.reuse==='SURVIVORS'){
         const eligible=used&&tests.length===2?v.frozen.families.slice(baseCount)
           .filter(h=>survivors.has(h.id)).slice(0,6):[];
@@ -485,7 +498,7 @@ export function mechanismPreview(protocol,frozen){
   const status=!live.length?(checks.length?'ALL_REJECTED_BY_MEASUREMENT':'NO_COMPATIBLE_FIT'):
     actual.length<2?(plan?'NEEDS_CHALLENGE':'BUDGET_OR_DOMAIN_STOP'):
     ranges.some(r=>r.reason==='DISAGREEMENT')?'COMPETING_PREDICTIONS':'CONDITIONAL_AGREEMENT';
-  return {status,frozen,forecastSHA256,checks,remaining:live.map(h=>h.id),mechanisms:unique(live.map(canonical)),
+  return {...reviseResponse(protocol,frozen,checks,live,status),status,frozen,forecastSHA256,checks,remaining:live.map(h=>h.id),mechanisms:unique(live.map(canonical)),
     fittedOnIds:[reference.memberId,...fitIds],observationId:plan?.observationId??null,options,
     plan,experimentSHA256:plan?hash(plan):null,lessonSHA256,lessons:structuredClone(lessons),
     ranges,spent:cost,scientificStatus:'UNVERIFIED',

@@ -1,8 +1,10 @@
 // Joint search for two localized components on an irregular positive-ratio
 // curve. Only construction inputs are accepted. No probe or target values.
 import {z} from 'zod';
+import {changeLesson,changePolicy} from './response-change.mjs';
 
 export const peakBudget=z.strictObject({
+  revision:changePolicy.optional(),
   mode:z.enum(['ALWAYS','EMPTY','SIGNAL','HISTORY','MATCHED']),
   kernels:z.literal('MIXED').optional(),
   reuse:z.enum(['GRID','SURVIVORS']).optional(),
@@ -10,6 +12,7 @@ export const peakBudget=z.strictObject({
   design:z.enum(['STANDARD','BALANCED'])
 });
 export const peakLesson=z.strictObject({
+  revision:changeLesson.optional(),
   used:z.boolean(),empty:z.boolean(),turns:z.int().min(0).max(7),
   templates:z.array(z.strictObject({
     name:z.enum(['doubleGaussian','doubleLorentz','gaussianLorentz','lorentzGaussian']),

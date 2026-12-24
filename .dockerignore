@@ -48,6 +48,7 @@
 !src/director/expansion.mjs
 !src/director/mechanisms.mjs
 !src/director/peak-search.mjs
+!src/director/response-change.mjs
 !src/director/transfer.mjs
 !src/director/quantity.mjs
 !src/director/document.mjs

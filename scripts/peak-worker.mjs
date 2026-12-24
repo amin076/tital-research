@@ -18,17 +18,20 @@ export const mixedArms=['FULL_BALANCED','MIX_FULL','MIX_EMPTY','MIX_SIGNAL','MIX
 
 export const transferArms=['MIX_FULL','MIX_SIGNAL','GRID','SURVIVORS'];
 
+export const changeArms=['MIX_FULL','SURVIVORS','LATE','TIMING','ADAPTIVE'];
+
 export function setup(index,arm,grid){
-  assert.ok((arms.includes(arm)||mixedArms.includes(arm)||transferArms.includes(arm))&&grid.length===20&&grid.every(x=>x>0));
+  assert.ok((arms.includes(arm)||mixedArms.includes(arm)||transferArms.includes(arm)||changeArms.includes(arm))&&grid.length===20&&grid.every(x=>x>0));
   const s=design(index,'PAIR');
   s.method={id:'synthetic-peak-meter',implementationSHA256:source};
   const m=s.scaling.induction.mechanism;
   if(arm!=='PAIR'){
-    const reuse=['GRID','SURVIVORS'].includes(arm);
+    const revision=['LATE','TIMING','ADAPTIVE'].includes(arm);
+    const reuse=revision||['GRID','SURVIVORS'].includes(arm);
     const mixed=reuse||arm.startsWith('MIX_');
     const mode=reuse?'SIGNAL':mixed?(arm==='MIX_FULL'?'ALWAYS':arm.slice(4)):
       arm==='BALANCED'?'HISTORY':arm==='FULL_BALANCED'?'ALWAYS':arm;
-    m.peaks={...(reuse?{reuse:arm}:{}),profiles:6,slots:mode==='ALWAYS'?6:3,mode,
+    m.peaks={...(revision?{revision:arm,reuse:'SURVIVORS'}:reuse?{reuse:arm}:{}),profiles:6,slots:mode==='ALWAYS'?6:3,mode,
       ...(mixed?{kernels:'MIXED'}:{}),design:mixed||arm.endsWith('BALANCED')?'BALANCED':'STANDARD'};
   }
   for(const [i,r] of s.scaling.levels.entries()){
@@ -97,6 +100,7 @@ if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
         value:a.receipt.result.value,cost:a.receipt.cost}));
       out.spent=v.spent;
       out.ranges=v.ranges;
+      if(v.revision)out.revision=v.revision;
       topics.set(arm,JSON.parse(JSON.stringify(topic)));
       stage=null;
     }
