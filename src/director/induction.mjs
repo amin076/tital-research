@@ -3,12 +3,17 @@
 // can enter this grammar. Later measurements may eliminate, never refit.
 import {createHash} from 'node:crypto';
 import {z} from 'zod';
+import {planRivals} from './rivals.mjs';
 import {transferInput,validateTransfer,transferPreview} from './transfer.mjs';
 
 export const inductionInput=z.strictObject({
   kind:z.enum(['SPARSE_RESPONSE_V1','COMPOSED_RESPONSE_V2','SEGMENTED_RESPONSE_V3']),
   fitIds:z.array(z.string().trim().min(1).max(100)).min(3).max(8),
   transfer:transferInput.optional(),
+  discrimination:z.strictObject({
+    kind:z.literal('TARGETED_RIVALS_V1'),
+    probes:z.array(z.string().trim().min(1).max(100)).min(2).max(16)
+  }).optional(),
   diagnostics:z.strictObject({
     checks:z.array(z.string().trim().min(1).max(100)).length(2),
     probes:z.array(z.string().trim().min(1).max(100)).min(1).max(14)
@@ -28,6 +33,19 @@ export function validateInduction(spec){
      !s.requireRuntimeSetting||new Set(fitIds).size!==fitIds.length||
      new Set([s.reference.x,...s.levels.map(l=>l.x)]).size!==all.length+1||
      fitIds.some(k=>!all.includes(k)))throw Error('Requires distinct V3 settings, actual inputs and a fixed reference');
+  const design=s.induction.discrimination;
+  if(design){
+    const {probes}=design,ids=[...fitIds,...probes];
+    if(s.induction.kind!=='SEGMENTED_RESPONSE_V3'||fitIds.length!==3||s.induction.diagnostics||
+       s.induction.transfer||new Set(ids).size!==ids.length||ids.some(id=>!all.includes(id))||
+       ids.length>=all.length)throw Error('Targeted design requires three fixed inputs, distinct probes and held targets');
+    const cost=id=>spec.observations.find(o=>o.id===id)?.cost??Infinity;
+    const [a,b]=probes.map(cost).sort((x,y)=>x-y);
+    if(sum(fitIds.map(cost))+a+b>spec.maximumCost||spec.maximumAttempts<5)
+      throw Error('Reserve two post-fit probes separately from targets');
+    if(probes.some(id=>!Number.isFinite(1e7/cost(id))))
+      throw Error('Probe cost outside numerical range');
+  }
   if(s.induction.transfer)validateTransfer(spec);
   const dev=new Map(spec.partitions.development.map(m=>[m.id,m]));
   const inputs=[s.reference.memberId,...all].map(id=>dev.get(id));
@@ -140,7 +158,7 @@ function profileMinima(x,y,shape,lo,hi){
   return out;
 }
 
-function compose(grid,indices,ratios,scale,consider,rejected){
+function compose(grid,indices,ratios,scale,consider,rejected,domain=grid){
   for(const {name,encode,decode,show} of transforms){
     const y=ratios.map(encode);
     if(!y.every(Number.isFinite)){rejected.domain++;continue;}
@@ -169,7 +187,8 @@ function compose(grid,indices,ratios,scale,consider,rejected){
       vary('b0*expm1(b1*'+u+')/b1',(v,b)=>b===0?v:Math.expm1(b*v)/b,-5,5);
       vary('b0*sin(b1*'+u+')/b1',(v,b)=>Math.sin(b*v)/b,.05,6);
       // A positive denominator throughout the declared coordinate interval.
-      const max=Math.max(0,...all),min=Math.min(0,...all);
+      const bounded=domain===grid?all:domain.map(f);
+      const max=Math.max(0,...bounded),min=Math.min(0,...bounded);
       vary('b0*'+u+'/(1+b1*'+u+')',(v,b)=>v/(1+b*v),
         max?Math.max(-3,-.999999/max):-3,min?Math.min(3,-.999999/min):3);
     }
@@ -251,15 +270,19 @@ export function freezeInduction(protocol,prefix) {
   const tolerances=keys.map(k=>spec.observations.find(o=>o.id===k).tolerance);
   // Diagnostic probes challenge existing functions. Adding a diagnostic
   // location must not create another potential threshold at that location.
-  const knots=grid.filter((_,i)=>!induction.diagnostics?.probes.includes(keys[i]));
+  const probes=induction.diagnostics?.probes??induction.discrimination?.probes;
+  const knots=grid.filter((_,i)=>!probes?.includes(keys[i]));
+  // A proposed setting supplies no evidence. Its domain cannot change a
+  // fit, rational parameter bounds, available knots or the control roster.
+  const optional=new Set(induction.discrimination?.probes);
   const terms=expressions(grid,knots),families=[],rejected={singular:0,degenerate:0,domain:0,fit:0};
   function consider(expression,values,coefficients=[],basis=[],registeredId=null){
-    if(!values.every(positive)){rejected.domain++;return;}
+    if(!values.every((v,i)=>positive(v)||optional.has(keys[i]))){rejected.domain++;return;}
     if(indices.some((i,k)=>Math.abs(values[i]-rows[k].receipt.result.value)>tolerances[i])){
       rejected.fit++;return;
     }
     families.push({id:'law-'+families.length,expression,coefficients,basis,registeredId,
-      predictions:Object.fromEntries(keys.map((k,i)=>[k,values[i]]))});
+      predictions:Object.fromEntries(keys.map((k,i)=>[k,positive(values[i])?values[i]:null]))});
   }
   for(const h of spec.hypotheses)consider(h.statement,keys.map(k=>h.predictions[k]),[],[],h.id);
   const y=ratios.map(v=>v-1);
@@ -276,7 +299,8 @@ export function freezeInduction(protocol,prefix) {
   else rejected.domain++;
   for(const [i,left] of terms.entries())for(const right of terms.slice(i+1))tryTerms([left,right]);
   if(induction.kind==='SEGMENTED_RESPONSE_V3')segmented(grid,indices,ratios,reference.y,consider,rejected);
-  if(induction.kind!=='SPARSE_RESPONSE_V1')compose(grid,indices,ratios,reference.y,consider,rejected);
+  if(induction.kind!=='SPARSE_RESPONSE_V1')compose(grid,indices,ratios,reference.y,consider,rejected,
+    induction.discrimination?knots:grid);
   return {kind:induction.kind,protocolSHA256:protocol.sha256,fit:rows.map(a=>({id:a.id,sha256:a.sha256})),
     convention:'Generated expressions give y/y0 at r=x/x0. Fixed reference, no gain or correlated error inference.',
     rejected,families};
@@ -304,8 +328,18 @@ export function inductionIssues(protocol,r,history){
   if(r.fittedOnIds.length!==expected.length||expected.some(id=>!r.fittedOnIds.includes(id)))
     issues.push('INDUCTION_FIT_LINEAGE');
   if(!post&&r.forecastSHA256)issues.push('PREMATURE_FORECAST');
-  if(post&&!issues.includes('INDUCTION_CLOSED')&&r.forecastSHA256!==sha(freezeInduction(protocol,history)))
-    issues.push('FORECAST_MISSING_OR_CHANGED');
+  if(post&&!issues.includes('INDUCTION_CLOSED')){
+    if(protocol.spec.scaling.induction.discrimination){
+      // Replay only the earlier receipts, even when validating an entire
+      // saved ledger. The current outcome must not influence its own design.
+      const before=inductionPreview({...protocol,attempts:history,cost:sum(history.map(a=>a.receipt.cost))});
+      if(r.forecastSHA256!==before.forecastSHA256)issues.push('FORECAST_MISSING_OR_CHANGED');
+      if(!before.rivalry.plan||before.observationId!==r.observationId)
+        issues.push('UNPLANNED_PROBE');
+      if(!r.experimentSHA256||r.experimentSHA256!==before.rivalry.experimentSHA256)
+        issues.push('EXPERIMENT_MISSING_OR_CHANGED');
+    }else if(r.forecastSHA256!==sha(freezeInduction(protocol,history)))issues.push('FORECAST_MISSING_OR_CHANGED');
+  }
   return issues;
 }
 
@@ -346,7 +380,9 @@ export function inductionPreview(protocol){
   const settings=new Map(spec.scaling.levels.map(l=>[l.observationId,l.x]));
   const remaining=spec.observations.filter(o=>!used.includes(o.id));
   const d=spec.scaling.induction.diagnostics;
-  const targets=d?remaining.filter(o=>!d.probes.includes(o.id)&&!d.checks.includes(o.id)):remaining;
+  const targeted=spec.scaling.induction.discrimination;
+  const targets=targeted?remaining.filter(o=>!targeted.probes.includes(o.id)):
+    d?remaining.filter(o=>!d.probes.includes(o.id)&&!d.checks.includes(o.id)):remaining;
   const available=attempts.length<spec.maximumAttempts?remaining.filter(o=>{
     if(d&&(checks.length<2?o.id!==d.checks[checks.length]:!d.probes.includes(o.id)))return false;
     let cost=protocol.cost+o.cost;
@@ -358,6 +394,20 @@ export function inductionPreview(protocol){
   const transfer=spec.scaling.induction.transfer?transferPreview(protocol,frozen):null;
   const conflict=composed&&transfer?.status==='CONFLICT';
   const consensus=composed?summarizeRivals(live,targets,settings,measured,checks,transfer):null;
+  if(targeted){
+    const forecastSHA256=sha(frozen);
+    const rivalry=planRivals({protocol,forecastSHA256,live,targets,checks,settings});
+    const questions={
+      REVIEW_ASSUMPTIONS_AND_EXPAND:'Which assumption, unit or calibration failed, and which alternative needs a new protocol?',
+      RETAIN_UNVERIFIED:'Which unmodelled response could agree here and diverge elsewhere?',
+      MEASURE:'Which rival predictions are excluded by the planned independent setting?',
+      NO_REMAINING_BUDGET_OR_SETTING:'What additional budget or unused setting would be needed?',
+      SEEK_DIFFERENT_SETTING_OR_PRECISION:'What different setting or justified precision can distinguish these predictions?'
+    };
+    return {...base,status:rivalry.diagnosis,rivalry,consensus,frozen,forecastSHA256,checks,
+      remaining:live.map(h=>h.id),fittedOnIds:[spec.scaling.reference.memberId,...fitIds],
+      options:rivalry.options,observationId:rivalry.plan?.observationId??null,nextQuestion:questions[rivalry.action]};
+  }
   let options=(composed&&!live.length)||conflict?[]:design(live,available,settings,measured);
   if(d&&checks.length>=2){
     // Agreement or overlapping error bars alone never justify extra work.

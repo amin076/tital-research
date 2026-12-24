@@ -46,6 +46,7 @@ export const executionInput=z.strictObject({
   fittedOnIds:z.array(key).max(10000).default([]),
   setting:z.strictObject({metric:key,unit:key,value:z.number().positive()}).optional(),
   forecastSHA256:sha.optional(),
+  experimentSHA256:sha.optional(),
   runtimeSetting:z.strictObject({metric:key,unit:key,value:z.number()}).optional()
 });
 const hash=value=>createHash('sha256').update(JSON.stringify(value)).digest('hex');
@@ -137,6 +138,7 @@ export function proposeScaling(input) {
   let fitDesign;
   if(design.scaling.induction?.panelIds){
     const {panelIds,...fixed}=design.scaling.induction;
+    if(fixed.discrimination)throw Error('Targeted design requires explicit fit IDs');
     const choices=design.scaling.levels.filter(l=>panelIds.includes(l.observationId));
     if(choices.length!==panelIds.length)throw Error('Expected distinct registered panel IDs');
     fitDesign=selectFitTriple(choices,design.scaling.reference.x,ids=>{
@@ -234,6 +236,9 @@ function markInputs(used,attempt) {
 }
 function assessExecution(protocol,receipt,used,first,history) {
   const spec=protocol.spec, observation=spec.observations.find(x=>x.id===receipt.observationId), issues=[];
+  const targeted=spec.scaling?.induction?.discrimination;
+  if(receipt.experimentSHA256&&(!targeted||history.length<spec.scaling.induction.fitIds.length))
+    issues.push('UNREGISTERED_EXPERIMENT');
   if(spec.scaling?.induction)issues.push(...inductionIssues(protocol,receipt,history));
   else if(spec.scaling?.discovery&&receipt.partition==='development'){
     if(first){
