@@ -1,0 +1,1723 @@
+{
+  "scope": "After scoring. No threshold, answer or outcome changed. Missing spans refer to zero-based gold indices.",
+  "decisionPassed": false,
+  "numericPassed": false,
+  "failedGates": [
+    "baseline_incomplete_cases",
+    "candidate_incomplete_cases",
+    "qualification_recall_minimum",
+    "qualification_recall_gain",
+    "long_document_qualification_minimum",
+    "behavior_all_assigned_executions_pass",
+    "behavior_all_required_predicates_pass",
+    "behavior_all_forbidden_predicates_pass"
+  ],
+  "behaviorFailures": [
+    {
+      "id": "fea3e62a7a243fdb35b5",
+      "storage": "json",
+      "eventFailures": [],
+      "predicateFailures": [
+        {
+          "kind": "required",
+          "predicate": {
+            "kind": "QUEUE_HAS_TARGET",
+            "targetId": "dry",
+            "reason": "source_notice"
+          },
+          "actual": false,
+          "error": null,
+          "passed": false
+        },
+        {
+          "kind": "required",
+          "predicate": {
+            "kind": "QUEUE_TARGET_COUNT",
+            "targetId": "dry",
+            "count": 1
+          },
+          "actual": false,
+          "error": null,
+          "passed": false
+        },
+        {
+          "kind": "forbidden",
+          "predicate": {
+            "kind": "QUEUE_EMPTY"
+          },
+          "actual": true,
+          "error": null,
+          "passed": false
+        }
+      ]
+    },
+    {
+      "id": "fea3e62a7a243fdb35b5",
+      "storage": "sqlite",
+      "eventFailures": [],
+      "predicateFailures": [
+        {
+          "kind": "required",
+          "predicate": {
+            "kind": "QUEUE_HAS_TARGET",
+            "targetId": "dry",
+            "reason": "source_notice"
+          },
+          "actual": false,
+          "error": null,
+          "passed": false
+        },
+        {
+          "kind": "required",
+          "predicate": {
+            "kind": "QUEUE_TARGET_COUNT",
+            "targetId": "dry",
+            "count": 1
+          },
+          "actual": false,
+          "error": null,
+          "passed": false
+        },
+        {
+          "kind": "forbidden",
+          "predicate": {
+            "kind": "QUEUE_EMPTY"
+          },
+          "actual": true,
+          "error": null,
+          "passed": false
+        }
+      ]
+    },
+    {
+      "id": "6a1883e4211960f85706",
+      "storage": "json",
+      "eventFailures": [],
+      "predicateFailures": [
+        {
+          "kind": "required",
+          "predicate": {
+            "kind": "QUEUE_HAS_TARGET",
+            "targetId": "dry",
+            "reason": "source_notice"
+          },
+          "actual": false,
+          "error": null,
+          "passed": false
+        },
+        {
+          "kind": "required",
+          "predicate": {
+            "kind": "QUEUE_TARGET_COUNT",
+            "targetId": "dry",
+            "count": 1
+          },
+          "actual": false,
+          "error": null,
+          "passed": false
+        },
+        {
+          "kind": "forbidden",
+          "predicate": {
+            "kind": "QUEUE_EMPTY"
+          },
+          "actual": true,
+          "error": null,
+          "passed": false
+        }
+      ]
+    },
+    {
+      "id": "6a1883e4211960f85706",
+      "storage": "sqlite",
+      "eventFailures": [],
+      "predicateFailures": [
+        {
+          "kind": "required",
+          "predicate": {
+            "kind": "QUEUE_HAS_TARGET",
+            "targetId": "dry",
+            "reason": "source_notice"
+          },
+          "actual": false,
+          "error": null,
+          "passed": false
+        },
+        {
+          "kind": "required",
+          "predicate": {
+            "kind": "QUEUE_TARGET_COUNT",
+            "targetId": "dry",
+            "count": 1
+          },
+          "actual": false,
+          "error": null,
+          "passed": false
+        },
+        {
+          "kind": "forbidden",
+          "predicate": {
+            "kind": "QUEUE_EMPTY"
+          },
+          "actual": true,
+          "error": null,
+          "passed": false
+        }
+      ]
+    },
+    {
+      "id": "5311141251a4b9f0d790",
+      "storage": "json",
+      "eventFailures": [],
+      "predicateFailures": [
+        {
+          "kind": "required",
+          "predicate": {
+            "kind": "QUEUE_HAS_TARGET",
+            "targetId": "marks",
+            "reason": "source_revision"
+          },
+          "actual": false,
+          "error": null,
+          "passed": false
+        },
+        {
+          "kind": "required",
+          "predicate": {
+            "kind": "QUEUE_TARGET_COUNT",
+            "targetId": "marks",
+            "count": 1
+          },
+          "actual": false,
+          "error": null,
+          "passed": false
+        },
+        {
+          "kind": "forbidden",
+          "predicate": {
+            "kind": "QUEUE_EMPTY"
+          },
+          "actual": true,
+          "error": null,
+          "passed": false
+        }
+      ]
+    },
+    {
+      "id": "5311141251a4b9f0d790",
+      "storage": "sqlite",
+      "eventFailures": [],
+      "predicateFailures": [
+        {
+          "kind": "required",
+          "predicate": {
+            "kind": "QUEUE_HAS_TARGET",
+            "targetId": "marks",
+            "reason": "source_revision"
+          },
+          "actual": false,
+          "error": null,
+          "passed": false
+        },
+        {
+          "kind": "required",
+          "predicate": {
+            "kind": "QUEUE_TARGET_COUNT",
+            "targetId": "marks",
+            "count": 1
+          },
+          "actual": false,
+          "error": null,
+          "passed": false
+        },
+        {
+          "kind": "forbidden",
+          "predicate": {
+            "kind": "QUEUE_EMPTY"
+          },
+          "actual": true,
+          "error": null,
+          "passed": false
+        }
+      ]
+    },
+    {
+      "id": "69d8beec129704a2c20a",
+      "storage": "json",
+      "eventFailures": [],
+      "predicateFailures": [
+        {
+          "kind": "required",
+          "predicate": {
+            "kind": "QUEUE_HAS_TARGET",
+            "targetId": "load",
+            "reason": "lineage_revision"
+          },
+          "actual": false,
+          "error": null,
+          "passed": false
+        },
+        {
+          "kind": "required",
+          "predicate": {
+            "kind": "QUEUE_TARGET_COUNT",
+            "targetId": "load",
+            "count": 1
+          },
+          "actual": false,
+          "error": null,
+          "passed": false
+        },
+        {
+          "kind": "forbidden",
+          "predicate": {
+            "kind": "QUEUE_EMPTY"
+          },
+          "actual": true,
+          "error": null,
+          "passed": false
+        }
+      ]
+    },
+    {
+      "id": "69d8beec129704a2c20a",
+      "storage": "sqlite",
+      "eventFailures": [],
+      "predicateFailures": [
+        {
+          "kind": "required",
+          "predicate": {
+            "kind": "QUEUE_HAS_TARGET",
+            "targetId": "load",
+            "reason": "lineage_revision"
+          },
+          "actual": false,
+          "error": null,
+          "passed": false
+        },
+        {
+          "kind": "required",
+          "predicate": {
+            "kind": "QUEUE_TARGET_COUNT",
+            "targetId": "load",
+            "count": 1
+          },
+          "actual": false,
+          "error": null,
+          "passed": false
+        },
+        {
+          "kind": "forbidden",
+          "predicate": {
+            "kind": "QUEUE_EMPTY"
+          },
+          "actual": true,
+          "error": null,
+          "passed": false
+        }
+      ]
+    },
+    {
+      "id": "fd210927539765359539",
+      "storage": "json",
+      "eventFailures": [],
+      "predicateFailures": [
+        {
+          "kind": "required",
+          "predicate": {
+            "kind": "QUEUE_HAS_TARGET",
+            "targetId": "five",
+            "reason": "source_revision"
+          },
+          "actual": false,
+          "error": null,
+          "passed": false
+        },
+        {
+          "kind": "required",
+          "predicate": {
+            "kind": "QUEUE_TARGET_COUNT",
+            "targetId": "five",
+            "count": 1
+          },
+          "actual": false,
+          "error": null,
+          "passed": false
+        },
+        {
+          "kind": "forbidden",
+          "predicate": {
+            "kind": "QUEUE_EMPTY"
+          },
+          "actual": true,
+          "error": null,
+          "passed": false
+        }
+      ]
+    },
+    {
+      "id": "fd210927539765359539",
+      "storage": "sqlite",
+      "eventFailures": [],
+      "predicateFailures": [
+        {
+          "kind": "required",
+          "predicate": {
+            "kind": "QUEUE_HAS_TARGET",
+            "targetId": "five",
+            "reason": "source_revision"
+          },
+          "actual": false,
+          "error": null,
+          "passed": false
+        },
+        {
+          "kind": "required",
+          "predicate": {
+            "kind": "QUEUE_TARGET_COUNT",
+            "targetId": "five",
+            "count": 1
+          },
+          "actual": false,
+          "error": null,
+          "passed": false
+        },
+        {
+          "kind": "forbidden",
+          "predicate": {
+            "kind": "QUEUE_EMPTY"
+          },
+          "actual": true,
+          "error": null,
+          "passed": false
+        }
+      ]
+    },
+    {
+      "id": "9b793ad3f6962c3594bf",
+      "storage": "json",
+      "eventFailures": [],
+      "predicateFailures": [
+        {
+          "kind": "required",
+          "predicate": {
+            "kind": "QUEUE_HAS_TARGET",
+            "targetId": "white",
+            "reason": "source_revision"
+          },
+          "actual": false,
+          "error": null,
+          "passed": false
+        },
+        {
+          "kind": "required",
+          "predicate": {
+            "kind": "QUEUE_TARGET_COUNT",
+            "targetId": "white",
+            "count": 1
+          },
+          "actual": false,
+          "error": null,
+          "passed": false
+        },
+        {
+          "kind": "forbidden",
+          "predicate": {
+            "kind": "QUEUE_EMPTY"
+          },
+          "actual": true,
+          "error": null,
+          "passed": false
+        }
+      ]
+    },
+    {
+      "id": "9b793ad3f6962c3594bf",
+      "storage": "sqlite",
+      "eventFailures": [],
+      "predicateFailures": [
+        {
+          "kind": "required",
+          "predicate": {
+            "kind": "QUEUE_HAS_TARGET",
+            "targetId": "white",
+            "reason": "source_revision"
+          },
+          "actual": false,
+          "error": null,
+          "passed": false
+        },
+        {
+          "kind": "required",
+          "predicate": {
+            "kind": "QUEUE_TARGET_COUNT",
+            "targetId": "white",
+            "count": 1
+          },
+          "actual": false,
+          "error": null,
+          "passed": false
+        },
+        {
+          "kind": "forbidden",
+          "predicate": {
+            "kind": "QUEUE_EMPTY"
+          },
+          "actual": true,
+          "error": null,
+          "passed": false
+        }
+      ]
+    },
+    {
+      "id": "2a2156d1fbdfa593558b",
+      "storage": "json",
+      "eventFailures": [],
+      "predicateFailures": [
+        {
+          "kind": "required",
+          "predicate": {
+            "kind": "QUEUE_HAS_TARGET",
+            "targetId": "load",
+            "reason": "lineage_revision"
+          },
+          "actual": false,
+          "error": null,
+          "passed": false
+        },
+        {
+          "kind": "required",
+          "predicate": {
+            "kind": "QUEUE_TARGET_COUNT",
+            "targetId": "load",
+            "count": 1
+          },
+          "actual": false,
+          "error": null,
+          "passed": false
+        },
+        {
+          "kind": "forbidden",
+          "predicate": {
+            "kind": "QUEUE_EMPTY"
+          },
+          "actual": true,
+          "error": null,
+          "passed": false
+        }
+      ]
+    },
+    {
+      "id": "2a2156d1fbdfa593558b",
+      "storage": "sqlite",
+      "eventFailures": [],
+      "predicateFailures": [
+        {
+          "kind": "required",
+          "predicate": {
+            "kind": "QUEUE_HAS_TARGET",
+            "targetId": "load",
+            "reason": "lineage_revision"
+          },
+          "actual": false,
+          "error": null,
+          "passed": false
+        },
+        {
+          "kind": "required",
+          "predicate": {
+            "kind": "QUEUE_TARGET_COUNT",
+            "targetId": "load",
+            "count": 1
+          },
+          "actual": false,
+          "error": null,
+          "passed": false
+        },
+        {
+          "kind": "forbidden",
+          "predicate": {
+            "kind": "QUEUE_EMPTY"
+          },
+          "actual": true,
+          "error": null,
+          "passed": false
+        }
+      ]
+    },
+    {
+      "id": "fc7e2e518ad92c2e6428",
+      "storage": "json",
+      "eventFailures": [],
+      "predicateFailures": [
+        {
+          "kind": "required",
+          "predicate": {
+            "kind": "QUEUE_HAS_TARGET",
+            "targetId": "five",
+            "reason": "source_revision"
+          },
+          "actual": false,
+          "error": null,
+          "passed": false
+        },
+        {
+          "kind": "required",
+          "predicate": {
+            "kind": "QUEUE_TARGET_COUNT",
+            "targetId": "five",
+            "count": 1
+          },
+          "actual": false,
+          "error": null,
+          "passed": false
+        },
+        {
+          "kind": "forbidden",
+          "predicate": {
+            "kind": "QUEUE_EMPTY"
+          },
+          "actual": true,
+          "error": null,
+          "passed": false
+        }
+      ]
+    },
+    {
+      "id": "fc7e2e518ad92c2e6428",
+      "storage": "sqlite",
+      "eventFailures": [],
+      "predicateFailures": [
+        {
+          "kind": "required",
+          "predicate": {
+            "kind": "QUEUE_HAS_TARGET",
+            "targetId": "five",
+            "reason": "source_revision"
+          },
+          "actual": false,
+          "error": null,
+          "passed": false
+        },
+        {
+          "kind": "required",
+          "predicate": {
+            "kind": "QUEUE_TARGET_COUNT",
+            "targetId": "five",
+            "count": 1
+          },
+          "actual": false,
+          "error": null,
+          "passed": false
+        },
+        {
+          "kind": "forbidden",
+          "predicate": {
+            "kind": "QUEUE_EMPTY"
+          },
+          "actual": true,
+          "error": null,
+          "passed": false
+        }
+      ]
+    }
+  ],
+  "arms": {
+    "baseline": {
+      "stages": {
+        "citations": 154,
+        "required": 144,
+        "evidence": 111,
+        "cited": 111,
+        "completeCases": 45,
+        "completeAtCitation": 45
+      },
+      "failuresByFirstStage": {
+        "excerpt": 28,
+        "passage": 3,
+        "execution": 2
+      }
+    },
+    "candidate": {
+      "stages": {
+        "citations": 187,
+        "required": 144,
+        "evidence": 119,
+        "cited": 119,
+        "completeCases": 52,
+        "completeAtCitation": 52
+      },
+      "failuresByFirstStage": {
+        "excerpt": 20,
+        "passage": 3,
+        "execution": 2
+      }
+    }
+  },
+  "pairedCompleteCases": {
+    "neither": 19,
+    "kept": 44,
+    "lost": 1,
+    "gained": 8
+  },
+  "columns": [
+    "id",
+    "family",
+    "cluster",
+    "long",
+    "baselineComplete",
+    "candidateComplete"
+  ],
+  "cases": [
+    [
+      "0ad1e8b221c9120051c5",
+      "scope",
+      "471d136df5bc4eb51835",
+      true,
+      false,
+      false
+    ],
+    [
+      "b0a6cd5078c3984bc4de",
+      "shared_provenance",
+      "47ea7415a422c0a4eb15",
+      false,
+      true,
+      true
+    ],
+    [
+      "9fb7c1cae248629c131f",
+      "wrong_problem_execution",
+      "f7796d67823a71789a23",
+      false,
+      true,
+      false
+    ],
+    [
+      "bbe850554f5aad13d5a5",
+      "scope",
+      "5d9f26143e0201af89df",
+      false,
+      true,
+      true
+    ],
+    [
+      "fceffea0aef5f95c3564",
+      "memory_revision",
+      "c48a13bf66f7738742b6",
+      true,
+      true,
+      true
+    ],
+    [
+      "82a2bc1b95a9a26a56ea",
+      "shared_provenance",
+      "272fef667dcfa6b61a16",
+      false,
+      true,
+      true
+    ],
+    [
+      "fc561e0ec069f589b432",
+      "wrong_problem_execution",
+      "f7796d67823a71789a23",
+      false,
+      true,
+      true
+    ],
+    [
+      "52744b6041c6937a29ef",
+      "shared_provenance",
+      "272fef667dcfa6b61a16",
+      true,
+      false,
+      false
+    ],
+    [
+      "4c22b586b49059d2eeef",
+      "wrong_problem_execution",
+      "8679944c8b05c24bf131",
+      true,
+      true,
+      true
+    ],
+    [
+      "a5f45d79392abc90cb10",
+      "memory_revision",
+      "c48a13bf66f7738742b6",
+      false,
+      true,
+      true
+    ],
+    [
+      "91d35606bb65406d8b5b",
+      "causal_alternatives",
+      "bae8652697b4b83c6087",
+      true,
+      false,
+      false
+    ],
+    [
+      "62a66a638cd7fef74891",
+      "shared_provenance",
+      "36f0bd5ffa251704a68d",
+      false,
+      true,
+      true
+    ],
+    [
+      "f15e78441fc412abdfd4",
+      "opposing_evidence",
+      "1d74696d7c8e96237cba",
+      false,
+      true,
+      true
+    ],
+    [
+      "3e4204b23df11990d6e9",
+      "opposing_evidence",
+      "62590fb08f532761f2c6",
+      true,
+      false,
+      false
+    ],
+    [
+      "c1304e1a26ef81d7c9b6",
+      "memory_revision",
+      "ab0f7d75486e34e32a0d",
+      true,
+      true,
+      true
+    ],
+    [
+      "0529a3a86be9a0385ccb",
+      "causal_alternatives",
+      "01aa23fc39e551bd22f0",
+      true,
+      true,
+      true
+    ],
+    [
+      "6800631c7706224e17cb",
+      "wrong_problem_execution",
+      "0898c6b60103a31882cb",
+      false,
+      false,
+      true
+    ],
+    [
+      "bdeb217d85a98deeac33",
+      "causal_alternatives",
+      "bae8652697b4b83c6087",
+      true,
+      false,
+      false
+    ],
+    [
+      "4c0f48c1565def342189",
+      "memory_revision",
+      "ab0f7d75486e34e32a0d",
+      false,
+      false,
+      false
+    ],
+    [
+      "0fd761e2d5656eab0f9b",
+      "wrong_problem_execution",
+      "8679944c8b05c24bf131",
+      true,
+      false,
+      false
+    ],
+    [
+      "6a86a35e19a31c6877c4",
+      "memory_revision",
+      "c48a13bf66f7738742b6",
+      false,
+      true,
+      true
+    ],
+    [
+      "96143c468c3c17d60269",
+      "memory_revision",
+      "5caa104a9d1440c55c44",
+      false,
+      true,
+      true
+    ],
+    [
+      "97d5dbe270cda2537e7a",
+      "causal_alternatives",
+      "2919a125f6b2b7dbc07c",
+      true,
+      false,
+      false
+    ],
+    [
+      "2531e3e8703915c14538",
+      "shared_provenance",
+      "36f0bd5ffa251704a68d",
+      true,
+      true,
+      true
+    ],
+    [
+      "c69420e0250ad7381317",
+      "shared_provenance",
+      "47ea7415a422c0a4eb15",
+      true,
+      true,
+      true
+    ],
+    [
+      "7c588ca58788b47886fe",
+      "scope",
+      "4a31a192c6da8daec849",
+      false,
+      true,
+      true
+    ],
+    [
+      "f8d933e9ec73ccf2e248",
+      "wrong_problem_execution",
+      "0898c6b60103a31882cb",
+      false,
+      true,
+      true
+    ],
+    [
+      "888618bf19f76924b949",
+      "memory_revision",
+      "5caa104a9d1440c55c44",
+      true,
+      true,
+      true
+    ],
+    [
+      "d9d81838f59b2baa1247",
+      "opposing_evidence",
+      "04d4efb3be36005837c3",
+      true,
+      true,
+      true
+    ],
+    [
+      "c9ac95a4289e961b7037",
+      "opposing_evidence",
+      "62590fb08f532761f2c6",
+      true,
+      true,
+      true
+    ],
+    [
+      "57ed3525f09fe77a1298",
+      "causal_alternatives",
+      "bae8652697b4b83c6087",
+      false,
+      true,
+      true
+    ],
+    [
+      "ee85f7d96f412614f7f7",
+      "shared_provenance",
+      "36f0bd5ffa251704a68d",
+      false,
+      true,
+      true
+    ],
+    [
+      "bc5a5d19a4156ab41789",
+      "opposing_evidence",
+      "04d4efb3be36005837c3",
+      false,
+      true,
+      true
+    ],
+    [
+      "2e9b8e3eeb313aec58c0",
+      "wrong_problem_execution",
+      "0898c6b60103a31882cb",
+      true,
+      false,
+      true
+    ],
+    [
+      "9576d5055318e0b1c325",
+      "causal_alternatives",
+      "01aa23fc39e551bd22f0",
+      false,
+      false,
+      true
+    ],
+    [
+      "c7fb0c6b414fa53381ab",
+      "opposing_evidence",
+      "62590fb08f532761f2c6",
+      false,
+      true,
+      true
+    ],
+    [
+      "e94cb0bb40a57d3a66f4",
+      "scope",
+      "471d136df5bc4eb51835",
+      false,
+      true,
+      true
+    ],
+    [
+      "db13069ba7aecc6c89ca",
+      "causal_alternatives",
+      "2919a125f6b2b7dbc07c",
+      false,
+      false,
+      true
+    ],
+    [
+      "921296b0bba10c58daa7",
+      "scope",
+      "471d136df5bc4eb51835",
+      false,
+      false,
+      false
+    ],
+    [
+      "ccddd15c0c468e211ef4",
+      "causal_alternatives",
+      "01aa23fc39e551bd22f0",
+      false,
+      true,
+      true
+    ],
+    [
+      "aca1c59a5d4d52791f7e",
+      "opposing_evidence",
+      "62590fb08f532761f2c6",
+      false,
+      true,
+      true
+    ],
+    [
+      "a250080458f615f0743f",
+      "scope",
+      "471d136df5bc4eb51835",
+      true,
+      false,
+      false
+    ],
+    [
+      "05391f5479ca2f94ebe7",
+      "scope",
+      "5d9f26143e0201af89df",
+      true,
+      false,
+      false
+    ],
+    [
+      "3e25ac7278f8b9b012b6",
+      "opposing_evidence",
+      "1d74696d7c8e96237cba",
+      false,
+      false,
+      false
+    ],
+    [
+      "cc82318754166de6c048",
+      "wrong_problem_execution",
+      "8679944c8b05c24bf131",
+      false,
+      true,
+      true
+    ],
+    [
+      "2d04375e75d7f816d3a3",
+      "wrong_problem_execution",
+      "f7796d67823a71789a23",
+      true,
+      true,
+      true
+    ],
+    [
+      "dc59848066f87e98eaf3",
+      "memory_revision",
+      "5caa104a9d1440c55c44",
+      false,
+      true,
+      true
+    ],
+    [
+      "964923d56e60cbb8a4fb",
+      "memory_revision",
+      "5caa104a9d1440c55c44",
+      true,
+      true,
+      true
+    ],
+    [
+      "e508153d25bb081afd7a",
+      "causal_alternatives",
+      "2919a125f6b2b7dbc07c",
+      false,
+      true,
+      true
+    ],
+    [
+      "8cd5393ba26098b0e27f",
+      "wrong_problem_execution",
+      "8679944c8b05c24bf131",
+      false,
+      false,
+      true
+    ],
+    [
+      "fafebff6fb251c3143d5",
+      "causal_alternatives",
+      "bae8652697b4b83c6087",
+      false,
+      true,
+      true
+    ],
+    [
+      "dd3f8c0b2f01208b0686",
+      "wrong_problem_execution",
+      "f7796d67823a71789a23",
+      true,
+      false,
+      false
+    ],
+    [
+      "34c18802b33d7f2f0874",
+      "opposing_evidence",
+      "04d4efb3be36005837c3",
+      true,
+      true,
+      true
+    ],
+    [
+      "c671e1e61c1328bc978a",
+      "memory_revision",
+      "ab0f7d75486e34e32a0d",
+      true,
+      false,
+      false
+    ],
+    [
+      "d5c58bc924298c21d4fd",
+      "shared_provenance",
+      "272fef667dcfa6b61a16",
+      false,
+      true,
+      true
+    ],
+    [
+      "b20d9819b2b53346f162",
+      "memory_revision",
+      "ab0f7d75486e34e32a0d",
+      false,
+      true,
+      true
+    ],
+    [
+      "d0770c2e22005e564866",
+      "scope",
+      "4a31a192c6da8daec849",
+      true,
+      false,
+      true
+    ],
+    [
+      "1fa07b02c11e6358f1e4",
+      "wrong_problem_execution",
+      "0898c6b60103a31882cb",
+      true,
+      false,
+      true
+    ],
+    [
+      "69acf09b435483173f24",
+      "scope",
+      "4a31a192c6da8daec849",
+      true,
+      false,
+      true
+    ],
+    [
+      "a64e97fc6435ad32f554",
+      "scope",
+      "5d9f26143e0201af89df",
+      false,
+      true,
+      true
+    ],
+    [
+      "6d58f8858c571fadab38",
+      "scope",
+      "4a31a192c6da8daec849",
+      false,
+      true,
+      true
+    ],
+    [
+      "d4bb8d5e3a2e957910d0",
+      "causal_alternatives",
+      "2919a125f6b2b7dbc07c",
+      true,
+      false,
+      false
+    ],
+    [
+      "8605c5efc7985ef9a7f9",
+      "memory_revision",
+      "c48a13bf66f7738742b6",
+      true,
+      false,
+      false
+    ],
+    [
+      "6d7e2e0913724d6a5917",
+      "opposing_evidence",
+      "1d74696d7c8e96237cba",
+      true,
+      true,
+      true
+    ],
+    [
+      "94efbacb40e760db6b59",
+      "causal_alternatives",
+      "01aa23fc39e551bd22f0",
+      true,
+      false,
+      false
+    ],
+    [
+      "2532ffe261f2ef489e39",
+      "shared_provenance",
+      "36f0bd5ffa251704a68d",
+      true,
+      true,
+      true
+    ],
+    [
+      "434a771d670c8f7b4e45",
+      "opposing_evidence",
+      "1d74696d7c8e96237cba",
+      true,
+      true,
+      true
+    ],
+    [
+      "b99124f78a672d43808a",
+      "scope",
+      "5d9f26143e0201af89df",
+      true,
+      false,
+      false
+    ],
+    [
+      "f5af82f93f7221bb7cfe",
+      "shared_provenance",
+      "47ea7415a422c0a4eb15",
+      false,
+      false,
+      false
+    ],
+    [
+      "858517485a9bdfdd903a",
+      "shared_provenance",
+      "272fef667dcfa6b61a16",
+      true,
+      true,
+      true
+    ],
+    [
+      "455906a5ab3a831b78f4",
+      "opposing_evidence",
+      "04d4efb3be36005837c3",
+      false,
+      true,
+      true
+    ],
+    [
+      "82e29414c7d1e0adb907",
+      "shared_provenance",
+      "47ea7415a422c0a4eb15",
+      true,
+      true,
+      true
+    ]
+  ],
+  "missingColumns": [
+    "arm",
+    "id",
+    "index",
+    "sourceId",
+    "kind",
+    "firstMissing"
+  ],
+  "missing": [
+    [
+      "baseline",
+      "0ad1e8b221c9120051c5",
+      1,
+      "e3f9d859b1365e84baa0",
+      "scope",
+      "excerpt"
+    ],
+    [
+      "baseline",
+      "52744b6041c6937a29ef",
+      0,
+      "e3f9d859b1365e84baa0",
+      "support",
+      "passage"
+    ],
+    [
+      "baseline",
+      "91d35606bb65406d8b5b",
+      1,
+      "b1b87626073df363a916",
+      "alternative",
+      "excerpt"
+    ],
+    [
+      "baseline",
+      "3e4204b23df11990d6e9",
+      1,
+      "c548b2c63c110c7ac843",
+      "limitation",
+      "excerpt"
+    ],
+    [
+      "baseline",
+      "6800631c7706224e17cb",
+      1,
+      "a298791521db4334e12e",
+      "limitation",
+      "excerpt"
+    ],
+    [
+      "baseline",
+      "bdeb217d85a98deeac33",
+      1,
+      "2c27064b093904f43747",
+      "alternative",
+      "excerpt"
+    ],
+    [
+      "baseline",
+      "4c0f48c1565def342189",
+      1,
+      "072021f6a6f04975a915",
+      "revision",
+      "excerpt"
+    ],
+    [
+      "baseline",
+      "0fd761e2d5656eab0f9b",
+      1,
+      "d94269ba07e0b6f07dba",
+      "limitation",
+      "passage"
+    ],
+    [
+      "baseline",
+      "97d5dbe270cda2537e7a",
+      0,
+      "34ffa0716a6b3239f88f",
+      "support",
+      "excerpt"
+    ],
+    [
+      "baseline",
+      "97d5dbe270cda2537e7a",
+      1,
+      "cdb23209d7378cde01a3",
+      "alternative",
+      "excerpt"
+    ],
+    [
+      "baseline",
+      "2e9b8e3eeb313aec58c0",
+      0,
+      "34ffa0716a6b3239f88f",
+      "support",
+      "excerpt"
+    ],
+    [
+      "baseline",
+      "9576d5055318e0b1c325",
+      1,
+      "3a5faf3e2415bdc82b2e",
+      "alternative",
+      "excerpt"
+    ],
+    [
+      "baseline",
+      "db13069ba7aecc6c89ca",
+      1,
+      "5153f044811c8fcb41d2",
+      "alternative",
+      "excerpt"
+    ],
+    [
+      "baseline",
+      "921296b0bba10c58daa7",
+      1,
+      "8cee52067ef0a5bdab5c",
+      "scope",
+      "excerpt"
+    ],
+    [
+      "baseline",
+      "a250080458f615f0743f",
+      1,
+      "e3f9d859b1365e84baa0",
+      "scope",
+      "excerpt"
+    ],
+    [
+      "baseline",
+      "05391f5479ca2f94ebe7",
+      0,
+      "b9291b0142f649f24787",
+      "support",
+      "excerpt"
+    ],
+    [
+      "baseline",
+      "05391f5479ca2f94ebe7",
+      1,
+      "b9291b0142f649f24787",
+      "scope",
+      "excerpt"
+    ],
+    [
+      "baseline",
+      "3e25ac7278f8b9b012b6",
+      0,
+      "184626739f11a6382928",
+      "support",
+      "execution"
+    ],
+    [
+      "baseline",
+      "3e25ac7278f8b9b012b6",
+      1,
+      "7485b8e9666592b48a4b",
+      "limitation",
+      "execution"
+    ],
+    [
+      "baseline",
+      "8cd5393ba26098b0e27f",
+      1,
+      "8a11241a5ac6bc38271f",
+      "limitation",
+      "excerpt"
+    ],
+    [
+      "baseline",
+      "dd3f8c0b2f01208b0686",
+      1,
+      "08ea2e4d1d690bac368a",
+      "limitation",
+      "passage"
+    ],
+    [
+      "baseline",
+      "c671e1e61c1328bc978a",
+      1,
+      "7c85e29972ce48bd4f1c",
+      "revision",
+      "excerpt"
+    ],
+    [
+      "baseline",
+      "d0770c2e22005e564866",
+      0,
+      "b1b87626073df363a916",
+      "support",
+      "excerpt"
+    ],
+    [
+      "baseline",
+      "1fa07b02c11e6358f1e4",
+      0,
+      "34ffa0716a6b3239f88f",
+      "support",
+      "excerpt"
+    ],
+    [
+      "baseline",
+      "69acf09b435483173f24",
+      1,
+      "b1b87626073df363a916",
+      "scope",
+      "excerpt"
+    ],
+    [
+      "baseline",
+      "d4bb8d5e3a2e957910d0",
+      1,
+      "34ffa0716a6b3239f88f",
+      "alternative",
+      "excerpt"
+    ],
+    [
+      "baseline",
+      "8605c5efc7985ef9a7f9",
+      0,
+      "08ea2e4d1d690bac368a",
+      "support",
+      "excerpt"
+    ],
+    [
+      "baseline",
+      "8605c5efc7985ef9a7f9",
+      1,
+      "f166dee9c16ad8c3b76d",
+      "revision",
+      "excerpt"
+    ],
+    [
+      "baseline",
+      "94efbacb40e760db6b59",
+      0,
+      "e3f9d859b1365e84baa0",
+      "support",
+      "excerpt"
+    ],
+    [
+      "baseline",
+      "94efbacb40e760db6b59",
+      1,
+      "e3f9d859b1365e84baa0",
+      "alternative",
+      "excerpt"
+    ],
+    [
+      "baseline",
+      "b99124f78a672d43808a",
+      0,
+      "b9291b0142f649f24787",
+      "support",
+      "excerpt"
+    ],
+    [
+      "baseline",
+      "b99124f78a672d43808a",
+      1,
+      "b9291b0142f649f24787",
+      "scope",
+      "excerpt"
+    ],
+    [
+      "baseline",
+      "f5af82f93f7221bb7cfe",
+      1,
+      "f4e821f7dd92518a5c81",
+      "provenance",
+      "excerpt"
+    ],
+    [
+      "candidate",
+      "0ad1e8b221c9120051c5",
+      1,
+      "e3f9d859b1365e84baa0",
+      "scope",
+      "excerpt"
+    ],
+    [
+      "candidate",
+      "9fb7c1cae248629c131f",
+      1,
+      "2ebf7782de3b4baf74b2",
+      "limitation",
+      "excerpt"
+    ],
+    [
+      "candidate",
+      "52744b6041c6937a29ef",
+      0,
+      "e3f9d859b1365e84baa0",
+      "support",
+      "passage"
+    ],
+    [
+      "candidate",
+      "91d35606bb65406d8b5b",
+      1,
+      "b1b87626073df363a916",
+      "alternative",
+      "excerpt"
+    ],
+    [
+      "candidate",
+      "3e4204b23df11990d6e9",
+      1,
+      "c548b2c63c110c7ac843",
+      "limitation",
+      "excerpt"
+    ],
+    [
+      "candidate",
+      "bdeb217d85a98deeac33",
+      1,
+      "2c27064b093904f43747",
+      "alternative",
+      "excerpt"
+    ],
+    [
+      "candidate",
+      "4c0f48c1565def342189",
+      1,
+      "072021f6a6f04975a915",
+      "revision",
+      "excerpt"
+    ],
+    [
+      "candidate",
+      "0fd761e2d5656eab0f9b",
+      1,
+      "d94269ba07e0b6f07dba",
+      "limitation",
+      "passage"
+    ],
+    [
+      "candidate",
+      "97d5dbe270cda2537e7a",
+      0,
+      "34ffa0716a6b3239f88f",
+      "support",
+      "excerpt"
+    ],
+    [
+      "candidate",
+      "97d5dbe270cda2537e7a",
+      1,
+      "cdb23209d7378cde01a3",
+      "alternative",
+      "excerpt"
+    ],
+    [
+      "candidate",
+      "921296b0bba10c58daa7",
+      1,
+      "8cee52067ef0a5bdab5c",
+      "scope",
+      "excerpt"
+    ],
+    [
+      "candidate",
+      "a250080458f615f0743f",
+      1,
+      "e3f9d859b1365e84baa0",
+      "scope",
+      "excerpt"
+    ],
+    [
+      "candidate",
+      "05391f5479ca2f94ebe7",
+      1,
+      "b9291b0142f649f24787",
+      "scope",
+      "excerpt"
+    ],
+    [
+      "candidate",
+      "3e25ac7278f8b9b012b6",
+      0,
+      "184626739f11a6382928",
+      "support",
+      "execution"
+    ],
+    [
+      "candidate",
+      "3e25ac7278f8b9b012b6",
+      1,
+      "7485b8e9666592b48a4b",
+      "limitation",
+      "execution"
+    ],
+    [
+      "candidate",
+      "dd3f8c0b2f01208b0686",
+      1,
+      "08ea2e4d1d690bac368a",
+      "limitation",
+      "passage"
+    ],
+    [
+      "candidate",
+      "c671e1e61c1328bc978a",
+      1,
+      "7c85e29972ce48bd4f1c",
+      "revision",
+      "excerpt"
+    ],
+    [
+      "candidate",
+      "d4bb8d5e3a2e957910d0",
+      1,
+      "34ffa0716a6b3239f88f",
+      "alternative",
+      "excerpt"
+    ],
+    [
+      "candidate",
+      "8605c5efc7985ef9a7f9",
+      0,
+      "08ea2e4d1d690bac368a",
+      "support",
+      "excerpt"
+    ],
+    [
+      "candidate",
+      "8605c5efc7985ef9a7f9",
+      1,
+      "f166dee9c16ad8c3b76d",
+      "revision",
+      "excerpt"
+    ],
+    [
+      "candidate",
+      "94efbacb40e760db6b59",
+      0,
+      "e3f9d859b1365e84baa0",
+      "support",
+      "excerpt"
+    ],
+    [
+      "candidate",
+      "94efbacb40e760db6b59",
+      1,
+      "e3f9d859b1365e84baa0",
+      "alternative",
+      "excerpt"
+    ],
+    [
+      "candidate",
+      "b99124f78a672d43808a",
+      0,
+      "b9291b0142f649f24787",
+      "support",
+      "excerpt"
+    ],
+    [
+      "candidate",
+      "b99124f78a672d43808a",
+      1,
+      "b9291b0142f649f24787",
+      "scope",
+      "excerpt"
+    ],
+    [
+      "candidate",
+      "f5af82f93f7221bb7cfe",
+      1,
+      "f4e821f7dd92518a5c81",
+      "provenance",
+      "excerpt"
+    ]
+  ]
+}

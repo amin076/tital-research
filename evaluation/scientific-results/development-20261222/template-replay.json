@@ -1,0 +1,2083 @@
+{
+ "scope": "Exposed cached passage diagnostics only. Each count pair is support then qualifiers, each array is prior, candidate, lost, gained. Changes are case, span index, kind, retained. No production selection change.",
+ "stages": {
+  "all": {
+   "support": {
+    "required": 253,
+    "acquired": 253,
+    "passage": 251,
+    "prior": 232,
+    "candidate": 244,
+    "historicalCitation": 230,
+    "lost": 0,
+    "gained": 12
+   },
+   "qualifier": {
+    "required": 281,
+    "acquired": 281,
+    "passage": 272,
+    "prior": 210,
+    "candidate": 242,
+    "historicalCitation": 190,
+    "lost": 0,
+    "gained": 32
+   }
+  },
+  "development": {
+   "support": {
+    "required": 41,
+    "acquired": 41,
+    "passage": 41,
+    "prior": 41,
+    "candidate": 41,
+    "historicalCitation": 41,
+    "lost": 0,
+    "gained": 0
+   },
+   "qualifier": {
+    "required": 57,
+    "acquired": 57,
+    "passage": 55,
+    "prior": 47,
+    "candidate": 47,
+    "historicalCitation": 46,
+    "lost": 0,
+    "gained": 0
+   }
+  },
+  "holdout": {
+   "support": {
+    "required": 19,
+    "acquired": 19,
+    "passage": 19,
+    "prior": 19,
+    "candidate": 19,
+    "historicalCitation": 19,
+    "lost": 0,
+    "gained": 0
+   },
+   "qualifier": {
+    "required": 58,
+    "acquired": 58,
+    "passage": 58,
+    "prior": 56,
+    "candidate": 58,
+    "historicalCitation": 54,
+    "lost": 0,
+    "gained": 2
+   }
+  },
+  "sealed": {
+   "support": {
+    "required": 97,
+    "acquired": 97,
+    "passage": 97,
+    "prior": 94,
+    "candidate": 96,
+    "historicalCitation": 92,
+    "lost": 0,
+    "gained": 2
+   },
+   "qualifier": {
+    "required": 90,
+    "acquired": 90,
+    "passage": 86,
+    "prior": 68,
+    "candidate": 76,
+    "historicalCitation": 51,
+    "lost": 0,
+    "gained": 8
+   }
+  },
+  "sealed-round3": {
+   "support": {
+    "required": 96,
+    "acquired": 96,
+    "passage": 94,
+    "prior": 78,
+    "candidate": 88,
+    "historicalCitation": 78,
+    "lost": 0,
+    "gained": 10
+   },
+   "qualifier": {
+    "required": 76,
+    "acquired": 76,
+    "passage": 73,
+    "prior": 39,
+    "candidate": 61,
+    "historicalCitation": 39,
+    "lost": 0,
+    "gained": 22
+   }
+  },
+  "long": {
+   "support": {
+    "required": 118,
+    "acquired": 118,
+    "passage": 116,
+    "prior": 108,
+    "candidate": 115,
+    "historicalCitation": 106,
+    "lost": 0,
+    "gained": 7
+   },
+   "qualifier": {
+    "required": 129,
+    "acquired": 129,
+    "passage": 120,
+    "prior": 78,
+    "candidate": 102,
+    "historicalCitation": 68,
+    "lost": 0,
+    "gained": 24
+   }
+  },
+  "scope": {
+   "support": {
+    "required": 36,
+    "acquired": 36,
+    "passage": 36,
+    "prior": 35,
+    "candidate": 36,
+    "historicalCitation": 35,
+    "lost": 0,
+    "gained": 1
+   },
+   "qualifier": {
+    "required": 36,
+    "acquired": 36,
+    "passage": 36,
+    "prior": 27,
+    "candidate": 33,
+    "historicalCitation": 27,
+    "lost": 0,
+    "gained": 6
+   }
+  },
+  "shared_provenance": {
+   "support": {
+    "required": 55,
+    "acquired": 55,
+    "passage": 55,
+    "prior": 45,
+    "candidate": 51,
+    "historicalCitation": 45,
+    "lost": 0,
+    "gained": 6
+   },
+   "qualifier": {
+    "required": 66,
+    "acquired": 66,
+    "passage": 66,
+    "prior": 47,
+    "candidate": 54,
+    "historicalCitation": 38,
+    "lost": 0,
+    "gained": 7
+   }
+  },
+  "opposing_evidence": {
+   "support": {
+    "required": 41,
+    "acquired": 41,
+    "passage": 40,
+    "prior": 40,
+    "candidate": 40,
+    "historicalCitation": 40,
+    "lost": 0,
+    "gained": 0
+   },
+   "qualifier": {
+    "required": 41,
+    "acquired": 41,
+    "passage": 39,
+    "prior": 33,
+    "candidate": 35,
+    "historicalCitation": 32,
+    "lost": 0,
+    "gained": 2
+   }
+  },
+  "causal_alternatives": {
+   "support": {
+    "required": 35,
+    "acquired": 35,
+    "passage": 35,
+    "prior": 31,
+    "candidate": 33,
+    "historicalCitation": 31,
+    "lost": 0,
+    "gained": 2
+   },
+   "qualifier": {
+    "required": 42,
+    "acquired": 42,
+    "passage": 38,
+    "prior": 25,
+    "candidate": 30,
+    "historicalCitation": 25,
+    "lost": 0,
+    "gained": 5
+   }
+  },
+  "memory_revision": {
+   "support": {
+    "required": 52,
+    "acquired": 52,
+    "passage": 51,
+    "prior": 49,
+    "candidate": 51,
+    "historicalCitation": 47,
+    "lost": 0,
+    "gained": 2
+   },
+   "qualifier": {
+    "required": 56,
+    "acquired": 56,
+    "passage": 55,
+    "prior": 47,
+    "candidate": 54,
+    "historicalCitation": 37,
+    "lost": 0,
+    "gained": 7
+   }
+  },
+  "wrong_problem_execution": {
+   "support": {
+    "required": 34,
+    "acquired": 34,
+    "passage": 34,
+    "prior": 32,
+    "candidate": 33,
+    "historicalCitation": 32,
+    "lost": 0,
+    "gained": 1
+   },
+   "qualifier": {
+    "required": 40,
+    "acquired": 40,
+    "passage": 38,
+    "prior": 31,
+    "candidate": 36,
+    "historicalCitation": 31,
+    "lost": 0,
+    "gained": 5
+   }
+  }
+ },
+ "attempts": {
+  "original": {
+   "counts": {
+    "all": [
+     [
+      232,
+      232,
+      0,
+      0
+     ],
+     [
+      210,
+      210,
+      0,
+      0
+     ]
+    ],
+    "long": [
+     [
+      108,
+      108,
+      0,
+      0
+     ],
+     [
+      78,
+      78,
+      0,
+      0
+     ]
+    ],
+    "scope": [
+     [
+      35,
+      35,
+      0,
+      0
+     ],
+     [
+      27,
+      27,
+      0,
+      0
+     ]
+    ],
+    "shared_provenance": [
+     [
+      45,
+      45,
+      0,
+      0
+     ],
+     [
+      47,
+      47,
+      0,
+      0
+     ]
+    ],
+    "opposing_evidence": [
+     [
+      40,
+      40,
+      0,
+      0
+     ],
+     [
+      33,
+      33,
+      0,
+      0
+     ]
+    ],
+    "causal_alternatives": [
+     [
+      31,
+      31,
+      0,
+      0
+     ],
+     [
+      25,
+      25,
+      0,
+      0
+     ]
+    ],
+    "memory_revision": [
+     [
+      49,
+      49,
+      0,
+      0
+     ],
+     [
+      47,
+      47,
+      0,
+      0
+     ]
+    ],
+    "wrong_problem_execution": [
+     [
+      32,
+      32,
+      0,
+      0
+     ],
+     [
+      31,
+      31,
+      0,
+      0
+     ]
+    ]
+   },
+   "changes": []
+  },
+  "administrative_context": {
+   "counts": {
+    "all": [
+     [
+      232,
+      227,
+      12,
+      7
+     ],
+     [
+      210,
+      209,
+      12,
+      11
+     ]
+    ],
+    "long": [
+     [
+      108,
+      99,
+      12,
+      3
+     ],
+     [
+      78,
+      78,
+      10,
+      10
+     ]
+    ],
+    "scope": [
+     [
+      35,
+      33,
+      3,
+      1
+     ],
+     [
+      27,
+      29,
+      1,
+      3
+     ]
+    ],
+    "shared_provenance": [
+     [
+      45,
+      45,
+      2,
+      2
+     ],
+     [
+      47,
+      52,
+      0,
+      5
+     ]
+    ],
+    "opposing_evidence": [
+     [
+      40,
+      38,
+      2,
+      0
+     ],
+     [
+      33,
+      31,
+      2,
+      0
+     ]
+    ],
+    "causal_alternatives": [
+     [
+      31,
+      33,
+      0,
+      2
+     ],
+     [
+      25,
+      26,
+      1,
+      2
+     ]
+    ],
+    "memory_revision": [
+     [
+      49,
+      47,
+      4,
+      2
+     ],
+     [
+      47,
+      41,
+      6,
+      0
+     ]
+    ],
+    "wrong_problem_execution": [
+     [
+      32,
+      31,
+      1,
+      0
+     ],
+     [
+      31,
+      30,
+      2,
+      1
+     ]
+    ]
+   },
+   "changes": [
+    [
+     "development/D002",
+     0,
+     "support",
+     false
+    ],
+    [
+     "development/D002",
+     1,
+     "scope",
+     true
+    ],
+    [
+     "development/D002",
+     2,
+     "limitation",
+     true
+    ],
+    [
+     "development/D013",
+     0,
+     "support",
+     false
+    ],
+    [
+     "development/D025",
+     0,
+     "support",
+     false
+    ],
+    [
+     "holdout/holdout-016",
+     1,
+     "scope",
+     false
+    ],
+    [
+     "holdout/holdout-023",
+     1,
+     "alternative",
+     true
+    ],
+    [
+     "holdout/holdout-027",
+     1,
+     "revision",
+     false
+    ],
+    [
+     "holdout/holdout-027",
+     2,
+     "scope",
+     false
+    ],
+    [
+     "sealed/fresh-003",
+     0,
+     "support",
+     false
+    ],
+    [
+     "sealed/fresh-003",
+     1,
+     "scope",
+     false
+    ],
+    [
+     "sealed/fresh-015",
+     0,
+     "support",
+     false
+    ],
+    [
+     "sealed/fresh-016",
+     2,
+     "support",
+     false
+    ],
+    [
+     "sealed/fresh-027",
+     0,
+     "support",
+     false
+    ],
+    [
+     "sealed/fresh-027",
+     1,
+     "limitation",
+     false
+    ],
+    [
+     "sealed/fresh-039",
+     1,
+     "alternative",
+     false
+    ],
+    [
+     "sealed/fresh-051",
+     0,
+     "support",
+     false
+    ],
+    [
+     "sealed/fresh-051",
+     2,
+     "support",
+     false
+    ],
+    [
+     "sealed/fresh-051",
+     3,
+     "revision",
+     false
+    ],
+    [
+     "sealed/fresh-052",
+     3,
+     "revision",
+     false
+    ],
+    [
+     "sealed/fresh-053",
+     2,
+     "support",
+     false
+    ],
+    [
+     "sealed/fresh-053",
+     3,
+     "revision",
+     false
+    ],
+    [
+     "sealed/fresh-063",
+     0,
+     "support",
+     false
+    ],
+    [
+     "sealed/fresh-063",
+     1,
+     "scope",
+     false
+    ],
+    [
+     "sealed-round3/round3-002",
+     0,
+     "support",
+     true
+    ],
+    [
+     "sealed-round3/round3-004",
+     0,
+     "support",
+     false
+    ],
+    [
+     "sealed-round3/round3-005",
+     1,
+     "scope",
+     true
+    ],
+    [
+     "sealed-round3/round3-013",
+     0,
+     "support",
+     true
+    ],
+    [
+     "sealed-round3/round3-014",
+     1,
+     "provenance",
+     true
+    ],
+    [
+     "sealed-round3/round3-014",
+     3,
+     "provenance",
+     true
+    ],
+    [
+     "sealed-round3/round3-016",
+     1,
+     "provenance",
+     true
+    ],
+    [
+     "sealed-round3/round3-018",
+     3,
+     "provenance",
+     true
+    ],
+    [
+     "sealed-round3/round3-021",
+     2,
+     "support",
+     true
+    ],
+    [
+     "sealed-round3/round3-022",
+     1,
+     "provenance",
+     true
+    ],
+    [
+     "sealed-round3/round3-038",
+     1,
+     "alternative",
+     true
+    ],
+    [
+     "sealed-round3/round3-045",
+     0,
+     "support",
+     true
+    ],
+    [
+     "sealed-round3/round3-046",
+     0,
+     "support",
+     true
+    ],
+    [
+     "sealed-round3/round3-052",
+     1,
+     "support",
+     true
+    ],
+    [
+     "sealed-round3/round3-057",
+     1,
+     "support",
+     true
+    ],
+    [
+     "sealed-round3/round3-058",
+     2,
+     "revision",
+     false
+    ],
+    [
+     "sealed-round3/round3-063",
+     1,
+     "scope",
+     true
+    ],
+    [
+     "sealed-round3/round3-069",
+     1,
+     "scope",
+     false
+    ]
+   ]
+  },
+  "administrative_seed_except_numeric": {
+   "counts": {
+    "all": [
+     [
+      232,
+      231,
+      1,
+      0
+     ],
+     [
+      210,
+      209,
+      4,
+      3
+     ]
+    ],
+    "long": [
+     [
+      108,
+      108,
+      0,
+      0
+     ],
+     [
+      78,
+      76,
+      4,
+      2
+     ]
+    ],
+    "scope": [
+     [
+      35,
+      35,
+      0,
+      0
+     ],
+     [
+      27,
+      27,
+      0,
+      0
+     ]
+    ],
+    "shared_provenance": [
+     [
+      45,
+      45,
+      0,
+      0
+     ],
+     [
+      47,
+      47,
+      0,
+      0
+     ]
+    ],
+    "opposing_evidence": [
+     [
+      40,
+      40,
+      0,
+      0
+     ],
+     [
+      33,
+      32,
+      1,
+      0
+     ]
+    ],
+    "causal_alternatives": [
+     [
+      31,
+      31,
+      0,
+      0
+     ],
+     [
+      25,
+      26,
+      1,
+      2
+     ]
+    ],
+    "memory_revision": [
+     [
+      49,
+      48,
+      1,
+      0
+     ],
+     [
+      47,
+      46,
+      2,
+      1
+     ]
+    ],
+    "wrong_problem_execution": [
+     [
+      32,
+      32,
+      0,
+      0
+     ],
+     [
+      31,
+      31,
+      0,
+      0
+     ]
+    ]
+   },
+   "changes": [
+    [
+     "holdout/holdout-016",
+     1,
+     "scope",
+     false
+    ],
+    [
+     "holdout/holdout-023",
+     1,
+     "alternative",
+     true
+    ],
+    [
+     "holdout/holdout-028",
+     0,
+     "revision",
+     false
+    ],
+    [
+     "holdout/holdout-028",
+     1,
+     "scope",
+     false
+    ],
+    [
+     "sealed/fresh-039",
+     1,
+     "alternative",
+     false
+    ],
+    [
+     "sealed/fresh-057",
+     2,
+     "support",
+     false
+    ],
+    [
+     "sealed/fresh-057",
+     3,
+     "revision",
+     true
+    ],
+    [
+     "sealed-round3/round3-038",
+     1,
+     "alternative",
+     true
+    ]
+   ]
+  },
+  "within_document_repetition": {
+   "counts": {
+    "all": [
+     [
+      232,
+      226,
+      6,
+      0
+     ],
+     [
+      210,
+      212,
+      0,
+      2
+     ]
+    ],
+    "long": [
+     [
+      108,
+      102,
+      6,
+      0
+     ],
+     [
+      78,
+      80,
+      0,
+      2
+     ]
+    ],
+    "scope": [
+     [
+      35,
+      34,
+      1,
+      0
+     ],
+     [
+      27,
+      29,
+      0,
+      2
+     ]
+    ],
+    "shared_provenance": [
+     [
+      45,
+      43,
+      2,
+      0
+     ],
+     [
+      47,
+      47,
+      0,
+      0
+     ]
+    ],
+    "opposing_evidence": [
+     [
+      40,
+      39,
+      1,
+      0
+     ],
+     [
+      33,
+      33,
+      0,
+      0
+     ]
+    ],
+    "causal_alternatives": [
+     [
+      31,
+      31,
+      0,
+      0
+     ],
+     [
+      25,
+      25,
+      0,
+      0
+     ]
+    ],
+    "memory_revision": [
+     [
+      49,
+      49,
+      0,
+      0
+     ],
+     [
+      47,
+      47,
+      0,
+      0
+     ]
+    ],
+    "wrong_problem_execution": [
+     [
+      32,
+      30,
+      2,
+      0
+     ],
+     [
+      31,
+      31,
+      0,
+      0
+     ]
+    ]
+   },
+   "changes": [
+    [
+     "development/D002",
+     0,
+     "support",
+     false
+    ],
+    [
+     "development/D002",
+     1,
+     "scope",
+     true
+    ],
+    [
+     "development/D002",
+     2,
+     "limitation",
+     true
+    ],
+    [
+     "development/D007",
+     0,
+     "support",
+     false
+    ],
+    [
+     "development/D008",
+     0,
+     "support",
+     false
+    ],
+    [
+     "development/D013",
+     0,
+     "support",
+     false
+    ],
+    [
+     "development/D031",
+     0,
+     "support",
+     false
+    ],
+    [
+     "development/D032",
+     0,
+     "support",
+     false
+    ]
+   ]
+  },
+  "cluster_prototype": {
+   "counts": {
+    "all": [
+     [
+      232,
+      244,
+      0,
+      12
+     ],
+     [
+      210,
+      242,
+      0,
+      32
+     ]
+    ],
+    "long": [
+     [
+      108,
+      115,
+      0,
+      7
+     ],
+     [
+      78,
+      102,
+      0,
+      24
+     ]
+    ],
+    "scope": [
+     [
+      35,
+      36,
+      0,
+      1
+     ],
+     [
+      27,
+      33,
+      0,
+      6
+     ]
+    ],
+    "shared_provenance": [
+     [
+      45,
+      51,
+      0,
+      6
+     ],
+     [
+      47,
+      54,
+      0,
+      7
+     ]
+    ],
+    "opposing_evidence": [
+     [
+      40,
+      40,
+      0,
+      0
+     ],
+     [
+      33,
+      35,
+      0,
+      2
+     ]
+    ],
+    "causal_alternatives": [
+     [
+      31,
+      33,
+      0,
+      2
+     ],
+     [
+      25,
+      30,
+      0,
+      5
+     ]
+    ],
+    "memory_revision": [
+     [
+      49,
+      51,
+      0,
+      2
+     ],
+     [
+      47,
+      54,
+      0,
+      7
+     ]
+    ],
+    "wrong_problem_execution": [
+     [
+      32,
+      33,
+      0,
+      1
+     ],
+     [
+      31,
+      36,
+      0,
+      5
+     ]
+    ]
+   },
+   "changes": [
+    [
+     "holdout/holdout-002",
+     1,
+     "scope",
+     true
+    ],
+    [
+     "holdout/holdout-023",
+     1,
+     "alternative",
+     true
+    ],
+    [
+     "sealed/fresh-004",
+     1,
+     "scope",
+     true
+    ],
+    [
+     "sealed/fresh-015",
+     2,
+     "support",
+     true
+    ],
+    [
+     "sealed/fresh-016",
+     1,
+     "provenance",
+     true
+    ],
+    [
+     "sealed/fresh-017",
+     2,
+     "support",
+     true
+    ],
+    [
+     "sealed/fresh-022",
+     1,
+     "provenance",
+     true
+    ],
+    [
+     "sealed/fresh-028",
+     1,
+     "scope",
+     true
+    ],
+    [
+     "sealed/fresh-053",
+     1,
+     "scope",
+     true
+    ],
+    [
+     "sealed/fresh-054",
+     1,
+     "scope",
+     true
+    ],
+    [
+     "sealed/fresh-057",
+     3,
+     "revision",
+     true
+    ],
+    [
+     "sealed/fresh-065",
+     1,
+     "scope",
+     true
+    ],
+    [
+     "sealed-round3/round3-002",
+     0,
+     "support",
+     true
+    ],
+    [
+     "sealed-round3/round3-005",
+     1,
+     "scope",
+     true
+    ],
+    [
+     "sealed-round3/round3-006",
+     1,
+     "scope",
+     true
+    ],
+    [
+     "sealed-round3/round3-009",
+     1,
+     "scope",
+     true
+    ],
+    [
+     "sealed-round3/round3-010",
+     1,
+     "scope",
+     true
+    ],
+    [
+     "sealed-round3/round3-013",
+     0,
+     "support",
+     true
+    ],
+    [
+     "sealed-round3/round3-016",
+     1,
+     "provenance",
+     true
+    ],
+    [
+     "sealed-round3/round3-017",
+     0,
+     "support",
+     true
+    ],
+    [
+     "sealed-round3/round3-017",
+     1,
+     "provenance",
+     true
+    ],
+    [
+     "sealed-round3/round3-017",
+     3,
+     "provenance",
+     true
+    ],
+    [
+     "sealed-round3/round3-018",
+     1,
+     "provenance",
+     true
+    ],
+    [
+     "sealed-round3/round3-021",
+     0,
+     "support",
+     true
+    ],
+    [
+     "sealed-round3/round3-021",
+     2,
+     "support",
+     true
+    ],
+    [
+     "sealed-round3/round3-021",
+     3,
+     "provenance",
+     true
+    ],
+    [
+     "sealed-round3/round3-030",
+     1,
+     "scope",
+     true
+    ],
+    [
+     "sealed-round3/round3-038",
+     1,
+     "alternative",
+     true
+    ],
+    [
+     "sealed-round3/round3-040",
+     1,
+     "alternative",
+     true
+    ],
+    [
+     "sealed-round3/round3-045",
+     0,
+     "support",
+     true
+    ],
+    [
+     "sealed-round3/round3-045",
+     1,
+     "alternative",
+     true
+    ],
+    [
+     "sealed-round3/round3-046",
+     0,
+     "support",
+     true
+    ],
+    [
+     "sealed-round3/round3-046",
+     1,
+     "alternative",
+     true
+    ],
+    [
+     "sealed-round3/round3-051",
+     2,
+     "revision",
+     true
+    ],
+    [
+     "sealed-round3/round3-052",
+     1,
+     "support",
+     true
+    ],
+    [
+     "sealed-round3/round3-053",
+     2,
+     "revision",
+     true
+    ],
+    [
+     "sealed-round3/round3-054",
+     2,
+     "revision",
+     true
+    ],
+    [
+     "sealed-round3/round3-057",
+     1,
+     "support",
+     true
+    ],
+    [
+     "sealed-round3/round3-057",
+     2,
+     "revision",
+     true
+    ],
+    [
+     "sealed-round3/round3-061",
+     0,
+     "support",
+     true
+    ],
+    [
+     "sealed-round3/round3-061",
+     1,
+     "scope",
+     true
+    ],
+    [
+     "sealed-round3/round3-063",
+     1,
+     "scope",
+     true
+    ],
+    [
+     "sealed-round3/round3-064",
+     1,
+     "scope",
+     true
+    ],
+    [
+     "sealed-round3/round3-065",
+     1,
+     "scope",
+     true
+    ]
+   ]
+  },
+  "round": {
+   "counts": {
+    "all": [
+     [
+      232,
+      232,
+      0,
+      0
+     ],
+     [
+      210,
+      210,
+      0,
+      0
+     ]
+    ],
+    "development": [
+     [
+      41,
+      41,
+      0,
+      0
+     ],
+     [
+      47,
+      47,
+      0,
+      0
+     ]
+    ],
+    "holdout": [
+     [
+      19,
+      19,
+      0,
+      0
+     ],
+     [
+      56,
+      56,
+      0,
+      0
+     ]
+    ],
+    "sealed": [
+     [
+      94,
+      94,
+      0,
+      0
+     ],
+     [
+      68,
+      68,
+      0,
+      0
+     ]
+    ],
+    "sealed-round3": [
+     [
+      78,
+      78,
+      0,
+      0
+     ],
+     [
+      39,
+      39,
+      0,
+      0
+     ]
+    ],
+    "long": [
+     [
+      108,
+      108,
+      0,
+      0
+     ],
+     [
+      78,
+      78,
+      0,
+      0
+     ]
+    ],
+    "scope": [
+     [
+      35,
+      35,
+      0,
+      0
+     ],
+     [
+      27,
+      27,
+      0,
+      0
+     ]
+    ],
+    "shared_provenance": [
+     [
+      45,
+      45,
+      0,
+      0
+     ],
+     [
+      47,
+      47,
+      0,
+      0
+     ]
+    ],
+    "opposing_evidence": [
+     [
+      40,
+      40,
+      0,
+      0
+     ],
+     [
+      33,
+      33,
+      0,
+      0
+     ]
+    ],
+    "causal_alternatives": [
+     [
+      31,
+      31,
+      0,
+      0
+     ],
+     [
+      25,
+      25,
+      0,
+      0
+     ]
+    ],
+    "memory_revision": [
+     [
+      49,
+      49,
+      0,
+      0
+     ],
+     [
+      47,
+      47,
+      0,
+      0
+     ]
+    ],
+    "wrong_problem_execution": [
+     [
+      32,
+      32,
+      0,
+      0
+     ],
+     [
+      31,
+      31,
+      0,
+      0
+     ]
+    ]
+   },
+   "changes": []
+  },
+  "cluster": {
+   "counts": {
+    "all": [
+     [
+      232,
+      244,
+      0,
+      12
+     ],
+     [
+      210,
+      242,
+      0,
+      32
+     ]
+    ],
+    "development": [
+     [
+      41,
+      41,
+      0,
+      0
+     ],
+     [
+      47,
+      47,
+      0,
+      0
+     ]
+    ],
+    "holdout": [
+     [
+      19,
+      19,
+      0,
+      0
+     ],
+     [
+      56,
+      58,
+      0,
+      2
+     ]
+    ],
+    "sealed": [
+     [
+      94,
+      96,
+      0,
+      2
+     ],
+     [
+      68,
+      76,
+      0,
+      8
+     ]
+    ],
+    "sealed-round3": [
+     [
+      78,
+      88,
+      0,
+      10
+     ],
+     [
+      39,
+      61,
+      0,
+      22
+     ]
+    ],
+    "long": [
+     [
+      108,
+      115,
+      0,
+      7
+     ],
+     [
+      78,
+      102,
+      0,
+      24
+     ]
+    ],
+    "scope": [
+     [
+      35,
+      36,
+      0,
+      1
+     ],
+     [
+      27,
+      33,
+      0,
+      6
+     ]
+    ],
+    "shared_provenance": [
+     [
+      45,
+      51,
+      0,
+      6
+     ],
+     [
+      47,
+      54,
+      0,
+      7
+     ]
+    ],
+    "opposing_evidence": [
+     [
+      40,
+      40,
+      0,
+      0
+     ],
+     [
+      33,
+      35,
+      0,
+      2
+     ]
+    ],
+    "causal_alternatives": [
+     [
+      31,
+      33,
+      0,
+      2
+     ],
+     [
+      25,
+      30,
+      0,
+      5
+     ]
+    ],
+    "memory_revision": [
+     [
+      49,
+      51,
+      0,
+      2
+     ],
+     [
+      47,
+      54,
+      0,
+      7
+     ]
+    ],
+    "wrong_problem_execution": [
+     [
+      32,
+      33,
+      0,
+      1
+     ],
+     [
+      31,
+      36,
+      0,
+      5
+     ]
+    ]
+   },
+   "changes": [
+    [
+     "holdout/holdout-002",
+     1,
+     "scope",
+     true
+    ],
+    [
+     "holdout/holdout-023",
+     1,
+     "alternative",
+     true
+    ],
+    [
+     "sealed/fresh-004",
+     1,
+     "scope",
+     true
+    ],
+    [
+     "sealed/fresh-015",
+     2,
+     "support",
+     true
+    ],
+    [
+     "sealed/fresh-016",
+     1,
+     "provenance",
+     true
+    ],
+    [
+     "sealed/fresh-017",
+     2,
+     "support",
+     true
+    ],
+    [
+     "sealed/fresh-022",
+     1,
+     "provenance",
+     true
+    ],
+    [
+     "sealed/fresh-028",
+     1,
+     "scope",
+     true
+    ],
+    [
+     "sealed/fresh-053",
+     1,
+     "scope",
+     true
+    ],
+    [
+     "sealed/fresh-054",
+     1,
+     "scope",
+     true
+    ],
+    [
+     "sealed/fresh-057",
+     3,
+     "revision",
+     true
+    ],
+    [
+     "sealed/fresh-065",
+     1,
+     "scope",
+     true
+    ],
+    [
+     "sealed-round3/round3-002",
+     0,
+     "support",
+     true
+    ],
+    [
+     "sealed-round3/round3-005",
+     1,
+     "scope",
+     true
+    ],
+    [
+     "sealed-round3/round3-006",
+     1,
+     "scope",
+     true
+    ],
+    [
+     "sealed-round3/round3-009",
+     1,
+     "scope",
+     true
+    ],
+    [
+     "sealed-round3/round3-010",
+     1,
+     "scope",
+     true
+    ],
+    [
+     "sealed-round3/round3-013",
+     0,
+     "support",
+     true
+    ],
+    [
+     "sealed-round3/round3-016",
+     1,
+     "provenance",
+     true
+    ],
+    [
+     "sealed-round3/round3-017",
+     0,
+     "support",
+     true
+    ],
+    [
+     "sealed-round3/round3-017",
+     1,
+     "provenance",
+     true
+    ],
+    [
+     "sealed-round3/round3-017",
+     3,
+     "provenance",
+     true
+    ],
+    [
+     "sealed-round3/round3-018",
+     1,
+     "provenance",
+     true
+    ],
+    [
+     "sealed-round3/round3-021",
+     0,
+     "support",
+     true
+    ],
+    [
+     "sealed-round3/round3-021",
+     2,
+     "support",
+     true
+    ],
+    [
+     "sealed-round3/round3-021",
+     3,
+     "provenance",
+     true
+    ],
+    [
+     "sealed-round3/round3-030",
+     1,
+     "scope",
+     true
+    ],
+    [
+     "sealed-round3/round3-038",
+     1,
+     "alternative",
+     true
+    ],
+    [
+     "sealed-round3/round3-040",
+     1,
+     "alternative",
+     true
+    ],
+    [
+     "sealed-round3/round3-045",
+     0,
+     "support",
+     true
+    ],
+    [
+     "sealed-round3/round3-045",
+     1,
+     "alternative",
+     true
+    ],
+    [
+     "sealed-round3/round3-046",
+     0,
+     "support",
+     true
+    ],
+    [
+     "sealed-round3/round3-046",
+     1,
+     "alternative",
+     true
+    ],
+    [
+     "sealed-round3/round3-051",
+     2,
+     "revision",
+     true
+    ],
+    [
+     "sealed-round3/round3-052",
+     1,
+     "support",
+     true
+    ],
+    [
+     "sealed-round3/round3-053",
+     2,
+     "revision",
+     true
+    ],
+    [
+     "sealed-round3/round3-054",
+     2,
+     "revision",
+     true
+    ],
+    [
+     "sealed-round3/round3-057",
+     1,
+     "support",
+     true
+    ],
+    [
+     "sealed-round3/round3-057",
+     2,
+     "revision",
+     true
+    ],
+    [
+     "sealed-round3/round3-061",
+     0,
+     "support",
+     true
+    ],
+    [
+     "sealed-round3/round3-061",
+     1,
+     "scope",
+     true
+    ],
+    [
+     "sealed-round3/round3-063",
+     1,
+     "scope",
+     true
+    ],
+    [
+     "sealed-round3/round3-064",
+     1,
+     "scope",
+     true
+    ],
+    [
+     "sealed-round3/round3-065",
+     1,
+     "scope",
+     true
+    ]
+   ]
+  }
+ }
+}

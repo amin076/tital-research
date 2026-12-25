@@ -12,7 +12,7 @@ try{
   execFileSync(process.execPath,['src/director/cli.mjs','init',db,'FIXTURE']);
   await client.connect(new StdioClientTransport({command:process.execPath,args:['src/director/mcp.mjs',db]}));
   const list=await client.listTools();
-  assert.deepEqual(list.tools.map(t=>t.name).sort(),['research_questions','research_recall','research_run','research_status']);
+  assert.deepEqual(list.tools.map(t=>t.name).sort(),['research_agenda','research_memory','research_next_observation','research_questions','research_recall','research_run','research_status']);
   const result=await client.callTool({name:'research_status',arguments:{}});
   assert.equal(JSON.parse(result.content[0].text).domain,'GENERAL');
   console.log('General director stdio MCP verified');

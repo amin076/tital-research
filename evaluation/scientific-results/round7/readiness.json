@@ -1,0 +1,22 @@
+{
+  "round": 7,
+  "candidate": "45290e735d2b2c2be935adcf603ee25109a4a945",
+  "registered": true,
+  "baselineChecked": false,
+  "sourceSHA256": "5fd34371d8ca115525c6626c2bc592c7bb222e18bd71eb7755f44988c9d5741a",
+  "committedAuthor": false,
+  "frozen": false,
+  "attempted": false,
+  "scientificStatus": "UNVERIFIED",
+  "releaseAuthorized": false,
+  "scientificReviewReady": false,
+  "blockers": [
+    "INDEPENDENT_AUTHOR_MISSING",
+    "DATA_FREEZE_MISSING",
+    "BLIND_RESULT_MISSING",
+    "LIVE_INTEGRATION_UNVERIFIED",
+    "OPERATOR_RELEASE_REQUIRED"
+  ],
+  "status": "HOLD",
+  "scope": "Review only. No credentials, cloud state change, paid work or release authority."
+}

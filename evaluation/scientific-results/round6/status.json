@@ -1,0 +1,14 @@
+{
+  "exits": {
+    "forecast": 0,
+    "prediction-score": 0,
+    "baseline": 0,
+    "candidate": 0,
+    "behavior": 1,
+    "decision": 1
+  },
+  "decisionSHA256": "430031a843258e844bedce727784793f4603f8fc2a0322a6ea04d1a071c3a324",
+  "responseResultsSHA256": "63c886e892973468764197bb053e72d35cbf9b34768148967460e8fbf1930cd5",
+  "passed": false,
+  "numericPassed": false
+}

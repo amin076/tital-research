@@ -1,0 +1,2359 @@
+{
+  "scope": "Development only. All fixtures exposed. No causal identification or release.",
+  "tolerance": 0.01,
+  "fitPerArm": 960,
+  "archives": {
+    "change-0.jsonl.xz": "186d62bfcc771752958f26b456c1f41a4aa56698e7083501a898e4b19f916dd3",
+    "change-1.jsonl.xz": "12495e966a7145010cf469e6c68af894d73c5af9f3373313c78785679a5dd740",
+    "change-2.jsonl.xz": "f2a7c121ebb770be514b273f762228f851b068494cfa724c86b912eb045bcafa",
+    "change-3.jsonl.xz": "dc000d894d195ec0dfe924ffad3f5012f8047bbf2ea8e3403739d02c53d52db3"
+  },
+  "arms": {
+    "MIX_FULL": {
+      "overall": {
+        "targets": 480,
+        "strict": 279,
+        "mixed": 63,
+        "wrong": 18,
+        "empty": 120,
+        "allFour": 41,
+        "extrapolation": 65,
+        "agreements": 281,
+        "falseAgreement": 26,
+        "checks": 231,
+        "searches": 120,
+        "failedSearches": 30,
+        "peakTrials": 3159614,
+        "lightTrials": 0,
+        "commonTrials": 3562278,
+        "borrowed": 0
+      },
+      "sections": {
+        "before": {
+          "targets": 120,
+          "strict": 87,
+          "mixed": 16,
+          "wrong": 5,
+          "empty": 12,
+          "allFour": 14,
+          "extrapolation": 20,
+          "agreements": 88,
+          "falseAgreement": 7,
+          "checks": 58,
+          "searches": 30,
+          "failedSearches": 3,
+          "peakTrials": 789056,
+          "lightTrials": 0,
+          "commonTrials": 900903,
+          "borrowed": 0
+        },
+        "after": {
+          "targets": 120,
+          "strict": 54,
+          "mixed": 28,
+          "wrong": 6,
+          "empty": 32,
+          "allFour": 7,
+          "extrapolation": 11,
+          "agreements": 50,
+          "falseAgreement": 6,
+          "checks": 60,
+          "searches": 30,
+          "failedSearches": 8,
+          "peakTrials": 792865,
+          "lightTrials": 0,
+          "commonTrials": 874221,
+          "borrowed": 0
+        },
+        "stable": {
+          "targets": 48,
+          "strict": 41,
+          "mixed": 4,
+          "wrong": 3,
+          "empty": 0,
+          "allFour": 7,
+          "extrapolation": 10,
+          "agreements": 42,
+          "falseAgreement": 6,
+          "checks": 24,
+          "searches": 12,
+          "failedSearches": 0,
+          "peakTrials": 316225,
+          "lightTrials": 0,
+          "commonTrials": 364930,
+          "borrowed": 0
+        },
+        "drift": {
+          "targets": 48,
+          "strict": 37,
+          "mixed": 6,
+          "wrong": 1,
+          "empty": 4,
+          "allFour": 5,
+          "extrapolation": 10,
+          "agreements": 40,
+          "falseAgreement": 3,
+          "checks": 24,
+          "searches": 12,
+          "failedSearches": 1,
+          "peakTrials": 316421,
+          "lightTrials": 0,
+          "commonTrials": 359449,
+          "borrowed": 0
+        },
+        "narrow": {
+          "targets": 48,
+          "strict": 5,
+          "mixed": 0,
+          "wrong": 3,
+          "empty": 40,
+          "allFour": 0,
+          "extrapolation": 2,
+          "agreements": 8,
+          "falseAgreement": 3,
+          "checks": 20,
+          "searches": 12,
+          "failedSearches": 10,
+          "peakTrials": 312584,
+          "lightTrials": 0,
+          "commonTrials": 349449,
+          "borrowed": 0
+        },
+        "one_point": {
+          "targets": 48,
+          "strict": 14,
+          "mixed": 2,
+          "wrong": 0,
+          "empty": 32,
+          "allFour": 2,
+          "extrapolation": 4,
+          "agreements": 12,
+          "falseAgreement": 0,
+          "checks": 21,
+          "searches": 12,
+          "failedSearches": 8,
+          "peakTrials": 316558,
+          "lightTrials": 0,
+          "commonTrials": 353551,
+          "borrowed": 0
+        },
+        "transient": {
+          "targets": 48,
+          "strict": 41,
+          "mixed": 7,
+          "wrong": 0,
+          "empty": 0,
+          "allFour": 6,
+          "extrapolation": 8,
+          "agreements": 41,
+          "falseAgreement": 1,
+          "checks": 24,
+          "searches": 12,
+          "failedSearches": 0,
+          "peakTrials": 315905,
+          "lightTrials": 0,
+          "commonTrials": 359775,
+          "borrowed": 0
+        }
+      },
+      "status": {
+        "CONDITIONAL_AGREEMENT": 47,
+        "COMPETING_PREDICTIONS": 43,
+        "ALL_REJECTED_BY_MEASUREMENT": 30
+      },
+      "codes": [
+        "AAAA",
+        "AMAA",
+        "AAAA",
+        "AAAA",
+        "AAAA",
+        "AAAA",
+        "AAAA",
+        "AAAA",
+        "AMMM",
+        "AMNM",
+        "AMMM",
+        "AANM",
+        "AAAA",
+        "AAAA",
+        "AAAA",
+        "EEEE",
+        "MAAA",
+        "AAMA",
+        "AAAA",
+        "AAAA",
+        "EEEE",
+        "AAAA",
+        "AAAA",
+        "AAAA",
+        "EEEE",
+        "EEEE",
+        "EEEE",
+        "EEEE",
+        "EEEE",
+        "EEEE",
+        "AAAN",
+        "EEEE",
+        "AAAA",
+        "EEEE",
+        "AANA",
+        "AMMM",
+        "EEEE",
+        "AMAA",
+        "EEEE",
+        "EEEE",
+        "MAAA",
+        "AAAA",
+        "MAAA",
+        "AAAA",
+        "MAAM",
+        "AAAM",
+        "AAAM",
+        "AAAA",
+        "AAAM",
+        "AAAA",
+        "AAAA",
+        "AAAM",
+        "AAAA",
+        "AAAA",
+        "AAAA",
+        "AAAA",
+        "AAMM",
+        "AMMM",
+        "AMMM",
+        "AMMM",
+        "NAAM",
+        "NAAA",
+        "MAAA",
+        "NANA",
+        "EEEE",
+        "AMNA",
+        "MAAA",
+        "MAAA",
+        "AAAA",
+        "AAAM",
+        "NNAN",
+        "AAAA",
+        "AAAA",
+        "MMAA",
+        "AMMA",
+        "AAAA",
+        "EEEE",
+        "EEEE",
+        "AMMA",
+        "AAAA",
+        "AAAM",
+        "MAAA",
+        "ANAA",
+        "AAAA",
+        "EEEE",
+        "AAAA",
+        "AAAA",
+        "ANAN",
+        "AAMA",
+        "EEEE",
+        "ANAA",
+        "NNAA",
+        "EEEE",
+        "EEEE",
+        "EEEE",
+        "EEEE",
+        "AAAA",
+        "EEEE",
+        "AAAA",
+        "EEEE",
+        "AAAA",
+        "EEEE",
+        "AAAM",
+        "AAAA",
+        "AAMM",
+        "AAAA",
+        "AMAA",
+        "MAAA",
+        "AAAA",
+        "MMAM",
+        "AMAA",
+        "MMAM",
+        "AAAA",
+        "AAAM",
+        "EEEE",
+        "EEEE",
+        "AAAA",
+        "EEEE",
+        "EEEE",
+        "EEEE"
+      ]
+    },
+    "SURVIVORS": {
+      "overall": {
+        "targets": 480,
+        "strict": 208,
+        "mixed": 30,
+        "wrong": 14,
+        "empty": 228,
+        "allFour": 34,
+        "extrapolation": 48,
+        "agreements": 211,
+        "falseAgreement": 18,
+        "checks": 196,
+        "searches": 60,
+        "failedSearches": 13,
+        "peakTrials": 1579267,
+        "lightTrials": 720,
+        "commonTrials": 3562278,
+        "borrowed": 251
+      },
+      "sections": {
+        "before": {
+          "targets": 120,
+          "strict": 70,
+          "mixed": 11,
+          "wrong": 3,
+          "empty": 36,
+          "allFour": 12,
+          "extrapolation": 16,
+          "agreements": 70,
+          "falseAgreement": 5,
+          "checks": 53,
+          "searches": 17,
+          "failedSearches": 1,
+          "peakTrials": 447413,
+          "lightTrials": 156,
+          "commonTrials": 900903,
+          "borrowed": 40
+        },
+        "after": {
+          "targets": 120,
+          "strict": 36,
+          "mixed": 12,
+          "wrong": 4,
+          "empty": 68,
+          "allFour": 4,
+          "extrapolation": 6,
+          "agreements": 35,
+          "falseAgreement": 4,
+          "checks": 51,
+          "searches": 13,
+          "failedSearches": 4,
+          "peakTrials": 343231,
+          "lightTrials": 204,
+          "commonTrials": 874221,
+          "borrowed": 97
+        },
+        "stable": {
+          "targets": 48,
+          "strict": 31,
+          "mixed": 2,
+          "wrong": 3,
+          "empty": 12,
+          "allFour": 6,
+          "extrapolation": 7,
+          "agreements": 32,
+          "falseAgreement": 5,
+          "checks": 21,
+          "searches": 6,
+          "failedSearches": 0,
+          "peakTrials": 157884,
+          "lightTrials": 72,
+          "commonTrials": 364930,
+          "borrowed": 25
+        },
+        "drift": {
+          "targets": 48,
+          "strict": 23,
+          "mixed": 0,
+          "wrong": 1,
+          "empty": 24,
+          "allFour": 5,
+          "extrapolation": 6,
+          "agreements": 24,
+          "falseAgreement": 1,
+          "checks": 15,
+          "searches": 6,
+          "failedSearches": 0,
+          "peakTrials": 157900,
+          "lightTrials": 72,
+          "commonTrials": 359449,
+          "borrowed": 17
+        },
+        "narrow": {
+          "targets": 48,
+          "strict": 5,
+          "mixed": 0,
+          "wrong": 3,
+          "empty": 40,
+          "allFour": 0,
+          "extrapolation": 2,
+          "agreements": 8,
+          "falseAgreement": 3,
+          "checks": 13,
+          "searches": 6,
+          "failedSearches": 4,
+          "peakTrials": 156414,
+          "lightTrials": 72,
+          "commonTrials": 349449,
+          "borrowed": 18
+        },
+        "one_point": {
+          "targets": 48,
+          "strict": 15,
+          "mixed": 1,
+          "wrong": 0,
+          "empty": 32,
+          "allFour": 3,
+          "extrapolation": 4,
+          "agreements": 14,
+          "falseAgreement": 0,
+          "checks": 21,
+          "searches": 6,
+          "failedSearches": 4,
+          "peakTrials": 158305,
+          "lightTrials": 72,
+          "commonTrials": 353551,
+          "borrowed": 18
+        },
+        "transient": {
+          "targets": 48,
+          "strict": 28,
+          "mixed": 4,
+          "wrong": 0,
+          "empty": 16,
+          "allFour": 4,
+          "extrapolation": 7,
+          "agreements": 28,
+          "falseAgreement": 0,
+          "checks": 22,
+          "searches": 6,
+          "failedSearches": 0,
+          "peakTrials": 158120,
+          "lightTrials": 72,
+          "commonTrials": 359775,
+          "borrowed": 36
+        }
+      },
+      "status": {
+        "CONDITIONAL_AGREEMENT": 37,
+        "COMPETING_PREDICTIONS": 26,
+        "ALL_REJECTED_BY_MEASUREMENT": 50,
+        "NO_COMPATIBLE_FIT": 7
+      },
+      "codes": [
+        "AAAA",
+        "AMAA",
+        "AAAA",
+        "AAAA",
+        "AAAA",
+        "AAAA",
+        "AAAA",
+        "AAAA",
+        "EEEE",
+        "AAAN",
+        "AAAN",
+        "AANM",
+        "AAAA",
+        "AAAA",
+        "AAAA",
+        "EEEE",
+        "EEEE",
+        "EEEE",
+        "AAAA",
+        "AAAA",
+        "AAAA",
+        "AAAA",
+        "AAAA",
+        "AAMA",
+        "EEEE",
+        "EEEE",
+        "EEEE",
+        "EEEE",
+        "EEEE",
+        "EEEE",
+        "EEEE",
+        "EEEE",
+        "EEEE",
+        "EEEE",
+        "AANA",
+        "AMMM",
+        "EEEE",
+        "AMAA",
+        "EEEE",
+        "EEEE",
+        "AAAA",
+        "AAAA",
+        "MAAA",
+        "AAAA",
+        "MAAM",
+        "AAAM",
+        "AAAM",
+        "EEEE",
+        "AAAM",
+        "AAAA",
+        "AAAA",
+        "EEEE",
+        "AAAA",
+        "AMAA",
+        "AAAA",
+        "EEEE",
+        "EEEE",
+        "EEEE",
+        "AMMM",
+        "AMMM",
+        "NAAM",
+        "NAAA",
+        "MAAA",
+        "EEEE",
+        "EEEE",
+        "EEEE",
+        "EEEE",
+        "EEEE",
+        "EEEE",
+        "AAAM",
+        "NNAN",
+        "AAAA",
+        "ANMA",
+        "EEEE",
+        "AAAA",
+        "AAAA",
+        "EEEE",
+        "EEEE",
+        "EEEE",
+        "AAAA",
+        "EEEE",
+        "EEEE",
+        "ANAA",
+        "AAAA",
+        "EEEE",
+        "AAAA",
+        "AAAA",
+        "EEEE",
+        "EEEE",
+        "EEEE",
+        "ANAA",
+        "NNAA",
+        "EEEE",
+        "EEEE",
+        "EEEE",
+        "EEEE",
+        "AAAA",
+        "EEEE",
+        "EEEE",
+        "EEEE",
+        "AAAA",
+        "EEEE",
+        "EEEE",
+        "EEEE",
+        "EEEE",
+        "AAAA",
+        "AMAA",
+        "MAAA",
+        "EEEE",
+        "EEEE",
+        "EEEE",
+        "MMAM",
+        "AAAA",
+        "AAAM",
+        "EEEE",
+        "EEEE",
+        "AAAA",
+        "EEEE",
+        "EEEE",
+        "EEEE"
+      ],
+      "adaptiveVsThisArm": {
+        "gains": 111,
+        "losses": 35,
+        "changedSearches": 62
+      }
+    },
+    "LATE": {
+      "overall": {
+        "targets": 480,
+        "strict": 237,
+        "mixed": 40,
+        "wrong": 15,
+        "empty": 188,
+        "allFour": 36,
+        "extrapolation": 51,
+        "agreements": 244,
+        "falseAgreement": 24,
+        "checks": 199,
+        "searches": 60,
+        "failedSearches": 17,
+        "peakTrials": 1580207,
+        "lightTrials": 720,
+        "commonTrials": 3562278,
+        "borrowed": 230
+      },
+      "sections": {
+        "before": {
+          "targets": 120,
+          "strict": 90,
+          "mixed": 7,
+          "wrong": 7,
+          "empty": 16,
+          "allFour": 16,
+          "extrapolation": 20,
+          "agreements": 94,
+          "falseAgreement": 8,
+          "checks": 54,
+          "searches": 14,
+          "failedSearches": 1,
+          "peakTrials": 368498,
+          "lightTrials": 192,
+          "commonTrials": 900903,
+          "borrowed": 49
+        },
+        "after": {
+          "targets": 120,
+          "strict": 33,
+          "mixed": 18,
+          "wrong": 5,
+          "empty": 64,
+          "allFour": 4,
+          "extrapolation": 5,
+          "agreements": 36,
+          "falseAgreement": 8,
+          "checks": 53,
+          "searches": 16,
+          "failedSearches": 5,
+          "peakTrials": 422724,
+          "lightTrials": 168,
+          "commonTrials": 874221,
+          "borrowed": 65
+        },
+        "stable": {
+          "targets": 48,
+          "strict": 45,
+          "mixed": 3,
+          "wrong": 0,
+          "empty": 0,
+          "allFour": 9,
+          "extrapolation": 11,
+          "agreements": 41,
+          "falseAgreement": 2,
+          "checks": 24,
+          "searches": 6,
+          "failedSearches": 0,
+          "peakTrials": 157822,
+          "lightTrials": 72,
+          "commonTrials": 364930,
+          "borrowed": 36
+        },
+        "drift": {
+          "targets": 48,
+          "strict": 16,
+          "mixed": 4,
+          "wrong": 0,
+          "empty": 28,
+          "allFour": 2,
+          "extrapolation": 5,
+          "agreements": 17,
+          "falseAgreement": 1,
+          "checks": 16,
+          "searches": 6,
+          "failedSearches": 1,
+          "peakTrials": 158655,
+          "lightTrials": 72,
+          "commonTrials": 359449,
+          "borrowed": 29
+        },
+        "narrow": {
+          "targets": 48,
+          "strict": 12,
+          "mixed": 1,
+          "wrong": 3,
+          "empty": 32,
+          "allFour": 0,
+          "extrapolation": 4,
+          "agreements": 16,
+          "falseAgreement": 4,
+          "checks": 16,
+          "searches": 6,
+          "failedSearches": 5,
+          "peakTrials": 156314,
+          "lightTrials": 72,
+          "commonTrials": 349449,
+          "borrowed": 15
+        },
+        "one_point": {
+          "targets": 48,
+          "strict": 4,
+          "mixed": 0,
+          "wrong": 0,
+          "empty": 44,
+          "allFour": 1,
+          "extrapolation": 1,
+          "agreements": 3,
+          "falseAgreement": 0,
+          "checks": 13,
+          "searches": 6,
+          "failedSearches": 5,
+          "peakTrials": 158360,
+          "lightTrials": 72,
+          "commonTrials": 353551,
+          "borrowed": 0
+        },
+        "transient": {
+          "targets": 48,
+          "strict": 37,
+          "mixed": 7,
+          "wrong": 0,
+          "empty": 4,
+          "allFour": 4,
+          "extrapolation": 5,
+          "agreements": 37,
+          "falseAgreement": 1,
+          "checks": 23,
+          "searches": 6,
+          "failedSearches": 0,
+          "peakTrials": 157834,
+          "lightTrials": 72,
+          "commonTrials": 359775,
+          "borrowed": 36
+        }
+      },
+      "status": {
+        "CONDITIONAL_AGREEMENT": 45,
+        "ALL_REJECTED_BY_MEASUREMENT": 33,
+        "COMPETING_PREDICTIONS": 28,
+        "NO_COMPATIBLE_FIT": 14
+      },
+      "codes": [
+        "AAAA",
+        "AAMA",
+        "AAAA",
+        "AAAA",
+        "AAAA",
+        "AAAA",
+        "AAAA",
+        "AAAA",
+        "EEEE",
+        "AMNM",
+        "AAMM",
+        "AANM",
+        "AAAA",
+        "EEEE",
+        "EEEE",
+        "EEEE",
+        "EEEE",
+        "AAMA",
+        "AAAA",
+        "AAAA",
+        "AAAA",
+        "AAAA",
+        "EEEE",
+        "AAAA",
+        "EEEE",
+        "EEEE",
+        "EEEE",
+        "EEEE",
+        "EEEE",
+        "EEEE",
+        "AAAN",
+        "AAAN",
+        "EEEE",
+        "EEEE",
+        "EEEE",
+        "AMMM",
+        "EEEE",
+        "EEEE",
+        "EEEE",
+        "EEEE",
+        "EEEE",
+        "AAAA",
+        "MAAA",
+        "AAAA",
+        "AAAN",
+        "AAAM",
+        "AAAA",
+        "AAAA",
+        "AAAM",
+        "AAAM",
+        "AAAM",
+        "AAAM",
+        "AAAA",
+        "AAAA",
+        "AAAA",
+        "EEEE",
+        "EEEE",
+        "AMMM",
+        "EEEE",
+        "AMMM",
+        "NAAM",
+        "MAAA",
+        "NAAA",
+        "NANA",
+        "EEEE",
+        "AMNA",
+        "MAAA",
+        "AAAA",
+        "AAAA",
+        "AAAM",
+        "AAAA",
+        "AAAA",
+        "AAAA",
+        "AAAA",
+        "AAAA",
+        "AAAA",
+        "AMAM",
+        "EEEE",
+        "AMMA",
+        "EEEE",
+        "EEEE",
+        "MAAA",
+        "EEEE",
+        "AAAA",
+        "EEEE",
+        "EEEE",
+        "EEEE",
+        "ANAN",
+        "EEEE",
+        "EEEE",
+        "ANAA",
+        "AMAA",
+        "ANAA",
+        "EEEE",
+        "ANAA",
+        "EEEE",
+        "AAAA",
+        "EEEE",
+        "EEEE",
+        "EEEE",
+        "EEEE",
+        "EEEE",
+        "AAAM",
+        "AAAA",
+        "EEEE",
+        "AAAA",
+        "AAAM",
+        "MAAA",
+        "AAAA",
+        "AAAA",
+        "AAAA",
+        "MMAM",
+        "AAAA",
+        "AAAM",
+        "EEEE",
+        "EEEE",
+        "EEEE",
+        "EEEE",
+        "EEEE",
+        "EEEE"
+      ],
+      "detection": {
+        "firstChanged": 10,
+        "eventually": 10,
+        "premature": 0,
+        "revisedAfter": 6,
+        "followupAvailable": 8,
+        "controlsAlerted": 4,
+        "controlsRevised": 2,
+        "actions": {
+          "OBSERVE_BASELINE": 20,
+          "KEEP_SCOPE": 62,
+          "QUARANTINE": 23,
+          "REVISE_SCOPE": 8,
+          "WITHHOLD": 5,
+          "RESTORE_SCOPE": 2
+        },
+        "series": [
+          {
+            "series": 0,
+            "kind": "stable",
+            "onset": null,
+            "alerts": [],
+            "revisions": [],
+            "searches": [
+              0,
+              3,
+              5
+            ]
+          },
+          {
+            "series": 1,
+            "kind": "jump",
+            "onset": 2,
+            "alerts": [
+              2,
+              3
+            ],
+            "revisions": [
+              3
+            ],
+            "searches": [
+              0,
+              3,
+              5
+            ]
+          },
+          {
+            "series": 2,
+            "kind": "drift",
+            "onset": null,
+            "alerts": [
+              4,
+              5
+            ],
+            "revisions": [
+              5
+            ],
+            "searches": [
+              0,
+              3,
+              5
+            ]
+          },
+          {
+            "series": 3,
+            "kind": "jump",
+            "onset": 4,
+            "alerts": [
+              4,
+              5
+            ],
+            "revisions": [
+              5
+            ],
+            "searches": [
+              0,
+              3,
+              5
+            ]
+          },
+          {
+            "series": 4,
+            "kind": "narrow",
+            "onset": null,
+            "alerts": [],
+            "revisions": [],
+            "searches": [
+              0,
+              3,
+              5
+            ]
+          },
+          {
+            "series": 5,
+            "kind": "jump",
+            "onset": 3,
+            "alerts": [
+              3,
+              4,
+              5
+            ],
+            "revisions": [
+              5
+            ],
+            "searches": [
+              0,
+              3,
+              5
+            ]
+          },
+          {
+            "series": 6,
+            "kind": "one_point",
+            "onset": 2,
+            "alerts": [],
+            "revisions": [],
+            "searches": [
+              0,
+              3,
+              5
+            ]
+          },
+          {
+            "series": 7,
+            "kind": "jump",
+            "onset": 5,
+            "alerts": [
+              5
+            ],
+            "revisions": [],
+            "searches": [
+              0,
+              3,
+              5
+            ]
+          },
+          {
+            "series": 8,
+            "kind": "transient",
+            "onset": 3,
+            "alerts": [
+              3
+            ],
+            "revisions": [],
+            "searches": [
+              0,
+              3,
+              5
+            ]
+          },
+          {
+            "series": 9,
+            "kind": "jump",
+            "onset": 1,
+            "alerts": [
+              1,
+              2,
+              3
+            ],
+            "revisions": [
+              3
+            ],
+            "searches": [
+              0,
+              3,
+              5
+            ]
+          },
+          {
+            "series": 10,
+            "kind": "jump",
+            "onset": 4,
+            "alerts": [
+              4,
+              5
+            ],
+            "revisions": [
+              5
+            ],
+            "searches": [
+              0,
+              3,
+              5
+            ]
+          },
+          {
+            "series": 11,
+            "kind": "stable",
+            "onset": null,
+            "alerts": [],
+            "revisions": [],
+            "searches": [
+              0,
+              3,
+              5
+            ]
+          },
+          {
+            "series": 12,
+            "kind": "jump",
+            "onset": 2,
+            "alerts": [
+              2,
+              3
+            ],
+            "revisions": [
+              3
+            ],
+            "searches": [
+              0,
+              3,
+              5
+            ]
+          },
+          {
+            "series": 13,
+            "kind": "drift",
+            "onset": null,
+            "alerts": [
+              3,
+              4,
+              5
+            ],
+            "revisions": [
+              5
+            ],
+            "searches": [
+              0,
+              3,
+              5
+            ]
+          },
+          {
+            "series": 14,
+            "kind": "jump",
+            "onset": 3,
+            "alerts": [
+              3,
+              4,
+              5
+            ],
+            "revisions": [],
+            "searches": [
+              0,
+              3,
+              5
+            ]
+          },
+          {
+            "series": 15,
+            "kind": "narrow",
+            "onset": null,
+            "alerts": [],
+            "revisions": [],
+            "searches": [
+              0,
+              3,
+              5
+            ]
+          },
+          {
+            "series": 16,
+            "kind": "jump",
+            "onset": 1,
+            "alerts": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "revisions": [],
+            "searches": [
+              0,
+              3,
+              5
+            ]
+          },
+          {
+            "series": 17,
+            "kind": "transient",
+            "onset": 2,
+            "alerts": [
+              2
+            ],
+            "revisions": [],
+            "searches": [
+              0,
+              3,
+              5
+            ]
+          },
+          {
+            "series": 18,
+            "kind": "jump",
+            "onset": 5,
+            "alerts": [
+              5
+            ],
+            "revisions": [],
+            "searches": [
+              0,
+              3,
+              5
+            ]
+          },
+          {
+            "series": 19,
+            "kind": "one_point",
+            "onset": 4,
+            "alerts": [],
+            "revisions": [],
+            "searches": [
+              0,
+              3,
+              5
+            ]
+          }
+        ]
+      },
+      "adaptiveVsThisArm": {
+        "gains": 63,
+        "losses": 16,
+        "changedSearches": 42
+      }
+    },
+    "TIMING": {
+      "overall": {
+        "targets": 480,
+        "strict": 284,
+        "mixed": 43,
+        "wrong": 21,
+        "empty": 132,
+        "allFour": 40,
+        "extrapolation": 61,
+        "agreements": 293,
+        "falseAgreement": 29,
+        "checks": 210,
+        "searches": 60,
+        "failedSearches": 13,
+        "peakTrials": 1580041,
+        "lightTrials": 720,
+        "commonTrials": 3562278,
+        "borrowed": 288
+      },
+      "sections": {
+        "before": {
+          "targets": 120,
+          "strict": 92,
+          "mixed": 6,
+          "wrong": 6,
+          "empty": 16,
+          "allFour": 16,
+          "extrapolation": 19,
+          "agreements": 97,
+          "falseAgreement": 7,
+          "checks": 56,
+          "searches": 13,
+          "failedSearches": 1,
+          "peakTrials": 342360,
+          "lightTrials": 204,
+          "commonTrials": 900903,
+          "borrowed": 45
+        },
+        "after": {
+          "targets": 120,
+          "strict": 65,
+          "mixed": 19,
+          "wrong": 8,
+          "empty": 28,
+          "allFour": 7,
+          "extrapolation": 12,
+          "agreements": 62,
+          "falseAgreement": 11,
+          "checks": 57,
+          "searches": 17,
+          "failedSearches": 3,
+          "peakTrials": 448852,
+          "lightTrials": 156,
+          "commonTrials": 874221,
+          "borrowed": 112
+        },
+        "stable": {
+          "targets": 48,
+          "strict": 43,
+          "mixed": 2,
+          "wrong": 3,
+          "empty": 0,
+          "allFour": 9,
+          "extrapolation": 11,
+          "agreements": 45,
+          "falseAgreement": 4,
+          "checks": 24,
+          "searches": 6,
+          "failedSearches": 0,
+          "peakTrials": 158027,
+          "lightTrials": 72,
+          "commonTrials": 364930,
+          "borrowed": 27
+        },
+        "drift": {
+          "targets": 48,
+          "strict": 18,
+          "mixed": 5,
+          "wrong": 1,
+          "empty": 24,
+          "allFour": 1,
+          "extrapolation": 6,
+          "agreements": 20,
+          "falseAgreement": 2,
+          "checks": 16,
+          "searches": 6,
+          "failedSearches": 0,
+          "peakTrials": 158190,
+          "lightTrials": 72,
+          "commonTrials": 359449,
+          "borrowed": 30
+        },
+        "narrow": {
+          "targets": 48,
+          "strict": 12,
+          "mixed": 1,
+          "wrong": 3,
+          "empty": 32,
+          "allFour": 0,
+          "extrapolation": 4,
+          "agreements": 16,
+          "falseAgreement": 4,
+          "checks": 16,
+          "searches": 6,
+          "failedSearches": 5,
+          "peakTrials": 156031,
+          "lightTrials": 72,
+          "commonTrials": 349449,
+          "borrowed": 15
+        },
+        "one_point": {
+          "targets": 48,
+          "strict": 15,
+          "mixed": 1,
+          "wrong": 0,
+          "empty": 32,
+          "allFour": 3,
+          "extrapolation": 4,
+          "agreements": 14,
+          "falseAgreement": 0,
+          "checks": 17,
+          "searches": 6,
+          "failedSearches": 4,
+          "peakTrials": 158557,
+          "lightTrials": 72,
+          "commonTrials": 353551,
+          "borrowed": 12
+        },
+        "transient": {
+          "targets": 48,
+          "strict": 39,
+          "mixed": 9,
+          "wrong": 0,
+          "empty": 0,
+          "allFour": 4,
+          "extrapolation": 5,
+          "agreements": 39,
+          "falseAgreement": 1,
+          "checks": 24,
+          "searches": 6,
+          "failedSearches": 0,
+          "peakTrials": 158024,
+          "lightTrials": 72,
+          "commonTrials": 359775,
+          "borrowed": 47
+        }
+      },
+      "status": {
+        "CONDITIONAL_AGREEMENT": 53,
+        "COMPETING_PREDICTIONS": 34,
+        "NO_COMPATIBLE_FIT": 9,
+        "ALL_REJECTED_BY_MEASUREMENT": 24
+      },
+      "codes": [
+        "AAAA",
+        "AAMA",
+        "AAAA",
+        "AAAA",
+        "AAAA",
+        "AAAA",
+        "AAAA",
+        "AAAA",
+        "AMMM",
+        "AMNM",
+        "AAMM",
+        "AAMM",
+        "AAAA",
+        "EEEE",
+        "EEEE",
+        "EEEE",
+        "MAAA",
+        "AAMA",
+        "AAAA",
+        "AAAA",
+        "AAAA",
+        "AAAA",
+        "AAAA",
+        "AAAA",
+        "EEEE",
+        "EEEE",
+        "EEEE",
+        "EEEE",
+        "EEEE",
+        "EEEE",
+        "AAAN",
+        "AAAN",
+        "EEEE",
+        "EEEE",
+        "AANA",
+        "AANA",
+        "EEEE",
+        "AMAA",
+        "EEEE",
+        "AAAA",
+        "AAAA",
+        "AAAA",
+        "MAAA",
+        "AAAA",
+        "AAAN",
+        "AAAN",
+        "AAAM",
+        "AAAA",
+        "AAAM",
+        "AAAM",
+        "AAAM",
+        "AAAM",
+        "AAAA",
+        "AAAA",
+        "AAAA",
+        "AAAA",
+        "AAMM",
+        "AAAM",
+        "AAAM",
+        "AAAM",
+        "NAAM",
+        "MAAA",
+        "NAAA",
+        "EEEE",
+        "EEEE",
+        "AMNA",
+        "MAAA",
+        "AAAA",
+        "AAAA",
+        "AAAA",
+        "NNAN",
+        "AAAA",
+        "AAAA",
+        "AAAA",
+        "AMMA",
+        "AAAA",
+        "AAMA",
+        "AAAA",
+        "AMMA",
+        "EEEE",
+        "EEEE",
+        "MAAA",
+        "ANAA",
+        "EEEE",
+        "EEEE",
+        "AAAA",
+        "EEEE",
+        "ANAN",
+        "EEEE",
+        "EEEE",
+        "ANAA",
+        "AMAA",
+        "ANAA",
+        "ANAA",
+        "EEEE",
+        "EEEE",
+        "AAAA",
+        "EEEE",
+        "AAAA",
+        "EEEE",
+        "AANN",
+        "EEEE",
+        "AAAM",
+        "AAAA",
+        "AAMM",
+        "AAAA",
+        "AAAM",
+        "MAAA",
+        "AAAA",
+        "AAAA",
+        "AAAA",
+        "AMAM",
+        "AAAA",
+        "AAAM",
+        "EEEE",
+        "EEEE",
+        "EEEE",
+        "EEEE",
+        "EEEE",
+        "EEEE"
+      ],
+      "detection": {
+        "firstChanged": 10,
+        "eventually": 10,
+        "premature": 0,
+        "revisedAfter": 7,
+        "followupAvailable": 8,
+        "controlsAlerted": 4,
+        "controlsRevised": 2,
+        "actions": {
+          "OBSERVE_BASELINE": 20,
+          "KEEP_SCOPE": 68,
+          "QUARANTINE": 16,
+          "REVISE_SCOPE": 9,
+          "WITHHOLD": 5,
+          "RESTORE_SCOPE": 2
+        },
+        "series": [
+          {
+            "series": 0,
+            "kind": "stable",
+            "onset": null,
+            "alerts": [],
+            "revisions": [],
+            "searches": [
+              0,
+              4,
+              5
+            ]
+          },
+          {
+            "series": 1,
+            "kind": "jump",
+            "onset": 2,
+            "alerts": [
+              2,
+              3
+            ],
+            "revisions": [
+              3
+            ],
+            "searches": [
+              0,
+              2,
+              3
+            ]
+          },
+          {
+            "series": 2,
+            "kind": "drift",
+            "onset": null,
+            "alerts": [
+              4,
+              5
+            ],
+            "revisions": [
+              5
+            ],
+            "searches": [
+              0,
+              4,
+              5
+            ]
+          },
+          {
+            "series": 3,
+            "kind": "jump",
+            "onset": 4,
+            "alerts": [
+              4,
+              5
+            ],
+            "revisions": [
+              5
+            ],
+            "searches": [
+              0,
+              4,
+              5
+            ]
+          },
+          {
+            "series": 4,
+            "kind": "narrow",
+            "onset": null,
+            "alerts": [],
+            "revisions": [],
+            "searches": [
+              0,
+              1,
+              5
+            ]
+          },
+          {
+            "series": 5,
+            "kind": "jump",
+            "onset": 3,
+            "alerts": [
+              3,
+              4
+            ],
+            "revisions": [
+              4
+            ],
+            "searches": [
+              0,
+              3,
+              4
+            ]
+          },
+          {
+            "series": 6,
+            "kind": "one_point",
+            "onset": 2,
+            "alerts": [],
+            "revisions": [],
+            "searches": [
+              0,
+              1,
+              5
+            ]
+          },
+          {
+            "series": 7,
+            "kind": "jump",
+            "onset": 5,
+            "alerts": [
+              5
+            ],
+            "revisions": [],
+            "searches": [
+              0,
+              4,
+              5
+            ]
+          },
+          {
+            "series": 8,
+            "kind": "transient",
+            "onset": 3,
+            "alerts": [
+              3
+            ],
+            "revisions": [],
+            "searches": [
+              0,
+              3,
+              5
+            ]
+          },
+          {
+            "series": 9,
+            "kind": "jump",
+            "onset": 1,
+            "alerts": [
+              1,
+              2
+            ],
+            "revisions": [
+              2
+            ],
+            "searches": [
+              0,
+              1,
+              2
+            ]
+          },
+          {
+            "series": 10,
+            "kind": "jump",
+            "onset": 4,
+            "alerts": [
+              4,
+              5
+            ],
+            "revisions": [
+              5
+            ],
+            "searches": [
+              0,
+              4,
+              5
+            ]
+          },
+          {
+            "series": 11,
+            "kind": "stable",
+            "onset": null,
+            "alerts": [],
+            "revisions": [],
+            "searches": [
+              0,
+              4,
+              5
+            ]
+          },
+          {
+            "series": 12,
+            "kind": "jump",
+            "onset": 2,
+            "alerts": [
+              2,
+              3
+            ],
+            "revisions": [
+              3
+            ],
+            "searches": [
+              0,
+              2,
+              3
+            ]
+          },
+          {
+            "series": 13,
+            "kind": "drift",
+            "onset": null,
+            "alerts": [
+              3,
+              4
+            ],
+            "revisions": [
+              4
+            ],
+            "searches": [
+              0,
+              3,
+              4
+            ]
+          },
+          {
+            "series": 14,
+            "kind": "jump",
+            "onset": 3,
+            "alerts": [
+              3,
+              4,
+              5
+            ],
+            "revisions": [],
+            "searches": [
+              0,
+              1,
+              3
+            ]
+          },
+          {
+            "series": 15,
+            "kind": "narrow",
+            "onset": null,
+            "alerts": [],
+            "revisions": [],
+            "searches": [
+              0,
+              4,
+              5
+            ]
+          },
+          {
+            "series": 16,
+            "kind": "jump",
+            "onset": 1,
+            "alerts": [
+              1,
+              2
+            ],
+            "revisions": [
+              2
+            ],
+            "searches": [
+              0,
+              1,
+              2
+            ]
+          },
+          {
+            "series": 17,
+            "kind": "transient",
+            "onset": 2,
+            "alerts": [
+              2
+            ],
+            "revisions": [],
+            "searches": [
+              0,
+              2,
+              5
+            ]
+          },
+          {
+            "series": 18,
+            "kind": "jump",
+            "onset": 5,
+            "alerts": [
+              5
+            ],
+            "revisions": [],
+            "searches": [
+              0,
+              4,
+              5
+            ]
+          },
+          {
+            "series": 19,
+            "kind": "one_point",
+            "onset": 4,
+            "alerts": [],
+            "revisions": [],
+            "searches": [
+              0,
+              1,
+              5
+            ]
+          }
+        ]
+      },
+      "adaptiveVsThisArm": {
+        "gains": 0,
+        "losses": 0,
+        "changedSearches": 0
+      }
+    },
+    "ADAPTIVE": {
+      "overall": {
+        "targets": 480,
+        "strict": 284,
+        "mixed": 43,
+        "wrong": 21,
+        "empty": 132,
+        "allFour": 40,
+        "extrapolation": 61,
+        "agreements": 293,
+        "falseAgreement": 29,
+        "checks": 210,
+        "searches": 60,
+        "failedSearches": 13,
+        "peakTrials": 1580041,
+        "lightTrials": 720,
+        "commonTrials": 3562278,
+        "borrowed": 205
+      },
+      "sections": {
+        "before": {
+          "targets": 120,
+          "strict": 92,
+          "mixed": 6,
+          "wrong": 6,
+          "empty": 16,
+          "allFour": 16,
+          "extrapolation": 19,
+          "agreements": 97,
+          "falseAgreement": 7,
+          "checks": 56,
+          "searches": 13,
+          "failedSearches": 1,
+          "peakTrials": 342360,
+          "lightTrials": 204,
+          "commonTrials": 900903,
+          "borrowed": 45
+        },
+        "after": {
+          "targets": 120,
+          "strict": 65,
+          "mixed": 19,
+          "wrong": 8,
+          "empty": 28,
+          "allFour": 7,
+          "extrapolation": 12,
+          "agreements": 62,
+          "falseAgreement": 11,
+          "checks": 57,
+          "searches": 17,
+          "failedSearches": 3,
+          "peakTrials": 448852,
+          "lightTrials": 156,
+          "commonTrials": 874221,
+          "borrowed": 66
+        },
+        "stable": {
+          "targets": 48,
+          "strict": 43,
+          "mixed": 2,
+          "wrong": 3,
+          "empty": 0,
+          "allFour": 9,
+          "extrapolation": 11,
+          "agreements": 45,
+          "falseAgreement": 4,
+          "checks": 24,
+          "searches": 6,
+          "failedSearches": 0,
+          "peakTrials": 158027,
+          "lightTrials": 72,
+          "commonTrials": 364930,
+          "borrowed": 27
+        },
+        "drift": {
+          "targets": 48,
+          "strict": 18,
+          "mixed": 5,
+          "wrong": 1,
+          "empty": 24,
+          "allFour": 1,
+          "extrapolation": 6,
+          "agreements": 20,
+          "falseAgreement": 2,
+          "checks": 16,
+          "searches": 6,
+          "failedSearches": 0,
+          "peakTrials": 158190,
+          "lightTrials": 72,
+          "commonTrials": 359449,
+          "borrowed": 14
+        },
+        "narrow": {
+          "targets": 48,
+          "strict": 12,
+          "mixed": 1,
+          "wrong": 3,
+          "empty": 32,
+          "allFour": 0,
+          "extrapolation": 4,
+          "agreements": 16,
+          "falseAgreement": 4,
+          "checks": 16,
+          "searches": 6,
+          "failedSearches": 5,
+          "peakTrials": 156031,
+          "lightTrials": 72,
+          "commonTrials": 349449,
+          "borrowed": 15
+        },
+        "one_point": {
+          "targets": 48,
+          "strict": 15,
+          "mixed": 1,
+          "wrong": 0,
+          "empty": 32,
+          "allFour": 3,
+          "extrapolation": 4,
+          "agreements": 14,
+          "falseAgreement": 0,
+          "checks": 17,
+          "searches": 6,
+          "failedSearches": 4,
+          "peakTrials": 158557,
+          "lightTrials": 72,
+          "commonTrials": 353551,
+          "borrowed": 8
+        },
+        "transient": {
+          "targets": 48,
+          "strict": 39,
+          "mixed": 9,
+          "wrong": 0,
+          "empty": 0,
+          "allFour": 4,
+          "extrapolation": 5,
+          "agreements": 39,
+          "falseAgreement": 1,
+          "checks": 24,
+          "searches": 6,
+          "failedSearches": 0,
+          "peakTrials": 158024,
+          "lightTrials": 72,
+          "commonTrials": 359775,
+          "borrowed": 30
+        }
+      },
+      "status": {
+        "CONDITIONAL_AGREEMENT": 53,
+        "COMPETING_PREDICTIONS": 34,
+        "NO_COMPATIBLE_FIT": 9,
+        "ALL_REJECTED_BY_MEASUREMENT": 24
+      },
+      "codes": [
+        "AAAA",
+        "AAMA",
+        "AAAA",
+        "AAAA",
+        "AAAA",
+        "AAAA",
+        "AAAA",
+        "AAAA",
+        "AMMM",
+        "AMNM",
+        "AAMM",
+        "AAMM",
+        "AAAA",
+        "EEEE",
+        "EEEE",
+        "EEEE",
+        "MAAA",
+        "AAMA",
+        "AAAA",
+        "AAAA",
+        "AAAA",
+        "AAAA",
+        "AAAA",
+        "AAAA",
+        "EEEE",
+        "EEEE",
+        "EEEE",
+        "EEEE",
+        "EEEE",
+        "EEEE",
+        "AAAN",
+        "AAAN",
+        "EEEE",
+        "EEEE",
+        "AANA",
+        "AANA",
+        "EEEE",
+        "AMAA",
+        "EEEE",
+        "AAAA",
+        "AAAA",
+        "AAAA",
+        "MAAA",
+        "AAAA",
+        "AAAN",
+        "AAAN",
+        "AAAM",
+        "AAAA",
+        "AAAM",
+        "AAAM",
+        "AAAM",
+        "AAAM",
+        "AAAA",
+        "AAAA",
+        "AAAA",
+        "AAAA",
+        "AAMM",
+        "AAAM",
+        "AAAM",
+        "AAAM",
+        "NAAM",
+        "MAAA",
+        "NAAA",
+        "EEEE",
+        "EEEE",
+        "AMNA",
+        "MAAA",
+        "AAAA",
+        "AAAA",
+        "AAAA",
+        "NNAN",
+        "AAAA",
+        "AAAA",
+        "AAAA",
+        "AMMA",
+        "AAAA",
+        "AAMA",
+        "AAAA",
+        "AMMA",
+        "EEEE",
+        "EEEE",
+        "MAAA",
+        "ANAA",
+        "EEEE",
+        "EEEE",
+        "AAAA",
+        "EEEE",
+        "ANAN",
+        "EEEE",
+        "EEEE",
+        "ANAA",
+        "AMAA",
+        "ANAA",
+        "ANAA",
+        "EEEE",
+        "EEEE",
+        "AAAA",
+        "EEEE",
+        "AAAA",
+        "EEEE",
+        "AANN",
+        "EEEE",
+        "AAAM",
+        "AAAA",
+        "AAMM",
+        "AAAA",
+        "AAAM",
+        "MAAA",
+        "AAAA",
+        "AAAA",
+        "AAAA",
+        "AMAM",
+        "AAAA",
+        "AAAM",
+        "EEEE",
+        "EEEE",
+        "EEEE",
+        "EEEE",
+        "EEEE",
+        "EEEE"
+      ],
+      "detection": {
+        "firstChanged": 10,
+        "eventually": 10,
+        "premature": 0,
+        "revisedAfter": 7,
+        "followupAvailable": 8,
+        "controlsAlerted": 4,
+        "controlsRevised": 2,
+        "actions": {
+          "OBSERVE_BASELINE": 20,
+          "KEEP_SCOPE": 68,
+          "QUARANTINE": 16,
+          "REVISE_SCOPE": 9,
+          "WITHHOLD": 5,
+          "RESTORE_SCOPE": 2
+        },
+        "series": [
+          {
+            "series": 0,
+            "kind": "stable",
+            "onset": null,
+            "alerts": [],
+            "revisions": [],
+            "searches": [
+              0,
+              4,
+              5
+            ]
+          },
+          {
+            "series": 1,
+            "kind": "jump",
+            "onset": 2,
+            "alerts": [
+              2,
+              3
+            ],
+            "revisions": [
+              3
+            ],
+            "searches": [
+              0,
+              2,
+              3
+            ]
+          },
+          {
+            "series": 2,
+            "kind": "drift",
+            "onset": null,
+            "alerts": [
+              4,
+              5
+            ],
+            "revisions": [
+              5
+            ],
+            "searches": [
+              0,
+              4,
+              5
+            ]
+          },
+          {
+            "series": 3,
+            "kind": "jump",
+            "onset": 4,
+            "alerts": [
+              4,
+              5
+            ],
+            "revisions": [
+              5
+            ],
+            "searches": [
+              0,
+              4,
+              5
+            ]
+          },
+          {
+            "series": 4,
+            "kind": "narrow",
+            "onset": null,
+            "alerts": [],
+            "revisions": [],
+            "searches": [
+              0,
+              1,
+              5
+            ]
+          },
+          {
+            "series": 5,
+            "kind": "jump",
+            "onset": 3,
+            "alerts": [
+              3,
+              4
+            ],
+            "revisions": [
+              4
+            ],
+            "searches": [
+              0,
+              3,
+              4
+            ]
+          },
+          {
+            "series": 6,
+            "kind": "one_point",
+            "onset": 2,
+            "alerts": [],
+            "revisions": [],
+            "searches": [
+              0,
+              1,
+              5
+            ]
+          },
+          {
+            "series": 7,
+            "kind": "jump",
+            "onset": 5,
+            "alerts": [
+              5
+            ],
+            "revisions": [],
+            "searches": [
+              0,
+              4,
+              5
+            ]
+          },
+          {
+            "series": 8,
+            "kind": "transient",
+            "onset": 3,
+            "alerts": [
+              3
+            ],
+            "revisions": [],
+            "searches": [
+              0,
+              3,
+              5
+            ]
+          },
+          {
+            "series": 9,
+            "kind": "jump",
+            "onset": 1,
+            "alerts": [
+              1,
+              2
+            ],
+            "revisions": [
+              2
+            ],
+            "searches": [
+              0,
+              1,
+              2
+            ]
+          },
+          {
+            "series": 10,
+            "kind": "jump",
+            "onset": 4,
+            "alerts": [
+              4,
+              5
+            ],
+            "revisions": [
+              5
+            ],
+            "searches": [
+              0,
+              4,
+              5
+            ]
+          },
+          {
+            "series": 11,
+            "kind": "stable",
+            "onset": null,
+            "alerts": [],
+            "revisions": [],
+            "searches": [
+              0,
+              4,
+              5
+            ]
+          },
+          {
+            "series": 12,
+            "kind": "jump",
+            "onset": 2,
+            "alerts": [
+              2,
+              3
+            ],
+            "revisions": [
+              3
+            ],
+            "searches": [
+              0,
+              2,
+              3
+            ]
+          },
+          {
+            "series": 13,
+            "kind": "drift",
+            "onset": null,
+            "alerts": [
+              3,
+              4
+            ],
+            "revisions": [
+              4
+            ],
+            "searches": [
+              0,
+              3,
+              4
+            ]
+          },
+          {
+            "series": 14,
+            "kind": "jump",
+            "onset": 3,
+            "alerts": [
+              3,
+              4,
+              5
+            ],
+            "revisions": [],
+            "searches": [
+              0,
+              1,
+              3
+            ]
+          },
+          {
+            "series": 15,
+            "kind": "narrow",
+            "onset": null,
+            "alerts": [],
+            "revisions": [],
+            "searches": [
+              0,
+              4,
+              5
+            ]
+          },
+          {
+            "series": 16,
+            "kind": "jump",
+            "onset": 1,
+            "alerts": [
+              1,
+              2
+            ],
+            "revisions": [
+              2
+            ],
+            "searches": [
+              0,
+              1,
+              2
+            ]
+          },
+          {
+            "series": 17,
+            "kind": "transient",
+            "onset": 2,
+            "alerts": [
+              2
+            ],
+            "revisions": [],
+            "searches": [
+              0,
+              2,
+              5
+            ]
+          },
+          {
+            "series": 18,
+            "kind": "jump",
+            "onset": 5,
+            "alerts": [
+              5
+            ],
+            "revisions": [],
+            "searches": [
+              0,
+              4,
+              5
+            ]
+          },
+          {
+            "series": 19,
+            "kind": "one_point",
+            "onset": 4,
+            "alerts": [],
+            "revisions": [],
+            "searches": [
+              0,
+              1,
+              5
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

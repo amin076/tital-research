@@ -1,0 +1,136 @@
+{
+  "scope": "Synthetic development, not blind or independent. No causal or scientific verification.",
+  "method": {
+    "id": "synthetic-response",
+    "implementationSHA256": "1fb7804f154574dbb7bb07ae64e2375e6a008a1458b701180f2c2aad9e7ca7db"
+  },
+  "parameters": {
+    "calibrations": 12,
+    "levels": [
+      1.01,
+      2,
+      3
+    ],
+    "relativeTolerance": 0.04,
+    "relativeNoise": [
+      -0.02,
+      0,
+      0.02
+    ],
+    "baseline": "first two listed settings, near and far counterbalanced",
+    "policy": "maximum separated pairs per cost, then reviewed challenge. Stop on conflict. Equal budget caps, report actual costs.",
+    "attemptsPerArm": 2,
+    "costPerMeasurement": 1
+  },
+  "byLaw": {
+    "constant": {
+      "first": {
+        "attempts": 72,
+        "cost": 72,
+        "correctUnique": 36,
+        "wrongUnique": 0,
+        "ambiguous": 0,
+        "conflict": 0
+      },
+      "planner": {
+        "attempts": 72,
+        "cost": 72,
+        "correctUnique": 36,
+        "wrongUnique": 0,
+        "ambiguous": 0,
+        "conflict": 0
+      }
+    },
+    "proportional": {
+      "first": {
+        "attempts": 72,
+        "cost": 72,
+        "correctUnique": 36,
+        "wrongUnique": 0,
+        "ambiguous": 0,
+        "conflict": 0
+      },
+      "planner": {
+        "attempts": 72,
+        "cost": 72,
+        "correctUnique": 36,
+        "wrongUnique": 0,
+        "ambiguous": 0,
+        "conflict": 0
+      }
+    },
+    "inverse": {
+      "first": {
+        "attempts": 72,
+        "cost": 72,
+        "correctUnique": 36,
+        "wrongUnique": 0,
+        "ambiguous": 0,
+        "conflict": 0
+      },
+      "planner": {
+        "attempts": 72,
+        "cost": 72,
+        "correctUnique": 36,
+        "wrongUnique": 0,
+        "ambiguous": 0,
+        "conflict": 0
+      }
+    },
+    "quadratic": {
+      "first": {
+        "attempts": 72,
+        "cost": 72,
+        "correctUnique": 36,
+        "wrongUnique": 0,
+        "ambiguous": 0,
+        "conflict": 0
+      },
+      "planner": {
+        "attempts": 72,
+        "cost": 72,
+        "correctUnique": 36,
+        "wrongUnique": 0,
+        "ambiguous": 0,
+        "conflict": 0
+      }
+    },
+    "offset": {
+      "first": {
+        "attempts": 54,
+        "cost": 54,
+        "correctUnique": 0,
+        "wrongUnique": 0,
+        "ambiguous": 0,
+        "conflict": 36
+      },
+      "planner": {
+        "attempts": 36,
+        "cost": 36,
+        "correctUnique": 0,
+        "wrongUnique": 0,
+        "ambiguous": 0,
+        "conflict": 36
+      }
+    },
+    "curved": {
+      "first": {
+        "attempts": 72,
+        "cost": 72,
+        "correctUnique": 0,
+        "wrongUnique": 36,
+        "ambiguous": 0,
+        "conflict": 0
+      },
+      "planner": {
+        "attempts": 72,
+        "cost": 72,
+        "correctUnique": 0,
+        "wrongUnique": 0,
+        "ambiguous": 0,
+        "conflict": 36
+      }
+    }
+  },
+  "failures": []
+}

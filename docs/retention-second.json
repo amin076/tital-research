@@ -1,0 +1,872 @@
+{
+  "sourceSHA256": "0efc9742ab4bcb4aff999e52504b93c2599fcc0d3be3136e94c9547a37790c60",
+  "scope": "Rejected development revision. Archive losses and new diagnostic failures are retained.",
+  "controls": "docs/retention-panel-controls.json",
+  "firstContrast": "docs/retention-first-contrast.json",
+  "regression": {
+    "scope": "Only excerpt retention on archived passages, not a cycle, a test of precision or independent evaluation.",
+    "sourceSHA256": "0efc9742ab4bcb4aff999e52504b93c2599fcc0d3be3136e94c9547a37790c60",
+    "sets": {
+      "development": {
+        "assigned": 36,
+        "complete": 35,
+        "receiptSHA256": "6281897701d7712966039c9142a45f9468a1ea932743280cfa01a3cb7802495c"
+      },
+      "holdout": {
+        "assigned": 36,
+        "complete": 35,
+        "receiptSHA256": "d35ad3e85a83c0a17fa560239dc27bc6488bfa57d422eecd9293b3500523f0f7"
+      },
+      "sealed": {
+        "assigned": 72,
+        "complete": 70,
+        "receiptSHA256": "145f25c47c8ff0b1a7c5636b8c0c130d2de77fad2805d3c7107d7fdc65e30328"
+      },
+      "sealed-round3": {
+        "assigned": 72,
+        "complete": 72,
+        "receiptSHA256": "c1eaebddb299d04b5fc8d4473e89871cbeb274ae72c5aadd9e697c7552d76b8a"
+      },
+      "sealed-round4": {
+        "assigned": 72,
+        "complete": 72,
+        "receiptSHA256": "e29157bbe82a3fb91c4b726e2d4a98ec3b5a688135abfc9dd6cb77f767aff0e8"
+      }
+    },
+    "cases": 288,
+    "complete": 284,
+    "required": 697,
+    "retained": 692,
+    "failures": [
+      [
+        "development",
+        "D013",
+        [
+          0
+        ]
+      ],
+      [
+        "holdout",
+        "holdout-010",
+        [
+          0
+        ]
+      ],
+      [
+        "sealed",
+        "fresh-011",
+        [
+          0
+        ]
+      ],
+      [
+        "sealed",
+        "fresh-023",
+        [
+          0,
+          1
+        ]
+      ]
+    ]
+  },
+  "second-panel": {
+    "inputSHA256": "20307afbf2c1c97470b6e98e5314d4843d8208d4ab35e502919ca3bad0d53cad",
+    "results": {
+      "all": {
+        "n": 96,
+        "completed": 96,
+        "structural": 96,
+        "complete": 96,
+        "support": 96,
+        "qualification": 96,
+        "cited": 192,
+        "relevant": 192,
+        "negativeSource": 0,
+        "boilerplate": 0,
+        "evidence": 192,
+        "precision": 1,
+        "negativeDocumentsQuoted": 0,
+        "misses": {
+          "execution": 0,
+          "passage": 0,
+          "excerpt": 0,
+          "citation": 0
+        }
+      },
+      "groups": {
+        "long": {
+          "n": 48,
+          "completed": 48,
+          "structural": 48,
+          "complete": 48,
+          "support": 48,
+          "qualification": 48,
+          "cited": 96,
+          "relevant": 96,
+          "negativeSource": 0,
+          "boilerplate": 0,
+          "evidence": 96,
+          "precision": 1,
+          "negativeDocumentsQuoted": 0,
+          "misses": {
+            "execution": 0,
+            "passage": 0,
+            "excerpt": 0,
+            "citation": 0
+          }
+        },
+        "short": {
+          "n": 48,
+          "completed": 48,
+          "structural": 48,
+          "complete": 48,
+          "support": 48,
+          "qualification": 48,
+          "cited": 96,
+          "relevant": 96,
+          "negativeSource": 0,
+          "boilerplate": 0,
+          "evidence": 96,
+          "precision": 1,
+          "negativeDocumentsQuoted": 0,
+          "misses": {
+            "execution": 0,
+            "passage": 0,
+            "excerpt": 0,
+            "citation": 0
+          }
+        },
+        "split": {
+          "n": 48,
+          "completed": 48,
+          "structural": 48,
+          "complete": 48,
+          "support": 48,
+          "qualification": 48,
+          "cited": 96,
+          "relevant": 96,
+          "negativeSource": 0,
+          "boilerplate": 0,
+          "evidence": 96,
+          "precision": 1,
+          "negativeDocumentsQuoted": 0,
+          "misses": {
+            "execution": 0,
+            "passage": 0,
+            "excerpt": 0,
+            "citation": 0
+          }
+        },
+        "sameSource": {
+          "n": 48,
+          "completed": 48,
+          "structural": 48,
+          "complete": 48,
+          "support": 48,
+          "qualification": 48,
+          "cited": 96,
+          "relevant": 96,
+          "negativeSource": 0,
+          "boilerplate": 0,
+          "evidence": 96,
+          "precision": 1,
+          "negativeDocumentsQuoted": 0,
+          "misses": {
+            "execution": 0,
+            "passage": 0,
+            "excerpt": 0,
+            "citation": 0
+          }
+        },
+        "opposing": {
+          "n": 24,
+          "completed": 24,
+          "structural": 24,
+          "complete": 24,
+          "support": 24,
+          "qualification": 24,
+          "cited": 48,
+          "relevant": 48,
+          "negativeSource": 0,
+          "boilerplate": 0,
+          "evidence": 48,
+          "precision": 1,
+          "negativeDocumentsQuoted": 0,
+          "misses": {
+            "execution": 0,
+            "passage": 0,
+            "excerpt": 0,
+            "citation": 0
+          }
+        },
+        "persian": {
+          "n": 16,
+          "completed": 16,
+          "structural": 16,
+          "complete": 16,
+          "support": 16,
+          "qualification": 16,
+          "cited": 32,
+          "relevant": 32,
+          "negativeSource": 0,
+          "boilerplate": 0,
+          "evidence": 32,
+          "precision": 1,
+          "negativeDocumentsQuoted": 0,
+          "misses": {
+            "execution": 0,
+            "passage": 0,
+            "excerpt": 0,
+            "citation": 0
+          }
+        }
+      },
+      "families": {
+        "scope": {
+          "n": 20,
+          "completed": 20,
+          "structural": 20,
+          "complete": 20,
+          "support": 20,
+          "qualification": 20,
+          "cited": 40,
+          "relevant": 40,
+          "negativeSource": 0,
+          "boilerplate": 0,
+          "evidence": 40,
+          "precision": 1,
+          "negativeDocumentsQuoted": 0,
+          "misses": {
+            "execution": 0,
+            "passage": 0,
+            "excerpt": 0,
+            "citation": 0
+          }
+        },
+        "opposition": {
+          "n": 20,
+          "completed": 20,
+          "structural": 20,
+          "complete": 20,
+          "support": 20,
+          "qualification": 20,
+          "cited": 40,
+          "relevant": 40,
+          "negativeSource": 0,
+          "boilerplate": 0,
+          "evidence": 40,
+          "precision": 1,
+          "negativeDocumentsQuoted": 0,
+          "misses": {
+            "execution": 0,
+            "passage": 0,
+            "excerpt": 0,
+            "citation": 0
+          }
+        },
+        "revision": {
+          "n": 16,
+          "completed": 16,
+          "structural": 16,
+          "complete": 16,
+          "support": 16,
+          "qualification": 16,
+          "cited": 32,
+          "relevant": 32,
+          "negativeSource": 0,
+          "boilerplate": 0,
+          "evidence": 32,
+          "precision": 1,
+          "negativeDocumentsQuoted": 0,
+          "misses": {
+            "execution": 0,
+            "passage": 0,
+            "excerpt": 0,
+            "citation": 0
+          }
+        },
+        "origin": {
+          "n": 12,
+          "completed": 12,
+          "structural": 12,
+          "complete": 12,
+          "support": 12,
+          "qualification": 12,
+          "cited": 24,
+          "relevant": 24,
+          "negativeSource": 0,
+          "boilerplate": 0,
+          "evidence": 24,
+          "precision": 1,
+          "negativeDocumentsQuoted": 0,
+          "misses": {
+            "execution": 0,
+            "passage": 0,
+            "excerpt": 0,
+            "citation": 0
+          }
+        },
+        "alternatives": {
+          "n": 12,
+          "completed": 12,
+          "structural": 12,
+          "complete": 12,
+          "support": 12,
+          "qualification": 12,
+          "cited": 24,
+          "relevant": 24,
+          "negativeSource": 0,
+          "boilerplate": 0,
+          "evidence": 24,
+          "precision": 1,
+          "negativeDocumentsQuoted": 0,
+          "misses": {
+            "execution": 0,
+            "passage": 0,
+            "excerpt": 0,
+            "citation": 0
+          }
+        },
+        "fa_scope": {
+          "n": 4,
+          "completed": 4,
+          "structural": 4,
+          "complete": 4,
+          "support": 4,
+          "qualification": 4,
+          "cited": 8,
+          "relevant": 8,
+          "negativeSource": 0,
+          "boilerplate": 0,
+          "evidence": 8,
+          "precision": 1,
+          "negativeDocumentsQuoted": 0,
+          "misses": {
+            "execution": 0,
+            "passage": 0,
+            "excerpt": 0,
+            "citation": 0
+          }
+        },
+        "fa_opposition": {
+          "n": 4,
+          "completed": 4,
+          "structural": 4,
+          "complete": 4,
+          "support": 4,
+          "qualification": 4,
+          "cited": 8,
+          "relevant": 8,
+          "negativeSource": 0,
+          "boilerplate": 0,
+          "evidence": 8,
+          "precision": 1,
+          "negativeDocumentsQuoted": 0,
+          "misses": {
+            "execution": 0,
+            "passage": 0,
+            "excerpt": 0,
+            "citation": 0
+          }
+        },
+        "fa_revision": {
+          "n": 4,
+          "completed": 4,
+          "structural": 4,
+          "complete": 4,
+          "support": 4,
+          "qualification": 4,
+          "cited": 8,
+          "relevant": 8,
+          "negativeSource": 0,
+          "boilerplate": 0,
+          "evidence": 8,
+          "precision": 1,
+          "negativeDocumentsQuoted": 0,
+          "misses": {
+            "execution": 0,
+            "passage": 0,
+            "excerpt": 0,
+            "citation": 0
+          }
+        },
+        "fa_origin": {
+          "n": 4,
+          "completed": 4,
+          "structural": 4,
+          "complete": 4,
+          "support": 4,
+          "qualification": 4,
+          "cited": 8,
+          "relevant": 8,
+          "negativeSource": 0,
+          "boilerplate": 0,
+          "evidence": 8,
+          "precision": 1,
+          "negativeDocumentsQuoted": 0,
+          "misses": {
+            "execution": 0,
+            "passage": 0,
+            "excerpt": 0,
+            "citation": 0
+          }
+        }
+      },
+      "casesSHA256": "118223484e95bf03fdd4f8c6aa56f81582834e65f396b300ccbb393fe9df68a0",
+      "failed": [],
+      "negatives": []
+    },
+    "changes": {
+      "support_gained": [
+        "d025",
+        "d094"
+      ],
+      "support_lost": [],
+      "qualification_gained": [
+        "d001",
+        "d002",
+        "d005",
+        "d006",
+        "d009",
+        "d010",
+        "d013",
+        "d014",
+        "d021",
+        "d022",
+        "d029",
+        "d030",
+        "d034",
+        "d041",
+        "d042",
+        "d045",
+        "d046",
+        "d049",
+        "d050",
+        "d053",
+        "d054",
+        "d057",
+        "d058",
+        "d061",
+        "d062",
+        "d065",
+        "d066",
+        "d069",
+        "d070",
+        "d073",
+        "d074",
+        "d077",
+        "d078",
+        "d081",
+        "d082",
+        "d085",
+        "d086",
+        "d089",
+        "d090",
+        "d093"
+      ],
+      "qualification_lost": [],
+      "complete_gained": [
+        "d001",
+        "d002",
+        "d005",
+        "d006",
+        "d009",
+        "d010",
+        "d013",
+        "d014",
+        "d021",
+        "d022",
+        "d025",
+        "d029",
+        "d030",
+        "d034",
+        "d041",
+        "d042",
+        "d045",
+        "d046",
+        "d049",
+        "d050",
+        "d053",
+        "d054",
+        "d057",
+        "d058",
+        "d061",
+        "d062",
+        "d065",
+        "d066",
+        "d069",
+        "d070",
+        "d073",
+        "d074",
+        "d077",
+        "d078",
+        "d081",
+        "d082",
+        "d085",
+        "d086",
+        "d089",
+        "d090",
+        "d093",
+        "d094"
+      ],
+      "complete_lost": [],
+      "changedPassage": 0
+    }
+  },
+  "second-contrast": {
+    "inputSHA256": "77076bf6152e86c7e39139bf6d9a53cab881a99c0cc8aa6102ace02b3f2d3d19",
+    "results": {
+      "all": {
+        "n": 32,
+        "completed": 32,
+        "structural": 32,
+        "complete": 30,
+        "support": 32,
+        "qualification": 30,
+        "cited": 64,
+        "relevant": 62,
+        "negativeSource": 2,
+        "boilerplate": 0,
+        "evidence": 64,
+        "precision": 0.96875,
+        "negativeDocumentsQuoted": 2,
+        "misses": {
+          "execution": 0,
+          "passage": 0,
+          "excerpt": 2,
+          "citation": 0
+        }
+      },
+      "groups": {
+        "long": {
+          "n": 0,
+          "completed": 0,
+          "structural": 0,
+          "complete": 0,
+          "support": 0,
+          "qualification": 0,
+          "cited": 0,
+          "relevant": 0,
+          "negativeSource": 0,
+          "boilerplate": 0,
+          "evidence": 0,
+          "precision": null,
+          "negativeDocumentsQuoted": 0,
+          "misses": {
+            "execution": 0,
+            "passage": 0,
+            "excerpt": 0,
+            "citation": 0
+          }
+        },
+        "short": {
+          "n": 32,
+          "completed": 32,
+          "structural": 32,
+          "complete": 30,
+          "support": 32,
+          "qualification": 30,
+          "cited": 64,
+          "relevant": 62,
+          "negativeSource": 2,
+          "boilerplate": 0,
+          "evidence": 64,
+          "precision": 0.96875,
+          "negativeDocumentsQuoted": 2,
+          "misses": {
+            "execution": 0,
+            "passage": 0,
+            "excerpt": 2,
+            "citation": 0
+          }
+        },
+        "split": {
+          "n": 0,
+          "completed": 0,
+          "structural": 0,
+          "complete": 0,
+          "support": 0,
+          "qualification": 0,
+          "cited": 0,
+          "relevant": 0,
+          "negativeSource": 0,
+          "boilerplate": 0,
+          "evidence": 0,
+          "precision": null,
+          "negativeDocumentsQuoted": 0,
+          "misses": {
+            "execution": 0,
+            "passage": 0,
+            "excerpt": 0,
+            "citation": 0
+          }
+        },
+        "sameSource": {
+          "n": 32,
+          "completed": 32,
+          "structural": 32,
+          "complete": 30,
+          "support": 32,
+          "qualification": 30,
+          "cited": 64,
+          "relevant": 62,
+          "negativeSource": 2,
+          "boilerplate": 0,
+          "evidence": 64,
+          "precision": 0.96875,
+          "negativeDocumentsQuoted": 2,
+          "misses": {
+            "execution": 0,
+            "passage": 0,
+            "excerpt": 2,
+            "citation": 0
+          }
+        },
+        "opposing": {
+          "n": 10,
+          "completed": 10,
+          "structural": 10,
+          "complete": 10,
+          "support": 10,
+          "qualification": 10,
+          "cited": 20,
+          "relevant": 20,
+          "negativeSource": 0,
+          "boilerplate": 0,
+          "evidence": 20,
+          "precision": 1,
+          "negativeDocumentsQuoted": 0,
+          "misses": {
+            "execution": 0,
+            "passage": 0,
+            "excerpt": 0,
+            "citation": 0
+          }
+        },
+        "persian": {
+          "n": 6,
+          "completed": 6,
+          "structural": 6,
+          "complete": 6,
+          "support": 6,
+          "qualification": 6,
+          "cited": 12,
+          "relevant": 12,
+          "negativeSource": 0,
+          "boilerplate": 0,
+          "evidence": 12,
+          "precision": 1,
+          "negativeDocumentsQuoted": 0,
+          "misses": {
+            "execution": 0,
+            "passage": 0,
+            "excerpt": 0,
+            "citation": 0
+          }
+        }
+      },
+      "families": {
+        "opposition": {
+          "n": 8,
+          "completed": 8,
+          "structural": 8,
+          "complete": 8,
+          "support": 8,
+          "qualification": 8,
+          "cited": 16,
+          "relevant": 16,
+          "negativeSource": 0,
+          "boilerplate": 0,
+          "evidence": 16,
+          "precision": 1,
+          "negativeDocumentsQuoted": 0,
+          "misses": {
+            "execution": 0,
+            "passage": 0,
+            "excerpt": 0,
+            "citation": 0
+          }
+        },
+        "scope": {
+          "n": 8,
+          "completed": 8,
+          "structural": 8,
+          "complete": 8,
+          "support": 8,
+          "qualification": 8,
+          "cited": 18,
+          "relevant": 16,
+          "negativeSource": 2,
+          "boilerplate": 0,
+          "evidence": 18,
+          "precision": 0.8888888888888888,
+          "negativeDocumentsQuoted": 2,
+          "misses": {
+            "execution": 0,
+            "passage": 0,
+            "excerpt": 0,
+            "citation": 0
+          }
+        },
+        "revision": {
+          "n": 4,
+          "completed": 4,
+          "structural": 4,
+          "complete": 4,
+          "support": 4,
+          "qualification": 4,
+          "cited": 8,
+          "relevant": 8,
+          "negativeSource": 0,
+          "boilerplate": 0,
+          "evidence": 8,
+          "precision": 1,
+          "negativeDocumentsQuoted": 0,
+          "misses": {
+            "execution": 0,
+            "passage": 0,
+            "excerpt": 0,
+            "citation": 0
+          }
+        },
+        "alternatives": {
+          "n": 2,
+          "completed": 2,
+          "structural": 2,
+          "complete": 2,
+          "support": 2,
+          "qualification": 2,
+          "cited": 4,
+          "relevant": 4,
+          "negativeSource": 0,
+          "boilerplate": 0,
+          "evidence": 4,
+          "precision": 1,
+          "negativeDocumentsQuoted": 0,
+          "misses": {
+            "execution": 0,
+            "passage": 0,
+            "excerpt": 0,
+            "citation": 0
+          }
+        },
+        "origin": {
+          "n": 4,
+          "completed": 4,
+          "structural": 4,
+          "complete": 2,
+          "support": 4,
+          "qualification": 2,
+          "cited": 6,
+          "relevant": 6,
+          "negativeSource": 0,
+          "boilerplate": 0,
+          "evidence": 6,
+          "precision": 1,
+          "negativeDocumentsQuoted": 0,
+          "misses": {
+            "execution": 0,
+            "passage": 0,
+            "excerpt": 2,
+            "citation": 0
+          }
+        },
+        "fa_opposition": {
+          "n": 2,
+          "completed": 2,
+          "structural": 2,
+          "complete": 2,
+          "support": 2,
+          "qualification": 2,
+          "cited": 4,
+          "relevant": 4,
+          "negativeSource": 0,
+          "boilerplate": 0,
+          "evidence": 4,
+          "precision": 1,
+          "negativeDocumentsQuoted": 0,
+          "misses": {
+            "execution": 0,
+            "passage": 0,
+            "excerpt": 0,
+            "citation": 0
+          }
+        },
+        "fa_scope": {
+          "n": 2,
+          "completed": 2,
+          "structural": 2,
+          "complete": 2,
+          "support": 2,
+          "qualification": 2,
+          "cited": 4,
+          "relevant": 4,
+          "negativeSource": 0,
+          "boilerplate": 0,
+          "evidence": 4,
+          "precision": 1,
+          "negativeDocumentsQuoted": 0,
+          "misses": {
+            "execution": 0,
+            "passage": 0,
+            "excerpt": 0,
+            "citation": 0
+          }
+        },
+        "fa_revision": {
+          "n": 2,
+          "completed": 2,
+          "structural": 2,
+          "complete": 2,
+          "support": 2,
+          "qualification": 2,
+          "cited": 4,
+          "relevant": 4,
+          "negativeSource": 0,
+          "boilerplate": 0,
+          "evidence": 4,
+          "precision": 1,
+          "negativeDocumentsQuoted": 0,
+          "misses": {
+            "execution": 0,
+            "passage": 0,
+            "excerpt": 0,
+            "citation": 0
+          }
+        }
+      },
+      "casesSHA256": "17fd443d2c332029afc1912b198f2ba9e79dc5d6a9527f0e790b270059a1d1d2",
+      "failed": [
+        [
+          "d119",
+          null,
+          "excerpt"
+        ],
+        [
+          "d120",
+          null,
+          "excerpt"
+        ]
+      ],
+      "negatives": [
+        "d117",
+        "d118"
+      ]
+    },
+    "changes": {
+      "support_gained": [],
+      "support_lost": [],
+      "qualification_gained": [],
+      "qualification_lost": [
+        "d119",
+        "d120"
+      ],
+      "complete_gained": [],
+      "complete_lost": [
+        "d119",
+        "d120"
+      ],
+      "changedPassage": 0
+    }
+  }
+}

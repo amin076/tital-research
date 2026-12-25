@@ -1,0 +1,1424 @@
+{
+  "scope": "Additional diagnostic budget on exposed synthetic development examples. No independent decision.",
+  "originalInputsSHA256": "cc1de94c7ecdac634602a75d9568f8ab7e297bbeb3b03f4e5781a0602ed50306",
+  "answersSHA256": "bea34ca5f0f5fa5f9d9edb67b1a4e5f0524ee3196671b5d85994cab241c8d1b5",
+  "scriptSHA256": "15af21809559b8c6d5531aec57bb8aed921e5ce11b25d490e4ac050da084d6d5",
+  "workerSHA256": "9e0c5b6e7ae7e55b61c20bab705f6977a904a3c915f301676ae987d637fee0b5",
+  "sourceSHA256": "f0c49643982c4f64583233f05b171e109f0f80cb504d333b0bf040d43b5ffc78",
+  "reproducedFiveReadingSHA256": "fda8444773b449171643eae224dbd1ede35bce6733160b80cfa24ce1c9748ead",
+  "ordinaryCost": 360,
+  "totalCost": 379,
+  "additionalReadings": 19,
+  "target": 0.9,
+  "tolerancePerReference": 1e-05,
+  "goals": {
+    "all": true,
+    "interpolation": true,
+    "extrapolation": true
+  },
+  "groups": {
+    "all": {
+      "total": 288,
+      "correct": 286,
+      "wrong": 0,
+      "abstained": 2,
+      "accuracy": 0.9930555555555556
+    },
+    "interpolation": {
+      "total": 144,
+      "correct": 142,
+      "wrong": 0,
+      "abstained": 2,
+      "accuracy": 0.9861111111111112
+    },
+    "scale_power": {
+      "total": 16,
+      "correct": 16,
+      "wrong": 0,
+      "abstained": 0,
+      "accuracy": 1.0
+    },
+    "extrapolation": {
+      "total": 144,
+      "correct": 144,
+      "wrong": 0,
+      "abstained": 0,
+      "accuracy": 1.0
+    },
+    "mixed_log": {
+      "total": 16,
+      "correct": 16,
+      "wrong": 0,
+      "abstained": 0,
+      "accuracy": 1.0
+    },
+    "reciprocal": {
+      "total": 16,
+      "correct": 16,
+      "wrong": 0,
+      "abstained": 0,
+      "accuracy": 1.0
+    },
+    "quadratic": {
+      "total": 16,
+      "correct": 16,
+      "wrong": 0,
+      "abstained": 0,
+      "accuracy": 1.0
+    },
+    "shifted_power": {
+      "total": 16,
+      "correct": 16,
+      "wrong": 0,
+      "abstained": 0,
+      "accuracy": 1.0
+    },
+    "relaxation": {
+      "total": 16,
+      "correct": 16,
+      "wrong": 0,
+      "abstained": 0,
+      "accuracy": 1.0
+    },
+    "growth": {
+      "total": 16,
+      "correct": 16,
+      "wrong": 0,
+      "abstained": 0,
+      "accuracy": 1.0
+    },
+    "curved_log": {
+      "total": 16,
+      "correct": 16,
+      "wrong": 0,
+      "abstained": 0,
+      "accuracy": 1.0
+    },
+    "log_power": {
+      "total": 16,
+      "correct": 16,
+      "wrong": 0,
+      "abstained": 0,
+      "accuracy": 1.0
+    },
+    "saturation": {
+      "total": 16,
+      "correct": 16,
+      "wrong": 0,
+      "abstained": 0,
+      "accuracy": 1.0
+    },
+    "rational_quadratic": {
+      "total": 16,
+      "correct": 16,
+      "wrong": 0,
+      "abstained": 0,
+      "accuracy": 1.0
+    },
+    "offset_pole": {
+      "total": 16,
+      "correct": 16,
+      "wrong": 0,
+      "abstained": 0,
+      "accuracy": 1.0
+    },
+    "root_shift": {
+      "total": 16,
+      "correct": 16,
+      "wrong": 0,
+      "abstained": 0,
+      "accuracy": 1.0
+    },
+    "root_curvature": {
+      "total": 16,
+      "correct": 16,
+      "wrong": 0,
+      "abstained": 0,
+      "accuracy": 1.0
+    },
+    "inverse_root": {
+      "total": 16,
+      "correct": 16,
+      "wrong": 0,
+      "abstained": 0,
+      "accuracy": 1.0
+    },
+    "logistic": {
+      "total": 16,
+      "correct": 16,
+      "wrong": 0,
+      "abstained": 0,
+      "accuracy": 1.0
+    },
+    "oscillation": {
+      "total": 16,
+      "correct": 16,
+      "wrong": 0,
+      "abstained": 0,
+      "accuracy": 1.0
+    },
+    "threshold": {
+      "total": 16,
+      "correct": 14,
+      "wrong": 0,
+      "abstained": 2,
+      "accuracy": 0.875
+    }
+  },
+  "failureFields": [
+    "family",
+    "profile",
+    "target",
+    "status",
+    "survivors",
+    "forecast",
+    "truth"
+  ],
+  "failures": [
+    [
+      "threshold",
+      2,
+      1,
+      "AMBIGUOUS",
+      2,
+      null,
+      0.08189199999999999
+    ],
+    [
+      "threshold",
+      3,
+      1,
+      "AMBIGUOUS",
+      2,
+      null,
+      100.47249999999998
+    ]
+  ],
+  "regressions": [],
+  "trace": [
+    {
+      "family": "scale_power",
+      "profile": 0,
+      "x": null,
+      "value": null,
+      "frozen": "070bb3243a4318318c145318735046052078ec59a9ebff59549af6ad3e8870ff",
+      "cost": 5,
+      "forecasts": [
+        0.8198160873271971,
+        1.2626332801800997,
+        0.5509525579383063,
+        1.6152841475699975
+      ],
+      "initial": 4,
+      "surviving": 4,
+      "status": "AMBIGUOUS"
+    },
+    {
+      "family": "mixed_log",
+      "profile": 0,
+      "x": 0.3427827300200522,
+      "value": 0.9680819034320687,
+      "frozen": "5e7fd760d82bbd33c53fa6683a5c8c1e9da831c98d748427302c418ce97240e4",
+      "cost": 6,
+      "forecasts": [
+        0.9733158857459632,
+        1.079911324039558,
+        0.9727371938315049,
+        1.2729697580917838
+      ],
+      "initial": 2,
+      "surviving": 1,
+      "status": "SINGLE_UNVERIFIED"
+    },
+    {
+      "family": "reciprocal",
+      "profile": 0,
+      "x": 0.3427827300200522,
+      "value": 1.1725569846962103,
+      "frozen": "63a9504f53603a7dcb1e5e1c1cddbbbfafb5fc03d19d55401622a2ac138a16f8",
+      "cost": 6,
+      "forecasts": [
+        1.052857142857143,
+        0.9623255813953487,
+        1.27,
+        0.9395081967213114
+      ],
+      "initial": 9,
+      "surviving": 7,
+      "status": "AMBIGUOUS"
+    },
+    {
+      "family": "quadratic",
+      "profile": 0,
+      "x": 0.3427827300200522,
+      "value": 0.9575663123982527,
+      "frozen": "5ded2742fff36c473b4c8c743c25051145278335014c5528dd9e81f59347af63",
+      "cost": 6,
+      "forecasts": [
+        0.9719980300000001,
+        1.08486208,
+        0.9542687500000001,
+        1.3471367500000002
+      ],
+      "initial": 2,
+      "surviving": 1,
+      "status": "SINGLE_UNVERIFIED"
+    },
+    {
+      "family": "shifted_power",
+      "profile": 0,
+      "x": null,
+      "value": null,
+      "frozen": "f5f3c15b0f05ae6539fae31373517018ca098e8c903d071019ec88ca2a4b5ff7",
+      "cost": 5,
+      "forecasts": [
+        0.9837834478594478,
+        1.023636995216209,
+        0.9595857302144478,
+        1.0553755732813
+      ],
+      "initial": 1,
+      "surviving": 1,
+      "status": "SINGLE_UNVERIFIED"
+    },
+    {
+      "family": "relaxation",
+      "profile": 0,
+      "x": null,
+      "value": null,
+      "frozen": "ababaf8d692c48c8513a598cedcc94763ae473651150a3df90d569099c698137",
+      "cost": 5,
+      "forecasts": [
+        0.9844790332296456,
+        1.0239633645678676,
+        0.9657482598226381,
+        1.0527254916659552
+      ],
+      "initial": 2,
+      "surviving": 1,
+      "status": "SINGLE_UNVERIFIED"
+    },
+    {
+      "family": "growth",
+      "profile": 0,
+      "x": null,
+      "value": null,
+      "frozen": "51a3f3b1326a031afcd85ef4cb907c56d8cc9f4a37959b2fde2821cc3cecd5c1",
+      "cost": 5,
+      "forecasts": [
+        0.9672483415560369,
+        1.0669456139210736,
+        0.9347277206160274,
+        1.2026169812848728
+      ],
+      "initial": 5,
+      "surviving": 4,
+      "status": "AMBIGUOUS"
+    },
+    {
+      "family": "curved_log",
+      "profile": 0,
+      "x": null,
+      "value": null,
+      "frozen": "b06ab0326b061564b1cdaca5767669a0c9f69c81bc8fd451892785a1e8711bdb",
+      "cost": 5,
+      "forecasts": [
+        0.9621373817891168,
+        1.0457537528477503,
+        0.9145997418616698,
+        1.022104002190743
+      ],
+      "initial": 1,
+      "surviving": 1,
+      "status": "SINGLE_UNVERIFIED"
+    },
+    {
+      "family": "log_power",
+      "profile": 0,
+      "x": null,
+      "value": null,
+      "frozen": "b44bd985c5cbbbd04f5d29cd1d0b1253647dc733fde3ff545daecea474fb4944",
+      "cost": 5,
+      "forecasts": [
+        0.9672274100231127,
+        1.0620398666182267,
+        0.9508562676792687,
+        1.160078610904947
+      ],
+      "initial": 1,
+      "surviving": 1,
+      "status": "SINGLE_UNVERIFIED"
+    },
+    {
+      "family": "saturation",
+      "profile": 0,
+      "x": null,
+      "value": null,
+      "frozen": "f2ae01d616d221597d8db02238dbe2e1ed6de1b293d0f554ae5252aa0958cb51",
+      "cost": 5,
+      "forecasts": [
+        0.8499056603773585,
+        1.1440000000000001,
+        0.525735294117647,
+        1.2533045977011497
+      ],
+      "initial": 5,
+      "surviving": 5,
+      "status": "AMBIGUOUS"
+    },
+    {
+      "family": "rational_quadratic",
+      "profile": 0,
+      "x": null,
+      "value": null,
+      "frozen": "db688edbb0625b95d417f7729d93181c5dd36e099d549125886cb7cc66870322",
+      "cost": 5,
+      "forecasts": [
+        1.0288086694990524,
+        0.9217761579425838,
+        1.0479228204842712,
+        0.7423151361582259
+      ],
+      "initial": 1,
+      "surviving": 1,
+      "status": "SINGLE_UNVERIFIED"
+    },
+    {
+      "family": "offset_pole",
+      "profile": 0,
+      "x": null,
+      "value": null,
+      "frozen": "0ae41dc1a26b00f2a02545082a0a19309a74cdaaf775cb4ff4b01c3508f28b8f",
+      "cost": 5,
+      "forecasts": [
+        0.9638220435656473,
+        1.056113612746796,
+        0.9195230998509687,
+        1.1280583029672044
+      ],
+      "initial": 3,
+      "surviving": 2,
+      "status": "AMBIGUOUS"
+    },
+    {
+      "family": "root_shift",
+      "profile": 0,
+      "x": 2.660075186907317,
+      "value": 1.0721038974006476,
+      "frozen": "26bfa318322dfadcbf458ad01470736f2f799224af7a4e0ec4ed92f171534c55",
+      "cost": 6,
+      "forecasts": [
+        0.9832090316916338,
+        1.0318914671611545,
+        0.9656603957913984,
+        1.0883473710171767
+      ],
+      "initial": 6,
+      "surviving": 2,
+      "status": "AMBIGUOUS"
+    },
+    {
+      "family": "root_curvature",
+      "profile": 0,
+      "x": null,
+      "value": null,
+      "frozen": "5db4b06cce200e0f747d38cb2792a87f4660e068880984c928e6350d57e7746e",
+      "cost": 5,
+      "forecasts": [
+        0.972481876437808,
+        1.084553364293339,
+        0.9568829604502319,
+        1.3218263879950347
+      ],
+      "initial": 3,
+      "surviving": 2,
+      "status": "AMBIGUOUS"
+    },
+    {
+      "family": "inverse_root",
+      "profile": 0,
+      "x": 2.660075186907317,
+      "value": 0.9327454199397409,
+      "frozen": "bf99391e4ff1c343ba7754c280d954009f0687c3c00efb1744418e7a325f7c5c",
+      "cost": 6,
+      "forecasts": [
+        1.0170777197596292,
+        0.9690941652527747,
+        1.0355607461569953,
+        0.918824289588161
+      ],
+      "initial": 6,
+      "surviving": 2,
+      "status": "AMBIGUOUS"
+    },
+    {
+      "family": "logistic",
+      "profile": 0,
+      "x": null,
+      "value": null,
+      "frozen": "9644802b23313530fe3289541bfe2eb24f254c18895966f0b7e5a688a6cc7dd2",
+      "cost": 5,
+      "forecasts": [
+        0.9206173791653541,
+        1.1535752453358328,
+        0.8401331996229877,
+        1.4142659229731358
+      ],
+      "initial": 1,
+      "surviving": 1,
+      "status": "SINGLE_UNVERIFIED"
+    },
+    {
+      "family": "oscillation",
+      "profile": 0,
+      "x": null,
+      "value": null,
+      "frozen": "b388320ed2d0c449842e913f21be379d0806351114164e06e78656188bd42c03",
+      "cost": 5,
+      "forecasts": [
+        0.9857413326110241,
+        1.027420991075886,
+        0.9714755202697569,
+        1.069452436435821
+      ],
+      "initial": 2,
+      "surviving": 1,
+      "status": "SINGLE_UNVERIFIED"
+    },
+    {
+      "family": "threshold",
+      "profile": 0,
+      "x": 1.5350570021989411,
+      "value": 1.0114801301979046,
+      "frozen": "f600f380e082454fa632c5cc3c200f73d87dc4db26c75d7d9e29dd1aae808cdc",
+      "cost": 6,
+      "forecasts": [
+        1,
+        1.028125,
+        1,
+        1.147825
+      ],
+      "initial": 4,
+      "surviving": 1,
+      "status": "SINGLE_UNVERIFIED"
+    },
+    {
+      "family": "scale_power",
+      "profile": 1,
+      "x": null,
+      "value": null,
+      "frozen": "e457966e2dabdee86c37265b38647665c1ebc04cdbf384c3b1e8cbfe2dd4085c",
+      "cost": 5,
+      "forecasts": [
+        5.02390391439793,
+        10.580472068139452,
+        2.4810043055593116,
+        16.644934547114186
+      ],
+      "initial": 4,
+      "surviving": 4,
+      "status": "AMBIGUOUS"
+    },
+    {
+      "family": "mixed_log",
+      "profile": 1,
+      "x": 0.7065408693062277,
+      "value": 6.838003216257365,
+      "frozen": "5c49ce5edde38d2d67731f6c0fa6b50d08f79d3d026702f52f3eced639f05a21",
+      "cost": 6,
+      "forecasts": [
+        6.705280954817515,
+        8.264159166331996,
+        7.034728831410332,
+        11.890925925590258
+      ],
+      "initial": 2,
+      "surviving": 1,
+      "status": "SINGLE_UNVERIFIED"
+    },
+    {
+      "family": "reciprocal",
+      "profile": 1,
+      "x": 0.7065408693062277,
+      "value": 9.306672657555477,
+      "frozen": "e4288310dd11ad6c40a9907b27d0f50bc01439679ffdf793527f8891545a0dda",
+      "cost": 6,
+      "forecasts": [
+        7.678461538461538,
+        6.476842105263158,
+        10.586153846153845,
+        6.149090909090908
+      ],
+      "initial": 8,
+      "surviving": 7,
+      "status": "AMBIGUOUS"
+    },
+    {
+      "family": "quadratic",
+      "profile": 1,
+      "x": 0.7065408693062277,
+      "value": 6.590915756262021,
+      "frozen": "01fcd4de7f77061f63bca3d21088187c34788b19f048f8c9135419e786b2ad93",
+      "cost": 6,
+      "forecasts": [
+        6.677849500000001,
+        8.383677819999999,
+        6.598881520000001,
+        13.818273280000001
+      ],
+      "initial": 2,
+      "surviving": 1,
+      "status": "SINGLE_UNVERIFIED"
+    },
+    {
+      "family": "shifted_power",
+      "profile": 1,
+      "x": null,
+      "value": null,
+      "frozen": "63c4c1737688c3115c3d9edc9add85a1278300053c1ab57c9c2a35b71224ef5e",
+      "cost": 5,
+      "forecasts": [
+        6.6443027045916265,
+        7.644484972265102,
+        6.186580775000673,
+        8.736088218480544
+      ],
+      "initial": 1,
+      "surviving": 1,
+      "status": "SINGLE_UNVERIFIED"
+    },
+    {
+      "family": "relaxation",
+      "profile": 1,
+      "x": null,
+      "value": null,
+      "frozen": "cfaaaf83100fbaadbb3811fdf6970a54a2ab478ed9a781d916097384d07e1385",
+      "cost": 5,
+      "forecasts": [
+        6.610269863395052,
+        7.530640318971758,
+        6.0324290739331,
+        8.006017085261904
+      ],
+      "initial": 1,
+      "surviving": 1,
+      "status": "SINGLE_UNVERIFIED"
+    },
+    {
+      "family": "growth",
+      "profile": 1,
+      "x": null,
+      "value": null,
+      "frozen": "1539a0dc7b4ef75f855c6aeb8e6cf89ee2e56eab737f000b8c847e71acc3c3c9",
+      "cost": 5,
+      "forecasts": [
+        6.5726043158239325,
+        7.9542800037824595,
+        6.1270301161893865,
+        10.178830771308597
+      ],
+      "initial": 4,
+      "surviving": 4,
+      "status": "AMBIGUOUS"
+    },
+    {
+      "family": "curved_log",
+      "profile": 1,
+      "x": null,
+      "value": null,
+      "frozen": "a50a8c255c77ff37bcfb2862122196e4989d355a2473d2441d4fa9c859e73093",
+      "cost": 5,
+      "forecasts": [
+        6.461953355210079,
+        7.417498634234199,
+        5.679213694341178,
+        5.588277549779989
+      ],
+      "initial": 1,
+      "surviving": 1,
+      "status": "SINGLE_UNVERIFIED"
+    },
+    {
+      "family": "log_power",
+      "profile": 1,
+      "x": null,
+      "value": null,
+      "frozen": "5f1254cd9554bd563ebf35664417ca1e40ea8f874bc6ec21892c6ac7ff4206a7",
+      "cost": 5,
+      "forecasts": [
+        6.646495807758903,
+        8.02347419666015,
+        7.063505654333497,
+        10.214325002334046
+      ],
+      "initial": 1,
+      "surviving": 1,
+      "status": "SINGLE_UNVERIFIED"
+    },
+    {
+      "family": "saturation",
+      "profile": 1,
+      "x": null,
+      "value": null,
+      "frozen": "b374513edb77d5cef7c9d73cb3af8436723dd0c136fa8f7278be5f86904a388f",
+      "cost": 5,
+      "forecasts": [
+        5.671478873239437,
+        8.543104838709679,
+        3.1275728155339833,
+        9.912000000000004
+      ],
+      "initial": 5,
+      "surviving": 5,
+      "status": "AMBIGUOUS"
+    },
+    {
+      "family": "rational_quadratic",
+      "profile": 1,
+      "x": null,
+      "value": null,
+      "frozen": "afb3bff41ed36d0b99670f0b04a21c1fb324f7f607342f602f2a39f13bf48ac5",
+      "cost": 5,
+      "forecasts": [
+        7.3376915727136405,
+        5.8446902483664385,
+        7.425500799111179,
+        3.546029160598566
+      ],
+      "initial": 1,
+      "surviving": 1,
+      "status": "SINGLE_UNVERIFIED"
+    },
+    {
+      "family": "offset_pole",
+      "profile": 1,
+      "x": null,
+      "value": null,
+      "frozen": "8a584ffceabf7736cf82d4249afa0c33db7c79e6745e42ceb45948ec58786cad",
+      "cost": 5,
+      "forecasts": [
+        6.4903207165559085,
+        7.702556249263753,
+        5.696126415885891,
+        8.45535317636606
+      ],
+      "initial": 2,
+      "surviving": 2,
+      "status": "AMBIGUOUS"
+    },
+    {
+      "family": "root_shift",
+      "profile": 1,
+      "x": null,
+      "value": null,
+      "frozen": "f3572ba291cb0c5bfee7a49378c0a04c927a6d14c2249a518a5e789d3855f2fd",
+      "cost": 5,
+      "forecasts": [
+        6.775913222584835,
+        7.433854989169482,
+        6.517146614892135,
+        8.206436498261592
+      ],
+      "initial": 2,
+      "surviving": 2,
+      "status": "AMBIGUOUS"
+    },
+    {
+      "family": "root_curvature",
+      "profile": 1,
+      "x": null,
+      "value": null,
+      "frozen": "66d0ae63ce35b34e7722f1a6ae982aae64b86dd621d90186074ff91d8ec7dc33",
+      "cost": 5,
+      "forecasts": [
+        6.626194231985657,
+        8.122226418907564,
+        6.385626985660845,
+        11.12879364531484
+      ],
+      "initial": 2,
+      "surviving": 2,
+      "status": "AMBIGUOUS"
+    },
+    {
+      "family": "inverse_root",
+      "profile": 1,
+      "x": null,
+      "value": null,
+      "frozen": "7f389b55340fe747f28cce6a0b481c91785cbb8d0c011e45271b667ffd5431dd",
+      "cost": 5,
+      "forecasts": [
+        7.231497569460869,
+        6.591465675801988,
+        7.5186278436688205,
+        5.970922946930729
+      ],
+      "initial": 2,
+      "surviving": 2,
+      "status": "AMBIGUOUS"
+    },
+    {
+      "family": "logistic",
+      "profile": 1,
+      "x": null,
+      "value": null,
+      "frozen": "e960638f984793faf0a3e58b9f0498b40c0ba232a69e0b0f6bc4d54f39aa7831",
+      "cost": 5,
+      "forecasts": [
+        6.062417877893731,
+        8.86717478404026,
+        5.057961651232558,
+        11.65138643790544
+      ],
+      "initial": 1,
+      "surviving": 1,
+      "status": "SINGLE_UNVERIFIED"
+    },
+    {
+      "family": "oscillation",
+      "profile": 1,
+      "x": null,
+      "value": null,
+      "frozen": "5eef871ad89fd4092d6019c9ac8f5a6fb27c173574869f28d50a466af53c8e59",
+      "cost": 5,
+      "forecasts": [
+        6.664525607421685,
+        7.655037531926693,
+        6.320275791238252,
+        8.259402261508486
+      ],
+      "initial": 1,
+      "surviving": 1,
+      "status": "SINGLE_UNVERIFIED"
+    },
+    {
+      "family": "threshold",
+      "profile": 1,
+      "x": 3.0945112699746304,
+      "value": 7.068992100084016,
+      "frozen": "a7cb2f07edafb1b3e99d1e8fe52e4c273099c6371c79f3a4922ac66175da0cfc",
+      "cost": 6,
+      "forecasts": [
+        7,
+        7.274050000000002,
+        7,
+        9.000249999999998
+      ],
+      "initial": 4,
+      "surviving": 1,
+      "status": "SINGLE_UNVERIFIED"
+    },
+    {
+      "family": "scale_power",
+      "profile": 2,
+      "x": null,
+      "value": null,
+      "frozen": "a6d9d5d999ccfbffaef9ebb10393d31587f6008ce68a53990f28014bfea88317",
+      "cost": 5,
+      "forecasts": [
+        0.05007229603319087,
+        0.1488384795979672,
+        0.017289625685885664,
+        0.3017307985505141
+      ],
+      "initial": 4,
+      "surviving": 4,
+      "status": "AMBIGUOUS"
+    },
+    {
+      "family": "mixed_log",
+      "profile": 2,
+      "x": 0.1454922678357857,
+      "value": 0.0820523161896879,
+      "frozen": "cc9b08fd3305a6ed15714103a70b4b5dd430e417503d6838c3e52af87c0556c9",
+      "cost": 6,
+      "forecasts": [
+        0.07691338923695144,
+        0.09996868786211055,
+        0.08683410795932713,
+        0.16643435898500605
+      ],
+      "initial": 2,
+      "surviving": 1,
+      "status": "SINGLE_UNVERIFIED"
+    },
+    {
+      "family": "reciprocal",
+      "profile": 2,
+      "x": 0.1454922678357857,
+      "value": 0.11078745113208292,
+      "frozen": "53065cddaac43b7f2216a089b97757ac6deca6cd207dcbba03ea4ee08294c167",
+      "cost": 6,
+      "forecasts": [
+        0.08866865671641791,
+        0.07275294117647059,
+        0.12758518518518527,
+        0.06805916398713825
+      ],
+      "initial": 8,
+      "surviving": 7,
+      "status": "AMBIGUOUS"
+    },
+    {
+      "family": "quadratic",
+      "profile": 2,
+      "x": 0.1454922678357857,
+      "value": 0.07713809748840207,
+      "frozen": "356a8d66a585467d0f3d31585c6d819a1020d0bbe69124d6d2df0af4076874ee",
+      "cost": 6,
+      "forecasts": [
+        0.07643446880000002,
+        0.10241007999999999,
+        0.07812547680000001,
+        0.20881364319999995
+      ],
+      "initial": 2,
+      "surviving": 1,
+      "status": "SINGLE_UNVERIFIED"
+    },
+    {
+      "family": "shifted_power",
+      "profile": 2,
+      "x": null,
+      "value": null,
+      "frozen": "dcff4031edc6458871249d53dad8e48f89f69f5e24ee3883489f3a7a873594d0",
+      "cost": 5,
+      "forecasts": [
+        0.07341590512730198,
+        0.09514446551155276,
+        0.06620371765089482,
+        0.1287807756811128
+      ],
+      "initial": 1,
+      "surviving": 1,
+      "status": "SINGLE_UNVERIFIED"
+    },
+    {
+      "family": "relaxation",
+      "profile": 2,
+      "x": null,
+      "value": null,
+      "frozen": "ac36934602f12e2d2fb8c21cbf1724a041bc2b884146288d0b55e7246fd41686",
+      "cost": 5,
+      "forecasts": [
+        0.07170632055518013,
+        0.0898406474064843,
+        0.05625303991650053,
+        0.09610936992150723
+      ],
+      "initial": 2,
+      "surviving": 1,
+      "status": "SINGLE_UNVERIFIED"
+    },
+    {
+      "family": "growth",
+      "profile": 2,
+      "x": null,
+      "value": null,
+      "frozen": "789bf295ff3abc2709a85fe6ab0f5c02df48275a26b82d011883df32cb744341",
+      "cost": 5,
+      "forecasts": [
+        0.0743978195788629,
+        0.09331927094227516,
+        0.06813061248384329,
+        0.12725928694757654
+      ],
+      "initial": 4,
+      "surviving": 4,
+      "status": "AMBIGUOUS"
+    },
+    {
+      "family": "curved_log",
+      "profile": 2,
+      "x": null,
+      "value": null,
+      "frozen": "be6b538578911a14aed11f4605b42fa034dc62ce57e7578ce7433a01dfa0c733",
+      "cost": 5,
+      "forecasts": [
+        0.07234134178560969,
+        0.08226128917826002,
+        0.059397858567935134,
+        0.040457664025757865
+      ],
+      "initial": 1,
+      "surviving": 1,
+      "status": "SINGLE_UNVERIFIED"
+    },
+    {
+      "family": "log_power",
+      "profile": 2,
+      "x": null,
+      "value": null,
+      "frozen": "beabf258819d756622e9711fcd8ef3f5fd67ad8d24ffb6ffde5f9104cf429af0",
+      "cost": 5,
+      "forecasts": [
+        0.07634052842152922,
+        0.09666390123950339,
+        0.09324663365699784,
+        0.1430239853251138
+      ],
+      "initial": 1,
+      "surviving": 1,
+      "status": "SINGLE_UNVERIFIED"
+    },
+    {
+      "family": "saturation",
+      "profile": 2,
+      "x": null,
+      "value": null,
+      "frozen": "e1dbccb2ef6d8e3c58367e3e4b3ad50d32f1aa8e93bac6fe1cc4cc065c456317",
+      "cost": 5,
+      "forecasts": [
+        0.06321304347826087,
+        0.10282926829268295,
+        0.03255000000000002,
+        0.12614392523364495
+      ],
+      "initial": 5,
+      "surviving": 5,
+      "status": "AMBIGUOUS"
+    },
+    {
+      "family": "rational_quadratic",
+      "profile": 2,
+      "x": null,
+      "value": null,
+      "frozen": "a316cb5dad7a146209b4b4df3fa5aae8aaa509496da50268f3303b784391a06f",
+      "cost": 5,
+      "forecasts": [
+        0.08373185685042663,
+        0.06249384826181174,
+        0.08191950004201445,
+        0.030649338337869682
+      ],
+      "initial": 6,
+      "surviving": 1,
+      "status": "SINGLE_UNVERIFIED"
+    },
+    {
+      "family": "offset_pole",
+      "profile": 2,
+      "x": null,
+      "value": null,
+      "frozen": "79c2579c0d3598083537d7018cba614622bd4649ef00aec1dc9f8f93e9cba463",
+      "cost": 5,
+      "forecasts": [
+        0.0728025280376727,
+        0.08874068818730045,
+        0.05757570468627273,
+        0.09662049365587302
+      ],
+      "initial": 2,
+      "surviving": 2,
+      "status": "AMBIGUOUS"
+    },
+    {
+      "family": "root_shift",
+      "profile": 2,
+      "x": null,
+      "value": null,
+      "frozen": "ff77e1834d27c5ff503145b7de0dcc8159d13c0641dc3191f20361d1ec02e0c8",
+      "cost": 5,
+      "forecasts": [
+        0.07704128763202235,
+        0.08593951361277302,
+        0.0732950202946967,
+        0.09680330572867851
+      ],
+      "initial": 2,
+      "surviving": 2,
+      "status": "AMBIGUOUS"
+    },
+    {
+      "family": "root_curvature",
+      "profile": 2,
+      "x": null,
+      "value": null,
+      "frozen": "20075338ce4cc0075e8bf9f7b3991decc44912934c8f18a3c9134f802213a8e2",
+      "cost": 5,
+      "forecasts": [
+        0.07499367439991189,
+        0.09518991543225575,
+        0.07137676933008386,
+        0.13641963495039852
+      ],
+      "initial": 2,
+      "surviving": 2,
+      "status": "AMBIGUOUS"
+    },
+    {
+      "family": "inverse_root",
+      "profile": 2,
+      "x": null,
+      "value": null,
+      "frozen": "0c3f5bb155c88aa56fd3b3651b84d421c671b7650bf506d9a0c30a57687f3878",
+      "cost": 5,
+      "forecasts": [
+        0.08307233947813494,
+        0.0744709823334255,
+        0.08731834678901201,
+        0.06611344469927503
+      ],
+      "initial": 2,
+      "surviving": 2,
+      "status": "AMBIGUOUS"
+    },
+    {
+      "family": "logistic",
+      "profile": 2,
+      "x": null,
+      "value": null,
+      "frozen": "c02e991e4f9b2c18d288087103fd331c86d4a5b2bdf054b2d29816b1ed0089e8",
+      "cost": 5,
+      "forecasts": [
+        0.06474503964587866,
+        0.11104384426280824,
+        0.04777175949380738,
+        0.14750691770893748
+      ],
+      "initial": 1,
+      "surviving": 1,
+      "status": "SINGLE_UNVERIFIED"
+    },
+    {
+      "family": "oscillation",
+      "profile": 2,
+      "x": null,
+      "value": null,
+      "frozen": "424431c4846e2109623e40f1c66db7d81e8b3ab9566c98bb43e34b3ad39a763b",
+      "cost": 5,
+      "forecasts": [
+        0.07337222037815919,
+        0.09285615307786353,
+        0.06672995175440342,
+        0.09096921250302253
+      ],
+      "initial": 1,
+      "surviving": 1,
+      "status": "SINGLE_UNVERIFIED"
+    },
+    {
+      "family": "threshold",
+      "profile": 2,
+      "x": 0.6236665775877365,
+      "value": 0.08,
+      "frozen": "6f5c65af7b28de85f1fc102951e0a8da08ebe2ae3fe12e3822eed0867cd58cc1",
+      "cost": 6,
+      "forecasts": [
+        0.08,
+        null,
+        0.08,
+        0.106708
+      ],
+      "initial": 4,
+      "surviving": 2,
+      "status": "AMBIGUOUS"
+    },
+    {
+      "family": "scale_power",
+      "profile": 3,
+      "x": null,
+      "value": null,
+      "frozen": "24bf54da59c2a1789a77e588e8f6fb49d37a768e7cfb583f8051442fbeba7d39",
+      "cost": 5,
+      "forecasts": [
+        57.528777491316234,
+        218.5501907487505,
+        15.006018125808971,
+        550.0791394965767
+      ],
+      "initial": 4,
+      "surviving": 4,
+      "status": "AMBIGUOUS"
+    },
+    {
+      "family": "mixed_log",
+      "profile": 3,
+      "x": 4.115823125451335,
+      "value": 107.85319367771073,
+      "frozen": "9917d8d30d3aabd770c881a1efc8e02aa543757f55d060c8ed650cce93ed09e3",
+      "cost": 6,
+      "forecasts": [
+        96.25764648972948,
+        133.1957818161475,
+        117.4322145793258,
+        256.2886581352866
+      ],
+      "initial": 2,
+      "surviving": 1,
+      "status": "SINGLE_UNVERIFIED"
+    },
+    {
+      "family": "reciprocal",
+      "profile": 3,
+      "x": 4.115823125451335,
+      "value": 145.1605353163546,
+      "frozen": "99c492253af5cd08d70b7531b61b00bdcf4a50a0ef25c927e658cfdec83e43ed",
+      "cost": 6,
+      "forecasts": [
+        112.1304347826087,
+        88.97633136094674,
+        169.42857142857136,
+        81.59872611464965
+      ],
+      "initial": 8,
+      "surviving": 7,
+      "status": "AMBIGUOUS"
+    },
+    {
+      "family": "quadratic",
+      "profile": 3,
+      "x": 4.115823125451335,
+      "value": 98.85929961030651,
+      "frozen": "59d88ef3c777be0de77f6df9d3ae2f67abb3bbf839743a11e71e08ebffeba489",
+      "cost": 6,
+      "forecasts": [
+        95.496103,
+        137.783503,
+        101.41523200000002,
+        342.01730800000007
+      ],
+      "initial": 2,
+      "surviving": 1,
+      "status": "SINGLE_UNVERIFIED"
+    },
+    {
+      "family": "shifted_power",
+      "profile": 3,
+      "x": null,
+      "value": null,
+      "frozen": "885304e85d10841801dcbcb6a1aadd62240ff6e5d607b3cc00d375ccce0c8982",
+      "cost": 5,
+      "forecasts": [
+        88.5327699226554,
+        132.0085515021628,
+        77.05162489396852,
+        221.52136766407793
+      ],
+      "initial": 1,
+      "surviving": 1,
+      "status": "SINGLE_UNVERIFIED"
+    },
+    {
+      "family": "relaxation",
+      "profile": 3,
+      "x": null,
+      "value": null,
+      "frozen": "1125219ba5b186dce3e84bb52f312718b8bc217f1d17effe8daa3a3ee5c23384",
+      "cost": 5,
+      "forecasts": [
+        84.1486621609566,
+        117.34248019779714,
+        48.064041958461765,
+        125.8868020980073
+      ],
+      "initial": 1,
+      "surviving": 1,
+      "status": "SINGLE_UNVERIFIED"
+    },
+    {
+      "family": "growth",
+      "profile": 3,
+      "x": null,
+      "value": null,
+      "frozen": "b2b6a4dc09579e9c59013d98952fed74ce4ae7e26fffd9de5e43f523bc000a0f",
+      "cost": 5,
+      "forecasts": [
+        91.97071268504973,
+        120.47836412601649,
+        82.33285069907168,
+        178.21134652475462
+      ],
+      "initial": 4,
+      "surviving": 4,
+      "status": "AMBIGUOUS"
+    },
+    {
+      "family": "curved_log",
+      "profile": 3,
+      "x": null,
+      "value": null,
+      "frozen": "28aa73dcc4e503bbaf309f1c3f962b9d1a396fff69110b2f8ef0a411cb75fe0c",
+      "cost": 5,
+      "forecasts": [
+        88.48288610665018,
+        99.4778648889342,
+        66.83439652041325,
+        28.235981546505588
+      ],
+      "initial": 1,
+      "surviving": 1,
+      "status": "SINGLE_UNVERIFIED"
+    },
+    {
+      "family": "log_power",
+      "profile": 3,
+      "x": null,
+      "value": null,
+      "frozen": "25b91257adb14810b2e0b0fe7af3d09f4794baad5d1f49b085bc67ae6a470bde",
+      "cost": 5,
+      "forecasts": [
+        95.6193281821231,
+        128.7169982607356,
+        136.09771412271584,
+        230.63120825281206
+      ],
+      "initial": 1,
+      "surviving": 1,
+      "status": "SINGLE_UNVERIFIED"
+    },
+    {
+      "family": "saturation",
+      "profile": 3,
+      "x": null,
+      "value": null,
+      "frozen": "8f89c32ecc080a7d44d41a6beebe6a522f28fc40b03852e75b5103151e2bbdb1",
+      "cost": 5,
+      "forecasts": [
+        78.8119266055046,
+        132.3301886792453,
+        39.38983050847462,
+        168.86825053995693
+      ],
+      "initial": 5,
+      "surviving": 5,
+      "status": "AMBIGUOUS"
+    },
+    {
+      "family": "rational_quadratic",
+      "profile": 3,
+      "x": null,
+      "value": null,
+      "frozen": "bedc8b7ad57a862ff42b2f9005edc8d5c4ea4e45d2378b1f779a127dcc1d8370",
+      "cost": 5,
+      "forecasts": [
+        104.716314968371,
+        72.5776292681425,
+        98.60451731747749,
+        29.23828638520246
+      ],
+      "initial": 1,
+      "surviving": 1,
+      "status": "SINGLE_UNVERIFIED"
+    },
+    {
+      "family": "offset_pole",
+      "profile": 3,
+      "x": 4.115823125451335,
+      "value": 68.34207956070185,
+      "frozen": "e44705bbf9c4bf48843508b4f12f4fb60c3aa40b411434097795f8b7b5ae3247",
+      "cost": 6,
+      "forecasts": [
+        89.11644236395551,
+        112.30474555001483,
+        58.0672993960309,
+        122.27190378907596
+      ],
+      "initial": 3,
+      "surviving": 2,
+      "status": "AMBIGUOUS"
+    },
+    {
+      "family": "root_shift",
+      "profile": 3,
+      "x": null,
+      "value": null,
+      "frozen": "461c35cf6837c39aeca1226687c4551d69fcaa4cb875680f3abc6e9bc3b44884",
+      "cost": 5,
+      "forecasts": [
+        95.7235603182414,
+        108.91739989551716,
+        89.7552226892675,
+        125.61050911448454
+      ],
+      "initial": 2,
+      "surviving": 2,
+      "status": "AMBIGUOUS"
+    },
+    {
+      "family": "root_curvature",
+      "profile": 3,
+      "x": null,
+      "value": null,
+      "frozen": "7659cc56f717a6e80341874dcd5906971245d46b1bec91f6a9a4625f8c3cefa1",
+      "cost": 5,
+      "forecasts": [
+        92.65781132748604,
+        122.52130426991054,
+        86.66994865580574,
+        184.17632855500187
+      ],
+      "initial": 2,
+      "surviving": 2,
+      "status": "AMBIGUOUS"
+    },
+    {
+      "family": "inverse_root",
+      "profile": 3,
+      "x": null,
+      "value": null,
+      "frozen": "2614d57e23daa8381c89dd204d17f0d5ed2396d58a0b3848c3102b89976871df",
+      "cost": 5,
+      "forecasts": [
+        104.46748916101866,
+        91.81269484575331,
+        111.41412945539662,
+        79.6111732250504
+      ],
+      "initial": 2,
+      "surviving": 2,
+      "status": "AMBIGUOUS"
+    },
+    {
+      "family": "logistic",
+      "profile": 3,
+      "x": null,
+      "value": null,
+      "frozen": "8c51889f0d1b2ba1a6a7947b9dc3c3fdec9145ccac02fdfad54d755b45340806",
+      "cost": 5,
+      "forecasts": [
+        77.307037589503,
+        147.30947508553203,
+        50.97419327517312,
+        192.08060281243343
+      ],
+      "initial": 1,
+      "surviving": 1,
+      "status": "SINGLE_UNVERIFIED"
+    },
+    {
+      "family": "oscillation",
+      "profile": 3,
+      "x": null,
+      "value": null,
+      "frozen": "4bd7e8cd5c23275acfe7eb73c510ee55c17ef11239aac2c43331e3c1bb331ff1",
+      "cost": 5,
+      "forecasts": [
+        87.9674552822695,
+        123.1206207367818,
+        76.27938188313831,
+        98.73126901789936
+      ],
+      "initial": 1,
+      "surviving": 1,
+      "status": "SINGLE_UNVERIFIED"
+    },
+    {
+      "family": "threshold",
+      "profile": 3,
+      "x": 17.27875574224024,
+      "value": 100.0,
+      "frozen": "566fcb70a0178b987d7e0c03491c43bf8b22e5d029bc5616dd8db828f0516f78",
+      "cost": 6,
+      "forecasts": [
+        100,
+        null,
+        100,
+        139.6225
+      ],
+      "initial": 4,
+      "surviving": 2,
+      "status": "AMBIGUOUS"
+    }
+  ]
+}

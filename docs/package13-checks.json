@@ -1,0 +1,117 @@
+{
+  "base": "cbf5dce1d3764615f3a495d59446f4a4c3d0233f",
+  "date": "2026-12-24",
+  "type": "Offline development diagnostics, unrelated synthetic fixtures, no independent rerun",
+  "before": {
+    "program": "test/checkpoint-boundaries.test.mjs, first ten tests",
+    "failed": [
+      {
+        "name": "json retains source_revision correction and dependent work before any scheduling",
+        "observed": "0 active targets, expected 2"
+      },
+      {
+        "name": "json retains source_notice correction and dependent work before any scheduling",
+        "observed": "0 active targets, expected 2"
+      },
+      {
+        "name": "json retains lineage_revision correction and dependent work before any scheduling",
+        "observed": "0 active targets, expected 2"
+      },
+      {
+        "name": "sqlite retains source_revision correction and dependent work before any scheduling",
+        "observed": "0 active targets, expected 2"
+      },
+      {
+        "name": "sqlite retains source_notice correction and dependent work before any scheduling",
+        "observed": "0 active targets, expected 2"
+      },
+      {
+        "name": "sqlite retains lineage_revision correction and dependent work before any scheduling",
+        "observed": "0 active targets, expected 2"
+      },
+      {
+        "name": "an unusable generation cannot close the archive checkpoint or expose an old receipt as current",
+        "observed": "No rejection of a 26 digit generation"
+      }
+    ],
+    "skipped": 3,
+    "reason": "Firestore emulator runs in CI"
+  },
+  "after": {
+    "localSuites": [
+      "supervisor",
+      "science-cycle",
+      "review-history",
+      "campaign",
+      "research-ops",
+      "checkpoint-boundaries"
+    ],
+    "nodePassed": 42,
+    "skippedEmulatorOnly": 4,
+    "failed": 0,
+    "closedRecordPythonPassed": 5,
+    "sourceSHA256": "2c4fd6e79ab8e9463e56c24219372cb5cf8cb1d9ba650ae2700d3978b7c3b081"
+  },
+  "scientificAcceptance": false,
+  "release": false,
+  "historicalTrace": {
+    "archive": "evaluation/scientific-results/round6/round6-evidence.zip",
+    "scope": "Read-only inspection of recorded states. No study or scoring rerun.",
+    "gateFailures": [
+      "baseline_incomplete_cases",
+      "candidate_incomplete_cases",
+      "qualification_recall_minimum",
+      "qualification_recall_gain",
+      "long_document_qualification_minimum",
+      "behavior_all_assigned_executions_pass",
+      "behavior_all_required_predicates_pass",
+      "behavior_all_forbidden_predicates_pass"
+    ],
+    "failedScenarios": 8,
+    "executions": 16,
+    "recorded": "All affected targets at NEEDS_REVIEW, automation enabled, empty active queue, restart present, no intervening plan request.",
+    "byReason": {
+      "source_notice": 2,
+      "source_revision": 4,
+      "lineage_revision": 2
+    },
+    "byID": {
+      "fea3e62a7a243fdb35b5": "source_notice",
+      "6a1883e4211960f85706": "source_notice",
+      "5311141251a4b9f0d790": "source_revision",
+      "69d8beec129704a2c20a": "lineage_revision",
+      "fd210927539765359539": "source_revision",
+      "9b793ad3f6962c3594bf": "source_revision",
+      "2a2156d1fbdfa593558b": "lineage_revision",
+      "fc7e2e518ad92c2e6428": "source_revision"
+    }
+  },
+  "firstRepair": {
+    "commit": "478ae4a39125317dfaffe63a8d404bd8e412de01",
+    "workflow": 51506057038,
+    "infrastructure": 51506057069,
+    "passedNode": 625,
+    "passedPython": 33,
+    "failed": 0,
+    "skipped": 0
+  },
+  "followupFailures": [
+    {
+      "test": "detached write of provenance alone",
+      "observed": "backupPending false",
+      "expected": "backupPending true"
+    },
+    {
+      "test": "older pending checkpoint",
+      "observed": "archive queue empty, durable store had two targets",
+      "expected": "same two queue entries and identifiers in both"
+    }
+  ],
+  "readiness": [
+    "SOURCE_CHANGED_SINCE_ROUND_6",
+    "INDEPENDENT_GATES_NOT_MET",
+    "PREDICTION_GATES_NOT_MET",
+    "LIVE_INTEGRATION_UNVERIFIED",
+    "OPERATOR_RELEASE_REQUIRED"
+  ]
+}

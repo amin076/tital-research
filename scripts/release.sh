@@ -45,7 +45,7 @@ stage(){
   cp web/market.json "$context/web/"
   cp deploy/v2/Dockerfile "$context/Dockerfile"
   cp src/core.mjs src/market.mjs src/evidence.mjs src/priority.mjs src/feeds.mjs src/sources.mjs "$context/src/"
-  cp src/director/{firestore,model,engine,coverage,fixture,agents,contracts,topics,general,research-store,store,sqlite,cli,science-fixture,parallel-mcp,mcp,session,specialists,live-check,web-api,diagnostics,modes,probe}.mjs "$context/src/director/"
+  cp src/director/{firestore,model,engine,coverage,fixture,agents,contracts,topics,general,research-store,store,sqlite,cli,science-cycle,study,study-report,experience,science-fixture,parallel-mcp,mcp,session,specialists,live-check,web-api,diagnostics,modes,retrieval,provenance,memory,supervisor,protocol,induction,rivals,expansion,mechanisms,peak-search,response-change,response-confidence,transfer,quantity,document,causal-audit,research-controls,probe}.mjs "$context/src/director/"
   cp src/director/backtest.py "$context/src/director/"
   chmod 0644 "$context/src/director/backtest.py"
   chmod 0755 "$context/src" "$context/src/director"
@@ -76,6 +76,12 @@ check_image() (
     await import('./src/director/research-store.mjs');
     try {accessSync('./src/director/firestore.mjs',constants.W_OK);throw Error('writable source')} catch(e){if(e.code!=='EACCES')throw e}
     console.log('Runtime import OK, source not writable, uid='+process.getuid())"
+  # Scripts are read-only test drivers, outside the allowlisted image.
+  docker run --rm --network none --read-only --tmpfs /tmp:rw,nosuid,size=64m \
+    -e TITAL_PILOT_PROFILE=document-v2 -e TITAL_PILOT_IMAGE_TEST=yes \
+    --mount "type=bind,src=$PWD/scripts/candidate-check.mjs,dst=/app/scripts/candidate-check.mjs,readonly" \
+    --mount "type=bind,src=$PWD/scripts/round7-forecast.mjs,dst=/app/scripts/round7-forecast.mjs,readonly" \
+    --entrypoint node research-after scripts/candidate-check.mjs
 )
 cloud_build() (
   set -euo pipefail
@@ -117,6 +123,11 @@ publish(){
   echo "Hosting revision $rev not visible after publication" >&2
   return 1
 }
+# Keep manual releases and every commit-message shortcut behind the same
+# decision as the unprivileged Actions job. Never infer consent from a prefix.
+case "${1:-}" in
+ release|hosting) node scripts/release-gate.mjs ;;
+esac
 case "${1:-}" in
  check-image) check_image ;;
  cloud-build) cloud_build ;;

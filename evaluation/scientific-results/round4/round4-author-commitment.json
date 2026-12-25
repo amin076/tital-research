@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "round": 4,
+  "status": "Author-provided metadata only; implementation team has not opened cases",
+  "retrieval": {
+    "path": "sealed-round4/holdout.json",
+    "sha256": "3850de81fbca423605a53e563c901cd521a78d5ce87f47bdc3604ed37d8e914e",
+    "manifestPath": "sealed-round4/manifest.json",
+    "manifestSHA256": "27c46f460a12c8a65c044a0d9dd6561e0b619e7dbc13b5366bdd0b07d58feef0",
+    "questions": 72,
+    "families": 6,
+    "clusters": 36,
+    "sources": 97,
+    "longQuestions": 36,
+    "longSources": 49,
+    "sourceSpecificSpans": 163,
+    "supportEligible": 72,
+    "qualificationEligible": 66,
+    "longQualificationEligible": 36,
+    "opposingQualificationEligible": 11
+  },
+  "behavior": {
+    "path": "sealed-round4/engine-behavior-holdout.json",
+    "sha256": "f56c070ef5394dad833ee6467d8be32467af20b8732ca6a5c9040bfbda14dabf",
+    "manifestPath": "sealed-round4/behavior-manifest.json",
+    "manifestSHA256": "ab735dbc717beaa3f5db3f4094df1a06164ba5978106577536697bd4be0b5b28",
+    "scenarios": 18,
+    "families": 3,
+    "clusters": 9,
+    "events": 207,
+    "requiredPredicates": 183,
+    "forbiddenPredicates": 6,
+    "expectedErrorEvents": 3,
+    "restarts": 19,
+    "assignedExecutions": 36,
+    "predicateEvaluations": 378
+  },
+  "authoringBoundary": "Only construction and static schema/span/contract/reuse checks. No application, evaluator runner, scorer or model execution; no new implementation or result-file inspection. Named exact-version independence relationships do not imply relationships to absent sources."
+}

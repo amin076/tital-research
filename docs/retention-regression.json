@@ -1,0 +1,36 @@
+{
+  "scope": "Only excerpt retention on archived passages, not a cycle, a test of precision or independent evaluation.",
+  "sourceSHA256": "775790d9d92a85e80492101172bfd9f9814754adf4b426fafea3f809f8af3b39",
+  "sets": {
+    "development": {
+      "assigned": 36,
+      "complete": 36,
+      "receiptSHA256": "fae4360f2e7c77a8dc8b0a1e72352a656e518a22acef5c4d6ad0e7a988e04fb9"
+    },
+    "holdout": {
+      "assigned": 36,
+      "complete": 36,
+      "receiptSHA256": "dc8765dd44d45bec88ec31fac92950bc3e2fbb57917d2389ea2f08cc4e443e44"
+    },
+    "sealed": {
+      "assigned": 72,
+      "complete": 72,
+      "receiptSHA256": "23db8e0f77a876ac90275957c26c488c74e3e90f0b2550cf812832f3ed34afa5"
+    },
+    "sealed-round3": {
+      "assigned": 72,
+      "complete": 72,
+      "receiptSHA256": "05e8bf41349a439a2fb20123f3a7cd03bd46f5a93068c25cc9a114d9760c4fc4"
+    },
+    "sealed-round4": {
+      "assigned": 72,
+      "complete": 72,
+      "receiptSHA256": "e29157bbe82a3fb91c4b726e2d4a98ec3b5a688135abfc9dd6cb77f767aff0e8"
+    }
+  },
+  "cases": 288,
+  "complete": 288,
+  "required": 697,
+  "retained": 697,
+  "failures": []
+}

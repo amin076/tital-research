@@ -1,0 +1,1640 @@
+{
+  "scope": "Exposed synthetic series. Conflicts indicate detected deviations, not causal diagnosis. No scientific acceptance.",
+  "summary": {
+    "nominal": {
+      "trials": 30,
+      "control": 0,
+      "candidate": 0,
+      "gained": 0,
+      "lost": 0,
+      "resets": 0
+    },
+    "stationary": {
+      "trials": 30,
+      "control": 10,
+      "candidate": 26,
+      "gained": 16,
+      "lost": 0,
+      "resets": 0
+    },
+    "drift": {
+      "trials": 30,
+      "control": 5,
+      "candidate": 16,
+      "gained": 11,
+      "lost": 0,
+      "resets": 3
+    }
+  },
+  "transfer": {
+    "cost": 20,
+    "conflicts": [],
+    "probes": [
+      [
+        "probe-7",
+        "probe-3"
+      ],
+      [
+        "probe-7",
+        "probe-3"
+      ],
+      [
+        "probe-7",
+        "probe-3"
+      ],
+      [
+        "probe-8",
+        "probe-6"
+      ]
+    ],
+    "learning": [
+      {
+        "method": "oscillator",
+        "cutoff": 0,
+        "changes": [],
+        "transfer": null
+      },
+      {
+        "method": "wave",
+        "cutoff": 0,
+        "changes": [],
+        "transfer": "CONSISTENT_ON_CHECKS"
+      },
+      {
+        "method": "sensor",
+        "cutoff": 0,
+        "changes": [],
+        "transfer": "REFUTED"
+      },
+      {
+        "method": "sensor",
+        "cutoff": 0,
+        "changes": [],
+        "transfer": null
+      }
+    ]
+  },
+  "pairs": [
+    {
+      "regime": "nominal",
+      "seed": 0,
+      "control": {
+        "cost": 50,
+        "conflicts": [],
+        "probes": [
+          [
+            "probe-7",
+            "probe-3"
+          ],
+          [
+            "probe-7",
+            "probe-3"
+          ],
+          [
+            "probe-7",
+            "probe-3"
+          ],
+          [
+            "probe-7",
+            "probe-3"
+          ],
+          [
+            "probe-7",
+            "probe-3"
+          ],
+          [
+            "probe-7",
+            "probe-3"
+          ],
+          [
+            "probe-7",
+            "probe-3"
+          ],
+          [
+            "probe-7",
+            "probe-3"
+          ],
+          [
+            "probe-7",
+            "probe-3"
+          ],
+          [
+            "probe-7",
+            "probe-3"
+          ]
+        ]
+      },
+      "candidate": {
+        "cost": 50,
+        "conflicts": [],
+        "probes": [
+          [
+            "probe-7",
+            "probe-3"
+          ],
+          [
+            "probe-8",
+            "probe-6"
+          ],
+          [
+            "probe-9",
+            "probe-4"
+          ],
+          [
+            "probe-5",
+            "probe-10"
+          ],
+          [
+            "probe-12",
+            "probe-11"
+          ],
+          [
+            "probe-7",
+            "probe-3"
+          ],
+          [
+            "probe-8",
+            "probe-6"
+          ],
+          [
+            "probe-9",
+            "probe-4"
+          ],
+          [
+            "probe-5",
+            "probe-10"
+          ],
+          [
+            "probe-12",
+            "probe-11"
+          ]
+        ],
+        "learning": [
+          {
+            "method": "oscillator",
+            "cutoff": 0,
+            "changes": [],
+            "transfer": null
+          },
+          {
+            "method": "oscillator",
+            "cutoff": 0,
+            "changes": [],
+            "transfer": null
+          },
+          {
+            "method": "oscillator",
+            "cutoff": 0,
+            "changes": [],
+            "transfer": null
+          },
+          {
+            "method": "oscillator",
+            "cutoff": 0,
+            "changes": [],
+            "transfer": null
+          },
+          {
+            "method": "oscillator",
+            "cutoff": 0,
+            "changes": [],
+            "transfer": null
+          },
+          {
+            "method": "oscillator",
+            "cutoff": 0,
+            "changes": [],
+            "transfer": null
+          },
+          {
+            "method": "oscillator",
+            "cutoff": 0,
+            "changes": [],
+            "transfer": null
+          },
+          {
+            "method": "oscillator",
+            "cutoff": 0,
+            "changes": [],
+            "transfer": null
+          },
+          {
+            "method": "oscillator",
+            "cutoff": 0,
+            "changes": [],
+            "transfer": null
+          },
+          {
+            "method": "oscillator",
+            "cutoff": 0,
+            "changes": [],
+            "transfer": null
+          }
+        ]
+      },
+      "gained": [],
+      "lost": []
+    },
+    {
+      "regime": "nominal",
+      "seed": 3,
+      "control": {
+        "cost": 50,
+        "conflicts": [],
+        "probes": [
+          [
+            "probe-7",
+            "probe-3"
+          ],
+          [
+            "probe-7",
+            "probe-3"
+          ],
+          [
+            "probe-7",
+            "probe-3"
+          ],
+          [
+            "probe-7",
+            "probe-3"
+          ],
+          [
+            "probe-7",
+            "probe-3"
+          ],
+          [
+            "probe-7",
+            "probe-3"
+          ],
+          [
+            "probe-7",
+            "probe-3"
+          ],
+          [
+            "probe-7",
+            "probe-3"
+          ],
+          [
+            "probe-7",
+            "probe-3"
+          ],
+          [
+            "probe-7",
+            "probe-3"
+          ]
+        ]
+      },
+      "candidate": {
+        "cost": 50,
+        "conflicts": [],
+        "probes": [
+          [
+            "probe-7",
+            "probe-3"
+          ],
+          [
+            "probe-8",
+            "probe-6"
+          ],
+          [
+            "probe-9",
+            "probe-4"
+          ],
+          [
+            "probe-5",
+            "probe-10"
+          ],
+          [
+            "probe-12",
+            "probe-11"
+          ],
+          [
+            "probe-7",
+            "probe-3"
+          ],
+          [
+            "probe-8",
+            "probe-6"
+          ],
+          [
+            "probe-9",
+            "probe-4"
+          ],
+          [
+            "probe-5",
+            "probe-10"
+          ],
+          [
+            "probe-12",
+            "probe-11"
+          ]
+        ],
+        "learning": [
+          {
+            "method": "oscillator",
+            "cutoff": 0,
+            "changes": [],
+            "transfer": null
+          },
+          {
+            "method": "oscillator",
+            "cutoff": 0,
+            "changes": [],
+            "transfer": null
+          },
+          {
+            "method": "oscillator",
+            "cutoff": 0,
+            "changes": [],
+            "transfer": null
+          },
+          {
+            "method": "oscillator",
+            "cutoff": 0,
+            "changes": [],
+            "transfer": null
+          },
+          {
+            "method": "oscillator",
+            "cutoff": 0,
+            "changes": [],
+            "transfer": null
+          },
+          {
+            "method": "oscillator",
+            "cutoff": 0,
+            "changes": [],
+            "transfer": null
+          },
+          {
+            "method": "oscillator",
+            "cutoff": 0,
+            "changes": [],
+            "transfer": null
+          },
+          {
+            "method": "oscillator",
+            "cutoff": 0,
+            "changes": [],
+            "transfer": null
+          },
+          {
+            "method": "oscillator",
+            "cutoff": 0,
+            "changes": [],
+            "transfer": null
+          },
+          {
+            "method": "oscillator",
+            "cutoff": 0,
+            "changes": [],
+            "transfer": null
+          }
+        ]
+      },
+      "gained": [],
+      "lost": []
+    },
+    {
+      "regime": "nominal",
+      "seed": 7,
+      "control": {
+        "cost": 50,
+        "conflicts": [],
+        "probes": [
+          [
+            "probe-7",
+            "probe-3"
+          ],
+          [
+            "probe-7",
+            "probe-3"
+          ],
+          [
+            "probe-7",
+            "probe-3"
+          ],
+          [
+            "probe-7",
+            "probe-3"
+          ],
+          [
+            "probe-7",
+            "probe-3"
+          ],
+          [
+            "probe-7",
+            "probe-3"
+          ],
+          [
+            "probe-7",
+            "probe-3"
+          ],
+          [
+            "probe-7",
+            "probe-3"
+          ],
+          [
+            "probe-7",
+            "probe-3"
+          ],
+          [
+            "probe-7",
+            "probe-3"
+          ]
+        ]
+      },
+      "candidate": {
+        "cost": 50,
+        "conflicts": [],
+        "probes": [
+          [
+            "probe-7",
+            "probe-3"
+          ],
+          [
+            "probe-8",
+            "probe-6"
+          ],
+          [
+            "probe-9",
+            "probe-4"
+          ],
+          [
+            "probe-5",
+            "probe-10"
+          ],
+          [
+            "probe-12",
+            "probe-11"
+          ],
+          [
+            "probe-7",
+            "probe-3"
+          ],
+          [
+            "probe-8",
+            "probe-6"
+          ],
+          [
+            "probe-9",
+            "probe-4"
+          ],
+          [
+            "probe-5",
+            "probe-10"
+          ],
+          [
+            "probe-12",
+            "probe-11"
+          ]
+        ],
+        "learning": [
+          {
+            "method": "oscillator",
+            "cutoff": 0,
+            "changes": [],
+            "transfer": null
+          },
+          {
+            "method": "oscillator",
+            "cutoff": 0,
+            "changes": [],
+            "transfer": null
+          },
+          {
+            "method": "oscillator",
+            "cutoff": 0,
+            "changes": [],
+            "transfer": null
+          },
+          {
+            "method": "oscillator",
+            "cutoff": 0,
+            "changes": [],
+            "transfer": null
+          },
+          {
+            "method": "oscillator",
+            "cutoff": 0,
+            "changes": [],
+            "transfer": null
+          },
+          {
+            "method": "oscillator",
+            "cutoff": 0,
+            "changes": [],
+            "transfer": null
+          },
+          {
+            "method": "oscillator",
+            "cutoff": 0,
+            "changes": [],
+            "transfer": null
+          },
+          {
+            "method": "oscillator",
+            "cutoff": 0,
+            "changes": [],
+            "transfer": null
+          },
+          {
+            "method": "oscillator",
+            "cutoff": 0,
+            "changes": [],
+            "transfer": null
+          },
+          {
+            "method": "oscillator",
+            "cutoff": 0,
+            "changes": [],
+            "transfer": null
+          }
+        ]
+      },
+      "gained": [],
+      "lost": []
+    },
+    {
+      "regime": "stationary",
+      "seed": 0,
+      "control": {
+        "cost": 50,
+        "conflicts": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "probes": [
+          [
+            "probe-7",
+            "probe-3"
+          ],
+          [
+            "probe-7",
+            "probe-3"
+          ],
+          [
+            "probe-7",
+            "probe-3"
+          ],
+          [
+            "probe-7",
+            "probe-3"
+          ],
+          [
+            "probe-7",
+            "probe-3"
+          ],
+          [
+            "probe-7",
+            "probe-3"
+          ],
+          [
+            "probe-7",
+            "probe-3"
+          ],
+          [
+            "probe-7",
+            "probe-3"
+          ],
+          [
+            "probe-7",
+            "probe-3"
+          ],
+          [
+            "probe-7",
+            "probe-3"
+          ]
+        ]
+      },
+      "candidate": {
+        "cost": 50,
+        "conflicts": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "probes": [
+          [
+            "probe-7",
+            "probe-3"
+          ],
+          [
+            "probe-3",
+            "probe-8"
+          ],
+          [
+            "probe-6",
+            "probe-3"
+          ],
+          [
+            "probe-3",
+            "probe-9"
+          ],
+          [
+            "probe-3",
+            "probe-4"
+          ],
+          [
+            "probe-5",
+            "probe-3"
+          ],
+          [
+            "probe-3",
+            "probe-10"
+          ],
+          [
+            "probe-3",
+            "probe-12"
+          ],
+          [
+            "probe-11",
+            "probe-3"
+          ],
+          [
+            "probe-3",
+            "probe-7"
+          ]
+        ],
+        "learning": [
+          {
+            "method": "oscillator",
+            "cutoff": 0,
+            "changes": [],
+            "transfer": null
+          },
+          {
+            "method": "oscillator",
+            "cutoff": 0,
+            "changes": [],
+            "transfer": null
+          },
+          {
+            "method": "oscillator",
+            "cutoff": 0,
+            "changes": [],
+            "transfer": null
+          },
+          {
+            "method": "oscillator",
+            "cutoff": 0,
+            "changes": [],
+            "transfer": null
+          },
+          {
+            "method": "oscillator",
+            "cutoff": 0,
+            "changes": [],
+            "transfer": null
+          },
+          {
+            "method": "oscillator",
+            "cutoff": 0,
+            "changes": [],
+            "transfer": null
+          },
+          {
+            "method": "oscillator",
+            "cutoff": 0,
+            "changes": [],
+            "transfer": null
+          },
+          {
+            "method": "oscillator",
+            "cutoff": 0,
+            "changes": [],
+            "transfer": null
+          },
+          {
+            "method": "oscillator",
+            "cutoff": 0,
+            "changes": [],
+            "transfer": null
+          },
+          {
+            "method": "oscillator",
+            "cutoff": 0,
+            "changes": [],
+            "transfer": null
+          }
+        ]
+      },
+      "gained": [],
+      "lost": []
+    },
+    {
+      "regime": "stationary",
+      "seed": 3,
+      "control": {
+        "cost": 50,
+        "conflicts": [],
+        "probes": [
+          [
+            "probe-7",
+            "probe-3"
+          ],
+          [
+            "probe-7",
+            "probe-3"
+          ],
+          [
+            "probe-7",
+            "probe-3"
+          ],
+          [
+            "probe-7",
+            "probe-3"
+          ],
+          [
+            "probe-7",
+            "probe-3"
+          ],
+          [
+            "probe-7",
+            "probe-3"
+          ],
+          [
+            "probe-7",
+            "probe-3"
+          ],
+          [
+            "probe-7",
+            "probe-3"
+          ],
+          [
+            "probe-7",
+            "probe-3"
+          ],
+          [
+            "probe-7",
+            "probe-3"
+          ]
+        ]
+      },
+      "candidate": {
+        "cost": 50,
+        "conflicts": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "probes": [
+          [
+            "probe-7",
+            "probe-3"
+          ],
+          [
+            "probe-8",
+            "probe-6"
+          ],
+          [
+            "probe-9",
+            "probe-6"
+          ],
+          [
+            "probe-6",
+            "probe-4"
+          ],
+          [
+            "probe-6",
+            "probe-10"
+          ],
+          [
+            "probe-5",
+            "probe-6"
+          ],
+          [
+            "probe-6",
+            "probe-12"
+          ],
+          [
+            "probe-6",
+            "probe-11"
+          ],
+          [
+            "probe-7",
+            "probe-6"
+          ],
+          [
+            "probe-6",
+            "probe-3"
+          ]
+        ],
+        "learning": [
+          {
+            "method": "oscillator",
+            "cutoff": 0,
+            "changes": [],
+            "transfer": null
+          },
+          {
+            "method": "oscillator",
+            "cutoff": 0,
+            "changes": [],
+            "transfer": null
+          },
+          {
+            "method": "oscillator",
+            "cutoff": 0,
+            "changes": [],
+            "transfer": null
+          },
+          {
+            "method": "oscillator",
+            "cutoff": 0,
+            "changes": [],
+            "transfer": null
+          },
+          {
+            "method": "oscillator",
+            "cutoff": 0,
+            "changes": [],
+            "transfer": null
+          },
+          {
+            "method": "oscillator",
+            "cutoff": 0,
+            "changes": [],
+            "transfer": null
+          },
+          {
+            "method": "oscillator",
+            "cutoff": 0,
+            "changes": [],
+            "transfer": null
+          },
+          {
+            "method": "oscillator",
+            "cutoff": 0,
+            "changes": [],
+            "transfer": null
+          },
+          {
+            "method": "oscillator",
+            "cutoff": 0,
+            "changes": [],
+            "transfer": null
+          },
+          {
+            "method": "oscillator",
+            "cutoff": 0,
+            "changes": [],
+            "transfer": null
+          }
+        ]
+      },
+      "gained": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "lost": []
+    },
+    {
+      "regime": "stationary",
+      "seed": 7,
+      "control": {
+        "cost": 50,
+        "conflicts": [],
+        "probes": [
+          [
+            "probe-7",
+            "probe-3"
+          ],
+          [
+            "probe-7",
+            "probe-3"
+          ],
+          [
+            "probe-7",
+            "probe-3"
+          ],
+          [
+            "probe-7",
+            "probe-3"
+          ],
+          [
+            "probe-7",
+            "probe-3"
+          ],
+          [
+            "probe-7",
+            "probe-3"
+          ],
+          [
+            "probe-7",
+            "probe-3"
+          ],
+          [
+            "probe-7",
+            "probe-3"
+          ],
+          [
+            "probe-7",
+            "probe-3"
+          ],
+          [
+            "probe-7",
+            "probe-3"
+          ]
+        ]
+      },
+      "candidate": {
+        "cost": 50,
+        "conflicts": [
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "probes": [
+          [
+            "probe-7",
+            "probe-3"
+          ],
+          [
+            "probe-8",
+            "probe-6"
+          ],
+          [
+            "probe-9",
+            "probe-4"
+          ],
+          [
+            "probe-5",
+            "probe-10"
+          ],
+          [
+            "probe-10",
+            "probe-12"
+          ],
+          [
+            "probe-11",
+            "probe-10"
+          ],
+          [
+            "probe-10",
+            "probe-3"
+          ],
+          [
+            "probe-10",
+            "probe-7"
+          ],
+          [
+            "probe-8",
+            "probe-10"
+          ],
+          [
+            "probe-10",
+            "probe-6"
+          ]
+        ],
+        "learning": [
+          {
+            "method": "oscillator",
+            "cutoff": 0,
+            "changes": [],
+            "transfer": null
+          },
+          {
+            "method": "oscillator",
+            "cutoff": 0,
+            "changes": [],
+            "transfer": null
+          },
+          {
+            "method": "oscillator",
+            "cutoff": 0,
+            "changes": [],
+            "transfer": null
+          },
+          {
+            "method": "oscillator",
+            "cutoff": 0,
+            "changes": [],
+            "transfer": null
+          },
+          {
+            "method": "oscillator",
+            "cutoff": 0,
+            "changes": [],
+            "transfer": null
+          },
+          {
+            "method": "oscillator",
+            "cutoff": 0,
+            "changes": [],
+            "transfer": null
+          },
+          {
+            "method": "oscillator",
+            "cutoff": 0,
+            "changes": [],
+            "transfer": null
+          },
+          {
+            "method": "oscillator",
+            "cutoff": 0,
+            "changes": [],
+            "transfer": null
+          },
+          {
+            "method": "oscillator",
+            "cutoff": 0,
+            "changes": [],
+            "transfer": null
+          },
+          {
+            "method": "oscillator",
+            "cutoff": 0,
+            "changes": [],
+            "transfer": null
+          }
+        ]
+      },
+      "gained": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "lost": []
+    },
+    {
+      "regime": "drift",
+      "seed": 0,
+      "control": {
+        "cost": 50,
+        "conflicts": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "probes": [
+          [
+            "probe-7",
+            "probe-3"
+          ],
+          [
+            "probe-7",
+            "probe-3"
+          ],
+          [
+            "probe-7",
+            "probe-3"
+          ],
+          [
+            "probe-7",
+            "probe-3"
+          ],
+          [
+            "probe-7",
+            "probe-3"
+          ],
+          [
+            "probe-7",
+            "probe-3"
+          ],
+          [
+            "probe-7",
+            "probe-3"
+          ],
+          [
+            "probe-7",
+            "probe-3"
+          ],
+          [
+            "probe-7",
+            "probe-3"
+          ],
+          [
+            "probe-7",
+            "probe-3"
+          ]
+        ]
+      },
+      "candidate": {
+        "cost": 50,
+        "conflicts": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          7,
+          8,
+          9
+        ],
+        "probes": [
+          [
+            "probe-7",
+            "probe-3"
+          ],
+          [
+            "probe-3",
+            "probe-8"
+          ],
+          [
+            "probe-6",
+            "probe-3"
+          ],
+          [
+            "probe-3",
+            "probe-9"
+          ],
+          [
+            "probe-3",
+            "probe-4"
+          ],
+          [
+            "probe-5",
+            "probe-3"
+          ],
+          [
+            "probe-7",
+            "probe-9"
+          ],
+          [
+            "probe-8",
+            "probe-6"
+          ],
+          [
+            "probe-4",
+            "probe-8"
+          ],
+          [
+            "probe-8",
+            "probe-10"
+          ]
+        ],
+        "learning": [
+          {
+            "method": "oscillator",
+            "cutoff": 0,
+            "changes": [],
+            "transfer": null
+          },
+          {
+            "method": "oscillator",
+            "cutoff": 0,
+            "changes": [],
+            "transfer": null
+          },
+          {
+            "method": "oscillator",
+            "cutoff": 0,
+            "changes": [],
+            "transfer": null
+          },
+          {
+            "method": "oscillator",
+            "cutoff": 0,
+            "changes": [],
+            "transfer": null
+          },
+          {
+            "method": "oscillator",
+            "cutoff": 0,
+            "changes": [],
+            "transfer": null
+          },
+          {
+            "method": "oscillator",
+            "cutoff": 0,
+            "changes": [],
+            "transfer": null
+          },
+          {
+            "method": "oscillator",
+            "cutoff": 6,
+            "changes": [
+              {
+                "at": 5,
+                "ratios": [
+                  0.75
+                ],
+                "reason": "CONFLICTING_REPEATS"
+              }
+            ],
+            "transfer": null
+          },
+          {
+            "method": "oscillator",
+            "cutoff": 6,
+            "changes": [],
+            "transfer": null
+          },
+          {
+            "method": "oscillator",
+            "cutoff": 6,
+            "changes": [],
+            "transfer": null
+          },
+          {
+            "method": "oscillator",
+            "cutoff": 6,
+            "changes": [],
+            "transfer": null
+          }
+        ]
+      },
+      "gained": [
+        7,
+        8,
+        9
+      ],
+      "lost": []
+    },
+    {
+      "regime": "drift",
+      "seed": 3,
+      "control": {
+        "cost": 50,
+        "conflicts": [],
+        "probes": [
+          [
+            "probe-7",
+            "probe-3"
+          ],
+          [
+            "probe-7",
+            "probe-3"
+          ],
+          [
+            "probe-7",
+            "probe-3"
+          ],
+          [
+            "probe-7",
+            "probe-3"
+          ],
+          [
+            "probe-7",
+            "probe-3"
+          ],
+          [
+            "probe-7",
+            "probe-3"
+          ],
+          [
+            "probe-7",
+            "probe-3"
+          ],
+          [
+            "probe-7",
+            "probe-3"
+          ],
+          [
+            "probe-7",
+            "probe-3"
+          ],
+          [
+            "probe-7",
+            "probe-3"
+          ]
+        ]
+      },
+      "candidate": {
+        "cost": 50,
+        "conflicts": [
+          1,
+          2,
+          3,
+          4,
+          9
+        ],
+        "probes": [
+          [
+            "probe-7",
+            "probe-3"
+          ],
+          [
+            "probe-8",
+            "probe-6"
+          ],
+          [
+            "probe-9",
+            "probe-6"
+          ],
+          [
+            "probe-6",
+            "probe-4"
+          ],
+          [
+            "probe-6",
+            "probe-10"
+          ],
+          [
+            "probe-5",
+            "probe-6"
+          ],
+          [
+            "probe-7",
+            "probe-3"
+          ],
+          [
+            "probe-8",
+            "probe-4"
+          ],
+          [
+            "probe-9",
+            "probe-12"
+          ],
+          [
+            "probe-10",
+            "probe-11"
+          ]
+        ],
+        "learning": [
+          {
+            "method": "oscillator",
+            "cutoff": 0,
+            "changes": [],
+            "transfer": null
+          },
+          {
+            "method": "oscillator",
+            "cutoff": 0,
+            "changes": [],
+            "transfer": null
+          },
+          {
+            "method": "oscillator",
+            "cutoff": 0,
+            "changes": [],
+            "transfer": null
+          },
+          {
+            "method": "oscillator",
+            "cutoff": 0,
+            "changes": [],
+            "transfer": null
+          },
+          {
+            "method": "oscillator",
+            "cutoff": 0,
+            "changes": [],
+            "transfer": null
+          },
+          {
+            "method": "oscillator",
+            "cutoff": 0,
+            "changes": [],
+            "transfer": null
+          },
+          {
+            "method": "oscillator",
+            "cutoff": 6,
+            "changes": [
+              {
+                "at": 5,
+                "ratios": [
+                  2
+                ],
+                "reason": "CONFLICTING_REPEATS"
+              }
+            ],
+            "transfer": null
+          },
+          {
+            "method": "oscillator",
+            "cutoff": 6,
+            "changes": [],
+            "transfer": null
+          },
+          {
+            "method": "oscillator",
+            "cutoff": 6,
+            "changes": [],
+            "transfer": null
+          },
+          {
+            "method": "oscillator",
+            "cutoff": 6,
+            "changes": [],
+            "transfer": null
+          }
+        ]
+      },
+      "gained": [
+        1,
+        2,
+        3,
+        4,
+        9
+      ],
+      "lost": []
+    },
+    {
+      "regime": "drift",
+      "seed": 7,
+      "control": {
+        "cost": 50,
+        "conflicts": [],
+        "probes": [
+          [
+            "probe-7",
+            "probe-3"
+          ],
+          [
+            "probe-7",
+            "probe-3"
+          ],
+          [
+            "probe-7",
+            "probe-3"
+          ],
+          [
+            "probe-7",
+            "probe-3"
+          ],
+          [
+            "probe-7",
+            "probe-3"
+          ],
+          [
+            "probe-7",
+            "probe-3"
+          ],
+          [
+            "probe-7",
+            "probe-3"
+          ],
+          [
+            "probe-7",
+            "probe-3"
+          ],
+          [
+            "probe-7",
+            "probe-3"
+          ],
+          [
+            "probe-7",
+            "probe-3"
+          ]
+        ]
+      },
+      "candidate": {
+        "cost": 50,
+        "conflicts": [
+          3,
+          4,
+          9
+        ],
+        "probes": [
+          [
+            "probe-7",
+            "probe-3"
+          ],
+          [
+            "probe-8",
+            "probe-6"
+          ],
+          [
+            "probe-9",
+            "probe-4"
+          ],
+          [
+            "probe-5",
+            "probe-10"
+          ],
+          [
+            "probe-10",
+            "probe-12"
+          ],
+          [
+            "probe-11",
+            "probe-10"
+          ],
+          [
+            "probe-7",
+            "probe-3"
+          ],
+          [
+            "probe-8",
+            "probe-6"
+          ],
+          [
+            "probe-9",
+            "probe-4"
+          ],
+          [
+            "probe-5",
+            "probe-12"
+          ]
+        ],
+        "learning": [
+          {
+            "method": "oscillator",
+            "cutoff": 0,
+            "changes": [],
+            "transfer": null
+          },
+          {
+            "method": "oscillator",
+            "cutoff": 0,
+            "changes": [],
+            "transfer": null
+          },
+          {
+            "method": "oscillator",
+            "cutoff": 0,
+            "changes": [],
+            "transfer": null
+          },
+          {
+            "method": "oscillator",
+            "cutoff": 0,
+            "changes": [],
+            "transfer": null
+          },
+          {
+            "method": "oscillator",
+            "cutoff": 0,
+            "changes": [],
+            "transfer": null
+          },
+          {
+            "method": "oscillator",
+            "cutoff": 0,
+            "changes": [],
+            "transfer": null
+          },
+          {
+            "method": "oscillator",
+            "cutoff": 6,
+            "changes": [
+              {
+                "at": 5,
+                "ratios": [
+                  3
+                ],
+                "reason": "CONFLICTING_REPEATS"
+              }
+            ],
+            "transfer": null
+          },
+          {
+            "method": "oscillator",
+            "cutoff": 6,
+            "changes": [],
+            "transfer": null
+          },
+          {
+            "method": "oscillator",
+            "cutoff": 6,
+            "changes": [],
+            "transfer": null
+          },
+          {
+            "method": "oscillator",
+            "cutoff": 6,
+            "changes": [],
+            "transfer": null
+          }
+        ]
+      },
+      "gained": [
+        3,
+        4,
+        9
+      ],
+      "lost": []
+    }
+  ]
+}

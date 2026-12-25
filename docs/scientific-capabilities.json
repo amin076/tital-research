@@ -1,0 +1,411 @@
+{
+  "scope": "Engineering implementation is not scientific acceptance. No invented aggregate completion percentage.",
+  "packages": [
+    {
+      "id": "R01",
+      "topic_fa": "واحد ادعا و حدود آن",
+      "research_evidence_ids": [
+        "D001",
+        "D002",
+        "D017",
+        "L003",
+        "L017",
+        "L004"
+      ],
+      "before_status": "PROPOSED_NOT_IMPLEMENTED",
+      "current_status": "PARTIAL_ENGINEERING_CONTROL",
+      "implemented": "Bounded support/qualification retention, source versions, fixed task conditions and protocol condition/unit checks. An optional exact-span selector can replace a publication preface with a distinctive method detail. An opt-in local two-pass selector retrieves acquisition, assignment, procedural and competing-change details with source-exact citations.",
+      "unproven_or_outstanding": "General claim-scope entailment across population/year/conditions is not scientifically validated.",
+      "implementation_files": [
+        "src/director/retrieval.mjs",
+        "src/director/protocol.mjs",
+        "src/director/provenance.mjs",
+        "src/director/memory.mjs",
+        "src/director/engine.mjs",
+        "src/director/modes.mjs",
+        "src/core.mjs"
+      ],
+      "behavioral_tests": [
+        "test/retrieval.test.mjs",
+        "test/protocol.test.mjs",
+        "test/scientific-engine.test.mjs",
+        "test/detail.test.mjs",
+        "test/contextual-evidence.test.mjs"
+      ]
+    },
+    {
+      "id": "R02",
+      "topic_fa": "استقلال منابع",
+      "research_evidence_ids": [
+        "D002",
+        "D012",
+        "A004",
+        "L004"
+      ],
+      "before_status": "PROPOSED_NOT_IMPLEMENTED",
+      "current_status": "IMPLEMENTED_STRUCTURAL_CONTROL",
+      "implemented": "Exact source versions, conservative shared-origin grouping, latest version-pair reviewed relationships, explicit one-origin attribution, reviewed independent-pair lower bounds and transitive lineage correction. Identical measured panels within one synthetic study are grouped with every citation retained. Distinct panels need not be independent.",
+      "unproven_or_outstanding": "Unknown origin remains unknown; automatic discovery of every hidden upstream relationship is not proven.",
+      "implementation_files": [
+        "src/director/provenance.mjs",
+        "src/director/memory.mjs",
+        "src/director/engine.mjs",
+        "src/director/research-controls.mjs",
+        "src/director/study-report.mjs"
+      ],
+      "behavioral_tests": [
+        "test/provenance.test.mjs",
+        "test/memory.test.mjs",
+        "test/scientific-engine.test.mjs",
+        "test/scientific-api.test.mjs",
+        "test/study.test.mjs"
+      ]
+    },
+    {
+      "id": "R03",
+      "topic_fa": "اجرای کد و صحت علمی",
+      "research_evidence_ids": [
+        "A005",
+        "C03",
+        "C17",
+        "F003",
+        "J012",
+        "J014"
+      ],
+      "before_status": "PROPOSED_NOT_IMPLEMENTED",
+      "current_status": "PARTIAL_ENGINEERING_CONTROL",
+      "implemented": "Frozen method/implementation identity and receipts; process completion separated from conformance and scientific status. The synthetic worker runs a fixed circuit method with recorded settings and a bounded receipt ledger. Three further fixed local methods execute input-specific readings in a recoverable study.",
+      "unproven_or_outstanding": "Receipt metadata cannot prove the program implements the claimed scientific method.",
+      "implementation_files": [
+        "src/director/protocol.mjs",
+        "src/director/science-cycle.mjs",
+        "src/director/study.mjs"
+      ],
+      "behavioral_tests": [
+        "test/protocol.test.mjs",
+        "test/science-cycle.test.mjs",
+        "test/study.test.mjs"
+      ]
+    },
+    {
+      "id": "R04",
+      "topic_fa": "فرضیه و رقیب قابل تمایز",
+      "research_evidence_ids": [
+        "C01",
+        "C02",
+        "A009"
+      ],
+      "before_status": "PROPOSED_NOT_IMPLEMENTED",
+      "current_status": "IMPLEMENTED_BOUNDED_CONTROL",
+      "implemented": "Existing rival/falsifier workflow plus registered numerical prediction contrasts under identical conditions. An opt-in sparse response grammar proposes rival expressions from declared fit rows, freezes predictions and retains unresolved or contradicted cases. The study report keeps competing expressions, checks separation at stated tolerance and proposes a new question if none is separable.",
+      "unproven_or_outstanding": "Open-ended quality and completeness of generated rival explanations remain unmeasured.",
+      "implementation_files": [
+        "src/director/topics.mjs",
+        "src/director/protocol.mjs",
+        "src/director/study.mjs",
+        "src/director/induction.mjs",
+        "src/director/study-report.mjs"
+      ],
+      "behavioral_tests": [
+        "test/general-director.test.mjs",
+        "test/protocol.test.mjs",
+        "test/study.test.mjs",
+        "test/induction.test.mjs"
+      ]
+    },
+    {
+      "id": "R05",
+      "topic_fa": "اعتبار آزمایش و نشت اطلاعات",
+      "research_evidence_ids": [
+        "C01",
+        "D023",
+        "D024"
+      ],
+      "before_status": "PROPOSED_NOT_IMPLEMENTED",
+      "current_status": "IMPLEMENTED_STRUCTURAL_CONTROL",
+      "implemented": "Immutable registration; data-ID, cluster and exact-content split disjointness; versions, timestamps and fitting boundaries. Later probes require the prefix receipt digest, a disjoint declared setting and runtime input checks.",
+      "unproven_or_outstanding": "Requires truthful input provenance and correctly chosen independent units.",
+      "implementation_files": [
+        "src/director/protocol.mjs",
+        "src/director/study.mjs",
+        "src/director/induction.mjs"
+      ],
+      "behavioral_tests": [
+        "test/protocol.test.mjs",
+        "test/study.test.mjs",
+        "test/induction.test.mjs"
+      ]
+    },
+    {
+      "id": "R06",
+      "topic_fa": "ارزیابی با بودجهٔ برابر",
+      "research_evidence_ids": [
+        "B019",
+        "B020",
+        "E011",
+        "J015",
+        "J001",
+        "J002"
+      ],
+      "before_status": "PROPOSED_NOT_IMPLEMENTED",
+      "current_status": "PARTIAL_EMPIRICAL_VALIDATION",
+      "implemented": "Frozen paired retention comparisons under equal context/excerpt/source budgets with every attempted case/cost retained. Synthetic design comparison reports both equal caps and equal realized measurement counts, including regressions. The exposed synthetic study compares spacing, coverage and outcome feedback on the same fitted forecasts with five readings each. Failures are retained. The contextual worker verifies the same exposed source and passage budgets from synthetic I/O through final pending citations, with span changes and unlabelled-source counts.",
+      "unproven_or_outstanding": "Fixed-workflow and independent-model-answer baselines are not executed; paid model calls remain disabled.",
+      "implementation_files": [
+        "src/director/session.mjs",
+        "evaluation/run.mjs",
+        "evaluation/metrics.mjs",
+        "evaluation/scientific-compare.mjs",
+        "scripts/science-design-development.mjs",
+        "src/director/study.mjs",
+        "scripts/study-development.mjs",
+        "scripts/context-replay.mjs",
+        "scripts/context-score.mjs"
+      ],
+      "behavioral_tests": [
+        "test/evaluation.test.mjs",
+        "test/scaling.test.mjs",
+        "test/study.test.mjs",
+        "scripts/test_study_ledgers.py",
+        "test/contextual-evidence.test.mjs"
+      ]
+    },
+    {
+      "id": "R07",
+      "topic_fa": "حافظه و اصلاح دانش",
+      "research_evidence_ids": [
+        "B006",
+        "B009",
+        "A015",
+        "F001",
+        "F002",
+        "K011",
+        "K010"
+      ],
+      "before_status": "PROPOSED_NOT_IMPLEMENTED",
+      "current_status": "IMPLEMENTED_STRUCTURAL_CONTROL",
+      "implemented": "Versioned source/node/lineage dependencies; transitive invalidation; current-reviewed recall; scope-compatible derived lessons; immutable approval history; historical negative feedback; equivalent-observation dedup and procedural learning. Optional protocol memory pins bind version, approval identity, time and lineage. Invalid premises hold future observations. Past forecast failures can change the next synthetic probe. Withdrawal blocks continued use. Under changing faults the procedure also loses some control successes.",
+      "unproven_or_outstanding": "Cross-task scientific benefit of memory versus no-memory is not established.",
+      "implementation_files": [
+        "src/director/memory.mjs",
+        "src/director/supervisor.mjs",
+        "src/director/topics.mjs",
+        "src/director/modes.mjs",
+        "src/director/research-controls.mjs",
+        "src/director/protocol.mjs",
+        "src/director/study.mjs"
+      ],
+      "behavioral_tests": [
+        "test/memory.test.mjs",
+        "test/scientific-engine.test.mjs",
+        "test/scientific-api.test.mjs",
+        "test/evidence-novelty.test.mjs",
+        "test/protocol.test.mjs",
+        "test/study.test.mjs"
+      ]
+    },
+    {
+      "id": "R08",
+      "topic_fa": "نتیجهٔ منفی و توقف",
+      "research_evidence_ids": [
+        "B017",
+        "A004",
+        "D021"
+      ],
+      "before_status": "PARTLY_COVERED_BY_EXISTING_FUNCTIONAL_TESTS_SCIENTIFIC_GATE_PROPOSED",
+      "current_status": "IMPLEMENTED_STRUCTURAL_CONTROL",
+      "implemented": "Persisted queues, explicit and legacy operator rejection, pause/admission precedence, budget enforcement, crash recovery, strict restored scientific settings and conservative novelty-based stagnation cooldown. A separate opt-in synthetic job supports Firestore checkpoints and full snapshot retries with verified local recovery. Reservations survive restart and upload retries. Finite studies stop at budget or on invalidated history.",
+      "unproven_or_outstanding": "Continuous cloud operation is not enabled or field-tested in this round.",
+      "implementation_files": [
+        "src/director/engine.mjs",
+        "src/director/supervisor.mjs",
+        "src/director/model.mjs",
+        "src/director/topics.mjs",
+        "src/director/modes.mjs",
+        "src/director/research-controls.mjs",
+        "src/director/science-cycle.mjs",
+        "src/director/study.mjs"
+      ],
+      "behavioral_tests": [
+        "test/director.test.mjs",
+        "test/supervisor.test.mjs",
+        "test/scientific-engine.test.mjs",
+        "test/evidence-novelty.test.mjs",
+        "test/scientific-settings.test.mjs",
+        "test/science-cycle.test.mjs",
+        "test/study.test.mjs"
+      ]
+    },
+    {
+      "id": "R09",
+      "topic_fa": "معنای امتیاز و عدم‌قطعیت",
+      "research_evidence_ids": [
+        "D016",
+        "D020",
+        "A006",
+        "K015",
+        "K016",
+        "K017",
+        "L013",
+        "L019"
+      ],
+      "before_status": "PROPOSED_NOT_IMPLEMENTED",
+      "current_status": "PARTIAL_CONTROL_UNMEASURED_CALIBRATION",
+      "implemented": "Review/unknown/insufficient/contradictory states remain explicit; heuristic scores are not described as truth probabilities.",
+      "unproven_or_outstanding": "False approval rates and calibration on an independent real scientific answer set remain unmeasured.",
+      "implementation_files": [
+        "src/director/engine.mjs",
+        "src/director/protocol.mjs"
+      ],
+      "behavioral_tests": [
+        "test/scientific-engine.test.mjs"
+      ]
+    },
+    {
+      "id": "R10",
+      "topic_fa": "کیفیت تفسیر نهایی",
+      "research_evidence_ids": [
+        "A015",
+        "D004",
+        "D014",
+        "K001",
+        "K002",
+        "L014",
+        "L016",
+        "K018",
+        "K019",
+        "L015",
+        "L020"
+      ],
+      "before_status": "PROPOSED_NOT_IMPLEMENTED",
+      "current_status": "PARTIAL_CONTROL_UNMEASURED_SEMANTICS",
+      "implemented": "Exact source anchoring, accepted local quotes retained within the core limit, complete citation aggregation, historical/current validity and explicit inherited source-provenance scope in recall and reports. The read-only synthetic synthesis ties proposals to receipts, groups exact panels and withholds follow-ups on invalidation.",
+      "unproven_or_outstanding": "General synthesis and causal interpretation correctness remain unmeasured.",
+      "implementation_files": [
+        "src/director/session.mjs",
+        "src/director/engine.mjs",
+        "src/director/modes.mjs",
+        "src/director/contracts.mjs",
+        "src/director/research-controls.mjs",
+        "src/director/study-report.mjs"
+      ],
+      "behavioral_tests": [
+        "test/evaluation.test.mjs",
+        "test/scientific-engine.test.mjs",
+        "test/local-claim-retention.test.mjs",
+        "test/scientific-api.test.mjs",
+        "test/study.test.mjs"
+      ]
+    },
+    {
+      "id": "R11",
+      "topic_fa": "پوشش مرور منابع",
+      "research_evidence_ids": [
+        "D021",
+        "D022",
+        "D013",
+        "L001",
+        "L018"
+      ],
+      "before_status": "PARTIALLY_IMPLEMENTED_LEDGER_ONLY_ACCEPTANCE_NOT_RUN",
+      "current_status": "RESEARCH_LEDGER_RECOVERED",
+      "implemented": "Audited catalogue, structured source ledger and explicit excluded/selected reading status retained.",
+      "unproven_or_outstanding": "No claim of exhaustive literature coverage or reproduction of all sources.",
+      "implementation_files": [],
+      "behavioral_tests": [],
+      "external_artifacts": [
+        "Tital-Research-Method-Ledger.json",
+        "Tital-Research-Source-Index.csv",
+        "Tital-Research-Implementation-Plan.json"
+      ]
+    },
+    {
+      "id": "R12",
+      "topic_fa": "آزمایش پل و تعمیم محیطی",
+      "research_evidence_ids": [
+        "D023",
+        "D024"
+      ],
+      "before_status": "PROPOSED_NOT_IMPLEMENTED",
+      "current_status": "FIELD_VALIDATION_OUTSTANDING",
+      "implemented": "Generic protocol supports cluster-separated partitions and immutable metrics for future bridge studies.",
+      "unproven_or_outstanding": "Independent labeled operational bridge events, false alarms per time and advance warning validation are not supplied or evaluated.",
+      "implementation_files": [
+        "src/director/protocol.mjs"
+      ],
+      "behavioral_tests": [
+        "test/protocol.test.mjs"
+      ]
+    },
+    {
+      "id": "R13",
+      "topic_fa": "آزمایش مالی با زمان دسترسی واقعی",
+      "research_evidence_ids": [
+        "D023",
+        "D024",
+        "E006"
+      ],
+      "before_status": "PROPOSED_NOT_IMPLEMENTED",
+      "current_status": "PARTIAL_ENGINEERING_CONTROL",
+      "implemented": "Availability cutoff, data versions and development/evaluation dependency checks.",
+      "unproven_or_outstanding": "Actual financial data/backtest/transaction costs and out-of-period profitability are not validated.",
+      "implementation_files": [
+        "src/director/protocol.mjs"
+      ],
+      "behavioral_tests": [
+        "test/protocol.test.mjs"
+      ]
+    },
+    {
+      "id": "R14",
+      "topic_fa": "بهینه‌سازی تدریجی دستورها",
+      "research_evidence_ids": [
+        "E008",
+        "E009",
+        "E010",
+        "E011",
+        "E012"
+      ],
+      "before_status": "PROPOSED_NOT_IMPLEMENTED",
+      "current_status": "IMPLEMENTED_DEVELOPMENT_GOVERNANCE",
+      "implemented": "Exposed development cases, separately authored fresh holdout, frozen source/evaluator identities and unchanged acceptance gates; failures retained.",
+      "unproven_or_outstanding": "This is controlled software improvement, not a validated autonomous prompt optimizer or weight-training system.",
+      "implementation_files": [
+        "evaluation/run.mjs",
+        "evaluation/behavior.mjs",
+        "evaluation/scientific-compare.mjs"
+      ],
+      "behavioral_tests": [
+        "test/evaluation.test.mjs",
+        "test/behavior-runner.test.mjs"
+      ]
+    },
+    {
+      "id": "R15",
+      "topic_fa": "انتخاب مشاهدهٔ بعدی",
+      "research_evidence_ids": [
+        "C11",
+        "C20",
+        "C13"
+      ],
+      "before_status": "PROPOSED_NOT_IMPLEMENTED",
+      "current_status": "IMPLEMENTED_BOUNDED_HEURISTIC",
+      "implemented": "Next registered observation uses numerical prediction separation per declared cost and admits indistinguishability. An additional V3 design compares feasible response intervals under one bounded shared calibration gain. It remains experimental. The study ranks remaining probes using spacing, exposure counts or smoothed prior failures with exploration. An adaptive challenger can reset priorities on a contradicted failure history while retaining the full ledger. After the registered budget is spent, the study can draft calibration, discrimination, model expansion or new-setting proposals for a fresh registration.",
+      "unproven_or_outstanding": "Not a general learned expected-information-gain policy, and field utility is not proven.",
+      "implementation_files": [
+        "src/director/protocol.mjs",
+        "src/director/supervisor.mjs",
+        "src/director/study.mjs",
+        "src/director/induction.mjs",
+        "src/director/study-report.mjs"
+      ],
+      "behavioral_tests": [
+        "test/protocol.test.mjs",
+        "test/supervisor.test.mjs",
+        "test/scaling.test.mjs",
+        "test/study.test.mjs",
+        "test/induction.test.mjs"
+      ]
+    }
+  ]
+}

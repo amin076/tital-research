@@ -1,0 +1,2061 @@
+{
+ "allNew": {
+  "adaptive": {
+   "completeProfiles": 13,
+   "extrapolation": {
+    "all": 22,
+    "empty": 13,
+    "miss": 5,
+    "mixed": 20
+   },
+   "targets": {
+    "all": 89,
+    "empty": 39,
+    "miss": 15,
+    "mixed": 37
+   },
+   "units": 51
+  },
+  "fixed": {
+   "completeProfiles": 12,
+   "extrapolation": {
+    "all": 25,
+    "empty": 11,
+    "miss": 6,
+    "mixed": 18
+   },
+   "targets": {
+    "all": 92,
+    "empty": 33,
+    "miss": 18,
+    "mixed": 37
+   },
+   "units": 60
+  },
+  "outcome": {
+   "COMPETING_PREDICTIONS": 12,
+   "CONDITIONAL_AGREEMENT": 7,
+   "EXPANSION_REJECTED": 11,
+   "NO_CHILD": 30
+  },
+  "previous": {
+   "completeProfiles": 4,
+   "extrapolation": {
+    "all": 7,
+    "empty": 32,
+    "miss": 5,
+    "mixed": 16
+   },
+   "targets": {
+    "all": 49,
+    "empty": 96,
+    "miss": 12,
+    "mixed": 23
+   },
+   "units": 236
+  },
+  "profiles": 60,
+  "triggers": {
+   "AWAITING_REGISTRATION": 30,
+   "INSUFFICIENT_ALTERNATIVES": 2,
+   "NOT_EXHAUSTED": 28
+  }
+ },
+ "cases": [
+  {
+   "adaptive": [
+    "all",
+    "all",
+    "all"
+   ],
+   "adaptiveUnits": 0,
+   "family": "relaxation",
+   "fixed": [
+    "all",
+    "all",
+    "all"
+   ],
+   "fixedUnits": 0,
+   "parent": "NO_TARGET_DISAGREEMENT",
+   "previous": [
+    "all",
+    "all",
+    "all"
+   ],
+   "previousUnits": 4,
+   "trigger": "NOT_EXHAUSTED",
+   "variant": 0
+  },
+  {
+   "adaptive": [
+    "all",
+    "all",
+    "all"
+   ],
+   "adaptiveUnits": 2,
+   "candidates": 8,
+   "disposition": "CONDITIONAL_AGREEMENT",
+   "family": "bending",
+   "fixed": [
+    "all",
+    "all",
+    "all"
+   ],
+   "fixedSettings": [
+    "p0",
+    "p6"
+   ],
+   "fixedUnits": 2,
+   "parent": "ALL_REJECTED_BY_MEASUREMENT",
+   "previous": [
+    "empty",
+    "empty",
+    "empty"
+   ],
+   "previousUnits": 4,
+   "settings": [
+    "p4",
+    "p6"
+   ],
+   "surviving": 2,
+   "trigger": "AWAITING_REGISTRATION",
+   "variant": 0
+  },
+  {
+   "adaptive": [
+    "miss",
+    "all",
+    "miss"
+   ],
+   "adaptiveUnits": 0,
+   "family": "resonance",
+   "fixed": [
+    "miss",
+    "all",
+    "miss"
+   ],
+   "fixedUnits": 0,
+   "parent": "NO_TARGET_DISAGREEMENT",
+   "previous": [
+    "miss",
+    "all",
+    "miss"
+   ],
+   "previousUnits": 4,
+   "trigger": "NOT_EXHAUSTED",
+   "variant": 0
+  },
+  {
+   "adaptive": [
+    "all",
+    "all",
+    "all"
+   ],
+   "adaptiveUnits": 2,
+   "candidates": 8,
+   "disposition": "CONDITIONAL_AGREEMENT",
+   "family": "turnover",
+   "fixed": [
+    "all",
+    "all",
+    "all"
+   ],
+   "fixedSettings": [
+    "p0",
+    "p6"
+   ],
+   "fixedUnits": 2,
+   "parent": "ALL_REJECTED_BY_MEASUREMENT",
+   "previous": [
+    "empty",
+    "empty",
+    "empty"
+   ],
+   "previousUnits": 4,
+   "settings": [
+    "p6",
+    "p2"
+   ],
+   "surviving": 4,
+   "trigger": "AWAITING_REGISTRATION",
+   "variant": 0
+  },
+  {
+   "adaptive": [
+    "all",
+    "all",
+    "all"
+   ],
+   "adaptiveUnits": 2,
+   "candidates": 8,
+   "disposition": "COMPETING_PREDICTIONS",
+   "family": "transition",
+   "fixed": [
+    "all",
+    "all",
+    "all"
+   ],
+   "fixedSettings": [
+    "p0",
+    "p6"
+   ],
+   "fixedUnits": 2,
+   "parent": "ALL_REJECTED_BY_MEASUREMENT",
+   "previous": [
+    "empty",
+    "empty",
+    "empty"
+   ],
+   "previousUnits": 4,
+   "settings": [
+    "p2",
+    "p3"
+   ],
+   "surviving": 5,
+   "trigger": "AWAITING_REGISTRATION",
+   "variant": 0
+  },
+  {
+   "adaptive": [
+    "all",
+    "mixed",
+    "mixed"
+   ],
+   "adaptiveUnits": 2,
+   "candidates": 8,
+   "disposition": "COMPETING_PREDICTIONS",
+   "family": "shouldered_peak",
+   "fixed": [
+    "all",
+    "mixed",
+    "all"
+   ],
+   "fixedSettings": [
+    "p0",
+    "p6"
+   ],
+   "fixedUnits": 2,
+   "parent": "ALL_REJECTED_BY_MEASUREMENT",
+   "previous": [
+    "empty",
+    "empty",
+    "empty"
+   ],
+   "previousUnits": 4,
+   "settings": [
+    "p3",
+    "p2"
+   ],
+   "surviving": 6,
+   "trigger": "AWAITING_REGISTRATION",
+   "variant": 0
+  },
+  {
+   "adaptive": [
+    "all",
+    "all",
+    "mixed"
+   ],
+   "adaptiveUnits": 0,
+   "family": "coupled",
+   "fixed": [
+    "all",
+    "all",
+    "mixed"
+   ],
+   "fixedUnits": 0,
+   "parent": "COMPETING_PREDICTIONS",
+   "previous": [
+    "all",
+    "all",
+    "mixed"
+   ],
+   "previousUnits": 4,
+   "trigger": "NOT_EXHAUSTED",
+   "variant": 0
+  },
+  {
+   "adaptive": [
+    "all",
+    "all",
+    "mixed"
+   ],
+   "adaptiveUnits": 0,
+   "family": "compression",
+   "fixed": [
+    "all",
+    "all",
+    "mixed"
+   ],
+   "fixedUnits": 0,
+   "parent": "COMPETING_PREDICTIONS",
+   "previous": [
+    "all",
+    "all",
+    "mixed"
+   ],
+   "previousUnits": 4,
+   "trigger": "NOT_EXHAUSTED",
+   "variant": 0
+  },
+  {
+   "adaptive": [
+    "all",
+    "miss",
+    "miss"
+   ],
+   "adaptiveUnits": 0,
+   "family": "oscillatory",
+   "fixed": [
+    "all",
+    "miss",
+    "miss"
+   ],
+   "fixedUnits": 0,
+   "parent": "NO_TARGET_DISAGREEMENT",
+   "previous": [
+    "all",
+    "miss",
+    "miss"
+   ],
+   "previousUnits": 4,
+   "trigger": "NOT_EXHAUSTED",
+   "variant": 0
+  },
+  {
+   "adaptive": [
+    "mixed",
+    "all",
+    "mixed"
+   ],
+   "adaptiveUnits": 0,
+   "family": "reference_control",
+   "fixed": [
+    "mixed",
+    "all",
+    "mixed"
+   ],
+   "fixedUnits": 0,
+   "parent": "COMPETING_PREDICTIONS",
+   "previous": [
+    "mixed",
+    "all",
+    "mixed"
+   ],
+   "previousUnits": 4,
+   "trigger": "NOT_EXHAUSTED",
+   "variant": 0
+  },
+  {
+   "adaptive": [
+    "all",
+    "all",
+    "mixed"
+   ],
+   "adaptiveUnits": 0,
+   "family": "relaxation",
+   "fixed": [
+    "all",
+    "all",
+    "mixed"
+   ],
+   "fixedUnits": 0,
+   "parent": "COMPETING_PREDICTIONS",
+   "previous": [
+    "all",
+    "all",
+    "mixed"
+   ],
+   "previousUnits": 4,
+   "trigger": "NOT_EXHAUSTED",
+   "variant": 1
+  },
+  {
+   "adaptive": [
+    "all",
+    "all",
+    "all"
+   ],
+   "adaptiveUnits": 0,
+   "family": "bending",
+   "fixed": [
+    "all",
+    "all",
+    "all"
+   ],
+   "fixedUnits": 0,
+   "parent": "NO_TARGET_DISAGREEMENT",
+   "previous": [
+    "all",
+    "all",
+    "all"
+   ],
+   "previousUnits": 4,
+   "trigger": "NOT_EXHAUSTED",
+   "variant": 1
+  },
+  {
+   "adaptive": [
+    "empty",
+    "empty",
+    "empty"
+   ],
+   "adaptiveUnits": 1,
+   "candidates": 8,
+   "disposition": "EXPANSION_REJECTED",
+   "family": "resonance",
+   "fixed": [
+    "empty",
+    "empty",
+    "empty"
+   ],
+   "fixedSettings": [
+    "p0",
+    "p7"
+   ],
+   "fixedUnits": 2,
+   "parent": "ALL_REJECTED_BY_MEASUREMENT",
+   "previous": [
+    "empty",
+    "empty",
+    "empty"
+   ],
+   "previousUnits": 4,
+   "settings": [
+    "p7"
+   ],
+   "surviving": 0,
+   "trigger": "AWAITING_REGISTRATION",
+   "variant": 1
+  },
+  {
+   "adaptive": [
+    "all",
+    "all",
+    "all"
+   ],
+   "adaptiveUnits": 2,
+   "candidates": 8,
+   "disposition": "CONDITIONAL_AGREEMENT",
+   "family": "turnover",
+   "fixed": [
+    "all",
+    "all",
+    "all"
+   ],
+   "fixedSettings": [
+    "p0",
+    "p6"
+   ],
+   "fixedUnits": 2,
+   "parent": "ALL_REJECTED_BY_MEASUREMENT",
+   "previous": [
+    "empty",
+    "empty",
+    "empty"
+   ],
+   "previousUnits": 4,
+   "settings": [
+    "p3",
+    "p6"
+   ],
+   "surviving": 1,
+   "trigger": "AWAITING_REGISTRATION",
+   "variant": 1
+  },
+  {
+   "adaptive": [
+    "all",
+    "mixed",
+    "mixed"
+   ],
+   "adaptiveUnits": 2,
+   "candidates": 8,
+   "disposition": "COMPETING_PREDICTIONS",
+   "family": "transition",
+   "fixed": [
+    "all",
+    "mixed",
+    "all"
+   ],
+   "fixedSettings": [
+    "p0",
+    "p6"
+   ],
+   "fixedUnits": 2,
+   "parent": "ALL_REJECTED_BY_MEASUREMENT",
+   "previous": [
+    "empty",
+    "empty",
+    "empty"
+   ],
+   "previousUnits": 4,
+   "settings": [
+    "p4",
+    "p2"
+   ],
+   "surviving": 3,
+   "trigger": "AWAITING_REGISTRATION",
+   "variant": 1
+  },
+  {
+   "adaptive": [
+    "all",
+    "mixed",
+    "mixed"
+   ],
+   "adaptiveUnits": 2,
+   "candidates": 8,
+   "disposition": "COMPETING_PREDICTIONS",
+   "family": "shouldered_peak",
+   "fixed": [
+    "all",
+    "miss",
+    "all"
+   ],
+   "fixedSettings": [
+    "p0",
+    "p6"
+   ],
+   "fixedUnits": 2,
+   "parent": "ALL_REJECTED_BY_MEASUREMENT",
+   "previous": [
+    "empty",
+    "empty",
+    "empty"
+   ],
+   "previousUnits": 4,
+   "settings": [
+    "p3",
+    "p2"
+   ],
+   "surviving": 7,
+   "trigger": "AWAITING_REGISTRATION",
+   "variant": 1
+  },
+  {
+   "adaptive": [
+    "all",
+    "all",
+    "mixed"
+   ],
+   "adaptiveUnits": 0,
+   "family": "coupled",
+   "fixed": [
+    "all",
+    "all",
+    "mixed"
+   ],
+   "fixedUnits": 0,
+   "parent": "COMPETING_PREDICTIONS",
+   "previous": [
+    "all",
+    "all",
+    "mixed"
+   ],
+   "previousUnits": 4,
+   "trigger": "NOT_EXHAUSTED",
+   "variant": 1
+  },
+  {
+   "adaptive": [
+    "all",
+    "mixed",
+    "mixed"
+   ],
+   "adaptiveUnits": 0,
+   "family": "compression",
+   "fixed": [
+    "all",
+    "mixed",
+    "mixed"
+   ],
+   "fixedUnits": 0,
+   "parent": "COMPETING_PREDICTIONS",
+   "previous": [
+    "all",
+    "mixed",
+    "mixed"
+   ],
+   "previousUnits": 4,
+   "trigger": "NOT_EXHAUSTED",
+   "variant": 1
+  },
+  {
+   "adaptive": [
+    "all",
+    "all",
+    "all"
+   ],
+   "adaptiveUnits": 2,
+   "candidates": 8,
+   "disposition": "COMPETING_PREDICTIONS",
+   "family": "oscillatory",
+   "fixed": [
+    "all",
+    "all",
+    "all"
+   ],
+   "fixedSettings": [
+    "p0",
+    "p7"
+   ],
+   "fixedUnits": 2,
+   "parent": "ALL_REJECTED_BY_MEASUREMENT",
+   "previous": [
+    "empty",
+    "empty",
+    "empty"
+   ],
+   "previousUnits": 4,
+   "settings": [
+    "p7",
+    "p2"
+   ],
+   "surviving": 5,
+   "trigger": "AWAITING_REGISTRATION",
+   "variant": 1
+  },
+  {
+   "adaptive": [
+    "mixed",
+    "all",
+    "mixed"
+   ],
+   "adaptiveUnits": 0,
+   "family": "reference_control",
+   "fixed": [
+    "mixed",
+    "all",
+    "mixed"
+   ],
+   "fixedUnits": 0,
+   "parent": "COMPETING_PREDICTIONS",
+   "previous": [
+    "mixed",
+    "all",
+    "mixed"
+   ],
+   "previousUnits": 4,
+   "trigger": "NOT_EXHAUSTED",
+   "variant": 1
+  },
+  {
+   "adaptive": [
+    "all",
+    "all",
+    "mixed"
+   ],
+   "adaptiveUnits": 0,
+   "family": "relaxation",
+   "fixed": [
+    "all",
+    "all",
+    "mixed"
+   ],
+   "fixedUnits": 0,
+   "parent": "COMPETING_PREDICTIONS",
+   "previous": [
+    "all",
+    "all",
+    "mixed"
+   ],
+   "previousUnits": 4,
+   "trigger": "NOT_EXHAUSTED",
+   "variant": 2
+  },
+  {
+   "adaptive": [
+    "all",
+    "all",
+    "all"
+   ],
+   "adaptiveUnits": 2,
+   "candidates": 8,
+   "disposition": "CONDITIONAL_AGREEMENT",
+   "family": "bending",
+   "fixed": [
+    "mixed",
+    "mixed",
+    "mixed"
+   ],
+   "fixedSettings": [
+    "p0",
+    "p6"
+   ],
+   "fixedUnits": 2,
+   "parent": "ALL_REJECTED_BY_MEASUREMENT",
+   "previous": [
+    "empty",
+    "empty",
+    "empty"
+   ],
+   "previousUnits": 4,
+   "settings": [
+    "p3",
+    "p2"
+   ],
+   "surviving": 1,
+   "trigger": "AWAITING_REGISTRATION",
+   "variant": 2
+  },
+  {
+   "adaptive": [
+    "miss",
+    "miss",
+    "miss"
+   ],
+   "adaptiveUnits": 0,
+   "family": "resonance",
+   "fixed": [
+    "miss",
+    "miss",
+    "miss"
+   ],
+   "fixedUnits": 0,
+   "parent": "NO_TARGET_DISAGREEMENT",
+   "previous": [
+    "miss",
+    "miss",
+    "miss"
+   ],
+   "previousUnits": 3,
+   "trigger": "NOT_EXHAUSTED",
+   "variant": 2
+  },
+  {
+   "adaptive": [
+    "all",
+    "all",
+    "all"
+   ],
+   "adaptiveUnits": 2,
+   "candidates": 8,
+   "disposition": "CONDITIONAL_AGREEMENT",
+   "family": "turnover",
+   "fixed": [
+    "all",
+    "all",
+    "all"
+   ],
+   "fixedSettings": [
+    "p0",
+    "p6"
+   ],
+   "fixedUnits": 2,
+   "parent": "ALL_REJECTED_BY_MEASUREMENT",
+   "previous": [
+    "empty",
+    "empty",
+    "empty"
+   ],
+   "previousUnits": 4,
+   "settings": [
+    "p6",
+    "p2"
+   ],
+   "surviving": 3,
+   "trigger": "AWAITING_REGISTRATION",
+   "variant": 2
+  },
+  {
+   "adaptive": [
+    "empty",
+    "empty",
+    "empty"
+   ],
+   "adaptiveUnits": 2,
+   "candidates": 8,
+   "disposition": "EXPANSION_REJECTED",
+   "family": "transition",
+   "fixed": [
+    "all",
+    "all",
+    "all"
+   ],
+   "fixedSettings": [
+    "p0",
+    "p6"
+   ],
+   "fixedUnits": 2,
+   "parent": "ALL_REJECTED_BY_MEASUREMENT",
+   "previous": [
+    "empty",
+    "empty",
+    "empty"
+   ],
+   "previousUnits": 4,
+   "settings": [
+    "p6",
+    "p2"
+   ],
+   "surviving": 0,
+   "trigger": "AWAITING_REGISTRATION",
+   "variant": 2
+  },
+  {
+   "adaptive": [
+    "empty",
+    "empty",
+    "empty"
+   ],
+   "adaptiveUnits": 1,
+   "candidates": 8,
+   "disposition": "EXPANSION_REJECTED",
+   "family": "shouldered_peak",
+   "fixed": [
+    "empty",
+    "empty",
+    "empty"
+   ],
+   "fixedSettings": [
+    "p0",
+    "p7"
+   ],
+   "fixedUnits": 2,
+   "parent": "ALL_REJECTED_BY_MEASUREMENT",
+   "previous": [
+    "empty",
+    "empty",
+    "empty"
+   ],
+   "previousUnits": 4,
+   "settings": [
+    "p7"
+   ],
+   "surviving": 0,
+   "trigger": "AWAITING_REGISTRATION",
+   "variant": 2
+  },
+  {
+   "adaptive": [
+    "all",
+    "all",
+    "mixed"
+   ],
+   "adaptiveUnits": 0,
+   "family": "coupled",
+   "fixed": [
+    "all",
+    "all",
+    "mixed"
+   ],
+   "fixedUnits": 0,
+   "parent": "COMPETING_PREDICTIONS",
+   "previous": [
+    "all",
+    "all",
+    "mixed"
+   ],
+   "previousUnits": 4,
+   "trigger": "NOT_EXHAUSTED",
+   "variant": 2
+  },
+  {
+   "adaptive": [
+    "all",
+    "mixed",
+    "all"
+   ],
+   "adaptiveUnits": 0,
+   "family": "compression",
+   "fixed": [
+    "all",
+    "mixed",
+    "all"
+   ],
+   "fixedUnits": 0,
+   "parent": "NO_TARGET_DISAGREEMENT",
+   "previous": [
+    "all",
+    "mixed",
+    "all"
+   ],
+   "previousUnits": 4,
+   "trigger": "NOT_EXHAUSTED",
+   "variant": 2
+  },
+  {
+   "adaptive": [
+    "empty",
+    "empty",
+    "empty"
+   ],
+   "adaptiveUnits": 1,
+   "candidates": 8,
+   "disposition": "EXPANSION_REJECTED",
+   "family": "oscillatory",
+   "fixed": [
+    "empty",
+    "empty",
+    "empty"
+   ],
+   "fixedSettings": [
+    "p0",
+    "p6"
+   ],
+   "fixedUnits": 2,
+   "parent": "ALL_REJECTED_BY_MEASUREMENT",
+   "previous": [
+    "empty",
+    "empty",
+    "empty"
+   ],
+   "previousUnits": 4,
+   "settings": [
+    "p6"
+   ],
+   "surviving": 0,
+   "trigger": "AWAITING_REGISTRATION",
+   "variant": 2
+  },
+  {
+   "adaptive": [
+    "mixed",
+    "all",
+    "mixed"
+   ],
+   "adaptiveUnits": 0,
+   "family": "reference_control",
+   "fixed": [
+    "mixed",
+    "all",
+    "mixed"
+   ],
+   "fixedUnits": 0,
+   "parent": "COMPETING_PREDICTIONS",
+   "previous": [
+    "mixed",
+    "all",
+    "mixed"
+   ],
+   "previousUnits": 4,
+   "trigger": "NOT_EXHAUSTED",
+   "variant": 2
+  },
+  {
+   "adaptive": [
+    "all",
+    "all",
+    "mixed"
+   ],
+   "adaptiveUnits": 0,
+   "family": "relaxation",
+   "fixed": [
+    "all",
+    "all",
+    "mixed"
+   ],
+   "fixedUnits": 0,
+   "parent": "COMPETING_PREDICTIONS",
+   "previous": [
+    "all",
+    "all",
+    "mixed"
+   ],
+   "previousUnits": 4,
+   "trigger": "NOT_EXHAUSTED",
+   "variant": 3
+  },
+  {
+   "adaptive": [
+    "mixed",
+    "all",
+    "all"
+   ],
+   "adaptiveUnits": 2,
+   "candidates": 8,
+   "disposition": "COMPETING_PREDICTIONS",
+   "family": "bending",
+   "fixed": [
+    "mixed",
+    "all",
+    "all"
+   ],
+   "fixedSettings": [
+    "p0",
+    "p6"
+   ],
+   "fixedUnits": 2,
+   "parent": "ALL_REJECTED_BY_MEASUREMENT",
+   "previous": [
+    "empty",
+    "empty",
+    "empty"
+   ],
+   "previousUnits": 4,
+   "settings": [
+    "p3",
+    "p2"
+   ],
+   "surviving": 4,
+   "trigger": "AWAITING_REGISTRATION",
+   "variant": 3
+  },
+  {
+   "adaptive": [
+    "empty",
+    "empty",
+    "empty"
+   ],
+   "adaptiveUnits": 1,
+   "candidates": 8,
+   "disposition": "EXPANSION_REJECTED",
+   "family": "resonance",
+   "fixed": [
+    "empty",
+    "empty",
+    "empty"
+   ],
+   "fixedSettings": [
+    "p0",
+    "p7"
+   ],
+   "fixedUnits": 2,
+   "parent": "ALL_REJECTED_BY_MEASUREMENT",
+   "previous": [
+    "empty",
+    "empty",
+    "empty"
+   ],
+   "previousUnits": 4,
+   "settings": [
+    "p7"
+   ],
+   "surviving": 0,
+   "trigger": "AWAITING_REGISTRATION",
+   "variant": 3
+  },
+  {
+   "adaptive": [
+    "all",
+    "mixed",
+    "all"
+   ],
+   "adaptiveUnits": 2,
+   "candidates": 8,
+   "disposition": "COMPETING_PREDICTIONS",
+   "family": "turnover",
+   "fixed": [
+    "all",
+    "mixed",
+    "all"
+   ],
+   "fixedSettings": [
+    "p0",
+    "p6"
+   ],
+   "fixedUnits": 2,
+   "parent": "ALL_REJECTED_BY_MEASUREMENT",
+   "previous": [
+    "empty",
+    "empty",
+    "empty"
+   ],
+   "previousUnits": 4,
+   "settings": [
+    "p6",
+    "p2"
+   ],
+   "surviving": 3,
+   "trigger": "AWAITING_REGISTRATION",
+   "variant": 3
+  },
+  {
+   "adaptive": [
+    "mixed",
+    "miss",
+    "all"
+   ],
+   "adaptiveUnits": 2,
+   "candidates": 8,
+   "disposition": "COMPETING_PREDICTIONS",
+   "family": "transition",
+   "fixed": [
+    "mixed",
+    "miss",
+    "all"
+   ],
+   "fixedSettings": [
+    "p0",
+    "p6"
+   ],
+   "fixedUnits": 2,
+   "parent": "ALL_REJECTED_BY_MEASUREMENT",
+   "previous": [
+    "empty",
+    "empty",
+    "empty"
+   ],
+   "previousUnits": 4,
+   "settings": [
+    "p2",
+    "p5"
+   ],
+   "surviving": 4,
+   "trigger": "AWAITING_REGISTRATION",
+   "variant": 3
+  },
+  {
+   "adaptive": [
+    "empty",
+    "empty",
+    "empty"
+   ],
+   "adaptiveUnits": 1,
+   "candidates": 8,
+   "disposition": "EXPANSION_REJECTED",
+   "family": "shouldered_peak",
+   "fixed": [
+    "empty",
+    "empty",
+    "empty"
+   ],
+   "fixedSettings": [
+    "p0",
+    "p7"
+   ],
+   "fixedUnits": 2,
+   "parent": "ALL_REJECTED_BY_MEASUREMENT",
+   "previous": [
+    "empty",
+    "empty",
+    "empty"
+   ],
+   "previousUnits": 4,
+   "settings": [
+    "p6"
+   ],
+   "surviving": 0,
+   "trigger": "AWAITING_REGISTRATION",
+   "variant": 3
+  },
+  {
+   "adaptive": [
+    "all",
+    "mixed",
+    "mixed"
+   ],
+   "adaptiveUnits": 0,
+   "family": "coupled",
+   "fixed": [
+    "all",
+    "mixed",
+    "mixed"
+   ],
+   "fixedUnits": 0,
+   "parent": "COMPETING_PREDICTIONS",
+   "previous": [
+    "all",
+    "mixed",
+    "mixed"
+   ],
+   "previousUnits": 4,
+   "trigger": "NOT_EXHAUSTED",
+   "variant": 3
+  },
+  {
+   "adaptive": [
+    "all",
+    "miss",
+    "all"
+   ],
+   "adaptiveUnits": 0,
+   "family": "compression",
+   "fixed": [
+    "all",
+    "miss",
+    "all"
+   ],
+   "fixedUnits": 0,
+   "parent": "NO_TARGET_DISAGREEMENT",
+   "previous": [
+    "all",
+    "miss",
+    "all"
+   ],
+   "previousUnits": 4,
+   "trigger": "NOT_EXHAUSTED",
+   "variant": 3
+  },
+  {
+   "adaptive": [
+    "empty",
+    "empty",
+    "empty"
+   ],
+   "adaptiveUnits": 1,
+   "candidates": 8,
+   "disposition": "EXPANSION_REJECTED",
+   "family": "oscillatory",
+   "fixed": [
+    "empty",
+    "empty",
+    "empty"
+   ],
+   "fixedSettings": [
+    "p0",
+    "p7"
+   ],
+   "fixedUnits": 2,
+   "parent": "ALL_REJECTED_BY_MEASUREMENT",
+   "previous": [
+    "empty",
+    "empty",
+    "empty"
+   ],
+   "previousUnits": 4,
+   "settings": [
+    "p6"
+   ],
+   "surviving": 0,
+   "trigger": "AWAITING_REGISTRATION",
+   "variant": 3
+  },
+  {
+   "adaptive": [
+    "mixed",
+    "all",
+    "mixed"
+   ],
+   "adaptiveUnits": 0,
+   "family": "reference_control",
+   "fixed": [
+    "mixed",
+    "all",
+    "mixed"
+   ],
+   "fixedUnits": 0,
+   "parent": "COMPETING_PREDICTIONS",
+   "previous": [
+    "mixed",
+    "all",
+    "mixed"
+   ],
+   "previousUnits": 4,
+   "trigger": "NOT_EXHAUSTED",
+   "variant": 3
+  },
+  {
+   "adaptive": [
+    "all",
+    "mixed",
+    "all"
+   ],
+   "adaptiveUnits": 2,
+   "candidates": 8,
+   "disposition": "COMPETING_PREDICTIONS",
+   "family": "relaxation",
+   "fixed": [
+    "all",
+    "mixed",
+    "all"
+   ],
+   "fixedSettings": [
+    "p0",
+    "p6"
+   ],
+   "fixedUnits": 2,
+   "parent": "ALL_REJECTED_BY_MEASUREMENT",
+   "previous": [
+    "empty",
+    "empty",
+    "empty"
+   ],
+   "previousUnits": 4,
+   "settings": [
+    "p3",
+    "p2"
+   ],
+   "surviving": 5,
+   "trigger": "AWAITING_REGISTRATION",
+   "variant": 4
+  },
+  {
+   "adaptive": [
+    "all",
+    "mixed",
+    "all"
+   ],
+   "adaptiveUnits": 2,
+   "candidates": 8,
+   "disposition": "COMPETING_PREDICTIONS",
+   "family": "bending",
+   "fixed": [
+    "all",
+    "mixed",
+    "all"
+   ],
+   "fixedSettings": [
+    "p0",
+    "p6"
+   ],
+   "fixedUnits": 2,
+   "parent": "ALL_REJECTED_BY_MEASUREMENT",
+   "previous": [
+    "empty",
+    "empty",
+    "empty"
+   ],
+   "previousUnits": 4,
+   "settings": [
+    "p6",
+    "p2"
+   ],
+   "surviving": 2,
+   "trigger": "AWAITING_REGISTRATION",
+   "variant": 4
+  },
+  {
+   "adaptive": [
+    "empty",
+    "empty",
+    "empty"
+   ],
+   "adaptiveUnits": 0,
+   "family": "resonance",
+   "fixed": [
+    "empty",
+    "empty",
+    "empty"
+   ],
+   "fixedUnits": 0,
+   "parent": "NO_COMPATIBLE_FIT",
+   "previous": [
+    "empty",
+    "empty",
+    "empty"
+   ],
+   "previousUnits": 3,
+   "trigger": "INSUFFICIENT_ALTERNATIVES",
+   "variant": 4
+  },
+  {
+   "adaptive": [
+    "miss",
+    "all",
+    "all"
+   ],
+   "adaptiveUnits": 0,
+   "family": "turnover",
+   "fixed": [
+    "miss",
+    "all",
+    "all"
+   ],
+   "fixedUnits": 0,
+   "parent": "NO_TARGET_DISAGREEMENT",
+   "previous": [
+    "miss",
+    "all",
+    "all"
+   ],
+   "previousUnits": 4,
+   "trigger": "NOT_EXHAUSTED",
+   "variant": 4
+  },
+  {
+   "adaptive": [
+    "mixed",
+    "miss",
+    "all"
+   ],
+   "adaptiveUnits": 2,
+   "candidates": 8,
+   "disposition": "COMPETING_PREDICTIONS",
+   "family": "transition",
+   "fixed": [
+    "mixed",
+    "miss",
+    "all"
+   ],
+   "fixedSettings": [
+    "p0",
+    "p6"
+   ],
+   "fixedUnits": 2,
+   "parent": "ALL_REJECTED_BY_MEASUREMENT",
+   "previous": [
+    "empty",
+    "empty",
+    "empty"
+   ],
+   "previousUnits": 4,
+   "settings": [
+    "p6",
+    "p2"
+   ],
+   "surviving": 3,
+   "trigger": "AWAITING_REGISTRATION",
+   "variant": 4
+  },
+  {
+   "adaptive": [
+    "empty",
+    "empty",
+    "empty"
+   ],
+   "adaptiveUnits": 1,
+   "candidates": 8,
+   "disposition": "EXPANSION_REJECTED",
+   "family": "shouldered_peak",
+   "fixed": [
+    "empty",
+    "empty",
+    "empty"
+   ],
+   "fixedSettings": [
+    "p0",
+    "p7"
+   ],
+   "fixedUnits": 2,
+   "parent": "ALL_REJECTED_BY_MEASUREMENT",
+   "previous": [
+    "empty",
+    "empty",
+    "empty"
+   ],
+   "previousUnits": 4,
+   "settings": [
+    "p6"
+   ],
+   "surviving": 0,
+   "trigger": "AWAITING_REGISTRATION",
+   "variant": 4
+  },
+  {
+   "adaptive": [
+    "all",
+    "all",
+    "mixed"
+   ],
+   "adaptiveUnits": 0,
+   "family": "coupled",
+   "fixed": [
+    "all",
+    "all",
+    "mixed"
+   ],
+   "fixedUnits": 0,
+   "parent": "COMPETING_PREDICTIONS",
+   "previous": [
+    "all",
+    "all",
+    "mixed"
+   ],
+   "previousUnits": 4,
+   "trigger": "NOT_EXHAUSTED",
+   "variant": 4
+  },
+  {
+   "adaptive": [
+    "all",
+    "all",
+    "all"
+   ],
+   "adaptiveUnits": 0,
+   "family": "compression",
+   "fixed": [
+    "all",
+    "all",
+    "all"
+   ],
+   "fixedUnits": 0,
+   "parent": "NO_TARGET_DISAGREEMENT",
+   "previous": [
+    "all",
+    "all",
+    "all"
+   ],
+   "previousUnits": 4,
+   "trigger": "NOT_EXHAUSTED",
+   "variant": 4
+  },
+  {
+   "adaptive": [
+    "empty",
+    "empty",
+    "empty"
+   ],
+   "adaptiveUnits": 2,
+   "candidates": 8,
+   "disposition": "EXPANSION_REJECTED",
+   "family": "oscillatory",
+   "fixed": [
+    "all",
+    "miss",
+    "miss"
+   ],
+   "fixedSettings": [
+    "p0",
+    "p7"
+   ],
+   "fixedUnits": 2,
+   "parent": "ALL_REJECTED_BY_MEASUREMENT",
+   "previous": [
+    "empty",
+    "empty",
+    "empty"
+   ],
+   "previousUnits": 4,
+   "settings": [
+    "p7",
+    "p3"
+   ],
+   "surviving": 0,
+   "trigger": "AWAITING_REGISTRATION",
+   "variant": 4
+  },
+  {
+   "adaptive": [
+    "all",
+    "all",
+    "mixed"
+   ],
+   "adaptiveUnits": 0,
+   "family": "reference_control",
+   "fixed": [
+    "all",
+    "all",
+    "mixed"
+   ],
+   "fixedUnits": 0,
+   "parent": "COMPETING_PREDICTIONS",
+   "previous": [
+    "all",
+    "all",
+    "mixed"
+   ],
+   "previousUnits": 4,
+   "trigger": "NOT_EXHAUSTED",
+   "variant": 4
+  },
+  {
+   "adaptive": [
+    "all",
+    "all",
+    "miss"
+   ],
+   "adaptiveUnits": 0,
+   "family": "relaxation",
+   "fixed": [
+    "all",
+    "all",
+    "miss"
+   ],
+   "fixedUnits": 0,
+   "parent": "NO_TARGET_DISAGREEMENT",
+   "previous": [
+    "all",
+    "all",
+    "miss"
+   ],
+   "previousUnits": 4,
+   "trigger": "NOT_EXHAUSTED",
+   "variant": 5
+  },
+  {
+   "adaptive": [
+    "all",
+    "all",
+    "all"
+   ],
+   "adaptiveUnits": 2,
+   "candidates": 8,
+   "disposition": "CONDITIONAL_AGREEMENT",
+   "family": "bending",
+   "fixed": [
+    "all",
+    "all",
+    "all"
+   ],
+   "fixedSettings": [
+    "p0",
+    "p6"
+   ],
+   "fixedUnits": 2,
+   "parent": "ALL_REJECTED_BY_MEASUREMENT",
+   "previous": [
+    "empty",
+    "empty",
+    "empty"
+   ],
+   "previousUnits": 4,
+   "settings": [
+    "p6",
+    "p2"
+   ],
+   "surviving": 1,
+   "trigger": "AWAITING_REGISTRATION",
+   "variant": 5
+  },
+  {
+   "adaptive": [
+    "empty",
+    "empty",
+    "empty"
+   ],
+   "adaptiveUnits": 0,
+   "family": "resonance",
+   "fixed": [
+    "empty",
+    "empty",
+    "empty"
+   ],
+   "fixedUnits": 0,
+   "parent": "NO_COMPATIBLE_FIT",
+   "previous": [
+    "empty",
+    "empty",
+    "empty"
+   ],
+   "previousUnits": 3,
+   "trigger": "INSUFFICIENT_ALTERNATIVES",
+   "variant": 5
+  },
+  {
+   "adaptive": [
+    "miss",
+    "all",
+    "miss"
+   ],
+   "adaptiveUnits": 0,
+   "family": "turnover",
+   "fixed": [
+    "miss",
+    "all",
+    "miss"
+   ],
+   "fixedUnits": 0,
+   "parent": "NO_TARGET_DISAGREEMENT",
+   "previous": [
+    "miss",
+    "all",
+    "miss"
+   ],
+   "previousUnits": 4,
+   "trigger": "NOT_EXHAUSTED",
+   "variant": 5
+  },
+  {
+   "adaptive": [
+    "mixed",
+    "miss",
+    "mixed"
+   ],
+   "adaptiveUnits": 2,
+   "candidates": 8,
+   "disposition": "COMPETING_PREDICTIONS",
+   "family": "transition",
+   "fixed": [
+    "mixed",
+    "miss",
+    "mixed"
+   ],
+   "fixedSettings": [
+    "p0",
+    "p6"
+   ],
+   "fixedUnits": 2,
+   "parent": "ALL_REJECTED_BY_MEASUREMENT",
+   "previous": [
+    "empty",
+    "empty",
+    "empty"
+   ],
+   "previousUnits": 4,
+   "settings": [
+    "p6",
+    "p2"
+   ],
+   "surviving": 3,
+   "trigger": "AWAITING_REGISTRATION",
+   "variant": 5
+  },
+  {
+   "adaptive": [
+    "empty",
+    "empty",
+    "empty"
+   ],
+   "adaptiveUnits": 1,
+   "candidates": 8,
+   "disposition": "EXPANSION_REJECTED",
+   "family": "shouldered_peak",
+   "fixed": [
+    "empty",
+    "empty",
+    "empty"
+   ],
+   "fixedSettings": [
+    "p0",
+    "p7"
+   ],
+   "fixedUnits": 2,
+   "parent": "NO_COMPATIBLE_FIT",
+   "previous": [
+    "empty",
+    "empty",
+    "empty"
+   ],
+   "previousUnits": 3,
+   "settings": [
+    "p6"
+   ],
+   "surviving": 0,
+   "trigger": "AWAITING_REGISTRATION",
+   "variant": 5
+  },
+  {
+   "adaptive": [
+    "all",
+    "all",
+    "all"
+   ],
+   "adaptiveUnits": 0,
+   "family": "coupled",
+   "fixed": [
+    "all",
+    "all",
+    "all"
+   ],
+   "fixedUnits": 0,
+   "parent": "COMPETING_PREDICTIONS",
+   "previous": [
+    "all",
+    "all",
+    "all"
+   ],
+   "previousUnits": 4,
+   "trigger": "NOT_EXHAUSTED",
+   "variant": 5
+  },
+  {
+   "adaptive": [
+    "all",
+    "all",
+    "all"
+   ],
+   "adaptiveUnits": 2,
+   "candidates": 8,
+   "disposition": "CONDITIONAL_AGREEMENT",
+   "family": "compression",
+   "fixed": [
+    "all",
+    "mixed",
+    "all"
+   ],
+   "fixedSettings": [
+    "p0",
+    "p6"
+   ],
+   "fixedUnits": 2,
+   "parent": "ALL_REJECTED_BY_MEASUREMENT",
+   "previous": [
+    "empty",
+    "empty",
+    "empty"
+   ],
+   "previousUnits": 4,
+   "settings": [
+    "p6",
+    "p2"
+   ],
+   "surviving": 1,
+   "trigger": "AWAITING_REGISTRATION",
+   "variant": 5
+  },
+  {
+   "adaptive": [
+    "empty",
+    "empty",
+    "empty"
+   ],
+   "adaptiveUnits": 1,
+   "candidates": 8,
+   "disposition": "EXPANSION_REJECTED",
+   "family": "oscillatory",
+   "fixed": [
+    "empty",
+    "empty",
+    "empty"
+   ],
+   "fixedSettings": [
+    "p0",
+    "p7"
+   ],
+   "fixedUnits": 2,
+   "parent": "ALL_REJECTED_BY_MEASUREMENT",
+   "previous": [
+    "empty",
+    "empty",
+    "empty"
+   ],
+   "previousUnits": 4,
+   "settings": [
+    "p7"
+   ],
+   "surviving": 0,
+   "trigger": "AWAITING_REGISTRATION",
+   "variant": 5
+  },
+  {
+   "adaptive": [
+    "all",
+    "all",
+    "mixed"
+   ],
+   "adaptiveUnits": 0,
+   "family": "reference_control",
+   "fixed": [
+    "all",
+    "all",
+    "mixed"
+   ],
+   "fixedUnits": 0,
+   "parent": "COMPETING_PREDICTIONS",
+   "previous": [
+    "all",
+    "all",
+    "mixed"
+   ],
+   "previousUnits": 4,
+   "trigger": "NOT_EXHAUSTED",
+   "variant": 5
+  }
+ ],
+ "developmentOnly": true,
+ "exhausted": {
+  "adaptive": {
+   "completeProfiles": 9,
+   "extrapolation": {
+    "all": 15,
+    "empty": 13,
+    "mixed": 4
+   },
+   "targets": {
+    "all": 40,
+    "empty": 39,
+    "miss": 3,
+    "mixed": 14
+   },
+   "units": 51
+  },
+  "fixed": {
+   "completeProfiles": 8,
+   "extrapolation": {
+    "all": 18,
+    "empty": 11,
+    "miss": 1,
+    "mixed": 2
+   },
+   "targets": {
+    "all": 43,
+    "empty": 33,
+    "miss": 6,
+    "mixed": 14
+   },
+   "units": 60
+  },
+  "outcome": {
+   "COMPETING_PREDICTIONS": 12,
+   "CONDITIONAL_AGREEMENT": 7,
+   "EXPANSION_REJECTED": 11,
+   "NO_CHILD": 2
+  },
+  "previous": {
+   "completeProfiles": 0,
+   "extrapolation": {
+    "empty": 32
+   },
+   "targets": {
+    "empty": 96
+   },
+   "units": 125
+  },
+  "profiles": 32,
+  "triggers": {
+   "AWAITING_REGISTRATION": 30,
+   "INSUFFICIENT_ALTERNATIVES": 2
+  }
+ },
+ "historicalDiagnostics": [
+  {
+   "adaptiveUnits": 2,
+   "candidates": 8,
+   "disposition": "COMPETING_PREDICTIONS",
+   "family": "turn",
+   "fixedUnits": 0,
+   "parent": "ALL_REJECTED_BY_MEASUREMENT",
+   "previousUnits": 5,
+   "settings": [
+    "p4",
+    "p2"
+   ],
+   "surviving": 3,
+   "trigger": "AWAITING_REGISTRATION",
+   "variant": 0
+  },
+  {
+   "adaptiveUnits": 2,
+   "candidates": 8,
+   "disposition": "COMPETING_PREDICTIONS",
+   "family": "turn",
+   "fixedUnits": 0,
+   "parent": "ALL_REJECTED_BY_MEASUREMENT",
+   "previousUnits": 5,
+   "settings": [
+    "p4",
+    "p2"
+   ],
+   "surviving": 4,
+   "trigger": "AWAITING_REGISTRATION",
+   "variant": 1
+  },
+  {
+   "adaptiveUnits": 2,
+   "candidates": 8,
+   "disposition": "COMPETING_PREDICTIONS",
+   "family": "shoulder",
+   "fixedUnits": 0,
+   "parent": "ALL_REJECTED_BY_MEASUREMENT",
+   "previousUnits": 5,
+   "settings": [
+    "p2",
+    "p0"
+   ],
+   "surviving": 7,
+   "trigger": "AWAITING_REGISTRATION",
+   "variant": 2
+  },
+  {
+   "adaptiveUnits": 2,
+   "candidates": 8,
+   "disposition": "COMPETING_PREDICTIONS",
+   "family": "turn",
+   "fixedUnits": 0,
+   "parent": "ALL_REJECTED_BY_MEASUREMENT",
+   "previousUnits": 5,
+   "settings": [
+    "p4",
+    "p2"
+   ],
+   "surviving": 3,
+   "trigger": "AWAITING_REGISTRATION",
+   "variant": 2
+  },
+  {
+   "adaptiveUnits": 2,
+   "candidates": 8,
+   "disposition": "COMPETING_PREDICTIONS",
+   "family": "damped",
+   "fixedUnits": 0,
+   "parent": "ALL_REJECTED_BY_MEASUREMENT",
+   "previousUnits": 4,
+   "settings": [
+    "p2",
+    "p0"
+   ],
+   "surviving": 6,
+   "trigger": "AWAITING_REGISTRATION",
+   "variant": 3
+  },
+  {
+   "adaptiveUnits": 2,
+   "candidates": 8,
+   "disposition": "COMPETING_PREDICTIONS",
+   "family": "shoulder",
+   "fixedUnits": 0,
+   "parent": "ALL_REJECTED_BY_MEASUREMENT",
+   "previousUnits": 5,
+   "settings": [
+    "p2",
+    "p0"
+   ],
+   "surviving": 7,
+   "trigger": "AWAITING_REGISTRATION",
+   "variant": 3
+  },
+  {
+   "adaptiveUnits": 2,
+   "candidates": 8,
+   "disposition": "COMPETING_PREDICTIONS",
+   "family": "turn",
+   "fixedUnits": 0,
+   "parent": "ALL_REJECTED_BY_MEASUREMENT",
+   "previousUnits": 5,
+   "settings": [
+    "p4",
+    "p2"
+   ],
+   "surviving": 5,
+   "trigger": "AWAITING_REGISTRATION",
+   "variant": 3
+  },
+  {
+   "adaptiveUnits": 2,
+   "candidates": 8,
+   "disposition": "COMPETING_PREDICTIONS",
+   "family": "damped",
+   "fixedUnits": 0,
+   "parent": "ALL_REJECTED_BY_MEASUREMENT",
+   "previousUnits": 4,
+   "settings": [
+    "p2",
+    "p0"
+   ],
+   "surviving": 5,
+   "trigger": "AWAITING_REGISTRATION",
+   "variant": 4
+  },
+  {
+   "adaptiveUnits": 2,
+   "candidates": 8,
+   "disposition": "CONDITIONAL_AGREEMENT",
+   "family": "two_scales",
+   "fixedUnits": 0,
+   "parent": "ALL_REJECTED_BY_MEASUREMENT",
+   "previousUnits": 5,
+   "settings": [
+    "p4",
+    "p2"
+   ],
+   "surviving": 2,
+   "trigger": "AWAITING_REGISTRATION",
+   "variant": 4
+  },
+  {
+   "adaptiveUnits": 2,
+   "candidates": 8,
+   "disposition": "COMPETING_PREDICTIONS",
+   "family": "turn",
+   "fixedUnits": 0,
+   "parent": "ALL_REJECTED_BY_MEASUREMENT",
+   "previousUnits": 5,
+   "settings": [
+    "p4",
+    "p2"
+   ],
+   "surviving": 6,
+   "trigger": "AWAITING_REGISTRATION",
+   "variant": 4
+  },
+  {
+   "adaptiveUnits": 2,
+   "candidates": 8,
+   "disposition": "COMPETING_PREDICTIONS",
+   "family": "turn",
+   "fixedUnits": 0,
+   "parent": "ALL_REJECTED_BY_MEASUREMENT",
+   "previousUnits": 5,
+   "settings": [
+    "p2",
+    "p0"
+   ],
+   "surviving": 7,
+   "trigger": "AWAITING_REGISTRATION",
+   "variant": 5
+  }
+ ],
+ "traceSHA256": "46e2867cf8b024a7f65a80384e2745d1bce7e191d5b38e2a9cb18a654e8a31bf"
+}

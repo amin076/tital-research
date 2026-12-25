@@ -7,7 +7,8 @@ import {pathToFileURL} from 'node:url'
 import {z} from 'zod'
 import {StreamableHTTPServerTransport} from '@modelcontextprotocol/sdk/server/streamableHttp.js'
 import {McpServer} from '@modelcontextprotocol/sdk/server/mcp.js'
-import {request,cycle,summary,hydrate} from './session.mjs'
+import {request,cycle,summary,hydrate,continuation,continueTopic,questionForAttempt} from './session.mjs'
+import {scientificActions,mutatingScientificTools} from './research-controls.mjs'
 import {webAdapter,backtest,withNano} from './modes.mjs'
 import {withStore} from './store.mjs'
 import {recall,propose} from './topics.mjs'
@@ -18,6 +19,7 @@ const review=z.strictObject({runId,claimId:z.string().regex(/^CL-[a-f0-9-]{36}$/
 const project='tital-research-234612f6c9'
 const keys=createRemoteJWKSet(new URL('https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com'))
 const emailKey=email=>createHash('sha256').update(email.trim().toLowerCase()).digest('hex')
+const reviewerActor=user=>'operator:'+createHash('sha256').update(user.uid).digest('hex').slice(0,32)
 const adminKey='b21a760a43ec69e83027b47e8c7883697e001a0a4a2073e803e56a61f824e369'
 export async function firebaseIdentity(token,keySet=keys){
  const {payload:c}=await jwtVerify(token,keySet,{
@@ -74,6 +76,14 @@ export function api({path,adapter,authenticate=firebaseIdentity,grants}){
   }
   finally{busy=false;progress=null}
  }
+ async function continueManaged(input){
+  if(busy)throw Error('Busy')
+  busy=true;progress={stage:'resume'}
+  try{
+   const instance=typeof adapter==='function'?adapter(input.profile??'free'):adapter
+   return await continueTopic(path,input,instance,p=>{progress=p})
+  }finally{busy=false;progress=null}
+ }
  // A storage outage cannot be recorded in the affected store. Keep a bounded
  // instance-local feed and emit the same sanitized events to Cloud Logging.
  const recent=[]
@@ -85,6 +95,8 @@ export function api({path,adapter,authenticate=firebaseIdentity,grants}){
    return report
  }
  const actions={
+  ...scientificActions(path),
+  research_continue:[continuation,continueManaged,'Resume an enabled topic manager from its saved queue, with up to 20 bounded cycles and unchanged conditions.'],
   research_diagnostics:[z.strictObject({runId:runId.optional()}),async i=>{
    if(!i.runId)return {recent,scope:'current instance'}
    return withStore(path,async s=>{
@@ -95,7 +107,7 @@ export function api({path,adapter,authenticate=firebaseIdentity,grants}){
   },'Read sanitized diagnostics for a run, or recent API errors on this instance.'],
   research_search:[request,launch,'Up to 20 cycles with explicit profile. Defaults to free. Economy and deep charge Vertex.'],
   research_recall:[z.strictObject({topicId:z.string().regex(/^CO-[a-f0-9-]{36}$/),question:z.string().min(1).max(500)}),async i=>withStore(path,async s=>recall(s.companies.find(c=>c.id===i.topicId),i.question)),'Read approved prior knowledge for a topic.'],
-  research_status:[z.strictObject({}),async()=>busy?{busy,progress}:withStore(path,async s=>s?{...status(s),history:s.companies.flatMap(c=>c.gaps.flatMap(g=>g.runIds.map(id=>({id,topicId:c.id,question:g.question})))).slice(-60).reverse()}:{history:[]}),'List recent research runs and pending review counts.'],
+  research_status:[z.strictObject({}),async()=>busy?{busy,progress}:withStore(path,async s=>s?{...status(s),history:s.companies.flatMap(c=>c.gaps.flatMap(g=>g.runIds.map((id,index)=>({id,topicId:c.id,question:questionForAttempt(g,index)})))).slice(-60).reverse()}:{history:[]}),'List recent research runs and pending review counts.'],
   research_run:[z.strictObject({runId}),async i=>withStore(path,async (s,save,readArchived)=>{
    const r=s?.runs.find(x=>x.id===i.runId)
    if(!r)throw Error('Unknown run')
@@ -121,9 +133,10 @@ export function api({path,adapter,authenticate=firebaseIdentity,grants}){
    return {saved:true,gapId:g.id}
   },input.runId)
  }
- async function approve(i){
+ async function approve(i,identity){
+  if(!identity?.actor)throw Error('Authenticated operator required');
   return withStore(path,async(s,save)=>{
-   humanReview(s,i.runId,i.claimId,i.decision,'operator',i.reason)
+   humanReview(s,i.runId,i.claimId,i.decision,identity.actor,i.reason)
    await save(s);return {saved:true}
   },i.runId)
  }
@@ -137,7 +150,13 @@ export function api({path,adapter,authenticate=firebaseIdentity,grants}){
  if(req.method==='OPTIONS'){
   res.writeHead(204,{'Access-Control-Allow-Methods':'POST','Access-Control-Allow-Headers':'authorization,content-type,mcp-protocol-version,mcp-session-id'});return res.end()
  }
- if(req.method==='GET'&&req.url==='/health')return send(200,{service:'tital',version:4,deviceEngine:'gemini-nano',profiles:['free','economy','deep'],freeEngine:webAdapter('free').model})
+ if(req.method==='GET'&&req.url==='/health'){
+  const free=webAdapter('free')
+  const pilot=process.env.TITAL_PILOT_PROFILE==='document-v2'
+  return send(200,{service:'tital',version:4,deviceEngine:pilot?null:'gemini-nano',
+    profiles:pilot?['free']:['free','economy','deep'],freeEngine:free.model,
+    ...(pilot?{evidencePolicy:free.evidencePolicy,revision:process.env.K_REVISION??null}:{})})
+ }
  const token=/^Bearer (\S{1,8192})$/.exec(req.headers.authorization??'')?.[1]
  if(!token)return send(401,{error:'AUTH'})
  let user
@@ -171,8 +190,8 @@ export function api({path,adapter,authenticate=firebaseIdentity,grants}){
   if(req.url==='/mcp'){
    const server=new McpServer({name:'tital-research',version:'1.1.0'})
    for(const [name,[schema,fn,description]] of Object.entries(actions)){
-    server.registerTool(name,{description,inputSchema:schema,annotations:{readOnlyHint:name!=='research_search'}},async input=>{
-     try{return {content:[{type:'text',text:JSON.stringify(await fn(input))}]}}
+    server.registerTool(name,{description,inputSchema:schema,annotations:{readOnlyHint:name!=='research_search'&&!mutatingScientificTools.has(name)}},async input=>{
+     try{return {content:[{type:'text',text:JSON.stringify(await fn(input,{actor:reviewerActor(user)}))}]}}
      catch(e){return {isError:true,content:[{type:'text',text:JSON.stringify(incident('mcp/'+name,e))}]}}
     })
    }
@@ -180,7 +199,7 @@ export function api({path,adapter,authenticate=firebaseIdentity,grants}){
    res.once('close',()=>server.close().catch(()=>{}))
    await server.connect(tr);return await tr.handleRequest(req,res,data)
   }
-  const a=new Map([['/api/backtest',[z.strictObject({historyCsv:z.string().min(1).max(11000)}),i=>backtest(i.historyCsv)]],['/api/diagnostics',actions.research_diagnostics],['/api/research',actions.research_search],['/api/status',actions.research_status],['/api/run',actions.research_run],['/api/review',[review,approve]],['/api/hypothesis',[hypothesis,addHypothesis]]]).get(req.url)
+  const a=new Map([...Object.entries(actions).filter(([name])=>name!=='research_search').map(([name,value])=>['/api/'+name.replace(/^research_/,''),value]),['/api/backtest',[z.strictObject({historyCsv:z.string().min(1).max(11000)}),i=>backtest(i.historyCsv)]],['/api/diagnostics',actions.research_diagnostics],['/api/research',actions.research_search],['/api/status',actions.research_status],['/api/run',actions.research_run],['/api/review',[review,approve]],['/api/hypothesis',[hypothesis,addHypothesis]]]).get(req.url)
   if(!a)return send(404,{error:'PATH'})
   const parsed=a[0].safeParse(data)
   if(!parsed.success)return send(400,{error:'INPUT'})
@@ -194,9 +213,9 @@ export function api({path,adapter,authenticate=firebaseIdentity,grants}){
    }
    if(!await grants.has(parsed.data.runId,user.key))return send(403,{error:'FORBIDDEN'})
    const {id,question,status,findings,pattern,comparison,sources}=await a[1](parsed.data)
-   return send(200,{id,question,status,findings,pattern,comparison,sources})
+   return send(200,{id,question,status,findings:findings.map(({memoryReceipt,...shared})=>shared),pattern,comparison,sources})
   }
-  send(200,await a[1](parsed.data))
+  send(200,await a[1](parsed.data,{actor:reviewerActor(user)}))
  }catch(e){
   if(!user.admin)return send(503,{error:'REQUEST_FAILED'})
   if(e.code==='QUESTION_QUALITY'||e.code==='HISTORY_INVALID')return send(400,{error:e.code})

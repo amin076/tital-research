@@ -1,0 +1,92 @@
+{
+  "scope": "Descriptive exact overlap check against 360 historical development and test question records, four behavior collections and round 5 response profiles. NFKC, case folding and whitespace normalization for questions and sources. Ordered event types and payloads for scenarios. Full seven-value vectors for responses. No inference of semantic independence or mechanism novelty. No selection or exclusion.",
+  "priorInputs": [
+    {
+      "kind": "retrieval",
+      "records": 36,
+      "sha256": "c9fe83b4e8dd32c27bfbcad54b902a49f6ed6bf40b24027382b1d1263f2e3816"
+    },
+    {
+      "kind": "retrieval",
+      "records": 36,
+      "sha256": "383422150e06ba3c4566a03368548ba1a0cab518832b85a156e6e1907932360e"
+    },
+    {
+      "kind": "retrieval",
+      "records": 72,
+      "sha256": "875d958867ea5a12e9b53af701151a9d7fd8e369ab8adbbe7390acc4a28022b2"
+    },
+    {
+      "kind": "retrieval",
+      "records": 72,
+      "sha256": "56279f48cef6e25f55ea03427734929b2c627fd078f60e270360c3d59a8508cf"
+    },
+    {
+      "kind": "retrieval",
+      "records": 72,
+      "sha256": "5916950207596545b5c175c6a306d72ee69815563b12dddf8d23e531531c7958"
+    },
+    {
+      "kind": "behavior",
+      "records": 18,
+      "sha256": "10cde05a873fd437feb180bf7366ac028ea2dac08c982ec9a11051e1be4ebc70"
+    },
+    {
+      "kind": "behavior",
+      "records": 18,
+      "sha256": "f92e7d7ee13353f83bcd883d0f58b1e5995b3ce18900a40a5661b4d2f775e000"
+    },
+    {
+      "kind": "behavior",
+      "records": 18,
+      "sha256": "f56c070ef5394dad833ee6467d8be32467af20b8732ca6a5c9040bfbda14dabf"
+    },
+    {
+      "kind": "retrieval",
+      "records": 72,
+      "sha256": "876bc7facc20c72ee123d2180a5e28deab96959acc44add0fcd7cbe47ea5e383"
+    },
+    {
+      "kind": "behavior",
+      "records": 18,
+      "sha256": "1d4881b6816097a007ccbfac3a7b0d8b416b9e2342bd588d5bc1bd6eff04712b"
+    },
+    {
+      "kind": "numeric",
+      "records": 48,
+      "sha256": "74f6ad026b481f7a769606b81ec7e3fcc3e144bcf06d40ce198db185105f586a"
+    }
+  ],
+  "counts": {
+    "questions": {
+      "historical": 360,
+      "current": 72,
+      "distinctCurrent": 72,
+      "currentMatchingHistorical": 0
+    },
+    "documents": {
+      "historical": 563,
+      "current": 149,
+      "distinctCurrent": 119,
+      "currentMatchingHistorical": 0
+    },
+    "questionAndDocumentSet": {
+      "historical": 360,
+      "current": 72,
+      "distinctCurrent": 72,
+      "currentMatchingHistorical": 0
+    },
+    "eventPayloadSequence": {
+      "historical": 72,
+      "current": 18,
+      "distinctCurrent": 18,
+      "currentMatchingHistorical": 0
+    },
+    "fullResponseVector": {
+      "historical": 48,
+      "current": 48,
+      "distinctCurrent": 48,
+      "currentMatchingHistorical": 0
+    }
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "maximumCost": 20,
+  "goals": [
+    {
+      "id": "calibration",
+      "priority": 5,
+      "after": [],
+      "study": {
+        "method": "sensor",
+        "regime": "nominal",
+        "policy": "spacing",
+        "samples": 1,
+        "seed": 3
+      }
+    },
+    {
+      "id": "transfer",
+      "priority": 7,
+      "after": [
+        "calibration"
+      ],
+      "study": {
+        "method": "oscillator",
+        "regime": "nominal",
+        "policy": "experience",
+        "samples": 2,
+        "seed": 2,
+        "sequence": [
+          {
+            "method": "oscillator",
+            "epoch": "a",
+            "bridge": "shape"
+          },
+          {
+            "method": "wave",
+            "epoch": "a",
+            "bridge": "shape"
+          }
+        ]
+      }
+    },
+    {
+      "id": "challenge",
+      "priority": 2,
+      "after": [],
+      "study": {
+        "method": "flexure",
+        "regime": "stationary",
+        "policy": "coverage",
+        "samples": 1,
+        "seed": 6
+      }
+    }
+  ]
+}

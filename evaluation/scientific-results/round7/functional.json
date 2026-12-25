@@ -1,0 +1,19 @@
+{
+  "passed": 703,
+  "failed": 0,
+  "skipped": 0,
+  "total": 703,
+  "pythonPassed": 73,
+  "command": "bash scripts/test-director.sh",
+  "exitCode": 0,
+  "commit": "45290e735d2b2c2be935adcf603ee25109a4a945",
+  "workflow": 51677403162,
+  "job": 159744234987,
+  "imageWorkflow": 51677403221,
+  "imageJob": 159744234804,
+  "imageVerified": true,
+  "sourceSHA256": "5fd34371d8ca115525c6626c2bc592c7bb222e18bd71eb7755f44988c9d5741a",
+  "stdoutSHA256": "4e53a336708e4d6a3c9b6fe69764c656782a6255d8aec5b1d77c862f42e82f3d",
+  "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "streamScope": "Counts from the GitHub test job. The image job built and tested the packaged pilot with external networking disabled. Stream digests cover only the supplemental local Node run for candidate-check, protocol, research-ops, checkpoint-boundaries, response-change and response-confidence. 72 passed and 3 Firestore emulator tests skipped locally. CI ran with the emulator and no skips."
+}

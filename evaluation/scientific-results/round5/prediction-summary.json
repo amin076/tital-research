@@ -1,0 +1,819 @@
+{
+  "scope": "Additional blind positive-response study. Success requires every retained rival within 0.01. Any-match is descriptive only. No curvature assumptions were granted or inferred. No scientific approval.",
+  "evaluationInputSHA256": "74f6ad026b481f7a769606b81ec7e3fcc3e144bcf06d40ce198db185105f586a",
+  "fittingInputSHA256": "0f0aa1e2e764e3cde9d6f39a01970606cb692006cb49c023b4122488a039cba9",
+  "frozenPredictionsSHA256": "27fc3d468fed1a9b5ad8daf62d0465baa0efd06b04e471a53123b7b46cb8806d",
+  "totals": {
+    "targets": 144,
+    "allAgree": 4,
+    "anyMatch": 75,
+    "mixed": 71,
+    "noForecast": 48,
+    "executionError": 0,
+    "linear": 24,
+    "onlyTital": 0,
+    "onlyLinear": 20,
+    "both": 4,
+    "neither": 120
+  },
+  "byTarget": {
+    "0.75": {
+      "targets": 48,
+      "allAgree": 2,
+      "anyMatch": 25,
+      "mixed": 23,
+      "noForecast": 16,
+      "executionError": 0,
+      "linear": 7,
+      "onlyTital": 0,
+      "onlyLinear": 5,
+      "both": 2,
+      "neither": 41
+    },
+    "2": {
+      "targets": 48,
+      "allAgree": 2,
+      "anyMatch": 27,
+      "mixed": 25,
+      "noForecast": 16,
+      "executionError": 0,
+      "linear": 11,
+      "onlyTital": 0,
+      "onlyLinear": 9,
+      "both": 2,
+      "neither": 37
+    },
+    "3.25": {
+      "targets": 48,
+      "allAgree": 0,
+      "anyMatch": 23,
+      "mixed": 23,
+      "noForecast": 16,
+      "executionError": 0,
+      "linear": 6,
+      "onlyTital": 0,
+      "onlyLinear": 6,
+      "both": 0,
+      "neither": 42
+    }
+  },
+  "byFamily": {
+    "wave_speed": {
+      "targets": 12,
+      "allAgree": 1,
+      "anyMatch": 12,
+      "mixed": 11,
+      "noForecast": 0,
+      "executionError": 0,
+      "linear": 6,
+      "onlyTital": 0,
+      "onlyLinear": 5,
+      "both": 1,
+      "neither": 6
+    },
+    "washout": {
+      "targets": 12,
+      "allAgree": 0,
+      "anyMatch": 9,
+      "mixed": 9,
+      "noForecast": 3,
+      "executionError": 0,
+      "linear": 3,
+      "onlyTital": 0,
+      "onlyLinear": 3,
+      "both": 0,
+      "neither": 9
+    },
+    "etalon": {
+      "targets": 12,
+      "allAgree": 0,
+      "anyMatch": 1,
+      "mixed": 1,
+      "noForecast": 9,
+      "executionError": 0,
+      "linear": 0,
+      "onlyTital": 0,
+      "onlyLinear": 0,
+      "both": 0,
+      "neither": 12
+    },
+    "glow": {
+      "targets": 12,
+      "allAgree": 0,
+      "anyMatch": 2,
+      "mixed": 2,
+      "noForecast": 6,
+      "executionError": 0,
+      "linear": 0,
+      "onlyTital": 0,
+      "onlyLinear": 0,
+      "both": 0,
+      "neither": 12
+    },
+    "storage": {
+      "targets": 12,
+      "allAgree": 0,
+      "anyMatch": 10,
+      "mixed": 10,
+      "noForecast": 0,
+      "executionError": 0,
+      "linear": 2,
+      "onlyTital": 0,
+      "onlyLinear": 2,
+      "both": 0,
+      "neither": 10
+    },
+    "oscillator": {
+      "targets": 12,
+      "allAgree": 0,
+      "anyMatch": 0,
+      "mixed": 0,
+      "noForecast": 9,
+      "executionError": 0,
+      "linear": 0,
+      "onlyTital": 0,
+      "onlyLinear": 0,
+      "both": 0,
+      "neither": 12
+    },
+    "scattering": {
+      "targets": 12,
+      "allAgree": 1,
+      "anyMatch": 3,
+      "mixed": 2,
+      "noForecast": 6,
+      "executionError": 0,
+      "linear": 3,
+      "onlyTital": 0,
+      "onlyLinear": 2,
+      "both": 1,
+      "neither": 9
+    },
+    "creep": {
+      "targets": 12,
+      "allAgree": 1,
+      "anyMatch": 12,
+      "mixed": 11,
+      "noForecast": 0,
+      "executionError": 0,
+      "linear": 2,
+      "onlyTital": 0,
+      "onlyLinear": 1,
+      "both": 1,
+      "neither": 10
+    },
+    "pore_fill": {
+      "targets": 12,
+      "allAgree": 1,
+      "anyMatch": 3,
+      "mixed": 2,
+      "noForecast": 6,
+      "executionError": 0,
+      "linear": 2,
+      "onlyTital": 0,
+      "onlyLinear": 1,
+      "both": 1,
+      "neither": 10
+    },
+    "beam": {
+      "targets": 12,
+      "allAgree": 0,
+      "anyMatch": 2,
+      "mixed": 2,
+      "noForecast": 6,
+      "executionError": 0,
+      "linear": 0,
+      "onlyTital": 0,
+      "onlyLinear": 0,
+      "both": 0,
+      "neither": 12
+    },
+    "fin": {
+      "targets": 12,
+      "allAgree": 0,
+      "anyMatch": 12,
+      "mixed": 12,
+      "noForecast": 0,
+      "executionError": 0,
+      "linear": 3,
+      "onlyTital": 0,
+      "onlyLinear": 3,
+      "both": 0,
+      "neither": 9
+    },
+    "diffusion": {
+      "targets": 12,
+      "allAgree": 0,
+      "anyMatch": 9,
+      "mixed": 9,
+      "noForecast": 3,
+      "executionError": 0,
+      "linear": 3,
+      "onlyTital": 0,
+      "onlyLinear": 3,
+      "both": 0,
+      "neither": 9
+    }
+  },
+  "gates": {
+    "atLeast90PercentOverall": false,
+    "atLeast90PercentExtrapolation": false,
+    "atLeastLinear": false
+  },
+  "passed": false,
+  "columns": [
+    "id",
+    "family",
+    "modelCount",
+    "executionError",
+    "correctSimultaneousIndices",
+    "mixedIndices",
+    "linearCorrectIndices"
+  ],
+  "inputOrder": [
+    0.75,
+    2,
+    3.25
+  ],
+  "indexStartsAt": 0,
+  "forecasts": [
+    [
+      "u01a",
+      "wave_speed",
+      260,
+      null,
+      [
+        0
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        0,
+        1,
+        2
+      ]
+    ],
+    [
+      "u01b",
+      "wave_speed",
+      89,
+      null,
+      [],
+      [
+        0,
+        1,
+        2
+      ],
+      [
+        0,
+        1
+      ]
+    ],
+    [
+      "u01c",
+      "wave_speed",
+      23,
+      null,
+      [],
+      [
+        0,
+        1,
+        2
+      ],
+      [
+        0
+      ]
+    ],
+    [
+      "u01d",
+      "wave_speed",
+      42,
+      null,
+      [],
+      [
+        0,
+        1,
+        2
+      ],
+      []
+    ],
+    [
+      "u02a",
+      "washout",
+      26,
+      null,
+      [],
+      [
+        0,
+        1,
+        2
+      ],
+      []
+    ],
+    [
+      "u02b",
+      "washout",
+      19,
+      null,
+      [],
+      [
+        0,
+        1,
+        2
+      ],
+      []
+    ],
+    [
+      "u02c",
+      "washout",
+      112,
+      null,
+      [],
+      [
+        0,
+        1,
+        2
+      ],
+      [
+        0,
+        1,
+        2
+      ]
+    ],
+    [
+      "u02d",
+      "washout",
+      0,
+      null,
+      [],
+      [],
+      []
+    ],
+    [
+      "u03a",
+      "etalon",
+      12,
+      null,
+      [],
+      [
+        0
+      ],
+      []
+    ],
+    [
+      "u03b",
+      "etalon",
+      0,
+      null,
+      [],
+      [],
+      []
+    ],
+    [
+      "u03c",
+      "etalon",
+      0,
+      null,
+      [],
+      [],
+      []
+    ],
+    [
+      "u03d",
+      "etalon",
+      0,
+      null,
+      [],
+      [],
+      []
+    ],
+    [
+      "u04a",
+      "glow",
+      5,
+      null,
+      [],
+      [
+        0,
+        1
+      ],
+      []
+    ],
+    [
+      "u04b",
+      "glow",
+      2,
+      null,
+      [],
+      [],
+      []
+    ],
+    [
+      "u04c",
+      "glow",
+      0,
+      null,
+      [],
+      [],
+      []
+    ],
+    [
+      "u04d",
+      "glow",
+      0,
+      null,
+      [],
+      [],
+      []
+    ],
+    [
+      "u05a",
+      "storage",
+      5,
+      null,
+      [],
+      [
+        0,
+        1
+      ],
+      []
+    ],
+    [
+      "u05b",
+      "storage",
+      12,
+      null,
+      [],
+      [
+        0,
+        1
+      ],
+      []
+    ],
+    [
+      "u05c",
+      "storage",
+      16,
+      null,
+      [],
+      [
+        0,
+        1,
+        2
+      ],
+      []
+    ],
+    [
+      "u05d",
+      "storage",
+      67,
+      null,
+      [],
+      [
+        0,
+        1,
+        2
+      ],
+      [
+        1,
+        2
+      ]
+    ],
+    [
+      "u06a",
+      "oscillator",
+      0,
+      null,
+      [],
+      [],
+      []
+    ],
+    [
+      "u06b",
+      "oscillator",
+      0,
+      null,
+      [],
+      [],
+      []
+    ],
+    [
+      "u06c",
+      "oscillator",
+      0,
+      null,
+      [],
+      [],
+      []
+    ],
+    [
+      "u06d",
+      "oscillator",
+      14,
+      null,
+      [],
+      [],
+      []
+    ],
+    [
+      "u07a",
+      "scattering",
+      29,
+      null,
+      [
+        0
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        0,
+        1
+      ]
+    ],
+    [
+      "u07b",
+      "scattering",
+      0,
+      null,
+      [],
+      [],
+      []
+    ],
+    [
+      "u07c",
+      "scattering",
+      5,
+      null,
+      [],
+      [],
+      [
+        2
+      ]
+    ],
+    [
+      "u07d",
+      "scattering",
+      0,
+      null,
+      [],
+      [],
+      []
+    ],
+    [
+      "u08a",
+      "creep",
+      57,
+      null,
+      [],
+      [
+        0,
+        1,
+        2
+      ],
+      [
+        1
+      ]
+    ],
+    [
+      "u08b",
+      "creep",
+      76,
+      null,
+      [],
+      [
+        0,
+        1,
+        2
+      ],
+      []
+    ],
+    [
+      "u08c",
+      "creep",
+      87,
+      null,
+      [
+        1
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1
+      ]
+    ],
+    [
+      "u08d",
+      "creep",
+      46,
+      null,
+      [],
+      [
+        0,
+        1,
+        2
+      ],
+      []
+    ],
+    [
+      "u09a",
+      "pore_fill",
+      4,
+      null,
+      [
+        1
+      ],
+      [
+        2
+      ],
+      [
+        1,
+        2
+      ]
+    ],
+    [
+      "u09b",
+      "pore_fill",
+      0,
+      null,
+      [],
+      [],
+      []
+    ],
+    [
+      "u09c",
+      "pore_fill",
+      0,
+      null,
+      [],
+      [],
+      []
+    ],
+    [
+      "u09d",
+      "pore_fill",
+      5,
+      null,
+      [],
+      [
+        1
+      ],
+      []
+    ],
+    [
+      "u10a",
+      "beam",
+      7,
+      null,
+      [],
+      [
+        1,
+        2
+      ],
+      []
+    ],
+    [
+      "u10b",
+      "beam",
+      0,
+      null,
+      [],
+      [],
+      []
+    ],
+    [
+      "u10c",
+      "beam",
+      0,
+      null,
+      [],
+      [],
+      []
+    ],
+    [
+      "u10d",
+      "beam",
+      3,
+      null,
+      [],
+      [],
+      []
+    ],
+    [
+      "u11a",
+      "fin",
+      35,
+      null,
+      [],
+      [
+        0,
+        1,
+        2
+      ],
+      [
+        0,
+        1
+      ]
+    ],
+    [
+      "u11b",
+      "fin",
+      35,
+      null,
+      [],
+      [
+        0,
+        1,
+        2
+      ],
+      [
+        0
+      ]
+    ],
+    [
+      "u11c",
+      "fin",
+      49,
+      null,
+      [],
+      [
+        0,
+        1,
+        2
+      ],
+      []
+    ],
+    [
+      "u11d",
+      "fin",
+      59,
+      null,
+      [],
+      [
+        0,
+        1,
+        2
+      ],
+      []
+    ],
+    [
+      "u12a",
+      "diffusion",
+      24,
+      null,
+      [],
+      [
+        0,
+        1,
+        2
+      ],
+      [
+        1
+      ]
+    ],
+    [
+      "u12b",
+      "diffusion",
+      15,
+      null,
+      [],
+      [
+        0,
+        1,
+        2
+      ],
+      [
+        1,
+        2
+      ]
+    ],
+    [
+      "u12c",
+      "diffusion",
+      17,
+      null,
+      [],
+      [
+        0,
+        1,
+        2
+      ],
+      []
+    ],
+    [
+      "u12d",
+      "diffusion",
+      0,
+      null,
+      [],
+      [],
+      []
+    ]
+  ],
+  "fullReportSHA256": "3a6ca16ac16972a5fdb827144250377332a2052e744e0e717f4c77c63ef473fa"
+}

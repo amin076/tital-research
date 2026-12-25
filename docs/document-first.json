@@ -1,0 +1,858 @@
+{
+  "scope": "Synthetic development. Citation coverage requires all designated source spans. Joint means attached to one claim. A structured reading must also match subject, metric, comparator, normalized quantity, unit and uncertainty. Abstention is tested separately.",
+  "inputSHA256": "ca6bdd0ded5d5be298f08f25ad103a6b890acdb2e686f9dc5b6b8df9a30ae39d",
+  "answersSHA256": "d6066f61d13527cd789d8f8cee5e9e596426c81e9aa23ba816cc169f429e4623",
+  "node": "v24.24.0",
+  "scripts": {
+    "panel": "1f947ebf1bdc0bd5be74d6a49b290f86150f78cb427439a8809caaba41554599",
+    "worker": "910f487d2aca99a99d78c6877bbd15c8d66e5eeef01651487660826183637181",
+    "check": "860ab0edc9a74c364076b86fa6064f1d2996cc6249d302ab8b6691ff29033273"
+  },
+  "arms": {
+    "balanced-v1": {
+      "table": {
+        "assigned": 48,
+        "valid": 48,
+        "spansInCitations": 8,
+        "jointCitations": 8,
+        "contaminant": 16,
+        "abstained": 26,
+        "quotes": 30,
+        "maxSelected": 17960
+      },
+      "prose": {
+        "assigned": 24,
+        "valid": 24,
+        "spansInCitations": 19,
+        "jointCitations": 16,
+        "contaminant": 24,
+        "abstained": 0,
+        "quotes": 44,
+        "maxSelected": 3737
+      },
+      "long": {
+        "assigned": 32,
+        "valid": 32,
+        "spansInCitations": 3,
+        "jointCitations": 0,
+        "contaminant": 16,
+        "abstained": 13,
+        "quotes": 35,
+        "maxSelected": 17960
+      },
+      "positive": {
+        "assigned": 72,
+        "valid": 72,
+        "spansInCitations": 27,
+        "jointCitations": 24,
+        "contaminant": 40,
+        "abstained": 26,
+        "quotes": 74,
+        "maxSelected": 17960
+      },
+      "negative": {
+        "assigned": 24,
+        "valid": 24,
+        "spansInCitations": 0,
+        "jointCitations": 0,
+        "contaminant": 0,
+        "abstained": 17,
+        "quotes": 7,
+        "maxSelected": 114
+      },
+      "outputSHA256": "d61acb007f4e5861e3455ef3898196fe4642ab43cb88668ceb69a2e967d424cb",
+      "missed": [
+        [
+          "m001",
+          [
+            0,
+            1,
+            2
+          ],
+          false
+        ],
+        [
+          "m002",
+          [
+            0,
+            1
+          ],
+          false
+        ],
+        [
+          "m003",
+          [],
+          true
+        ],
+        [
+          "m004",
+          [
+            0
+          ],
+          true
+        ],
+        [
+          "m005",
+          [
+            0,
+            1,
+            2
+          ],
+          false
+        ],
+        [
+          "m006",
+          [
+            0,
+            1
+          ],
+          false
+        ],
+        [
+          "m007",
+          [],
+          true
+        ],
+        [
+          "m008",
+          [
+            0
+          ],
+          true
+        ],
+        [
+          "m009",
+          [
+            0,
+            1,
+            2
+          ],
+          false
+        ],
+        [
+          "m010",
+          [
+            0,
+            1
+          ],
+          false
+        ],
+        [
+          "m011",
+          [],
+          true
+        ],
+        [
+          "m012",
+          [
+            0
+          ],
+          true
+        ],
+        [
+          "m013",
+          [
+            0,
+            1,
+            2
+          ],
+          false
+        ],
+        [
+          "m014",
+          [
+            0,
+            1
+          ],
+          false
+        ],
+        [
+          "m015",
+          [],
+          true
+        ],
+        [
+          "m016",
+          [
+            0
+          ],
+          true
+        ],
+        [
+          "m017",
+          [
+            0,
+            1,
+            2
+          ],
+          false
+        ],
+        [
+          "m018",
+          [
+            0,
+            1
+          ],
+          false
+        ],
+        [
+          "m019",
+          [],
+          true
+        ],
+        [
+          "m020",
+          [
+            0
+          ],
+          true
+        ],
+        [
+          "m021",
+          [
+            0,
+            1,
+            2
+          ],
+          false
+        ],
+        [
+          "m022",
+          [
+            0,
+            1
+          ],
+          false
+        ],
+        [
+          "m023",
+          [],
+          true
+        ],
+        [
+          "m024",
+          [
+            0
+          ],
+          true
+        ],
+        [
+          "m025",
+          [
+            0,
+            1,
+            2
+          ],
+          false
+        ],
+        [
+          "m026",
+          [
+            0,
+            1
+          ],
+          false
+        ],
+        [
+          "m027",
+          [],
+          true
+        ],
+        [
+          "m028",
+          [
+            0
+          ],
+          true
+        ],
+        [
+          "m029",
+          [
+            0,
+            1,
+            2
+          ],
+          false
+        ],
+        [
+          "m030",
+          [
+            0,
+            1
+          ],
+          false
+        ],
+        [
+          "m031",
+          [],
+          true
+        ],
+        [
+          "m032",
+          [
+            0
+          ],
+          true
+        ],
+        [
+          "m033",
+          [
+            0,
+            1,
+            2
+          ],
+          false
+        ],
+        [
+          "m034",
+          [
+            0,
+            1
+          ],
+          false
+        ],
+        [
+          "m035",
+          [
+            1
+          ],
+          false
+        ],
+        [
+          "m036",
+          [
+            1
+          ],
+          false
+        ],
+        [
+          "m037",
+          [
+            0,
+            1,
+            2
+          ],
+          false
+        ],
+        [
+          "m038",
+          [
+            0,
+            1
+          ],
+          false
+        ],
+        [
+          "m039",
+          [
+            1
+          ],
+          false
+        ],
+        [
+          "m040",
+          [
+            1
+          ],
+          false
+        ],
+        [
+          "m041",
+          [
+            0,
+            1,
+            2
+          ],
+          false
+        ],
+        [
+          "m042",
+          [
+            0,
+            1
+          ],
+          false
+        ],
+        [
+          "m043",
+          [
+            1
+          ],
+          false
+        ],
+        [
+          "m044",
+          [
+            1
+          ],
+          false
+        ],
+        [
+          "m045",
+          [
+            0,
+            1,
+            2
+          ],
+          false
+        ],
+        [
+          "m046",
+          [
+            0,
+            1
+          ],
+          false
+        ],
+        [
+          "m047",
+          [
+            0,
+            1
+          ],
+          false
+        ],
+        [
+          "m048",
+          [
+            0,
+            1
+          ],
+          false
+        ],
+        [
+          "m049",
+          [],
+          true
+        ],
+        [
+          "m050",
+          [],
+          true
+        ],
+        [
+          "m051",
+          [],
+          true
+        ],
+        [
+          "m052",
+          [],
+          true
+        ],
+        [
+          "m053",
+          [],
+          true
+        ],
+        [
+          "m054",
+          [],
+          true
+        ],
+        [
+          "m055",
+          [],
+          true
+        ],
+        [
+          "m056",
+          [],
+          true
+        ],
+        [
+          "m057",
+          [],
+          true
+        ],
+        [
+          "m058",
+          [],
+          true
+        ],
+        [
+          "m059",
+          [
+            0
+          ],
+          true
+        ],
+        [
+          "m060",
+          [],
+          true
+        ],
+        [
+          "m061",
+          [],
+          true
+        ],
+        [
+          "m062",
+          [
+            0
+          ],
+          true
+        ],
+        [
+          "m063",
+          [],
+          true
+        ],
+        [
+          "m064",
+          [],
+          true
+        ],
+        [
+          "m065",
+          [
+            1,
+            2
+          ],
+          true
+        ],
+        [
+          "m066",
+          [],
+          true
+        ],
+        [
+          "m067",
+          [],
+          true
+        ],
+        [
+          "m068",
+          [
+            0
+          ],
+          true
+        ],
+        [
+          "m069",
+          [],
+          true
+        ],
+        [
+          "m070",
+          [],
+          true
+        ],
+        [
+          "m071",
+          [
+            1,
+            2
+          ],
+          true
+        ],
+        [
+          "m072",
+          [],
+          true
+        ]
+      ],
+      "negativeNonAbstentions": [
+        "m090",
+        "m091",
+        "m092",
+        "m093",
+        "m094",
+        "m095",
+        "m096"
+      ]
+    },
+    "document-v1": {
+      "table": {
+        "assigned": 48,
+        "valid": 48,
+        "spansInCitations": 48,
+        "jointCitations": 48,
+        "contaminant": 12,
+        "abstained": 0,
+        "quotes": 96,
+        "maxSelected": 213
+      },
+      "prose": {
+        "assigned": 24,
+        "valid": 24,
+        "spansInCitations": 24,
+        "jointCitations": 24,
+        "contaminant": 0,
+        "abstained": 0,
+        "quotes": 48,
+        "maxSelected": 126
+      },
+      "long": {
+        "assigned": 32,
+        "valid": 32,
+        "spansInCitations": 32,
+        "jointCitations": 32,
+        "contaminant": 0,
+        "abstained": 0,
+        "quotes": 64,
+        "maxSelected": 126
+      },
+      "positive": {
+        "assigned": 72,
+        "valid": 72,
+        "spansInCitations": 72,
+        "jointCitations": 72,
+        "contaminant": 12,
+        "abstained": 0,
+        "quotes": 144,
+        "maxSelected": 213
+      },
+      "negative": {
+        "assigned": 24,
+        "valid": 24,
+        "spansInCitations": 0,
+        "jointCitations": 0,
+        "contaminant": 0,
+        "abstained": 24,
+        "quotes": 0,
+        "maxSelected": 0
+      },
+      "outputSHA256": "80dcaa250a82e1a7e48014c8cf1ad61c03a9cbccade187780a4696d02c71b17a",
+      "missed": [
+        [
+          "m001",
+          [],
+          true
+        ],
+        [
+          "m005",
+          [],
+          true
+        ],
+        [
+          "m009",
+          [],
+          true
+        ],
+        [
+          "m013",
+          [],
+          true
+        ],
+        [
+          "m017",
+          [],
+          true
+        ],
+        [
+          "m021",
+          [],
+          true
+        ],
+        [
+          "m025",
+          [],
+          true
+        ],
+        [
+          "m029",
+          [],
+          true
+        ],
+        [
+          "m033",
+          [],
+          true
+        ],
+        [
+          "m037",
+          [],
+          true
+        ],
+        [
+          "m041",
+          [],
+          true
+        ],
+        [
+          "m045",
+          [],
+          true
+        ]
+      ],
+      "negativeNonAbstentions": [],
+      "completeReadings": 60,
+      "failed": [
+        [
+          "m001",
+          "BOUND"
+        ],
+        [
+          "m005",
+          "BOUND"
+        ],
+        [
+          "m009",
+          "BOUND"
+        ],
+        [
+          "m013",
+          "BOUND"
+        ],
+        [
+          "m017",
+          "BOUND"
+        ],
+        [
+          "m021",
+          "BOUND"
+        ],
+        [
+          "m025",
+          "BOUND"
+        ],
+        [
+          "m029",
+          "BOUND"
+        ],
+        [
+          "m033",
+          "BOUND"
+        ],
+        [
+          "m037",
+          "BOUND"
+        ],
+        [
+          "m041",
+          "BOUND"
+        ],
+        [
+          "m045",
+          "BOUND"
+        ]
+      ],
+      "refusals": [
+        [
+          "m073",
+          "other-id",
+          "NO_BOUND_OBSERVATION"
+        ],
+        [
+          "m074",
+          "other-dimension",
+          "MISSING_OR_INCOMPATIBLE_VALUE"
+        ],
+        [
+          "m075",
+          "missing-value",
+          "MISSING_OR_INCOMPATIBLE_VALUE"
+        ],
+        [
+          "m076",
+          "value-conflict",
+          "MISSING_OR_INCOMPATIBLE_VALUE"
+        ],
+        [
+          "m077",
+          "no-unit",
+          "MISSING_OR_INCOMPATIBLE_VALUE"
+        ],
+        [
+          "m078",
+          "unresolved-note",
+          "UNRESOLVED_FOOTNOTE"
+        ],
+        [
+          "m079",
+          "ragged",
+          "MALFORMED_TABLE"
+        ],
+        [
+          "m080",
+          "column-tie",
+          "AMBIGUOUS_HEADER"
+        ],
+        [
+          "m081",
+          "row-tie",
+          "AMBIGUOUS_ROWS"
+        ],
+        [
+          "m082",
+          "prediction-only",
+          "NO_BOUND_OBSERVATION"
+        ],
+        [
+          "m083",
+          "not-current",
+          "UNTRUSTED_ROW"
+        ],
+        [
+          "m084",
+          "injection",
+          "MALFORMED_TABLE"
+        ],
+        [
+          "m085",
+          "fence",
+          "NO_BOUND_OBSERVATION"
+        ],
+        [
+          "m086",
+          "mixed-unit",
+          "MISSING_OR_INCOMPATIBLE_VALUE"
+        ],
+        [
+          "m087",
+          "wrong-condition",
+          "NO_BOUND_OBSERVATION"
+        ],
+        [
+          "m088",
+          "two-tables",
+          "AMBIGUOUS_MATCH"
+        ],
+        [
+          "m089",
+          "planned",
+          "NO_BOUND_OBSERVATION"
+        ],
+        [
+          "m090",
+          "negated",
+          "NO_BOUND_OBSERVATION"
+        ],
+        [
+          "m091",
+          "other-heading",
+          "NO_BOUND_OBSERVATION"
+        ],
+        [
+          "m092",
+          "duplicate-prose",
+          "AMBIGUOUS_MATCH"
+        ],
+        [
+          "m093",
+          "mismatching-prose-unit",
+          "NO_BOUND_OBSERVATION"
+        ],
+        [
+          "m094",
+          "withdrawal",
+          "REVIEW_CORRECTION"
+        ],
+        [
+          "m095",
+          "persian-plan",
+          "NO_BOUND_OBSERVATION"
+        ],
+        [
+          "m096",
+          "persian-negation",
+          "NO_BOUND_OBSERVATION"
+        ]
+      ]
+    }
+  },
+  "modelAndNetworkAttempts": 0,
+  "sourceSHA256": "c12ed9119511948d85d6f0d0ae706459e3ddabb9250a0427ea992f3838df0c74"
+}

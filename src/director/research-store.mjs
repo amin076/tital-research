@@ -1,3 +1,4 @@
+import {AsyncLocalStorage} from 'node:async_hooks';
 import {Firestore} from '@google-cloud/firestore';
 import {randomUUID,createHash} from 'node:crypto';
 import {gzipSync,gunzipSync} from 'node:zlib';
@@ -26,13 +27,28 @@ function writeChunks(tx,ref,packed,oldCount){
   for(let i=packed.count;i<oldCount;i++)tx.delete(ref.collection('chunks').doc(String(i)));
 }
 
+// The operator test must never inherit a Cloud Shell user's Firestore access.
+// Bind an in-memory client to a single synthetic workspace for this async call.
+const verification = new AsyncLocalStorage();
+export function withVerificationWriter(name,authClient,run){
+  if(!/^science-lab-verify-[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(name)||
+     !authClient||typeof authClient.getRequestHeaders!=='function'||verification.getStore())
+    throw Error('Invalid verification context');
+  return verification.run({name,authClient},run);
+}
+
 // Only the owner may persist reservations. No model or search call is inside
 // a replayable Firestore transaction. A lost lease fences off the old process.
 export async function withResearchStore(name,fn,runId,env=process.env){
   if(!/^[a-zA-Z0-9_-]{1,80}$/.test(name)||runId&&!/^RUN-[a-f0-9-]+$/.test(runId))throw Error('Invalid research address');
   const projectId=env.GOOGLE_CLOUD_PROJECT||env.PROJECT_ID;
   if(!projectId)throw Error('Set GOOGLE_CLOUD_PROJECT');
-  const db=new Firestore({projectId,databaseId:env.DATABASE||'research-memory'});
+  const scoped=verification.getStore();
+  if(scoped&&(scoped.name!==name||projectId!=='tital-research-234612f6c9'||
+     env.DATABASE!=='research-memory'||env.TITAL_PRODUCTION==='1'||process.env.FIRESTORE_EMULATOR_HOST))
+    throw Error('Verification scope mismatch');
+  const db=new Firestore({projectId,databaseId:env.DATABASE||'research-memory',
+    ...(scoped?{authClient:scoped.authClient}:{})});
   const ref=db.collection('generalDirectors').doc(name);
   const history=ref.collection('runs');
   const owner=randomUUID();
@@ -156,4 +172,52 @@ export async function backfillWeb(env=process.env){
   }
   return {count}
  }finally{await db.terminate()}
+}
+
+// Worker has objectCreator only. A fresh object name per attempt avoids
+// claiming success for an existing object that this identity cannot inspect.
+export function scienceUpload(bucket,auth=storageAuth,request=fetch){
+  if(typeof bucket!=='string'||!/^[a-z0-9][a-z0-9-]{2,62}$/.test(bucket))throw Error('Invalid science bucket');
+  return async(name,bytes)=>{
+    if(!Buffer.isBuffer(bytes)||!/^science-lab\/science-lab-[a-z0-9-]{1,48}\/[a-f0-9-]{36}-[a-f0-9]{64}\.json\.gz$/.test(name)||
+      !name.endsWith('-'+digest(bytes)+'.json.gz'))throw Error('Invalid science object');
+    const token=await auth.getAccessToken();
+    if(!token)throw Error('Missing storage identity');
+    const url='https://storage.googleapis.com/upload/storage/v1/b/'+bucket+'/o?uploadType=media&ifGenerationMatch=0&name='+encodeURIComponent(name);
+    const response=await request(url,{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/gzip'},
+      body:bytes,redirect:'error',signal:AbortSignal.timeout(25000)});
+    if(!response.ok)throw Error('Science archive not acknowledged: '+response.status);
+    return response.json();
+  };
+}
+
+// Recovery uses a separate, explicitly supplied reader identity. The writer
+// remains create-only. The trusted receipt must travel independently.
+export async function downloadScienceArchive(bucket,workspace,receipt,reader,request=fetch){
+  const {name,generation,size,sha}=receipt??{};
+  if(typeof bucket!=='string'||!/^[a-z0-9][a-z0-9-]{2,62}$/.test(bucket)||
+    typeof workspace!=='string'||!/^science-lab-[a-z0-9-]{1,48}$/.test(workspace)||
+    typeof name!=='string'||!name.startsWith('science-lab/'+workspace+'/')||
+    !/^[a-f0-9-]{36}-[a-f0-9]{64}\.json\.gz$/.test(name.slice(('science-lab/'+workspace+'/').length))||
+    typeof sha!=='string'||!/^[a-f0-9]{64}$/.test(sha)||!name.endsWith('-'+sha+'.json.gz')||
+    typeof generation!=='string'||!/^[1-9]\d{0,24}$/.test(generation)||
+    !Number.isSafeInteger(size)||size<1||size>33000000)throw Error('Invalid science recovery receipt');
+  const token=await reader?.getAccessToken();
+  if(!token||typeof token!=='string')throw Error('Missing recovery identity');
+  const url='https://storage.googleapis.com/storage/v1/b/'+bucket+'/o/'+encodeURIComponent(name)+
+    '?alt=media&generation='+generation+'&ifGenerationMatch='+generation;
+  const response=await request(url,{method:'GET',redirect:'error',signal:AbortSignal.timeout(25000),
+    headers:{Authorization:'Bearer '+token}});
+  if(response.status!==200||response.headers.get('x-goog-generation')!==generation||!response.body)
+    throw Error('Missing or unexpected archive generation');
+  const parts=[];
+  let length=0;
+  for await(const part of response.body){
+    length+=part.length;
+    if(length>size)throw Error('Oversized science archive');
+    parts.push(part);
+  }
+  const bytes=Buffer.concat(parts);
+  if(length!==size||digest(bytes)!==sha)throw Error('Science archive integrity mismatch');
+  return bytes;
 }

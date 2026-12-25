@@ -1,0 +1,127 @@
+{
+  "scope": "Offline bounded retrieval/extraction acceptance only; no deployment or scientific verification.",
+  "split": "development",
+  "accepted": true,
+  "checks": [
+    {
+      "name": "qualification_recall_gain",
+      "passed": true,
+      "observed": 0.2,
+      "required": ">=0.1"
+    },
+    {
+      "name": "support_recall_noninferiority",
+      "passed": true,
+      "observed": 0.2727272727272727,
+      "required": ">=-0.05"
+    },
+    {
+      "name": "produced_quote_anchoring",
+      "passed": true,
+      "observed": 1,
+      "required": 1
+    },
+    {
+      "name": "final_citation_anchoring",
+      "passed": true,
+      "observed": 107,
+      "required": 107
+    },
+    {
+      "name": "local_verbatim_findings",
+      "passed": true,
+      "observed": 107,
+      "required": 107
+    },
+    {
+      "name": "budget_violations",
+      "passed": true,
+      "observed": 0,
+      "required": 0
+    },
+    {
+      "name": "model_calls",
+      "passed": true,
+      "observed": 0,
+      "required": 0
+    },
+    {
+      "name": "denied_model_call_attempts",
+      "passed": true,
+      "observed": 0,
+      "required": 0
+    },
+    {
+      "name": "network_attempts",
+      "passed": true,
+      "observed": 0,
+      "required": 0
+    },
+    {
+      "name": "provider_charges",
+      "passed": true,
+      "observed": 0,
+      "required": 0
+    },
+    {
+      "name": "completed_structural_audits",
+      "passed": true,
+      "observed": 36,
+      "required": 36
+    },
+    {
+      "name": "unexpected_local_verdicts",
+      "passed": true,
+      "observed": 0,
+      "required": 0
+    },
+    {
+      "name": "incomplete_questions_not_increased",
+      "passed": true,
+      "observed": 0,
+      "required": "<=1"
+    },
+    {
+      "name": "functional_suite_exit",
+      "passed": true,
+      "observed": 0,
+      "required": 0
+    },
+    {
+      "name": "tested_source_identity",
+      "passed": true,
+      "observed": "1580264ae1a9f6689bcd0c5c9c8cf9093896a956ea9f13d76355ec3f4e157294",
+      "required": "1580264ae1a9f6689bcd0c5c9c8cf9093896a956ea9f13d76355ec3f4e157294"
+    },
+    {
+      "name": "tested_evaluator_identity",
+      "passed": true,
+      "observed": "6d86b60ccc3a8900a3d315a9f75779576e22d4d44266b4ec546b2f684552503e",
+      "required": "6d86b60ccc3a8900a3d315a9f75779576e22d4d44266b4ec546b2f684552503e"
+    }
+  ],
+  "candidateSourceSHA256": "1580264ae1a9f6689bcd0c5c9c8cf9093896a956ea9f13d76355ec3f4e157294",
+  "datasetSHA256": "9980a508e2bdf6e6e2666d57e0fe48d1455c85d19814d59b5ecef515943b3d7a",
+  "evaluatorBundleSHA256": "6d86b60ccc3a8900a3d315a9f75779576e22d4d44266b4ec546b2f684552503e",
+  "functionalReceipt": {
+    "command": "node --test --test-reporter=spec test/*.test.mjs",
+    "exitCode": 0,
+    "elapsedSeconds": 3.965940791,
+    "node": "v24.24.0",
+    "runtimeUTC": "2026-12-21T17:51:09.669Z",
+    "userDate": "2026-12-22",
+    "counts": {
+      "tests": 185,
+      "pass": 181,
+      "fail": 0,
+      "skipped": 4,
+      "cancelled": 0
+    },
+    "repositorySourceSHA256": "1580264ae1a9f6689bcd0c5c9c8cf9093896a956ea9f13d76355ec3f4e157294",
+    "evaluatorBundleSHA256": "6d86b60ccc3a8900a3d315a9f75779576e22d4d44266b4ec546b2f684552503e",
+    "emulator": "not configured",
+    "stdout": "logs/candidate-functional.stdout.txt",
+    "stderr": "logs/candidate-functional.stderr.txt"
+  },
+  "runtimeUTC": "2026-12-21T17:51:13.984Z"
+}

@@ -1,0 +1,23 @@
+{
+  "checks": [
+    {
+      "command": "node --test test/packaging.test.mjs",
+      "exitCode": 0,
+      "passed": 1,
+      "scope": "Isolated runtime staging and actual imports, with installed local dependencies."
+    },
+    {
+      "command": "bash deploy/v2/check.sh",
+      "exitCode": 0,
+      "scope": "All external commands are stubbed by the existing test. Printed deployment/dispatch messages are synthetic test output, not cloud actions."
+    }
+  ],
+  "changedAllowlists": [
+    ".dockerignore",
+    "deploy/v2/Dockerfile",
+    "scripts/release.sh"
+  ],
+  "reason": "New retrieval.mjs must be included in runtime image and staged build context.",
+  "cloudDeployment": false,
+  "realDockerBuildExecutedLocally": false
+}

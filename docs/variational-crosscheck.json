@@ -1,0 +1,97 @@
+{
+  "input": {
+    "equation": {
+      "location": "2601.01262v1 Eq. 43",
+      "coefficients": [
+        0,
+        1,
+        0,
+        1
+      ]
+    },
+    "potential": {
+      "location": "2601.01262v1 Eq. 44 signed potential",
+      "coefficients": [
+        0,
+        0,
+        "-1/2",
+        0,
+        "-1/4"
+      ]
+    },
+    "curve": {
+      "location": "2601.01262v1 Figure 12 tanh derivative",
+      "coefficients": [
+        1,
+        0,
+        -1
+      ],
+      "scale_squared": "1/2"
+    },
+    "finite_boundary_values": [
+      -1,
+      1
+    ]
+  },
+  "laws": {
+    "equation": [
+      "0",
+      "1",
+      "0",
+      "1"
+    ],
+    "stationary": [
+      "0",
+      "-1",
+      "0",
+      "-1"
+    ],
+    "curve": [
+      "0",
+      "-1",
+      "0",
+      "1"
+    ]
+  },
+  "comparisons": [
+    {
+      "left": "stationary",
+      "right": "equation",
+      "residual": [
+        "0",
+        "-2",
+        "0",
+        "-2"
+      ],
+      "identity": false
+    },
+    {
+      "left": "curve",
+      "right": "equation",
+      "residual": [
+        "0",
+        "-2"
+      ],
+      "identity": false
+    },
+    {
+      "left": "curve",
+      "right": "stationary",
+      "residual": [
+        "0",
+        "0",
+        "0",
+        "2"
+      ],
+      "identity": false
+    }
+  ],
+  "unreachableFiniteValues": [
+    "-1",
+    "1"
+  ],
+  "boundaryStatus": "INCOMPATIBLE",
+  "status": "RECONCILE",
+  "scientificStatus": "UNVERIFIED",
+  "scope": "Conditional on supplied transcriptions and first-order curve law. Stationarity is necessary only. No minimum, existence, finite boundary fit or empirical validation inferred."
+}

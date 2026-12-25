@@ -1,19 +1,18 @@
 import {spawnSync} from 'node:child_process'
 import {fileURLToPath} from 'node:url'
 import {generalAdapter} from './general.mjs'
+import {selectExcerpts} from './retrieval.mjs'
+import {documentQuotes} from './document.mjs'
 export function backtest(csv){
  const proc=spawnSync('python3',['-I',fileURLToPath(new URL('./backtest.py',import.meta.url))],
   {input:csv,encoding:'utf8',timeout:4000,maxBuffer:65536,env:{PATH:process.env.PATH}})
  if(proc.status!==0)throw Object.assign(Error('Check historical data'),{code:'HISTORY_INVALID'})
  return JSON.parse(proc.stdout)
 }
-function excerpts(question,content){
- const terms=words(question)
- return content.split(/\n+|(?<=[.!?؟])\s+/u)
-  .map(s=>s.replace(/\s+/gu,' ').trim().slice(0,480)).filter(s=>s.length>=10&&!junk.test(s))
-  .map(s=>({s,score:[...new Set(s.toLowerCase().match(/[\p{L}\p{N}]{3,}/gu))].filter(w=>terms.has(w)).length}))
-  .filter(x=>x.score).sort((a,b)=>b.score-a.score).slice(0,2)
-  .map(({s})=>({excerpt:s,interpretation:s,strength:'LOW',uncertainty:'Keyword match only. Check original context.'}))
+export function localQuotes(question,content,{localRepetition=false,peerExcerpts=[]}={}){
+ return selectExcerpts(content,question,{accept:s=>!junk.test(s),localRepetition,peerExcerpts})
+  .map(({text,partialSentence})=>({excerpt:text,interpretation:text,strength:'LOW',
+   uncertainty:partialSentence?'Partial source sentence; lexical relevance only. Check omitted context.':'Lexical and source-context selection only. Check the full source.'}))
 }
 import {execFile} from 'node:child_process'
 // The neural model proposes concepts, never measurements or verdicts.
@@ -97,18 +96,37 @@ function localStep(role,args,context){
  switch(role){
  case 'search':case 'fetch':return undefined
  case 'plan':return {primary:q,challenge:q+' contrary evidence independent study'}
- case 'extract':return excerpts(context.question,b.content)
+ case 'extract':return localQuotes(context.question,b.content)
  case 'pattern':return {pattern:a.evidence[0].excerpt.slice(0,480),ids:[a.evidence[0].id],confounder:'Extractive search only. No causal inference.'}
  case 'theory':return {statement:a.pattern.pattern,prediction:'An independent measurement reproduces the quoted observation.',falsifier:'A comparable measurement contradicts the observation.',ratio:null}
  case 'alternative':return {rival:{statement:'The observed association does not generalize beyond the original sample.',prediction:'Independent held-out observations do not improve on the matched baseline.',falsifier:'Reproducible improvement under the same conditions rejects the null.',ratio:null}}
  case 'design':return {sameConditions:true,distinct:false,test:'Compare both predictions on the same held-out observations.',limitations:'Independent validation required. See numerical comparison when supplied.'}
- case 'claims':return b.filter((e,i)=>!b.slice(0,i).some(other=>sameObservation(other.excerpt,e.excerpt))).slice(0,3).map(e=>({text:e.excerpt.slice(0,480),confidence:'LOW',evidenceIds:[e.id],uncertainty:'Verbatim extract, pending review.'}))
+ case 'claims':{
+  // Keep the bounded extractor's distinct observations and qualifications.
+  // Whitespace-equivalent quotations share a claim, but every source citation
+  // remains attached. Case and punctuation can distinguish units and values.
+  const claims=new Map()
+  for(const e of b){
+   const key=e.excerpt.normalize('NFC').replace(/\s+/gu,' ').trim()
+   const existing=claims.get(key)
+   if(existing){if(!existing.evidenceIds.includes(e.id))existing.evidenceIds.push(e.id)}
+   else claims.set(key,{text:e.excerpt.slice(0,480),confidence:'LOW',evidenceIds:[e.id],uncertainty:'Verbatim extract, pending review.'})
+  }
+  return [...claims.values()].slice(0,8)
+ }
  case 'reflect':return nextTest(a)
  default:throw Error('Unrecognized local step')
  }
 }
 export function webAdapter(profile,env=process.env){
  if(!['free','economy','deep'].includes(profile))throw Error('Unknown research profile')
+ // A pilot image may also contain the neural default and provider credentials.
+ // Select the evaluated extractive route explicitly, without inheriting either.
+ if(env.TITAL_PILOT_PROFILE){
+   if(env.TITAL_PILOT_PROFILE!=='document-v2'||profile!=='free')
+     throw Error('Pilot requires the free document-v2 profile')
+   env={TITAL_LOCAL_EVIDENCE:'document-v2'}
+ }
  const free=profile==='free'
  // Never inherit the paid API key, cloud identity or search credentials in Free.
  const developer=free&&env.TITAL_FREE_TIER_CONFIRMED==='yes'&&!!env.TITAL_FREE_GEMINI_KEY
@@ -118,8 +136,35 @@ export function webAdapter(profile,env=process.env){
    {...env,TITAL_MODEL_BACKEND:'vertex',TITAL_GEMINI_MODEL:model,TITAL_PUBLIC_SEARCH:'1',TITAL_SEARCH_TRANSPORT:'mcp'})
  const local=free&&!developer
  const neural=local&&env.TITAL_LOCAL_GENERATOR==='flan-t5-small'
- return {...base,profile,local,neural,model:neural?'flan-t5-small':local?'local-extractive':model,location:neural?'server-cpu':base.location,
-   localStep:neural?async(role,args,ctx)=>{
+ const policy=env.TITAL_LOCAL_EVIDENCE
+ const repetition={'context-v1':'contextual','coverage-v1':'coverage','balanced-v1':'balanced',
+   'document-v1':'balanced','document-v2':'linked'}
+ const contextual=Object.hasOwn(repetition,policy)
+ if(env.TITAL_LOCAL_EVIDENCE&&(!contextual||!local||neural))throw Error('Context policy requires the extractive local profile')
+ return {...base,profile,local,neural,...(contextual?{evidencePolicy:policy}:{}),model:neural?'flan-t5-small':local?'local-extractive':model,location:neural?'server-cpu':base.location,
+   localStep:contextual?(role,args,ctx)=>{
+    if(policy==='document-v1'||policy==='document-v2'){
+      if(role==='extract'&&ctx.reading)return documentQuotes(args[1].content,ctx.reading)
+      if(role==='pattern'||role==='claims'){
+        const evidence=role==='pattern'?args[0].evidence:args[1]
+        const linked=new Set(),claims=[]
+        for(const reading of ctx.readings??[]){
+          if(reading.status!=='BOUND')continue
+          const rows=evidence.filter(e=>e.snapshotId===reading.snapshotId)
+          if(!rows.length)continue
+          if(rows.length!==reading.spans.length)throw Error('Incomplete reading')
+          linked.add(reading.snapshotId)
+          claims.push({text:reading.interpretation,evidenceIds:rows.map(e=>e.id),confidence:'LOW',
+            uncertainty:'Linked source reading. Verify the subject, units, conditions and exclusions before review.'})
+        }
+        if(claims.length&&role==='pattern')return {pattern:claims[0].text,ids:claims[0].evidenceIds,
+          confounder:'Reported measurements may have different measurement conditions. No causal inference.'}
+        if(claims.length)return [...claims,...localStep('claims',[args[0],evidence.filter(e=>!linked.has(e.snapshotId))],ctx)].slice(0,8)
+      }
+    }
+    if(role!=='extract')return localStep(role,args,ctx)
+    return localQuotes(ctx.question,args[1].content,{localRepetition:repetition[policy],peerExcerpts:ctx.peerExcerpts??[]})
+   }:neural?async(role,args,ctx)=>{
     if(role!=='reflect')return localStep(role,args,ctx)
     const keys=await concepts(args[0].findings)
     ctx.generatedTerms=keys
@@ -138,16 +183,6 @@ function words(s){
  return new Set((s.normalize('NFKC').toLowerCase().match(/[\p{L}\p{N}]+/gu)??[]).filter(w=>w.length>1&&!boring.has(w)))
 }
 function overlap(a,b){return [...a].filter(w=>b.has(w)).length}
-function expandOnly(s){
- return s.replace(/\(([A-Z]{2,6})\)/g,(match,abbr,index)=>{
-  const prefix=s.slice(0,index).trim().split(/\s+/).slice(-abbr.length)
-  return prefix.map(w=>w[0]).join('').toUpperCase()===abbr?'':match
- })
-}
-function sameObservation(a,b){
- const canonical=s=>expandOnly(s).toLowerCase().replace(/\bpresent(?:s|ed)\b/g,'present').replace(/[^\p{L}\p{N}.$%+-]+/gu,' ').trim()
- return canonical(a)===canonical(b)
-}
 function similar(a,b){
  const x=words(a),y=words(b)
  if(a.includes(' — ')&&b.includes(' — ')&&a.split(' — ')[0]!==b.split(' — ')[0])return false
@@ -171,30 +206,41 @@ export function qualityGate(company,run){
  }
 }
 export function newEvidence(company,run){
- const seen=new Set(company.observedExcerpts??[])
- const fingerprint=x=>x.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}.$%+-]+/gu,' ').trim()
+ // Novelty controls continuation, so a lexical resemblance must not suppress
+ // changed units, negation, conditions, operators or scientific identifiers.
+ // Legacy fingerprints erased these distinctions and cannot be authoritative.
+ const fingerprint=x=>x.normalize('NFC').replace(/\s+/gu,' ').trim()
+ const seen=new Set(company.observedExcerptVersion===2?(company.observedExcerpts??[]).map(fingerprint):[])
  const previous=new Set(company.knowledge.map(k=>fingerprint(k.text)))
  const accepted=[]
  const scope=words(run.context.question+' '+company.gaps[0].question)
  for(const f of run.findings){
+  // Count a verified binding as a single observation. A reused header
+  // cannot create novelty by itself. Approval remains a separate step.
+  const bound=run.documentReadings?.find(r=>r.status==='BOUND'&&r.interpretation===f.text&&
+    f.citations.every(c=>c.sha256===r.sourceSHA256))
+  if(bound){
+    const key='DOCUMENT_V1:'+fingerprint(f.text)
+    if(!seen.has(key)&&!previous.has(fingerprint(f.text))){seen.add(key);accepted.push(key)}
+    continue
+  }
   for(const cite of f.citations){
    const x=cite.excerpt
    if(junk.test(x)||x.length<24||overlap(scope,words(x))<1)continue
-   const key=fingerprint(expandOnly(x))
-   if(seen.has(key)||[...seen].some(v=>sameObservation(v,key))||previous.has(key)||accepted.some(v=>similar(v,key)||sameObservation(v,x)))continue
+   const key=fingerprint(x)
+   if(seen.has(key)||previous.has(key))continue
    if(!['SUPPORTED','MIXED','CONTRADICTED'].includes(f.verdict)&&
      (overlap(words(f.text),words(x))<2||words(x).size<4))continue
-   if([...seen].some(v=>similar(v,key)&&v.match(/[-+]?\d+(?:\.\d+)?/g)?.join()===key.match(/[-+]?\d+(?:\.\d+)?/g)?.join()))continue
    seen.add(key);accepted.push(key)
   }
  }
- return {accepted,history:[...seen].slice(-240)}
+ return {accepted,history:[...seen].slice(-240),historyVersion:2}
 }
 
 // One isolated, untrusted device response per round. A finding can only
 // quote server-held evidence. Model interpretations never count as proof.
 export function withNano(base,ask){
- if(base.neural||!base.local||base.profile!=='free')throw Error('Device mode unavailable')
+ if(base.neural||!base.local||base.profile!=='free'||base.evidencePolicy==='document-v2')throw Error('Device mode unavailable')
  let answer,row
  return {...base,model:'gemini-nano',location:'device',nano:true,
  async localStep(role,args,ctx){

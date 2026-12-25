@@ -1,0 +1,74 @@
+{
+  "scope": "Developer-written regressions, known outcomes, no independent assessment. Data and thresholds from the closed study were not reused for predictions.",
+  "registeredSourceSHA256": "5fd34371d8ca115525c6626c2bc592c7bb222e18bd71eb7755f44988c9d5741a",
+  "developmentSourceSHA256": "6aee53aff969a8f583e636086b78bcf8cf446f9a449950b60bea47593b0adc98",
+  "testsSHA256": "1853ee890a8c872e253b8850bee9e2febbce44b3a48c38ef2c4edc62d74036dc",
+  "cases": [
+    {
+      "check": "a separate rejected proposal cannot suppress an observed qualitative result 0",
+      "prior": false,
+      "development": true
+    },
+    {
+      "check": "related metadata alone is not a measured result 0",
+      "prior": true,
+      "development": true
+    },
+    {
+      "check": "a separate rejected proposal cannot suppress an observed qualitative result 1",
+      "prior": false,
+      "development": true
+    },
+    {
+      "check": "related metadata alone is not a measured result 1",
+      "prior": true,
+      "development": true
+    },
+    {
+      "check": "a separate rejected proposal cannot suppress an observed qualitative result 2",
+      "prior": false,
+      "development": true
+    },
+    {
+      "check": "related metadata alone is not a measured result 2",
+      "prior": true,
+      "development": true
+    },
+    {
+      "check": "a separate rejected proposal cannot suppress an observed qualitative result 3",
+      "prior": false,
+      "development": true
+    },
+    {
+      "check": "related metadata alone is not a measured result 3",
+      "prior": true,
+      "development": true
+    },
+    {
+      "check": "retain bounded context of a numeric anchor without consuming a third slot",
+      "prior": false,
+      "development": true
+    },
+    {
+      "check": "context must not cross paragraph, source, site or safety boundaries",
+      "prior": true,
+      "development": true
+    },
+    {
+      "check": "long repeated distractors cannot erase source-local observations",
+      "prior": false,
+      "development": true
+    },
+    {
+      "check": "withhold speculative and conflicting qualitative context even with a direct word match",
+      "prior": true,
+      "development": true
+    },
+    {
+      "check": "explicit context cannot displace a quantitative anchor or a retraction",
+      "prior": true,
+      "development": true
+    }
+  ],
+  "releaseAuthorized": false
+}

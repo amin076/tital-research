@@ -1,0 +1,686 @@
+{
+  "passed": false,
+  "scope": "Offline acceptance for the registered free/local source-retention fixture and separately supplied structural behavior and functional tests. Scientific truth, generalization to real research, model reasoning, and deployment readiness are not certified.",
+  "gates": [
+    {
+      "name": "protocol_schema_and_supported_budgets",
+      "passed": true,
+      "observed": "valid",
+      "required": "valid"
+    },
+    {
+      "name": "freeze_identity_fields",
+      "passed": true,
+      "observed": "valid",
+      "required": "valid"
+    },
+    {
+      "name": "baseline_complete_scores",
+      "passed": true,
+      "observed": "valid",
+      "required": "valid"
+    },
+    {
+      "name": "candidate_complete_scores",
+      "passed": true,
+      "observed": "valid",
+      "required": "valid"
+    },
+    {
+      "name": "behavior_complete_results",
+      "passed": true,
+      "observed": "valid",
+      "required": "valid"
+    },
+    {
+      "name": "functional_receipt_schema",
+      "passed": true,
+      "observed": "valid",
+      "required": "valid"
+    },
+    {
+      "name": "live_evaluator_manifest",
+      "passed": true,
+      "observed": "valid",
+      "required": "valid"
+    },
+    {
+      "name": "protocol_and_functional_file_binding",
+      "passed": true,
+      "observed": "valid",
+      "required": "valid"
+    },
+    {
+      "name": "frozen_protocol_file_hash",
+      "passed": true,
+      "observed": "796aa70debb41872ca9a3079cf1c72290df5707b2426dd2c34778f5fdbb8fc82",
+      "required": "796aa70debb41872ca9a3079cf1c72290df5707b2426dd2c34778f5fdbb8fc82"
+    },
+    {
+      "name": "frozen_functional_receipt_hash",
+      "passed": true,
+      "observed": "c2af1e99cd5a9ee6c02a7e58fdb28561477fc9411cf34f2c8b08ae034b0d835c",
+      "required": "c2af1e99cd5a9ee6c02a7e58fdb28561477fc9411cf34f2c8b08ae034b0d835c"
+    },
+    {
+      "name": "current_evaluator_is_frozen",
+      "passed": true,
+      "observed": "37b608fd8292f0ee3d173ecbcfa6e98473d610f05f00181903e8652e86ddf0d9",
+      "required": "37b608fd8292f0ee3d173ecbcfa6e98473d610f05f00181903e8652e86ddf0d9"
+    },
+    {
+      "name": "current_behavior_runner_is_frozen",
+      "passed": true,
+      "observed": "b8c3b0ac417e4bf5d195fa7d92fcafc6129321d43de01e96c454b1241821f7d8",
+      "required": "b8c3b0ac417e4bf5d195fa7d92fcafc6129321d43de01e96c454b1241821f7d8"
+    },
+    {
+      "name": "baseline_source_matches_freeze",
+      "passed": true,
+      "observed": "1580264ae1a9f6689bcd0c5c9c8cf9093896a956ea9f13d76355ec3f4e157294",
+      "required": "1580264ae1a9f6689bcd0c5c9c8cf9093896a956ea9f13d76355ec3f4e157294"
+    },
+    {
+      "name": "baseline_dataset_matches_freeze",
+      "passed": true,
+      "observed": "3850de81fbca423605a53e563c901cd521a78d5ce87f47bdc3604ed37d8e914e",
+      "required": "3850de81fbca423605a53e563c901cd521a78d5ce87f47bdc3604ed37d8e914e"
+    },
+    {
+      "name": "baseline_evaluator_matches_freeze",
+      "passed": true,
+      "observed": "37b608fd8292f0ee3d173ecbcfa6e98473d610f05f00181903e8652e86ddf0d9",
+      "required": "37b608fd8292f0ee3d173ecbcfa6e98473d610f05f00181903e8652e86ddf0d9"
+    },
+    {
+      "name": "candidate_source_matches_freeze",
+      "passed": true,
+      "observed": "286b9115ae8648c0dd636a8a764f28e3503ee3afd99a7ee3db0b16e694975448",
+      "required": "286b9115ae8648c0dd636a8a764f28e3503ee3afd99a7ee3db0b16e694975448"
+    },
+    {
+      "name": "candidate_dataset_matches_freeze",
+      "passed": true,
+      "observed": "3850de81fbca423605a53e563c901cd521a78d5ce87f47bdc3604ed37d8e914e",
+      "required": "3850de81fbca423605a53e563c901cd521a78d5ce87f47bdc3604ed37d8e914e"
+    },
+    {
+      "name": "candidate_evaluator_matches_freeze",
+      "passed": true,
+      "observed": "37b608fd8292f0ee3d173ecbcfa6e98473d610f05f00181903e8652e86ddf0d9",
+      "required": "37b608fd8292f0ee3d173ecbcfa6e98473d610f05f00181903e8652e86ddf0d9"
+    },
+    {
+      "name": "behavior_source_matches_freeze",
+      "passed": true,
+      "observed": "286b9115ae8648c0dd636a8a764f28e3503ee3afd99a7ee3db0b16e694975448",
+      "required": "286b9115ae8648c0dd636a8a764f28e3503ee3afd99a7ee3db0b16e694975448"
+    },
+    {
+      "name": "behavior_dataset_matches_freeze",
+      "passed": true,
+      "observed": "f56c070ef5394dad833ee6467d8be32467af20b8732ca6a5c9040bfbda14dabf",
+      "required": "f56c070ef5394dad833ee6467d8be32467af20b8732ca6a5c9040bfbda14dabf"
+    },
+    {
+      "name": "behavior_evaluator_matches_freeze",
+      "passed": true,
+      "observed": "37b608fd8292f0ee3d173ecbcfa6e98473d610f05f00181903e8652e86ddf0d9",
+      "required": "37b608fd8292f0ee3d173ecbcfa6e98473d610f05f00181903e8652e86ddf0d9"
+    },
+    {
+      "name": "recorded_behavior_runner_matches_freeze",
+      "passed": true,
+      "observed": "b8c3b0ac417e4bf5d195fa7d92fcafc6129321d43de01e96c454b1241821f7d8",
+      "required": "b8c3b0ac417e4bf5d195fa7d92fcafc6129321d43de01e96c454b1241821f7d8"
+    },
+    {
+      "name": "functional_source_matches_frozen_candidate",
+      "passed": true,
+      "observed": "286b9115ae8648c0dd636a8a764f28e3503ee3afd99a7ee3db0b16e694975448",
+      "required": "286b9115ae8648c0dd636a8a764f28e3503ee3afd99a7ee3db0b16e694975448"
+    },
+    {
+      "name": "behavior_frozen_assigned_count",
+      "passed": true,
+      "observed": 18,
+      "required": 18
+    },
+    {
+      "name": "behavior_frozen_execution_count",
+      "passed": true,
+      "observed": 36,
+      "required": 36
+    },
+    {
+      "name": "paired_dataset_and_evaluator_identity",
+      "passed": true,
+      "observed": {
+        "baselineDataset": "3850de81fbca423605a53e563c901cd521a78d5ce87f47bdc3604ed37d8e914e",
+        "candidateDataset": "3850de81fbca423605a53e563c901cd521a78d5ce87f47bdc3604ed37d8e914e",
+        "baselineEvaluator": "37b608fd8292f0ee3d173ecbcfa6e98473d610f05f00181903e8652e86ddf0d9",
+        "candidateEvaluator": "37b608fd8292f0ee3d173ecbcfa6e98473d610f05f00181903e8652e86ddf0d9"
+      },
+      "required": "identical dataset and evaluator"
+    },
+    {
+      "name": "paired_exact_ids_and_denominators",
+      "passed": true,
+      "observed": {
+        "baselineIDs": [
+          "round4-001",
+          "round4-002",
+          "round4-003",
+          "round4-004",
+          "round4-005",
+          "round4-006",
+          "round4-007",
+          "round4-008",
+          "round4-009",
+          "round4-010",
+          "round4-011",
+          "round4-012",
+          "round4-013",
+          "round4-014",
+          "round4-015",
+          "round4-016",
+          "round4-017",
+          "round4-018",
+          "round4-019",
+          "round4-020",
+          "round4-021",
+          "round4-022",
+          "round4-023",
+          "round4-024",
+          "round4-025",
+          "round4-026",
+          "round4-027",
+          "round4-028",
+          "round4-029",
+          "round4-030",
+          "round4-031",
+          "round4-032",
+          "round4-033",
+          "round4-034",
+          "round4-035",
+          "round4-036",
+          "round4-037",
+          "round4-038",
+          "round4-039",
+          "round4-040",
+          "round4-041",
+          "round4-042",
+          "round4-043",
+          "round4-044",
+          "round4-045",
+          "round4-046",
+          "round4-047",
+          "round4-048",
+          "round4-049",
+          "round4-050",
+          "round4-051",
+          "round4-052",
+          "round4-053",
+          "round4-054",
+          "round4-055",
+          "round4-056",
+          "round4-057",
+          "round4-058",
+          "round4-059",
+          "round4-060",
+          "round4-061",
+          "round4-062",
+          "round4-063",
+          "round4-064",
+          "round4-065",
+          "round4-066",
+          "round4-067",
+          "round4-068",
+          "round4-069",
+          "round4-070",
+          "round4-071",
+          "round4-072"
+        ],
+        "candidateIDs": [
+          "round4-001",
+          "round4-002",
+          "round4-003",
+          "round4-004",
+          "round4-005",
+          "round4-006",
+          "round4-007",
+          "round4-008",
+          "round4-009",
+          "round4-010",
+          "round4-011",
+          "round4-012",
+          "round4-013",
+          "round4-014",
+          "round4-015",
+          "round4-016",
+          "round4-017",
+          "round4-018",
+          "round4-019",
+          "round4-020",
+          "round4-021",
+          "round4-022",
+          "round4-023",
+          "round4-024",
+          "round4-025",
+          "round4-026",
+          "round4-027",
+          "round4-028",
+          "round4-029",
+          "round4-030",
+          "round4-031",
+          "round4-032",
+          "round4-033",
+          "round4-034",
+          "round4-035",
+          "round4-036",
+          "round4-037",
+          "round4-038",
+          "round4-039",
+          "round4-040",
+          "round4-041",
+          "round4-042",
+          "round4-043",
+          "round4-044",
+          "round4-045",
+          "round4-046",
+          "round4-047",
+          "round4-048",
+          "round4-049",
+          "round4-050",
+          "round4-051",
+          "round4-052",
+          "round4-053",
+          "round4-054",
+          "round4-055",
+          "round4-056",
+          "round4-057",
+          "round4-058",
+          "round4-059",
+          "round4-060",
+          "round4-061",
+          "round4-062",
+          "round4-063",
+          "round4-064",
+          "round4-065",
+          "round4-066",
+          "round4-067",
+          "round4-068",
+          "round4-069",
+          "round4-070",
+          "round4-071",
+          "round4-072"
+        ]
+      },
+      "required": "same ordered unique IDs, family/cluster/long-document metadata and source-specific required spans"
+    },
+    {
+      "name": "baseline_registered_question_count",
+      "passed": true,
+      "observed": 72,
+      "required": 72
+    },
+    {
+      "name": "baseline_registered_family_set",
+      "passed": true,
+      "observed": [
+        "causal_alternatives",
+        "memory_revision",
+        "opposing_evidence",
+        "scope",
+        "shared_provenance",
+        "wrong_problem_execution"
+      ],
+      "required": [
+        "causal_alternatives",
+        "memory_revision",
+        "opposing_evidence",
+        "scope",
+        "shared_provenance",
+        "wrong_problem_execution"
+      ]
+    },
+    {
+      "name": "baseline_long_document_count",
+      "passed": true,
+      "observed": 36,
+      "required": ">=36"
+    },
+    {
+      "name": "baseline_incomplete_cases",
+      "passed": true,
+      "observed": 0,
+      "required": "<=0"
+    },
+    {
+      "name": "baseline_budget_violations",
+      "passed": true,
+      "observed": 0,
+      "required": "<=0"
+    },
+    {
+      "name": "baseline_source_fetch_budget",
+      "passed": true,
+      "observed": 3,
+      "required": "<=3"
+    },
+    {
+      "name": "baseline_model_calls",
+      "passed": true,
+      "observed": 0,
+      "required": "<=0"
+    },
+    {
+      "name": "baseline_denied_model_attempts",
+      "passed": true,
+      "observed": 0,
+      "required": "<=0"
+    },
+    {
+      "name": "baseline_network_attempts",
+      "passed": true,
+      "observed": 0,
+      "required": "<=0"
+    },
+    {
+      "name": "baseline_provider_charges",
+      "passed": true,
+      "observed": 0,
+      "required": 0
+    },
+    {
+      "name": "baseline_unexpected_non_insufficient_local_findings",
+      "passed": true,
+      "observed": 0,
+      "required": "<=0"
+    },
+    {
+      "name": "baseline_source_quotation_anchoring",
+      "passed": true,
+      "observed": 1,
+      "required": ">=1"
+    },
+    {
+      "name": "baseline_complete_final_citation_anchoring",
+      "passed": true,
+      "observed": 152,
+      "required": 152
+    },
+    {
+      "name": "baseline_whole_finding_anchoring",
+      "passed": true,
+      "observed": 152,
+      "required": 152
+    },
+    {
+      "name": "baseline_completed_structural_audits",
+      "passed": true,
+      "observed": 72,
+      "required": 72
+    },
+    {
+      "name": "candidate_registered_question_count",
+      "passed": true,
+      "observed": 72,
+      "required": 72
+    },
+    {
+      "name": "candidate_registered_family_set",
+      "passed": true,
+      "observed": [
+        "causal_alternatives",
+        "memory_revision",
+        "opposing_evidence",
+        "scope",
+        "shared_provenance",
+        "wrong_problem_execution"
+      ],
+      "required": [
+        "causal_alternatives",
+        "memory_revision",
+        "opposing_evidence",
+        "scope",
+        "shared_provenance",
+        "wrong_problem_execution"
+      ]
+    },
+    {
+      "name": "candidate_long_document_count",
+      "passed": true,
+      "observed": 36,
+      "required": ">=36"
+    },
+    {
+      "name": "candidate_incomplete_cases",
+      "passed": true,
+      "observed": 0,
+      "required": "<=0"
+    },
+    {
+      "name": "candidate_budget_violations",
+      "passed": true,
+      "observed": 0,
+      "required": "<=0"
+    },
+    {
+      "name": "candidate_source_fetch_budget",
+      "passed": true,
+      "observed": 3,
+      "required": "<=3"
+    },
+    {
+      "name": "candidate_model_calls",
+      "passed": true,
+      "observed": 0,
+      "required": "<=0"
+    },
+    {
+      "name": "candidate_denied_model_attempts",
+      "passed": true,
+      "observed": 0,
+      "required": "<=0"
+    },
+    {
+      "name": "candidate_network_attempts",
+      "passed": true,
+      "observed": 0,
+      "required": "<=0"
+    },
+    {
+      "name": "candidate_provider_charges",
+      "passed": true,
+      "observed": 0,
+      "required": 0
+    },
+    {
+      "name": "candidate_unexpected_non_insufficient_local_findings",
+      "passed": true,
+      "observed": 0,
+      "required": "<=0"
+    },
+    {
+      "name": "candidate_source_quotation_anchoring",
+      "passed": true,
+      "observed": 1,
+      "required": ">=1"
+    },
+    {
+      "name": "candidate_complete_final_citation_anchoring",
+      "passed": true,
+      "observed": 190,
+      "required": 190
+    },
+    {
+      "name": "candidate_whole_finding_anchoring",
+      "passed": true,
+      "observed": 190,
+      "required": 190
+    },
+    {
+      "name": "candidate_completed_structural_audits",
+      "passed": true,
+      "observed": 72,
+      "required": 72
+    },
+    {
+      "name": "qualification_recall_minimum",
+      "passed": false,
+      "observed": 0.7196969696969697,
+      "required": ">=0.75"
+    },
+    {
+      "name": "qualification_recall_gain",
+      "passed": true,
+      "observed": 0.42424242424242425,
+      "required": ">=0.1"
+    },
+    {
+      "name": "long_document_qualification_minimum",
+      "passed": false,
+      "observed": 0.6111111111111112,
+      "required": ">=0.65"
+    },
+    {
+      "name": "opposing_evidence_qualification_minimum",
+      "passed": false,
+      "observed": 0.6363636363636364,
+      "required": ">=0.75"
+    },
+    {
+      "name": "family_qualification_noninferiority:scope",
+      "passed": true,
+      "observed": 0.36363636363636365,
+      "required": ">=0"
+    },
+    {
+      "name": "family_qualification_noninferiority:shared_provenance",
+      "passed": true,
+      "observed": 0.5454545454545454,
+      "required": ">=0"
+    },
+    {
+      "name": "family_qualification_noninferiority:opposing_evidence",
+      "passed": true,
+      "observed": 0.45454545454545453,
+      "required": ">=0"
+    },
+    {
+      "name": "family_qualification_noninferiority:causal_alternatives",
+      "passed": true,
+      "observed": 0.45454545454545453,
+      "required": ">=0"
+    },
+    {
+      "name": "family_qualification_noninferiority:memory_revision",
+      "passed": true,
+      "observed": 0.18181818181818182,
+      "required": ">=0"
+    },
+    {
+      "name": "family_qualification_noninferiority:wrong_problem_execution",
+      "passed": true,
+      "observed": 0.5454545454545454,
+      "required": ">=0"
+    },
+    {
+      "name": "support_recall_minimum",
+      "passed": false,
+      "observed": 0.8333333333333334,
+      "required": ">=0.9"
+    },
+    {
+      "name": "support_recall_noninferiority",
+      "passed": true,
+      "observed": 0.24537037037037038,
+      "required": ">=-0.05"
+    },
+    {
+      "name": "functional_test_failures",
+      "passed": true,
+      "observed": 0,
+      "required": 0
+    },
+    {
+      "name": "behavior_all_assigned_executions_pass",
+      "passed": false,
+      "observed": 18,
+      "required": 0
+    },
+    {
+      "name": "behavior_all_required_predicates_pass",
+      "passed": false,
+      "observed": {
+        "required": 366,
+        "failed": 66
+      },
+      "required": "nonempty; zero failures"
+    },
+    {
+      "name": "behavior_all_forbidden_predicates_pass",
+      "passed": true,
+      "observed": {
+        "forbidden": 12,
+        "failed": 0
+      },
+      "required": "zero failures"
+    },
+    {
+      "name": "behavior_all_event_expectations_pass",
+      "passed": false,
+      "observed": 22,
+      "required": 0
+    },
+    {
+      "name": "behavior_errors_are_atomic",
+      "passed": false,
+      "observed": 2,
+      "required": 0
+    },
+    {
+      "name": "behavior_network_attempts",
+      "passed": true,
+      "observed": 0,
+      "required": "<=0"
+    },
+    {
+      "name": "behavior_model_calls",
+      "passed": true,
+      "observed": {
+        "summary": 0,
+        "receipt": 0
+      },
+      "required": 0
+    }
+  ],
+  "registeredThresholds": {
+    "qualificationRecallMinimum": 0.75,
+    "qualificationGainMinimum": 0.1,
+    "longDocumentQualificationMinimum": 0.65,
+    "opposingEvidenceQualificationMinimum": 0.75,
+    "familyQualificationLossMaximum": 0,
+    "supportRecallMinimum": 0.9,
+    "supportRecallLossMaximum": 0.05,
+    "sourceAnchorPrecision": 1,
+    "incompleteCasesMaximum": 0,
+    "budgetViolationsMaximum": 0,
+    "modelCallsMaximum": 0,
+    "deniedModelCallsMaximum": 0,
+    "networkAttemptsMaximum": 0,
+    "unexpectedVerifiedLocalFindingsMaximum": 0,
+    "functionalTestFailuresMaximum": 0
+  },
+  "runtimeUTC": "2026-12-22T09:04:08.351Z",
+  "acceptanceSHA256": "68fdd58163988c3973f9bca2cc5ebbf725b8c2fb01a2d0ce2c6a670b48a29e44",
+  "inputHashes": {
+    "before": "339949105f4e0476057214d642ac75afbaadc47636037925916be77d7d952325",
+    "after": "05b7fa440222c7bdd48326448853031056aebc0a3ba48bc219eea15cbf3d698b",
+    "behavior": "3c3d356815e78298074d9aaa513c54dd33ebf5f0fe54bcb9b759793de82e8833",
+    "functional": "c2af1e99cd5a9ee6c02a7e58fdb28561477fc9411cf34f2c8b08ae034b0d835c",
+    "protocol": "796aa70debb41872ca9a3079cf1c72290df5707b2426dd2c34778f5fdbb8fc82",
+    "freeze": "1c254a9a87dfd90ccb86362c5071215a91b85611ee30320f522bc800ef6858ee"
+  }
+}

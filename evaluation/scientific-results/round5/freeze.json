@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "round": 5,
+  "userDate": "2026-12-24",
+  "runtimeUTC": "2026-12-23T15:43:20.511Z",
+  "baseCommit": "4d2c0412a1e49bc8c2d47312fe29840f803d0b4f",
+  "candidateCommit": "2246a5d9457cf5e58e8795120e93a719053c8580",
+  "preregistrationCommit": "6fb81f4a189b2fe0a83fbd9f54a63a455ec7a685",
+  "baselineSourceSHA256": "1580264ae1a9f6689bcd0c5c9c8cf9093896a956ea9f13d76355ec3f4e157294",
+  "candidateSourceSHA256": "c5c74eaf296eb500bf3d7eb1c16edd8e08f46037e49103ecb7bd8391b5cb1bf4",
+  "evaluatorBundleSHA256": "84ed87cea20418d0ec345ebb9962faba3c1350b402beb7d738f99bafb2ae9c88",
+  "behaviorRunnerSHA256": "fabcdced932383a2b8b6883148e2758963adc3d332bbace98d476619c2d89846",
+  "behaviorAssigned": 18,
+  "behaviorExecutions": 36,
+  "protocolSHA256": "5194f3548a344a5c3632196946a001745aa4ff8eec7157979aac3c4f7c92f39d",
+  "functionalReceiptSHA256": "9c9483159022fb901cc05d2b5230f127774d63d8da666e4cb9abafe325c03fc3",
+  "authorCommitmentSHA256": "27c1152cc904e4e76d2fb415839ee5a9714a2452d2c68d600007fc98a351dab3",
+  "retrievalDatasetSHA256": "876bc7facc20c72ee123d2180a5e28deab96959acc44add0fcd7cbe47ea5e383",
+  "behaviorDatasetSHA256": "1d4881b6816097a007ccbfac3a7b0d8b416b9e2342bd588d5bc1bd6eff04712b",
+  "responseDatasetSHA256": "74f6ad026b481f7a769606b81ec7e3fcc3e144bcf06d40ce198db185105f586a",
+  "additionalScriptHashes": {
+    "round5-evaluate.mjs": "e810c18e7e73ca8e930565bc1a27aa451240c571873091631946c9c8c36603de",
+    "round5-forecast.mjs": "b0380efa42948ae663b8d4b0a7e0c030b20ba41252611d64c7f942b14028af96",
+    "round5-score.py": "3273fa11c2fd29fe07ccdde95214eece02f62166110df4d03474b438d36bf415",
+    "prediction_bounds.py": "a94fb6bac6004d5bac1f251fc499dd6af37359e612930e0a0ff0c6c9a93adae5",
+    "round5-audit.py": "cb81d76851efd876518e240d75aeda2cbb6213527e69a9ebcd561b7a247df694"
+  },
+  "mode": "development acceptance on fresh synthetic cases. baseline default, candidate --context-v1. No test data or result inspected before this freeze."
+}

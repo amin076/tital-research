@@ -1,0 +1,11 @@
+# Comparing follow-up evidence
+
+## 985 · [Yuan et al. v1](https://arxiv.org/abs/2611.13684v1)
+
+The earlier note in 075 was based on selected sections and was excluded. This follow-up examines the main body through the ethics and reproducibility statements, Tables 1–8 and the supplementary numerical Tables 9–11, solely for research design and statistical validity. No operational procedure, comparison of named systems, implementation or recommendation is transferred.
+
+Sections 1–4, Figure 1 and Tables 1–2 define the outcome. Passing an observed composite within a time window does not establish absence of an event on a channel explicitly excluded from scoring. Section 5.2's interpretation of delayed success goes beyond that observation. Clarify whether both original groups of criteria were reapplied at follow-up. The described four checks alone establish a narrower outcome. Sections 5.1–5.2, Tables 3–5 compare a reference condition against a crossed panel with one run per cell. A run can include repeated calls. Those calls are dependent and do not estimate independent between-run variance. A transition occurring 26 times in 17 runs illustrates the unit problem.
+
+Table 6 conditions on the initial 71 of 90 and aggregates delays of one to four weeks. Its 62/71 counts follow-up passes given initial success. Exactly 62/90 met both recorded definitions. An all-case follow-up proportion, if defined, could be anywhere from 62/90 to 81/90. Sections 5.3–5.4, Figure 2, Tables 7–11 reuse the same baseline and derive one comparison retrospectively from an existing history. Table 5 has a tie at the selection boundary. Two margins of 14/18 allow from zero to eight changed individual outcomes. Neither equal aggregate results nor averages conditional on success imply equal trajectories or expected costs. Figure 3 changes several factors at once. The limitations on p. 8 explicitly acknowledge incomplete separation of component effects. A promised release is not an independent reproduction.
+
+For the research ledger, distinguish the eligibility rule, outcome definition, start time, missingness and observed denominator. On synthetic measurements compare identical totals with identical versus disjoint failure sets. Vary only the later observation mask. Changing the outcome definition must block a retention comparison even when all counts match.

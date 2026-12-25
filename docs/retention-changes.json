@@ -1,0 +1,815 @@
+{
+  "both": {
+    "scope": "Paired exposed excerpt coverage. A cluster passes only when all its cases pass. Split-local cluster labels do not prove independence.",
+    "all": {
+      "cases": {
+        "count": 288,
+        "kept": 264,
+        "gained": 7,
+        "lost": 3,
+        "missedBoth": 14,
+        "retainedFraction": 0.9887640449438202,
+        "recoveredFraction": 0.3333333333333333
+      },
+      "clusters": {
+        "count": 144,
+        "kept": 122,
+        "gained": 7,
+        "lost": 3,
+        "missedBoth": 12,
+        "retainedFraction": 0.976,
+        "recoveredFraction": 0.3684210526315789
+      },
+      "spans": {
+        "count": 697,
+        "kept": 668,
+        "gained": 9,
+        "lost": 3,
+        "missedBoth": 17,
+        "retainedFraction": 0.9955290611028316,
+        "recoveredFraction": 0.34615384615384615
+      },
+      "lostSpansInIncompletePairs": 0
+    },
+    "byFamily": {
+      "scope": {
+        "cases": {
+          "count": 48,
+          "kept": 45,
+          "gained": 1,
+          "lost": 1,
+          "missedBoth": 1,
+          "retainedFraction": 0.9782608695652174,
+          "recoveredFraction": 0.5
+        },
+        "clusters": {
+          "count": 24,
+          "kept": 21,
+          "gained": 1,
+          "lost": 1,
+          "missedBoth": 1,
+          "retainedFraction": 0.9545454545454546,
+          "recoveredFraction": 0.5
+        },
+        "spans": {
+          "count": 95,
+          "kept": 92,
+          "gained": 1,
+          "lost": 1,
+          "missedBoth": 1,
+          "retainedFraction": 0.989247311827957,
+          "recoveredFraction": 0.5
+        },
+        "lostSpansInIncompletePairs": 0
+      },
+      "shared_provenance": {
+        "cases": {
+          "count": 48,
+          "kept": 44,
+          "gained": 2,
+          "lost": 0,
+          "missedBoth": 2,
+          "retainedFraction": 1,
+          "recoveredFraction": 0.5
+        },
+        "clusters": {
+          "count": 24,
+          "kept": 20,
+          "gained": 2,
+          "lost": 0,
+          "missedBoth": 2,
+          "retainedFraction": 1,
+          "recoveredFraction": 0.5
+        },
+        "spans": {
+          "count": 168,
+          "kept": 162,
+          "gained": 4,
+          "lost": 0,
+          "missedBoth": 2,
+          "retainedFraction": 1,
+          "recoveredFraction": 0.6666666666666666
+        },
+        "lostSpansInIncompletePairs": 0
+      },
+      "opposing_evidence": {
+        "cases": {
+          "count": 48,
+          "kept": 45,
+          "gained": 1,
+          "lost": 1,
+          "missedBoth": 1,
+          "retainedFraction": 0.9782608695652174,
+          "recoveredFraction": 0.5
+        },
+        "clusters": {
+          "count": 24,
+          "kept": 21,
+          "gained": 1,
+          "lost": 1,
+          "missedBoth": 1,
+          "retainedFraction": 0.9545454545454546,
+          "recoveredFraction": 0.5
+        },
+        "spans": {
+          "count": 105,
+          "kept": 102,
+          "gained": 1,
+          "lost": 1,
+          "missedBoth": 1,
+          "retainedFraction": 0.9902912621359223,
+          "recoveredFraction": 0.5
+        },
+        "lostSpansInIncompletePairs": 0
+      },
+      "causal_alternatives": {
+        "cases": {
+          "count": 48,
+          "kept": 41,
+          "gained": 0,
+          "lost": 0,
+          "missedBoth": 7,
+          "retainedFraction": 1,
+          "recoveredFraction": 0
+        },
+        "clusters": {
+          "count": 24,
+          "kept": 18,
+          "gained": 0,
+          "lost": 0,
+          "missedBoth": 6,
+          "retainedFraction": 1,
+          "recoveredFraction": 0
+        },
+        "spans": {
+          "count": 100,
+          "kept": 90,
+          "gained": 0,
+          "lost": 0,
+          "missedBoth": 10,
+          "retainedFraction": 1,
+          "recoveredFraction": 0
+        },
+        "lostSpansInIncompletePairs": 0
+      },
+      "memory_revision": {
+        "cases": {
+          "count": 48,
+          "kept": 46,
+          "gained": 2,
+          "lost": 0,
+          "missedBoth": 0,
+          "retainedFraction": 1,
+          "recoveredFraction": 1
+        },
+        "clusters": {
+          "count": 24,
+          "kept": 22,
+          "gained": 2,
+          "lost": 0,
+          "missedBoth": 0,
+          "retainedFraction": 1,
+          "recoveredFraction": 1
+        },
+        "spans": {
+          "count": 132,
+          "kept": 130,
+          "gained": 2,
+          "lost": 0,
+          "missedBoth": 0,
+          "retainedFraction": 1,
+          "recoveredFraction": 1
+        },
+        "lostSpansInIncompletePairs": 0
+      },
+      "wrong_problem_execution": {
+        "cases": {
+          "count": 48,
+          "kept": 43,
+          "gained": 1,
+          "lost": 1,
+          "missedBoth": 3,
+          "retainedFraction": 0.9772727272727273,
+          "recoveredFraction": 0.25
+        },
+        "clusters": {
+          "count": 24,
+          "kept": 20,
+          "gained": 1,
+          "lost": 1,
+          "missedBoth": 2,
+          "retainedFraction": 0.9523809523809523,
+          "recoveredFraction": 0.3333333333333333
+        },
+        "spans": {
+          "count": 97,
+          "kept": 92,
+          "gained": 1,
+          "lost": 1,
+          "missedBoth": 3,
+          "retainedFraction": 0.989247311827957,
+          "recoveredFraction": 0.25
+        },
+        "lostSpansInIncompletePairs": 0
+      }
+    },
+    "byKind": {
+      "support": {
+        "count": 337,
+        "kept": 332,
+        "gained": 1,
+        "lost": 3,
+        "missedBoth": 1,
+        "retainedFraction": 0.991044776119403,
+        "recoveredFraction": 0.5
+      },
+      "scope": {
+        "count": 129,
+        "kept": 121,
+        "gained": 3,
+        "lost": 0,
+        "missedBoth": 5,
+        "retainedFraction": 1,
+        "recoveredFraction": 0.375
+      },
+      "limitation": {
+        "count": 46,
+        "kept": 42,
+        "gained": 1,
+        "lost": 0,
+        "missedBoth": 3,
+        "retainedFraction": 1,
+        "recoveredFraction": 0.25
+      },
+      "provenance": {
+        "count": 92,
+        "kept": 88,
+        "gained": 3,
+        "lost": 0,
+        "missedBoth": 1,
+        "retainedFraction": 1,
+        "recoveredFraction": 0.75
+      },
+      "alternative": {
+        "count": 46,
+        "kept": 39,
+        "gained": 0,
+        "lost": 0,
+        "missedBoth": 7,
+        "retainedFraction": 1,
+        "recoveredFraction": 0
+      },
+      "revision": {
+        "count": 47,
+        "kept": 46,
+        "gained": 1,
+        "lost": 0,
+        "missedBoth": 0,
+        "retainedFraction": 1,
+        "recoveredFraction": 1
+      }
+    }
+  },
+  "secondary": {
+    "scope": "Paired exposed excerpt coverage. A cluster passes only when all its cases pass. Split-local cluster labels do not prove independence.",
+    "all": {
+      "cases": {
+        "count": 288,
+        "kept": 267,
+        "gained": 8,
+        "lost": 0,
+        "missedBoth": 13,
+        "retainedFraction": 1,
+        "recoveredFraction": 0.38095238095238093
+      },
+      "clusters": {
+        "count": 144,
+        "kept": 125,
+        "gained": 7,
+        "lost": 0,
+        "missedBoth": 12,
+        "retainedFraction": 1,
+        "recoveredFraction": 0.3684210526315789
+      },
+      "spans": {
+        "count": 697,
+        "kept": 671,
+        "gained": 12,
+        "lost": 0,
+        "missedBoth": 14,
+        "retainedFraction": 1,
+        "recoveredFraction": 0.46153846153846156
+      },
+      "lostSpansInIncompletePairs": 0
+    },
+    "byFamily": {
+      "scope": {
+        "cases": {
+          "count": 48,
+          "kept": 46,
+          "gained": 1,
+          "lost": 0,
+          "missedBoth": 1,
+          "retainedFraction": 1,
+          "recoveredFraction": 0.5
+        },
+        "clusters": {
+          "count": 24,
+          "kept": 22,
+          "gained": 1,
+          "lost": 0,
+          "missedBoth": 1,
+          "retainedFraction": 1,
+          "recoveredFraction": 0.5
+        },
+        "spans": {
+          "count": 95,
+          "kept": 93,
+          "gained": 1,
+          "lost": 0,
+          "missedBoth": 1,
+          "retainedFraction": 1,
+          "recoveredFraction": 0.5
+        },
+        "lostSpansInIncompletePairs": 0
+      },
+      "shared_provenance": {
+        "cases": {
+          "count": 48,
+          "kept": 44,
+          "gained": 2,
+          "lost": 0,
+          "missedBoth": 2,
+          "retainedFraction": 1,
+          "recoveredFraction": 0.5
+        },
+        "clusters": {
+          "count": 24,
+          "kept": 20,
+          "gained": 2,
+          "lost": 0,
+          "missedBoth": 2,
+          "retainedFraction": 1,
+          "recoveredFraction": 0.5
+        },
+        "spans": {
+          "count": 168,
+          "kept": 162,
+          "gained": 4,
+          "lost": 0,
+          "missedBoth": 2,
+          "retainedFraction": 1,
+          "recoveredFraction": 0.6666666666666666
+        },
+        "lostSpansInIncompletePairs": 0
+      },
+      "opposing_evidence": {
+        "cases": {
+          "count": 48,
+          "kept": 46,
+          "gained": 0,
+          "lost": 0,
+          "missedBoth": 2,
+          "retainedFraction": 1,
+          "recoveredFraction": 0
+        },
+        "clusters": {
+          "count": 24,
+          "kept": 22,
+          "gained": 0,
+          "lost": 0,
+          "missedBoth": 2,
+          "retainedFraction": 1,
+          "recoveredFraction": 0
+        },
+        "spans": {
+          "count": 105,
+          "kept": 103,
+          "gained": 0,
+          "lost": 0,
+          "missedBoth": 2,
+          "retainedFraction": 1,
+          "recoveredFraction": 0
+        },
+        "lostSpansInIncompletePairs": 0
+      },
+      "causal_alternatives": {
+        "cases": {
+          "count": 48,
+          "kept": 41,
+          "gained": 2,
+          "lost": 0,
+          "missedBoth": 5,
+          "retainedFraction": 1,
+          "recoveredFraction": 0.2857142857142857
+        },
+        "clusters": {
+          "count": 24,
+          "kept": 18,
+          "gained": 1,
+          "lost": 0,
+          "missedBoth": 5,
+          "retainedFraction": 1,
+          "recoveredFraction": 0.16666666666666666
+        },
+        "spans": {
+          "count": 100,
+          "kept": 90,
+          "gained": 4,
+          "lost": 0,
+          "missedBoth": 6,
+          "retainedFraction": 1,
+          "recoveredFraction": 0.4
+        },
+        "lostSpansInIncompletePairs": 0
+      },
+      "memory_revision": {
+        "cases": {
+          "count": 48,
+          "kept": 46,
+          "gained": 2,
+          "lost": 0,
+          "missedBoth": 0,
+          "retainedFraction": 1,
+          "recoveredFraction": 1
+        },
+        "clusters": {
+          "count": 24,
+          "kept": 22,
+          "gained": 2,
+          "lost": 0,
+          "missedBoth": 0,
+          "retainedFraction": 1,
+          "recoveredFraction": 1
+        },
+        "spans": {
+          "count": 132,
+          "kept": 130,
+          "gained": 2,
+          "lost": 0,
+          "missedBoth": 0,
+          "retainedFraction": 1,
+          "recoveredFraction": 1
+        },
+        "lostSpansInIncompletePairs": 0
+      },
+      "wrong_problem_execution": {
+        "cases": {
+          "count": 48,
+          "kept": 44,
+          "gained": 1,
+          "lost": 0,
+          "missedBoth": 3,
+          "retainedFraction": 1,
+          "recoveredFraction": 0.25
+        },
+        "clusters": {
+          "count": 24,
+          "kept": 21,
+          "gained": 1,
+          "lost": 0,
+          "missedBoth": 2,
+          "retainedFraction": 1,
+          "recoveredFraction": 0.3333333333333333
+        },
+        "spans": {
+          "count": 97,
+          "kept": 93,
+          "gained": 1,
+          "lost": 0,
+          "missedBoth": 3,
+          "retainedFraction": 1,
+          "recoveredFraction": 0.25
+        },
+        "lostSpansInIncompletePairs": 0
+      }
+    },
+    "byKind": {
+      "support": {
+        "count": 337,
+        "kept": 335,
+        "gained": 1,
+        "lost": 0,
+        "missedBoth": 1,
+        "retainedFraction": 1,
+        "recoveredFraction": 0.5
+      },
+      "scope": {
+        "count": 129,
+        "kept": 121,
+        "gained": 3,
+        "lost": 0,
+        "missedBoth": 5,
+        "retainedFraction": 1,
+        "recoveredFraction": 0.375
+      },
+      "limitation": {
+        "count": 46,
+        "kept": 42,
+        "gained": 2,
+        "lost": 0,
+        "missedBoth": 2,
+        "retainedFraction": 1,
+        "recoveredFraction": 0.5
+      },
+      "provenance": {
+        "count": 92,
+        "kept": 88,
+        "gained": 3,
+        "lost": 0,
+        "missedBoth": 1,
+        "retainedFraction": 1,
+        "recoveredFraction": 0.75
+      },
+      "alternative": {
+        "count": 46,
+        "kept": 39,
+        "gained": 2,
+        "lost": 0,
+        "missedBoth": 5,
+        "retainedFraction": 1,
+        "recoveredFraction": 0.2857142857142857
+      },
+      "revision": {
+        "count": 47,
+        "kept": 46,
+        "gained": 1,
+        "lost": 0,
+        "missedBoth": 0,
+        "retainedFraction": 1,
+        "recoveredFraction": 1
+      }
+    }
+  },
+  "guarded": {
+    "scope": "Paired exposed excerpt coverage. A cluster passes only when all its cases pass. Split-local cluster labels do not prove independence.",
+    "all": {
+      "cases": {
+        "count": 288,
+        "kept": 267,
+        "gained": 3,
+        "lost": 0,
+        "missedBoth": 18,
+        "retainedFraction": 1,
+        "recoveredFraction": 0.14285714285714285
+      },
+      "clusters": {
+        "count": 144,
+        "kept": 125,
+        "gained": 3,
+        "lost": 0,
+        "missedBoth": 16,
+        "retainedFraction": 1,
+        "recoveredFraction": 0.15789473684210525
+      },
+      "spans": {
+        "count": 697,
+        "kept": 671,
+        "gained": 3,
+        "lost": 0,
+        "missedBoth": 23,
+        "retainedFraction": 1,
+        "recoveredFraction": 0.11538461538461539
+      },
+      "lostSpansInIncompletePairs": 0
+    },
+    "byFamily": {
+      "scope": {
+        "cases": {
+          "count": 48,
+          "kept": 46,
+          "gained": 1,
+          "lost": 0,
+          "missedBoth": 1,
+          "retainedFraction": 1,
+          "recoveredFraction": 0.5
+        },
+        "clusters": {
+          "count": 24,
+          "kept": 22,
+          "gained": 1,
+          "lost": 0,
+          "missedBoth": 1,
+          "retainedFraction": 1,
+          "recoveredFraction": 0.5
+        },
+        "spans": {
+          "count": 95,
+          "kept": 93,
+          "gained": 1,
+          "lost": 0,
+          "missedBoth": 1,
+          "retainedFraction": 1,
+          "recoveredFraction": 0.5
+        },
+        "lostSpansInIncompletePairs": 0
+      },
+      "shared_provenance": {
+        "cases": {
+          "count": 48,
+          "kept": 44,
+          "gained": 0,
+          "lost": 0,
+          "missedBoth": 4,
+          "retainedFraction": 1,
+          "recoveredFraction": 0
+        },
+        "clusters": {
+          "count": 24,
+          "kept": 20,
+          "gained": 0,
+          "lost": 0,
+          "missedBoth": 4,
+          "retainedFraction": 1,
+          "recoveredFraction": 0
+        },
+        "spans": {
+          "count": 168,
+          "kept": 162,
+          "gained": 0,
+          "lost": 0,
+          "missedBoth": 6,
+          "retainedFraction": 1,
+          "recoveredFraction": 0
+        },
+        "lostSpansInIncompletePairs": 0
+      },
+      "opposing_evidence": {
+        "cases": {
+          "count": 48,
+          "kept": 46,
+          "gained": 0,
+          "lost": 0,
+          "missedBoth": 2,
+          "retainedFraction": 1,
+          "recoveredFraction": 0
+        },
+        "clusters": {
+          "count": 24,
+          "kept": 22,
+          "gained": 0,
+          "lost": 0,
+          "missedBoth": 2,
+          "retainedFraction": 1,
+          "recoveredFraction": 0
+        },
+        "spans": {
+          "count": 105,
+          "kept": 103,
+          "gained": 0,
+          "lost": 0,
+          "missedBoth": 2,
+          "retainedFraction": 1,
+          "recoveredFraction": 0
+        },
+        "lostSpansInIncompletePairs": 0
+      },
+      "causal_alternatives": {
+        "cases": {
+          "count": 48,
+          "kept": 41,
+          "gained": 0,
+          "lost": 0,
+          "missedBoth": 7,
+          "retainedFraction": 1,
+          "recoveredFraction": 0
+        },
+        "clusters": {
+          "count": 24,
+          "kept": 18,
+          "gained": 0,
+          "lost": 0,
+          "missedBoth": 6,
+          "retainedFraction": 1,
+          "recoveredFraction": 0
+        },
+        "spans": {
+          "count": 100,
+          "kept": 90,
+          "gained": 0,
+          "lost": 0,
+          "missedBoth": 10,
+          "retainedFraction": 1,
+          "recoveredFraction": 0
+        },
+        "lostSpansInIncompletePairs": 0
+      },
+      "memory_revision": {
+        "cases": {
+          "count": 48,
+          "kept": 46,
+          "gained": 1,
+          "lost": 0,
+          "missedBoth": 1,
+          "retainedFraction": 1,
+          "recoveredFraction": 0.5
+        },
+        "clusters": {
+          "count": 24,
+          "kept": 22,
+          "gained": 1,
+          "lost": 0,
+          "missedBoth": 1,
+          "retainedFraction": 1,
+          "recoveredFraction": 0.5
+        },
+        "spans": {
+          "count": 132,
+          "kept": 130,
+          "gained": 1,
+          "lost": 0,
+          "missedBoth": 1,
+          "retainedFraction": 1,
+          "recoveredFraction": 0.5
+        },
+        "lostSpansInIncompletePairs": 0
+      },
+      "wrong_problem_execution": {
+        "cases": {
+          "count": 48,
+          "kept": 44,
+          "gained": 1,
+          "lost": 0,
+          "missedBoth": 3,
+          "retainedFraction": 1,
+          "recoveredFraction": 0.25
+        },
+        "clusters": {
+          "count": 24,
+          "kept": 21,
+          "gained": 1,
+          "lost": 0,
+          "missedBoth": 2,
+          "retainedFraction": 1,
+          "recoveredFraction": 0.3333333333333333
+        },
+        "spans": {
+          "count": 97,
+          "kept": 93,
+          "gained": 1,
+          "lost": 0,
+          "missedBoth": 3,
+          "retainedFraction": 1,
+          "recoveredFraction": 0.25
+        },
+        "lostSpansInIncompletePairs": 0
+      }
+    },
+    "byKind": {
+      "support": {
+        "count": 337,
+        "kept": 335,
+        "gained": 0,
+        "lost": 0,
+        "missedBoth": 2,
+        "retainedFraction": 1,
+        "recoveredFraction": 0
+      },
+      "scope": {
+        "count": 129,
+        "kept": 121,
+        "gained": 2,
+        "lost": 0,
+        "missedBoth": 6,
+        "retainedFraction": 1,
+        "recoveredFraction": 0.25
+      },
+      "limitation": {
+        "count": 46,
+        "kept": 42,
+        "gained": 0,
+        "lost": 0,
+        "missedBoth": 4,
+        "retainedFraction": 1,
+        "recoveredFraction": 0
+      },
+      "provenance": {
+        "count": 92,
+        "kept": 88,
+        "gained": 0,
+        "lost": 0,
+        "missedBoth": 4,
+        "retainedFraction": 1,
+        "recoveredFraction": 0
+      },
+      "alternative": {
+        "count": 46,
+        "kept": 39,
+        "gained": 0,
+        "lost": 0,
+        "missedBoth": 7,
+        "retainedFraction": 1,
+        "recoveredFraction": 0
+      },
+      "revision": {
+        "count": 47,
+        "kept": 46,
+        "gained": 1,
+        "lost": 0,
+        "missedBoth": 0,
+        "retainedFraction": 1,
+        "recoveredFraction": 1
+      }
+    }
+  }
+}

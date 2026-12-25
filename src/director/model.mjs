@@ -48,12 +48,20 @@ export function event(state, type, detail, now) {
 export function validateState(s) {
   if (!s || s.schemaVersion!==1 || !['LIVE','FIXTURE'].includes(s.mode) || !Array.isArray(s.companies) || !Array.isArray(s.runs) || !s.usage || !Array.isArray(s.events)) throw new Error('Unknown or invalid director state');
   policy(s.policy);
+  if(s.scientificControls!==undefined){
+    const controls=s.scientificControls;
+    if(!controls||typeof controls!=='object'||Array.isArray(controls)||controls.schemaVersion!==1||
+      typeof controls.requireReviewedLineage!=='boolean'||Object.keys(controls).some(key=>!['schemaVersion','requireReviewedLineage'].includes(key)))
+      throw Error('Invalid scientific controls; restore explicit versioned boolean settings');
+  }
   return s;
 }
 export function addGap(state, company, input, now) {
   const question=textField(input.question,'question');
-  const key=norm(question);
-  if (!key) throw new Error('Question must contain letters or digits');
+  const normalized=norm(question);
+  if (!normalized) throw new Error('Question must contain letters or digits');
+  const target=input.origin==='MEMORY_CORRECTION'&&input.reviewTargetId?textField(input.reviewTargetId,'memory target',160):null;
+  const key=target?normalized+'|memory:'+target:normalized;
   const existing=company.gaps.find(g=>g.key===key);
   if (existing) return null;
   if (company.gaps.length>=state.policy.maxGapsPerCompany) return null;
@@ -61,7 +69,7 @@ export function addGap(state, company, input, now) {
   if (!Number.isInteger(importance)||importance<1||importance>5) throw new Error('Invalid importance');
   const gap={id:id('GAP'),key,question,reason:textField(input.reason??'Coverage baseline','reason'),importance,
     origin:input.origin??'BASELINE', parentRunId:input.parentRunId??null, basedOnClaimIds:input.basedOnClaimIds??[], hypothesisId:input.hypothesisId??null,
-    status:'UNKNOWN',createdAt:iso(now),dueAt:iso(input.dueAt??now),lastAttemptAt:null,attempts:0,failures:0,runIds:[]};
+    status:'UNKNOWN',createdAt:iso(now),dueAt:iso(input.dueAt??now),lastAttemptAt:null,attempts:0,failures:0,runIds:[],...(target?{reviewTargetId:target}:{})};
   company.gaps.push(gap); return gap;
 }
 export function addCompany(s,input,now=Date.now()) {
@@ -87,10 +95,12 @@ export function priority(gap,now) {
 }
 export function selectTask(s,now,excluded=new Set()) {
   // Round robin by oldest last activity, then information need within the company.
-  const candidates=s.companies.filter(c=>c.active&&c.gaps.some(g=>!excluded.has(g.id)&&!['PENDING','REJECTED'].includes(g.admission)&&Date.parse(g.dueAt)<=now));
+  const due=(c,g)=>!excluded.has(g.id)&&!g.supervisorResolved&&!g.memoryHold&&!['PENDING','REJECTED'].includes(g.admission)&&Date.parse(g.dueAt)<=now&&
+    (g.origin!=='MEMORY_CORRECTION'||c.autonomy?.queue.some(row=>row.gapId===g.id&&row.status==='PENDING'));
+  const candidates=s.companies.filter(c=>c.active&&c.gaps.some(g=>due(c,g)));
   candidates.sort((a,b)=>(Date.parse(a.lastAttemptAt??'1970-01-01')-Date.parse(b.lastAttemptAt??'1970-01-01'))||a.key.localeCompare(b.key));
   const chosen=candidates[0]; if(!chosen)return null;
-  const gaps=chosen.gaps.filter(g=>!excluded.has(g.id)&&!['PENDING','REJECTED'].includes(g.admission)&&Date.parse(g.dueAt)<=now).sort((a,b)=>priority(b,now)-priority(a,now)||a.createdAt.localeCompare(b.createdAt)||a.id.localeCompare(b.id));
+  const gaps=chosen.gaps.filter(g=>due(chosen,g)).sort((a,b)=>priority(b,now)-priority(a,now)||a.createdAt.localeCompare(b.createdAt)||a.id.localeCompare(b.id));
   return {company:chosen,gap:gaps[0]};
 }
 export function chooseStrategy(company,gap) {

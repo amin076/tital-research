@@ -1,0 +1,26 @@
+# Package 13 recheck after independent round 6
+
+24 December 2026. The first integration exercise at b8e8649 demonstrated a synthetic planning response, an emulator-backed research cycle, an archive retry, restoration and a campaign reservation. It did not cover persistence of a correction between a low-level memory change and the next planning step. The additional checks below close that gap in development. Production readiness remains on hold.
+
+## What the earlier failures tell us
+
+[Round 6](../evaluation/scientific-results/round6/README.md) is closed. The review used the saved event traces and final states, without executing the study again. The [diagnostics](package13-checks.json) include each affected scenario identifier and the pre-fix development failures.
+
+| Original result | Relation to integration |
+|---|---|
+| Three failed behavior gates | Eight scenarios failed identically in JSON and SQLite. All targets were already flagged NEEDS_REVIEW. The supervisor was enabled, the queue was empty and the event histories included a restart without a planning request. Four scenarios changed a source version, two carried a correction or withdrawal and two changed the assessed source lineage. All 48 failed predicates were queue checks across the 16 executions. |
+| Five failed retrieval gates | One shared NO_EVIDENCE case counted once in each arm. Qualification recall, improvement and long-document recall also missed the thresholds. The [retrieval worker](../scripts/round6-worker.mjs) used local text extraction with synthetic source I/O. Its 25 missed candidate spans were first lost at extraction (20), passage selection (3) or the incomplete execution (2). |
+| Three failed prediction requirements, scored separately | The [numerical worker](../scripts/round6-forecast.mjs) operated on three measurements and a reference point without using the archive, cloud model or director store. Only 10/144 targets met the registered rule. |
+
+The [event runner](../evaluation/behavior.mjs) invokes low-level memory functions and saves after each event. The [application actions](../src/director/research-controls.mjs) and planner can already synchronize the queue. A durable write through the common store previously lacked that guarantee. The stored evidence and new experiments support this explanation for the behavioral failures. They do not establish how many old cases would pass after the change. Nothing here authorizes rescoring or a new independent run.
+
+## Development changes and evidence
+
+* [Store](../src/director/store.mjs) and [supervisor](../src/director/supervisor.mjs) persist corrective work for enabled general topics before the next scheduling decision. Source invalidation, its dependent lessons, the corrective gaps and queue use the same write. Existing queue caps, paused state, rejected tasks and review requirements remain authoritative. The checkpoint cannot authorize a claim or start a provider call. In-memory mutation by itself is not a durable write.
+* [Archive handling](../src/director/science-cycle.mjs) rejects unusable generations before acknowledging the upload. Pending state hides stale receipts. An out-of-cycle change of memory or provenance, including on a detached state copy, requires a fresh archive. Recovery of an older pending store persists correction identities before freezing the retry bytes. No measurement or model is repeated.
+* [Fresh checkpoint fixtures](../test/checkpoint-boundaries.test.mjs) exercise source revisions, notices, shared origin, pause, restart, duplicate events, stale approvals, bad receipts and recovery. Six local queue checks and one receipt check failed on the earlier version. Two more edge cases failed during follow-up. All nine are retained as regression tests.
+* [Provider integration](../test/integrated-recovery.test.mjs) uses eight distinct roles through the real adapter with scripted responses including two extraction requests. The lineage rule prevents verification of unreviewed sources in the full cycle. Verification and audit transport contracts are exercised separately. A pending correction survives a dropped acknowledgement, Firestore emulator reopen, generation-bound download and local SQLite restore. The caller retains a separate reader identity.
+* [First repair workflow](https://github.com/amin076/tital-research/actions/runs/51506057038) passed 625 Node tests and 33 Python tests, including all emulator checks. [Infrastructure checks](https://github.com/amin076/tital-research/actions/runs/51506057069) passed. The two later archive regressions are included in the branch checks accompanying this file.
+* [Readiness](../scripts/research-ops.mjs) explicitly blocks a changed source tree from inheriting the previous evaluation. The archived runner, frozen inputs, scores and acceptance rules were left unchanged. See the current commit checks for engineering results. The package remains unverified on live Firestore, Storage and Vertex identities, billing, connectivity and model behavior. No production access, deployment, merge or paid inference occurred.
+
+Run `bash scripts/test-director.sh` with the locked dependencies for the emulator suite. Use `python3 scripts/test_round6_record.py` for read-only verification of the historical archive. Keep subsequent research on distinct development data.

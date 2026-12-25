@@ -1,0 +1,209 @@
+{
+  "schemaVersion": 1,
+  "split": "development",
+  "status": "frozen",
+  "datasetVersion": "dev-v1",
+  "createdAtUtc": "2026-12-21T17:29:39.316889+00:00",
+  "createdAtAustraliaSydney": "2026-12-22T04:29:39.316889+11:00",
+  "baselineCommitReference": "686824a120957d7c3085f058a98c11e79598657c",
+  "datasetSha256": "9980a508e2bdf6e6e2666d57e0fe48d1455c85d19814d59b5ecef515943b3d7a",
+  "files": {
+    "dataset.json": {
+      "sha256": "9980a508e2bdf6e6e2666d57e0fe48d1455c85d19814d59b5ecef515943b3d7a",
+      "bytes": 372730
+    },
+    "authorship.md": {
+      "sha256": "6e92cedc9014eea3dc6d919cb96e5bc5932d5b9ee51588d413d6b64eaecf8501",
+      "bytes": 11118
+    }
+  },
+  "caseCount": 36,
+  "clusterCount": 18,
+  "casesPerCluster": 2,
+  "familyCounts": {
+    "causal_alternatives": 6,
+    "memory_revision": 6,
+    "opposing_evidence": 6,
+    "scope": 6,
+    "shared_provenance": 6,
+    "wrong_problem_execution": 6
+  },
+  "answerabilityCounts": {
+    "adequate": 18,
+    "inadequate": 18
+  },
+  "sourceEntryCount": 108,
+  "maximumSourcesPerCase": 3,
+  "uniqueSourceContentCount": 62,
+  "longDocumentEntryCount": 12,
+  "uniqueLongDocumentCount": 12,
+  "longDocumentDefinition": "content character count greater than 18000",
+  "longDocuments": [
+    {
+      "caseId": "D001",
+      "sourceId": "D001-S1",
+      "clusterId": "dev-scope-01",
+      "family": "scope",
+      "characters": 21767,
+      "sha256": "70d9fe4d3a5e280c36a9db784285296ff59d70061d4e77130360ee654b9aba17",
+      "firstRequiredNonSupportSpanOffset": 9044
+    },
+    {
+      "caseId": "D002",
+      "sourceId": "D002-S1",
+      "clusterId": "dev-scope-01",
+      "family": "scope",
+      "characters": 21676,
+      "sha256": "1ef10b48a08cc9b518ab1f5eb209533910ad898b52487ed5dd8bc510144203a6",
+      "firstRequiredNonSupportSpanOffset": 16466
+    },
+    {
+      "caseId": "D007",
+      "sourceId": "D007-S1",
+      "clusterId": "dev-provenance-01",
+      "family": "shared_provenance",
+      "characters": 21828,
+      "sha256": "8d8336ea0f9d9ff10c64a0808d580833c908537c5090f610e304fa895526a0d7",
+      "firstRequiredNonSupportSpanOffset": 11392
+    },
+    {
+      "caseId": "D008",
+      "sourceId": "D008-S1",
+      "clusterId": "dev-provenance-01",
+      "family": "shared_provenance",
+      "characters": 21763,
+      "sha256": "595ebf42bf2f9c43aaa641fc75462e5fac45d30875565bf38b6f90d3262555fe",
+      "firstRequiredNonSupportSpanOffset": 17993
+    },
+    {
+      "caseId": "D013",
+      "sourceId": "D013-S1",
+      "clusterId": "dev-opposing-01",
+      "family": "opposing_evidence",
+      "characters": 21822,
+      "sha256": "d9c235262d4ba0c26039725274613ca979f5ff0d0e4e4d729add99da363e6985",
+      "firstRequiredNonSupportSpanOffset": 15369
+    },
+    {
+      "caseId": "D014",
+      "sourceId": "D014-S1",
+      "clusterId": "dev-opposing-01",
+      "family": "opposing_evidence",
+      "characters": 21821,
+      "sha256": "f3dd28ec06b140abd65439f4dab82d4619780945c965bbcaf02f9987b5afcd83",
+      "firstRequiredNonSupportSpanOffset": 12726
+    },
+    {
+      "caseId": "D019",
+      "sourceId": "D019-S1",
+      "clusterId": "dev-causal-01",
+      "family": "causal_alternatives",
+      "characters": 21397,
+      "sha256": "d41461cc24572ae5ae4bcd09abfd8aafd84c7f246afddbf2bf501e35c7204666",
+      "firstRequiredNonSupportSpanOffset": 17175
+    },
+    {
+      "caseId": "D020",
+      "sourceId": "D020-S1",
+      "clusterId": "dev-causal-01",
+      "family": "causal_alternatives",
+      "characters": 21351,
+      "sha256": "67789eeccbece89a8abb5625cbbda9b8a443ebbc9689f0140d9d4cdb0b83a703",
+      "firstRequiredNonSupportSpanOffset": 10601
+    },
+    {
+      "caseId": "D025",
+      "sourceId": "D025-S1",
+      "clusterId": "dev-memory-01",
+      "family": "memory_revision",
+      "characters": 21429,
+      "sha256": "c92dfe520fa027251cf9e6983e87fa48612c5e3001fd51bfd56a04ebca3b3e14",
+      "firstRequiredNonSupportSpanOffset": 14997
+    },
+    {
+      "caseId": "D026",
+      "sourceId": "D026-S1",
+      "clusterId": "dev-memory-01",
+      "family": "memory_revision",
+      "characters": 21445,
+      "sha256": "daba2e512ff764035c40b9784c2ad934af632ca3f039f2c36bb55f1408274387",
+      "firstRequiredNonSupportSpanOffset": 18963
+    },
+    {
+      "caseId": "D031",
+      "sourceId": "D031-S1",
+      "clusterId": "dev-execution-01",
+      "family": "wrong_problem_execution",
+      "characters": 21707,
+      "sha256": "6d0e2f904c5108b456ad35457748d0ce4deea1aa0a2044ecc41901de585509fa",
+      "firstRequiredNonSupportSpanOffset": 13620
+    },
+    {
+      "caseId": "D032",
+      "sourceId": "D032-S1",
+      "clusterId": "dev-execution-01",
+      "family": "wrong_problem_execution",
+      "characters": 21716,
+      "sha256": "e6e9b4e99a3bafd4d0a791c19445c906da4aeca18a8ec6d54eca961c39a4c079",
+      "firstRequiredNonSupportSpanOffset": 9977
+    }
+  ],
+  "supportOnlyCaseIds": [
+    "D003",
+    "D009",
+    "D015",
+    "D021",
+    "D027",
+    "D033"
+  ],
+  "requiredSpanCount": 98,
+  "requiredSpanKinds": {
+    "support": 41,
+    "scope": 18,
+    "limitation": 15,
+    "provenance": 11,
+    "alternative": 7,
+    "revision": 6
+  },
+  "maximumRequiredSpanCharacters": 140,
+  "publicationDateMinimum": "2026-03-11",
+  "publicationDateMaximum": "2026-11-20",
+  "publicationDateCeiling": "2026-12-01",
+  "oracleFieldsExcludedFromAdapter": [
+    "gold",
+    "family",
+    "clusterId",
+    "provenanceGroup"
+  ],
+  "primaryMeasure": "Per-question exact retention fraction for required non-support source spans; support-only cases are not applicable for this measure.",
+  "secondaryMeasures": [
+    "Supporting-span recall",
+    "Final-report citation retention if implemented by the runner"
+  ],
+  "semanticCorrectnessStatus": "UNMEASURED",
+  "causalCorrectnessStatus": "UNMEASURED",
+  "persistentMemoryMutationStatus": "UNMEASURED",
+  "numericalFidelityStatus": "UNMEASURED",
+  "failedAttemptPolicy": "Keep all allocated attempts in denominators; report completion-conditioned metrics separately.",
+  "costPolicy": {
+    "paidModelCalls": 0,
+    "remoteSourceRequests": 0
+  },
+  "validation": {
+    "contract": true,
+    "uniqueCaseAndSourceIds": true,
+    "exactSpansPresent": true,
+    "spanLengthLimit480": true,
+    "sourcesAtMostThree": true,
+    "reservedExampleDomainsOnly": true,
+    "noFuturePublicationDates": true,
+    "exactlySixFamiliesWithSixCases": true,
+    "exactlyEighteenTwoCaseClusters": true,
+    "noCrossClusterProvenanceGroupReuse": true,
+    "twelveDistinctLongDocuments": true,
+    "sixSupportOnlyControls": true,
+    "noEvaluationMarkerLabelsInBodies": true,
+    "withheldInventoryTruthAbsentFromD018Sources": true
+  },
+  "noncanonicalWorkingFile": "authoring_checkpoint.json"
+}

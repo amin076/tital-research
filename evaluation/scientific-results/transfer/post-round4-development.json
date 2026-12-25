@@ -1,0 +1,659 @@
+{
+  "scope": "Post-exposure development replay only. Never substitute these numbers for round4/decision.json. No independent round 5.",
+  "columns": [
+    "qualification",
+    "support",
+    "long",
+    "opposing",
+    "causal_alternatives",
+    "memory_revision",
+    "opposing_evidence",
+    "scope",
+    "shared_provenance",
+    "wrong_problem_execution"
+  ],
+  "screenChanges": {
+    "9": {
+      "earlier216": {
+        "support": {
+          "required": 253,
+          "acquired": 253,
+          "passage": 253,
+          "prior": 232,
+          "candidate": 252,
+          "historicalCitation": 230,
+          "lost": 0,
+          "gained": 20
+        },
+        "qualifier": {
+          "required": 281,
+          "acquired": 281,
+          "passage": 279,
+          "prior": 210,
+          "candidate": 261,
+          "historicalCitation": 190,
+          "lost": 0,
+          "gained": 51
+        }
+      },
+      "earlier216Lost": [],
+      "round4Gains": 19,
+      "round4Losses": [
+        "round4-071"
+      ]
+    },
+    "10": {
+      "earlier216": {
+        "support": {
+          "required": 253,
+          "acquired": 253,
+          "passage": 253,
+          "prior": 232,
+          "candidate": 253,
+          "historicalCitation": 230,
+          "lost": 0,
+          "gained": 21
+        },
+        "qualifier": {
+          "required": 281,
+          "acquired": 281,
+          "passage": 281,
+          "prior": 210,
+          "candidate": 256,
+          "historicalCitation": 190,
+          "lost": 1,
+          "gained": 47
+        }
+      },
+      "earlier216Lost": [
+        [
+          "sealed-round3/round3-023",
+          1
+        ]
+      ],
+      "round4Gains": 29,
+      "round4Losses": []
+    },
+    "11": {
+      "earlier216": {
+        "support": {
+          "required": 253,
+          "acquired": 253,
+          "passage": 253,
+          "prior": 232,
+          "candidate": 252,
+          "historicalCitation": 230,
+          "lost": 0,
+          "gained": 20
+        },
+        "qualifier": {
+          "required": 281,
+          "acquired": 281,
+          "passage": 281,
+          "prior": 210,
+          "candidate": 260,
+          "historicalCitation": 190,
+          "lost": 1,
+          "gained": 51
+        }
+      },
+      "earlier216Lost": [
+        [
+          "sealed-round3/round3-055",
+          2
+        ]
+      ],
+      "round4Gains": 28,
+      "round4Losses": [
+        "round4-071"
+      ]
+    },
+    "12": {
+      "earlier216": {
+        "support": {
+          "required": 253,
+          "acquired": 253,
+          "passage": 253,
+          "prior": 232,
+          "candidate": 252,
+          "historicalCitation": 230,
+          "lost": 0,
+          "gained": 20
+        },
+        "qualifier": {
+          "required": 281,
+          "acquired": 281,
+          "passage": 281,
+          "prior": 210,
+          "candidate": 261,
+          "historicalCitation": 190,
+          "lost": 0,
+          "gained": 51
+        }
+      },
+      "earlier216Lost": [],
+      "round4Gains": 28,
+      "round4Losses": []
+    },
+    "13": {
+      "earlier216": {
+        "support": {
+          "required": 253,
+          "acquired": 253,
+          "passage": 253,
+          "prior": 232,
+          "candidate": 252,
+          "historicalCitation": 230,
+          "lost": 0,
+          "gained": 20
+        },
+        "qualifier": {
+          "required": 281,
+          "acquired": 281,
+          "passage": 281,
+          "prior": 210,
+          "candidate": 262,
+          "historicalCitation": 190,
+          "lost": 0,
+          "gained": 52
+        }
+      },
+      "earlier216Lost": [],
+      "round4Gains": 28,
+      "round4Losses": []
+    }
+  },
+  "runs": {
+    "dev": {
+      "sha256": "9980a508e2bdf6e6e2666d57e0fe48d1455c85d19814d59b5ecef515943b3d7a",
+      "source": "c955f0692153079825d523722b5e11553e24855ab89cc0ae27f4512e5ecbf9ad",
+      "candidate": [
+        0.8778,
+        1,
+        0.75,
+        1,
+        0.4667,
+        1,
+        1,
+        1,
+        0.8,
+        1
+      ],
+      "prior": [
+        0.8778,
+        1,
+        0.75,
+        1,
+        0.4667,
+        1,
+        1,
+        1,
+        0.8,
+        1
+      ],
+      "changes": [],
+      "counts": {
+        "assigned": 36,
+        "completed": 36,
+        "sourceAnchorPrecision": 1,
+        "citationQualificationRecall": {
+          "questions": 30,
+          "mean": 0.8777777777777779
+        },
+        "budgetViolations": 0,
+        "networkAttempts": 0,
+        "modelCalls": 0,
+        "unexpectedVerdictCount": 0
+      }
+    },
+    "old": {
+      "sha256": "0361f464ba4a6a9f98acd2bdd5505c6c5d61278ae844bb2692047f420ad3fbbc",
+      "source": "c955f0692153079825d523722b5e11553e24855ab89cc0ae27f4512e5ecbf9ad",
+      "candidate": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "prior": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "changes": [],
+      "counts": {
+        "assigned": 36,
+        "completed": 36,
+        "sourceAnchorPrecision": 1,
+        "citationQualificationRecall": {
+          "questions": 34,
+          "mean": 1
+        },
+        "budgetViolations": 0,
+        "networkAttempts": 0,
+        "modelCalls": 0,
+        "unexpectedVerdictCount": 0
+      }
+    },
+    "two": {
+      "sha256": "6af737582c4677d42bafa16ed47be8f10485d1a1076fe1b628ae5bb698ad4970",
+      "source": "c955f0692153079825d523722b5e11553e24855ab89cc0ae27f4512e5ecbf9ad",
+      "candidate": [
+        0.9091,
+        0.9931,
+        0.8333,
+        1,
+        0.8182,
+        1,
+        1,
+        0.9091,
+        1,
+        0.7273
+      ],
+      "prior": [
+        0.9091,
+        0.9931,
+        0.8333,
+        1,
+        0.8182,
+        1,
+        1,
+        0.9091,
+        1,
+        0.7273
+      ],
+      "changes": [],
+      "counts": {
+        "assigned": 72,
+        "completed": 72,
+        "sourceAnchorPrecision": 1,
+        "citationQualificationRecall": {
+          "questions": 66,
+          "mean": 0.9090909090909091
+        },
+        "budgetViolations": 0,
+        "networkAttempts": 0,
+        "modelCalls": 0,
+        "unexpectedVerdictCount": 0
+      }
+    },
+    "three": {
+      "sha256": "72b2146bd3e72f824c4dafdddd583f461b27dc6c1ba344411958d9f65f7d9a2a",
+      "source": "c955f0692153079825d523722b5e11553e24855ab89cc0ae27f4512e5ecbf9ad",
+      "candidate": [
+        0.9394,
+        1,
+        0.8889,
+        0.9545,
+        0.9091,
+        0.9091,
+        0.9545,
+        0.9091,
+        0.9545,
+        1
+      ],
+      "prior": [
+        0.9318,
+        1,
+        0.875,
+        0.9545,
+        0.9091,
+        0.9091,
+        0.9545,
+        0.9091,
+        0.9091,
+        1
+      ],
+      "changes": [
+        [
+          "round3-015",
+          1,
+          "provenance",
+          true
+        ]
+      ],
+      "counts": {
+        "assigned": 72,
+        "completed": 72,
+        "sourceAnchorPrecision": 1,
+        "citationQualificationRecall": {
+          "questions": 66,
+          "mean": 0.9393939393939394
+        },
+        "budgetViolations": 0,
+        "networkAttempts": 0,
+        "modelCalls": 0,
+        "unexpectedVerdictCount": 0
+      }
+    },
+    "four": {
+      "sha256": "3850de81fbca423605a53e563c901cd521a78d5ce87f47bdc3604ed37d8e914e",
+      "source": "c955f0692153079825d523722b5e11553e24855ab89cc0ae27f4512e5ecbf9ad",
+      "candidate": [
+        0.9394,
+        0.9861,
+        0.8889,
+        0.9091,
+        0.9091,
+        1,
+        0.9091,
+        1,
+        0.9091,
+        0.9091
+      ],
+      "prior": [
+        0.7197,
+        0.8333,
+        0.6111,
+        0.6364,
+        0.7273,
+        0.8182,
+        0.6364,
+        0.6364,
+        0.7727,
+        0.7273
+      ],
+      "changes": [
+        [
+          "round4-002",
+          1,
+          "scope",
+          true
+        ],
+        [
+          "round4-004",
+          1,
+          "scope",
+          true
+        ],
+        [
+          "round4-006",
+          0,
+          "support",
+          true
+        ],
+        [
+          "round4-006",
+          1,
+          "scope",
+          true
+        ],
+        [
+          "round4-010",
+          0,
+          "support",
+          true
+        ],
+        [
+          "round4-011",
+          1,
+          "scope",
+          true
+        ],
+        [
+          "round4-015",
+          2,
+          "support",
+          true
+        ],
+        [
+          "round4-015",
+          3,
+          "provenance",
+          true
+        ],
+        [
+          "round4-018",
+          0,
+          "support",
+          true
+        ],
+        [
+          "round4-018",
+          1,
+          "provenance",
+          true
+        ],
+        [
+          "round4-021",
+          1,
+          "provenance",
+          true
+        ],
+        [
+          "round4-026",
+          1,
+          "limitation",
+          true
+        ],
+        [
+          "round4-028",
+          0,
+          "support",
+          true
+        ],
+        [
+          "round4-030",
+          0,
+          "support",
+          true
+        ],
+        [
+          "round4-031",
+          1,
+          "limitation",
+          true
+        ],
+        [
+          "round4-033",
+          1,
+          "limitation",
+          true
+        ],
+        [
+          "round4-042",
+          0,
+          "support",
+          true
+        ],
+        [
+          "round4-042",
+          1,
+          "alternative",
+          true
+        ],
+        [
+          "round4-046",
+          0,
+          "support",
+          true
+        ],
+        [
+          "round4-046",
+          1,
+          "alternative",
+          true
+        ],
+        [
+          "round4-051",
+          1,
+          "revision",
+          true
+        ],
+        [
+          "round4-052",
+          0,
+          "support",
+          true
+        ],
+        [
+          "round4-054",
+          1,
+          "revision",
+          true
+        ],
+        [
+          "round4-057",
+          0,
+          "support",
+          true
+        ],
+        [
+          "round4-064",
+          1,
+          "scope",
+          true
+        ],
+        [
+          "round4-065",
+          0,
+          "support",
+          true
+        ],
+        [
+          "round4-066",
+          0,
+          "support",
+          true
+        ],
+        [
+          "round4-066",
+          1,
+          "scope",
+          true
+        ]
+      ],
+      "counts": {
+        "assigned": 72,
+        "completed": 72,
+        "sourceAnchorPrecision": 1,
+        "citationQualificationRecall": {
+          "questions": 66,
+          "mean": 0.9393939393939394
+        },
+        "budgetViolations": 0,
+        "networkAttempts": 0,
+        "modelCalls": 0,
+        "unexpectedVerdictCount": 0
+      }
+    }
+  },
+  "behavior": {
+    "sealed": {
+      "dataset": "10cde05a873fd437feb180bf7366ac028ea2dac08c982ec9a11051e1be4ebc70",
+      "executions": 36,
+      "passed": 36,
+      "nonAtomicErrors": 0,
+      "failedScenarios": []
+    },
+    "sealed-round3": {
+      "dataset": "f92e7d7ee13353f83bcd883d0f58b1e5995b3ce18900a40a5661b4d2f775e000",
+      "executions": 36,
+      "passed": 36,
+      "nonAtomicErrors": 0,
+      "failedScenarios": []
+    },
+    "sealed-round4": {
+      "dataset": "f56c070ef5394dad833ee6467d8be32467af20b8732ca6a5c9040bfbda14dabf",
+      "executions": 36,
+      "passed": 18,
+      "nonAtomicErrors": 0,
+      "failedScenarios": [
+        "round4-behavior-003",
+        "round4-behavior-005",
+        "round4-behavior-007",
+        "round4-behavior-008",
+        "round4-behavior-010",
+        "round4-behavior-012",
+        "round4-behavior-013",
+        "round4-behavior-015",
+        "round4-behavior-016"
+      ]
+    },
+    "diagnostic": {
+      "dataset": "d2a937676373d1fec7f4f6a7b9deac9bb5badf81c03cf3cfdd9628bdbd90eef7",
+      "executions": 36,
+      "passed": 32,
+      "nonAtomicErrors": 0,
+      "failedScenarios": [
+        "round4-behavior-007",
+        "round4-behavior-012"
+      ]
+    }
+  },
+  "diagnosticOnlyInputChanges": [
+    [
+      "round4-behavior-003-e10",
+      "version",
+      2,
+      4
+    ],
+    [
+      "round4-behavior-005-e12",
+      "version",
+      2,
+      3
+    ],
+    [
+      "round4-behavior-008-e11",
+      "version",
+      2,
+      4
+    ],
+    [
+      "round4-behavior-010-e06",
+      "url",
+      "https://example.com/synthetic-state/round4/round4-behavior-010/s2",
+      "https://example.org/synthetic-state/round4/round4-behavior-010/s2"
+    ],
+    [
+      "round4-behavior-012-e10",
+      "version",
+      2,
+      3
+    ],
+    [
+      "round4-behavior-012-e12",
+      "version",
+      2,
+      4
+    ],
+    [
+      "round4-behavior-013-e16",
+      "version",
+      2,
+      3
+    ],
+    [
+      "round4-behavior-013-e18",
+      "version",
+      2,
+      4
+    ],
+    [
+      "round4-behavior-015-e10",
+      "version",
+      2,
+      3
+    ],
+    [
+      "round4-behavior-016-e12",
+      "version",
+      2,
+      3
+    ]
+  ]
+}

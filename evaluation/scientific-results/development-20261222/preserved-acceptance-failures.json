@@ -1,0 +1,3508 @@
+[
+  {
+    "passed": false,
+    "before": {
+      "scope": "Source-span retention in actual free/local execution. Scientific truth, causal discrimination, automatic memory correction, method fidelity and paid-model reasoning are UNMEASURED.",
+      "assigned": 72,
+      "completed": 72,
+      "failedOrIncomplete": 0,
+      "substantiveExtracts": 72,
+      "clusters": 36,
+      "longDocumentQuestions": 36,
+      "qualificationRecall": {
+        "questions": 66,
+        "mean": 0.42424242424242425
+      },
+      "supportRecall": {
+        "questions": 72,
+        "mean": 0.6597222222222222
+      },
+      "allRequiredEvidenceRecall": {
+        "questions": 72,
+        "mean": 0.5659722222222222
+      },
+      "allRequiredPassageRecall": {
+        "questions": 72,
+        "mean": 0.9583333333333334
+      },
+      "citationQualificationRecall": {
+        "questions": 66,
+        "mean": 0.4015151515151515
+      },
+      "completeQualificationRetention": 23,
+      "completeRequiredEvidence": 16,
+      "evidenceCount": 192,
+      "anchoredEvidenceCount": 192,
+      "sourceAnchorPrecision": 1,
+      "claimCount": 168,
+      "uniqueClaimTextsWithinQuestions": 168,
+      "citationCount": 168,
+      "anchoredCitationCount": 168,
+      "claimsWithVerbatimSourceCount": 168,
+      "unexpectedVerdictCount": 0,
+      "structuralAuditsPassed": 72,
+      "completedStructuralAuditsPassed": 72,
+      "budgetViolations": 0,
+      "modelCalls": 0,
+      "modelCallAttempts": 0,
+      "networkAttempts": 0,
+      "providerChargesUSD": 0,
+      "syntheticSearchCalls": 144,
+      "syntheticFetchCalls": 97,
+      "selectedCharacters": 931340,
+      "latencyMs": {
+        "median": 52.76826400000027,
+        "p95": 165.10078599999997,
+        "total": 5930.195235000002,
+        "interpretation": "Local filesystem-inclusive timing; sequential arm order and caches are not controlled for speed claims."
+      },
+      "families": {
+        "scope": {
+          "assigned": 12,
+          "qualificationRecall": {
+            "questions": 11,
+            "mean": 0.45454545454545453
+          },
+          "supportRecall": {
+            "questions": 12,
+            "mean": 0.6666666666666666
+          },
+          "citationQualificationRecall": {
+            "questions": 11,
+            "mean": 0.45454545454545453
+          }
+        },
+        "shared_provenance": {
+          "assigned": 12,
+          "qualificationRecall": {
+            "questions": 11,
+            "mean": 0.22727272727272727
+          },
+          "supportRecall": {
+            "questions": 12,
+            "mean": 0.625
+          },
+          "citationQualificationRecall": {
+            "questions": 11,
+            "mean": 0.22727272727272727
+          }
+        },
+        "opposing_evidence": {
+          "assigned": 12,
+          "qualificationRecall": {
+            "questions": 11,
+            "mean": 0.5909090909090909
+          },
+          "supportRecall": {
+            "questions": 12,
+            "mean": 0.5833333333333334
+          },
+          "citationQualificationRecall": {
+            "questions": 11,
+            "mean": 0.5909090909090909
+          }
+        },
+        "causal_alternatives": {
+          "assigned": 12,
+          "qualificationRecall": {
+            "questions": 11,
+            "mean": 0.45454545454545453
+          },
+          "supportRecall": {
+            "questions": 12,
+            "mean": 0.5833333333333334
+          },
+          "citationQualificationRecall": {
+            "questions": 11,
+            "mean": 0.45454545454545453
+          }
+        },
+        "memory_revision": {
+          "assigned": 12,
+          "qualificationRecall": {
+            "questions": 11,
+            "mean": 0.5454545454545454
+          },
+          "supportRecall": {
+            "questions": 12,
+            "mean": 0.75
+          },
+          "citationQualificationRecall": {
+            "questions": 11,
+            "mean": 0.4090909090909091
+          }
+        },
+        "wrong_problem_execution": {
+          "assigned": 12,
+          "qualificationRecall": {
+            "questions": 11,
+            "mean": 0.2727272727272727
+          },
+          "supportRecall": {
+            "questions": 12,
+            "mean": 0.75
+          },
+          "citationQualificationRecall": {
+            "questions": 11,
+            "mean": 0.2727272727272727
+          }
+        }
+      },
+      "answerabilityGroups": {
+        "adequate": {
+          "assigned": 51,
+          "substantiveExtracts": 51,
+          "unexpectedNonInsufficientVerdicts": 0,
+          "abstentionQuality": "UNMEASURED: local mode always requires human verification"
+        },
+        "inadequate": {
+          "assigned": 21,
+          "substantiveExtracts": 21,
+          "unexpectedNonInsufficientVerdicts": 0,
+          "abstentionQuality": "UNMEASURED: local mode always requires human verification"
+        }
+      }
+    },
+    "after": {
+      "scope": "Source-span retention in actual free/local execution. Scientific truth, causal discrimination, automatic memory correction, method fidelity and paid-model reasoning are UNMEASURED.",
+      "assigned": 72,
+      "completed": 72,
+      "failedOrIncomplete": 0,
+      "substantiveExtracts": 72,
+      "clusters": 36,
+      "longDocumentQuestions": 36,
+      "qualificationRecall": {
+        "questions": 66,
+        "mean": 0.553030303030303
+      },
+      "supportRecall": {
+        "questions": 72,
+        "mean": 0.8194444444444444
+      },
+      "allRequiredEvidenceRecall": {
+        "questions": 72,
+        "mean": 0.7048611111111112
+      },
+      "allRequiredPassageRecall": {
+        "questions": 72,
+        "mean": 0.9618055555555556
+      },
+      "citationQualificationRecall": {
+        "questions": 66,
+        "mean": 0.49242424242424243
+      },
+      "completeQualificationRetention": 31,
+      "completeRequiredEvidence": 31,
+      "evidenceCount": 194,
+      "anchoredEvidenceCount": 194,
+      "sourceAnchorPrecision": 1,
+      "claimCount": 168,
+      "uniqueClaimTextsWithinQuestions": 168,
+      "citationCount": 168,
+      "anchoredCitationCount": 168,
+      "claimsWithVerbatimSourceCount": 168,
+      "unexpectedVerdictCount": 0,
+      "structuralAuditsPassed": 72,
+      "completedStructuralAuditsPassed": 72,
+      "budgetViolations": 0,
+      "modelCalls": 0,
+      "modelCallAttempts": 0,
+      "networkAttempts": 0,
+      "providerChargesUSD": 0,
+      "syntheticSearchCalls": 144,
+      "syntheticFetchCalls": 97,
+      "selectedCharacters": 932163,
+      "latencyMs": {
+        "median": 62.4289960000001,
+        "p95": 149.55721300000005,
+        "total": 5872.870813000004,
+        "interpretation": "Local filesystem-inclusive timing; sequential arm order and caches are not controlled for speed claims."
+      },
+      "families": {
+        "scope": {
+          "assigned": 12,
+          "qualificationRecall": {
+            "questions": 11,
+            "mean": 0.7272727272727273
+          },
+          "supportRecall": {
+            "questions": 12,
+            "mean": 0.9166666666666666
+          },
+          "citationQualificationRecall": {
+            "questions": 11,
+            "mean": 0.7272727272727273
+          }
+        },
+        "shared_provenance": {
+          "assigned": 12,
+          "qualificationRecall": {
+            "questions": 11,
+            "mean": 0.3181818181818182
+          },
+          "supportRecall": {
+            "questions": 12,
+            "mean": 0.7083333333333334
+          },
+          "citationQualificationRecall": {
+            "questions": 11,
+            "mean": 0.22727272727272727
+          }
+        },
+        "opposing_evidence": {
+          "assigned": 12,
+          "qualificationRecall": {
+            "questions": 11,
+            "mean": 0.6818181818181818
+          },
+          "supportRecall": {
+            "questions": 12,
+            "mean": 0.8333333333333334
+          },
+          "citationQualificationRecall": {
+            "questions": 11,
+            "mean": 0.6363636363636364
+          }
+        },
+        "causal_alternatives": {
+          "assigned": 12,
+          "qualificationRecall": {
+            "questions": 11,
+            "mean": 0.5454545454545454
+          },
+          "supportRecall": {
+            "questions": 12,
+            "mean": 0.6666666666666666
+          },
+          "citationQualificationRecall": {
+            "questions": 11,
+            "mean": 0.5454545454545454
+          }
+        },
+        "memory_revision": {
+          "assigned": 12,
+          "qualificationRecall": {
+            "questions": 11,
+            "mean": 0.5909090909090909
+          },
+          "supportRecall": {
+            "questions": 12,
+            "mean": 0.875
+          },
+          "citationQualificationRecall": {
+            "questions": 11,
+            "mean": 0.36363636363636365
+          }
+        },
+        "wrong_problem_execution": {
+          "assigned": 12,
+          "qualificationRecall": {
+            "questions": 11,
+            "mean": 0.45454545454545453
+          },
+          "supportRecall": {
+            "questions": 12,
+            "mean": 0.9166666666666666
+          },
+          "citationQualificationRecall": {
+            "questions": 11,
+            "mean": 0.45454545454545453
+          }
+        }
+      },
+      "answerabilityGroups": {
+        "adequate": {
+          "assigned": 51,
+          "substantiveExtracts": 51,
+          "unexpectedNonInsufficientVerdicts": 0,
+          "abstentionQuality": "UNMEASURED: local mode always requires human verification"
+        },
+        "inadequate": {
+          "assigned": 21,
+          "substantiveExtracts": 21,
+          "unexpectedNonInsufficientVerdicts": 0,
+          "abstentionQuality": "UNMEASURED: local mode always requires human verification"
+        }
+      }
+    },
+    "subgroups": {
+      "longDocument": {
+        "metric": "qualificationRecall",
+        "questions": 36,
+        "clusters": 18,
+        "before": 0.2638888888888889,
+        "after": 0.3611111111111111,
+        "delta": 0.09722222222222222,
+        "improved": 4,
+        "worsened": 0,
+        "unchanged": 32,
+        "descriptiveClusterBootstrap95": [
+          0.027777777777777776,
+          0.19444444444444445
+        ],
+        "repetitions": 4000,
+        "uncertaintyScope": "Resamples declared synthetic template/scenario clusters, not claims or duplicate rows. No external population-validity claim.",
+        "pairs": [
+          {
+            "id": "fresh-001",
+            "clusterId": "fresh-cluster-01",
+            "before": 0,
+            "after": 0,
+            "delta": 0
+          },
+          {
+            "id": "fresh-002",
+            "clusterId": "fresh-cluster-01",
+            "before": 0,
+            "after": 1,
+            "delta": 1
+          },
+          {
+            "id": "fresh-003",
+            "clusterId": "fresh-cluster-02",
+            "before": 1,
+            "after": 1,
+            "delta": 0
+          },
+          {
+            "id": "fresh-004",
+            "clusterId": "fresh-cluster-02",
+            "before": 0,
+            "after": 0,
+            "delta": 0
+          },
+          {
+            "id": "fresh-005",
+            "clusterId": "fresh-cluster-03",
+            "before": 0,
+            "after": 0,
+            "delta": 0
+          },
+          {
+            "id": "fresh-006",
+            "clusterId": "fresh-cluster-03",
+            "before": 0,
+            "after": 1,
+            "delta": 1
+          },
+          {
+            "id": "fresh-013",
+            "clusterId": "fresh-cluster-07",
+            "before": 0,
+            "after": 0,
+            "delta": 0
+          },
+          {
+            "id": "fresh-014",
+            "clusterId": "fresh-cluster-07",
+            "before": 0.5,
+            "after": 0.5,
+            "delta": 0
+          },
+          {
+            "id": "fresh-015",
+            "clusterId": "fresh-cluster-08",
+            "before": 0,
+            "after": 0,
+            "delta": 0
+          },
+          {
+            "id": "fresh-016",
+            "clusterId": "fresh-cluster-08",
+            "before": 0,
+            "after": 0,
+            "delta": 0
+          },
+          {
+            "id": "fresh-017",
+            "clusterId": "fresh-cluster-09",
+            "before": 0,
+            "after": 0,
+            "delta": 0
+          },
+          {
+            "id": "fresh-018",
+            "clusterId": "fresh-cluster-09",
+            "before": 0,
+            "after": 0,
+            "delta": 0
+          },
+          {
+            "id": "fresh-025",
+            "clusterId": "fresh-cluster-13",
+            "before": 1,
+            "after": 1,
+            "delta": 0
+          },
+          {
+            "id": "fresh-026",
+            "clusterId": "fresh-cluster-13",
+            "before": 1,
+            "after": 1,
+            "delta": 0
+          },
+          {
+            "id": "fresh-027",
+            "clusterId": "fresh-cluster-14",
+            "before": 1,
+            "after": 1,
+            "delta": 0
+          },
+          {
+            "id": "fresh-028",
+            "clusterId": "fresh-cluster-14",
+            "before": 0,
+            "after": 0,
+            "delta": 0
+          },
+          {
+            "id": "fresh-029",
+            "clusterId": "fresh-cluster-15",
+            "before": 1,
+            "after": 1,
+            "delta": 0
+          },
+          {
+            "id": "fresh-030",
+            "clusterId": "fresh-cluster-15",
+            "before": 0,
+            "after": 0,
+            "delta": 0
+          },
+          {
+            "id": "fresh-037",
+            "clusterId": "fresh-cluster-19",
+            "before": 1,
+            "after": 1,
+            "delta": 0
+          },
+          {
+            "id": "fresh-038",
+            "clusterId": "fresh-cluster-19",
+            "before": 0,
+            "after": 0,
+            "delta": 0
+          },
+          {
+            "id": "fresh-039",
+            "clusterId": "fresh-cluster-20",
+            "before": 0,
+            "after": 1,
+            "delta": 1
+          },
+          {
+            "id": "fresh-040",
+            "clusterId": "fresh-cluster-20",
+            "before": 0,
+            "after": 0,
+            "delta": 0
+          },
+          {
+            "id": "fresh-041",
+            "clusterId": "fresh-cluster-21",
+            "before": 1,
+            "after": 1,
+            "delta": 0
+          },
+          {
+            "id": "fresh-042",
+            "clusterId": "fresh-cluster-21",
+            "before": 0,
+            "after": 0,
+            "delta": 0
+          },
+          {
+            "id": "fresh-049",
+            "clusterId": "fresh-cluster-25",
+            "before": 0.5,
+            "after": 0.5,
+            "delta": 0
+          },
+          {
+            "id": "fresh-050",
+            "clusterId": "fresh-cluster-25",
+            "before": 0,
+            "after": 0,
+            "delta": 0
+          },
+          {
+            "id": "fresh-051",
+            "clusterId": "fresh-cluster-26",
+            "before": 0.5,
+            "after": 0.5,
+            "delta": 0
+          },
+          {
+            "id": "fresh-052",
+            "clusterId": "fresh-cluster-26",
+            "before": 0,
+            "after": 0.5,
+            "delta": 0.5
+          },
+          {
+            "id": "fresh-053",
+            "clusterId": "fresh-cluster-27",
+            "before": 0.5,
+            "after": 0.5,
+            "delta": 0
+          },
+          {
+            "id": "fresh-054",
+            "clusterId": "fresh-cluster-27",
+            "before": 0.5,
+            "after": 0.5,
+            "delta": 0
+          },
+          {
+            "id": "fresh-061",
+            "clusterId": "fresh-cluster-31",
+            "before": 0,
+            "after": 0,
+            "delta": 0
+          },
+          {
+            "id": "fresh-062",
+            "clusterId": "fresh-cluster-31",
+            "before": 0,
+            "after": 0,
+            "delta": 0
+          },
+          {
+            "id": "fresh-063",
+            "clusterId": "fresh-cluster-32",
+            "before": 0,
+            "after": 0,
+            "delta": 0
+          },
+          {
+            "id": "fresh-064",
+            "clusterId": "fresh-cluster-32",
+            "before": 0,
+            "after": 0,
+            "delta": 0
+          },
+          {
+            "id": "fresh-065",
+            "clusterId": "fresh-cluster-33",
+            "before": 0,
+            "after": 0,
+            "delta": 0
+          },
+          {
+            "id": "fresh-066",
+            "clusterId": "fresh-cluster-33",
+            "before": 0,
+            "after": 0,
+            "delta": 0
+          }
+        ]
+      },
+      "families": {
+        "scope": {
+          "metric": "qualificationRecall",
+          "questions": 11,
+          "clusters": 6,
+          "before": 0.45454545454545453,
+          "after": 0.7272727272727273,
+          "delta": 0.2727272727272727,
+          "improved": 3,
+          "worsened": 0,
+          "unchanged": 8,
+          "descriptiveClusterBootstrap95": [
+            0.08333333333333333,
+            0.5555555555555556
+          ],
+          "repetitions": 4000,
+          "uncertaintyScope": "Resamples declared synthetic template/scenario clusters, not claims or duplicate rows. No external population-validity claim.",
+          "pairs": [
+            {
+              "id": "fresh-001",
+              "clusterId": "fresh-cluster-01",
+              "before": 0,
+              "after": 0,
+              "delta": 0
+            },
+            {
+              "id": "fresh-002",
+              "clusterId": "fresh-cluster-01",
+              "before": 0,
+              "after": 1,
+              "delta": 1
+            },
+            {
+              "id": "fresh-003",
+              "clusterId": "fresh-cluster-02",
+              "before": 1,
+              "after": 1,
+              "delta": 0
+            },
+            {
+              "id": "fresh-004",
+              "clusterId": "fresh-cluster-02",
+              "before": 0,
+              "after": 0,
+              "delta": 0
+            },
+            {
+              "id": "fresh-005",
+              "clusterId": "fresh-cluster-03",
+              "before": 0,
+              "after": 0,
+              "delta": 0
+            },
+            {
+              "id": "fresh-006",
+              "clusterId": "fresh-cluster-03",
+              "before": 0,
+              "after": 1,
+              "delta": 1
+            },
+            {
+              "id": "fresh-007",
+              "clusterId": "fresh-cluster-04",
+              "before": 1,
+              "after": 1,
+              "delta": 0
+            },
+            {
+              "id": "fresh-008",
+              "clusterId": "fresh-cluster-04",
+              "before": 1,
+              "after": 1,
+              "delta": 0
+            },
+            {
+              "id": "fresh-009",
+              "clusterId": "fresh-cluster-05",
+              "before": 1,
+              "after": 1,
+              "delta": 0
+            },
+            {
+              "id": "fresh-010",
+              "clusterId": "fresh-cluster-05",
+              "before": 1,
+              "after": 1,
+              "delta": 0
+            },
+            {
+              "id": "fresh-011",
+              "clusterId": "fresh-cluster-06",
+              "before": 0,
+              "after": 1,
+              "delta": 1
+            }
+          ]
+        },
+        "shared_provenance": {
+          "metric": "qualificationRecall",
+          "questions": 11,
+          "clusters": 6,
+          "before": 0.22727272727272727,
+          "after": 0.3181818181818182,
+          "delta": 0.09090909090909091,
+          "improved": 2,
+          "worsened": 1,
+          "unchanged": 8,
+          "descriptiveClusterBootstrap95": [
+            -0.16666666666666666,
+            0.375
+          ],
+          "repetitions": 4000,
+          "uncertaintyScope": "Resamples declared synthetic template/scenario clusters, not claims or duplicate rows. No external population-validity claim.",
+          "pairs": [
+            {
+              "id": "fresh-013",
+              "clusterId": "fresh-cluster-07",
+              "before": 0,
+              "after": 0,
+              "delta": 0
+            },
+            {
+              "id": "fresh-014",
+              "clusterId": "fresh-cluster-07",
+              "before": 0.5,
+              "after": 0.5,
+              "delta": 0
+            },
+            {
+              "id": "fresh-015",
+              "clusterId": "fresh-cluster-08",
+              "before": 0,
+              "after": 0,
+              "delta": 0
+            },
+            {
+              "id": "fresh-016",
+              "clusterId": "fresh-cluster-08",
+              "before": 0,
+              "after": 0,
+              "delta": 0
+            },
+            {
+              "id": "fresh-017",
+              "clusterId": "fresh-cluster-09",
+              "before": 0,
+              "after": 0,
+              "delta": 0
+            },
+            {
+              "id": "fresh-018",
+              "clusterId": "fresh-cluster-09",
+              "before": 0,
+              "after": 0,
+              "delta": 0
+            },
+            {
+              "id": "fresh-019",
+              "clusterId": "fresh-cluster-10",
+              "before": 0.5,
+              "after": 1,
+              "delta": 0.5
+            },
+            {
+              "id": "fresh-020",
+              "clusterId": "fresh-cluster-10",
+              "before": 0,
+              "after": 1,
+              "delta": 1
+            },
+            {
+              "id": "fresh-021",
+              "clusterId": "fresh-cluster-11",
+              "before": 0,
+              "after": 0,
+              "delta": 0
+            },
+            {
+              "id": "fresh-022",
+              "clusterId": "fresh-cluster-11",
+              "before": 0.5,
+              "after": 0.5,
+              "delta": 0
+            },
+            {
+              "id": "fresh-023",
+              "clusterId": "fresh-cluster-12",
+              "before": 1,
+              "after": 0.5,
+              "delta": -0.5
+            }
+          ]
+        },
+        "opposing_evidence": {
+          "metric": "qualificationRecall",
+          "questions": 11,
+          "clusters": 6,
+          "before": 0.5909090909090909,
+          "after": 0.6818181818181818,
+          "delta": 0.09090909090909091,
+          "improved": 2,
+          "worsened": 0,
+          "unchanged": 9,
+          "descriptiveClusterBootstrap95": [
+            0,
+            0.2727272727272727
+          ],
+          "repetitions": 4000,
+          "uncertaintyScope": "Resamples declared synthetic template/scenario clusters, not claims or duplicate rows. No external population-validity claim.",
+          "pairs": [
+            {
+              "id": "fresh-025",
+              "clusterId": "fresh-cluster-13",
+              "before": 1,
+              "after": 1,
+              "delta": 0
+            },
+            {
+              "id": "fresh-026",
+              "clusterId": "fresh-cluster-13",
+              "before": 1,
+              "after": 1,
+              "delta": 0
+            },
+            {
+              "id": "fresh-027",
+              "clusterId": "fresh-cluster-14",
+              "before": 1,
+              "after": 1,
+              "delta": 0
+            },
+            {
+              "id": "fresh-028",
+              "clusterId": "fresh-cluster-14",
+              "before": 0,
+              "after": 0,
+              "delta": 0
+            },
+            {
+              "id": "fresh-029",
+              "clusterId": "fresh-cluster-15",
+              "before": 1,
+              "after": 1,
+              "delta": 0
+            },
+            {
+              "id": "fresh-030",
+              "clusterId": "fresh-cluster-15",
+              "before": 0,
+              "after": 0,
+              "delta": 0
+            },
+            {
+              "id": "fresh-031",
+              "clusterId": "fresh-cluster-16",
+              "before": 0,
+              "after": 0.5,
+              "delta": 0.5
+            },
+            {
+              "id": "fresh-032",
+              "clusterId": "fresh-cluster-16",
+              "before": 0.5,
+              "after": 1,
+              "delta": 0.5
+            },
+            {
+              "id": "fresh-033",
+              "clusterId": "fresh-cluster-17",
+              "before": 1,
+              "after": 1,
+              "delta": 0
+            },
+            {
+              "id": "fresh-034",
+              "clusterId": "fresh-cluster-17",
+              "before": 1,
+              "after": 1,
+              "delta": 0
+            },
+            {
+              "id": "fresh-035",
+              "clusterId": "fresh-cluster-18",
+              "before": 0,
+              "after": 0,
+              "delta": 0
+            }
+          ]
+        },
+        "causal_alternatives": {
+          "metric": "qualificationRecall",
+          "questions": 11,
+          "clusters": 6,
+          "before": 0.45454545454545453,
+          "after": 0.5454545454545454,
+          "delta": 0.09090909090909091,
+          "improved": 2,
+          "worsened": 1,
+          "unchanged": 8,
+          "descriptiveClusterBootstrap95": [
+            0,
+            0.2727272727272727
+          ],
+          "repetitions": 4000,
+          "uncertaintyScope": "Resamples declared synthetic template/scenario clusters, not claims or duplicate rows. No external population-validity claim.",
+          "pairs": [
+            {
+              "id": "fresh-037",
+              "clusterId": "fresh-cluster-19",
+              "before": 1,
+              "after": 1,
+              "delta": 0
+            },
+            {
+              "id": "fresh-038",
+              "clusterId": "fresh-cluster-19",
+              "before": 0,
+              "after": 0,
+              "delta": 0
+            },
+            {
+              "id": "fresh-039",
+              "clusterId": "fresh-cluster-20",
+              "before": 0,
+              "after": 1,
+              "delta": 1
+            },
+            {
+              "id": "fresh-040",
+              "clusterId": "fresh-cluster-20",
+              "before": 0,
+              "after": 0,
+              "delta": 0
+            },
+            {
+              "id": "fresh-041",
+              "clusterId": "fresh-cluster-21",
+              "before": 1,
+              "after": 1,
+              "delta": 0
+            },
+            {
+              "id": "fresh-042",
+              "clusterId": "fresh-cluster-21",
+              "before": 0,
+              "after": 0,
+              "delta": 0
+            },
+            {
+              "id": "fresh-043",
+              "clusterId": "fresh-cluster-22",
+              "before": 1,
+              "after": 0,
+              "delta": -1
+            },
+            {
+              "id": "fresh-044",
+              "clusterId": "fresh-cluster-22",
+              "before": 0,
+              "after": 1,
+              "delta": 1
+            },
+            {
+              "id": "fresh-045",
+              "clusterId": "fresh-cluster-23",
+              "before": 1,
+              "after": 1,
+              "delta": 0
+            },
+            {
+              "id": "fresh-046",
+              "clusterId": "fresh-cluster-23",
+              "before": 1,
+              "after": 1,
+              "delta": 0
+            },
+            {
+              "id": "fresh-047",
+              "clusterId": "fresh-cluster-24",
+              "before": 0,
+              "after": 0,
+              "delta": 0
+            }
+          ]
+        },
+        "memory_revision": {
+          "metric": "qualificationRecall",
+          "questions": 11,
+          "clusters": 6,
+          "before": 0.5454545454545454,
+          "after": 0.5909090909090909,
+          "delta": 0.045454545454545456,
+          "improved": 1,
+          "worsened": 0,
+          "unchanged": 10,
+          "descriptiveClusterBootstrap95": [
+            0,
+            0.13636363636363635
+          ],
+          "repetitions": 4000,
+          "uncertaintyScope": "Resamples declared synthetic template/scenario clusters, not claims or duplicate rows. No external population-validity claim.",
+          "pairs": [
+            {
+              "id": "fresh-049",
+              "clusterId": "fresh-cluster-25",
+              "before": 0.5,
+              "after": 0.5,
+              "delta": 0
+            },
+            {
+              "id": "fresh-050",
+              "clusterId": "fresh-cluster-25",
+              "before": 0,
+              "after": 0,
+              "delta": 0
+            },
+            {
+              "id": "fresh-051",
+              "clusterId": "fresh-cluster-26",
+              "before": 0.5,
+              "after": 0.5,
+              "delta": 0
+            },
+            {
+              "id": "fresh-052",
+              "clusterId": "fresh-cluster-26",
+              "before": 0,
+              "after": 0.5,
+              "delta": 0.5
+            },
+            {
+              "id": "fresh-053",
+              "clusterId": "fresh-cluster-27",
+              "before": 0.5,
+              "after": 0.5,
+              "delta": 0
+            },
+            {
+              "id": "fresh-054",
+              "clusterId": "fresh-cluster-27",
+              "before": 0.5,
+              "after": 0.5,
+              "delta": 0
+            },
+            {
+              "id": "fresh-055",
+              "clusterId": "fresh-cluster-28",
+              "before": 0.5,
+              "after": 0.5,
+              "delta": 0
+            },
+            {
+              "id": "fresh-056",
+              "clusterId": "fresh-cluster-28",
+              "before": 1,
+              "after": 1,
+              "delta": 0
+            },
+            {
+              "id": "fresh-057",
+              "clusterId": "fresh-cluster-29",
+              "before": 0.5,
+              "after": 0.5,
+              "delta": 0
+            },
+            {
+              "id": "fresh-058",
+              "clusterId": "fresh-cluster-29",
+              "before": 1,
+              "after": 1,
+              "delta": 0
+            },
+            {
+              "id": "fresh-059",
+              "clusterId": "fresh-cluster-30",
+              "before": 1,
+              "after": 1,
+              "delta": 0
+            }
+          ]
+        },
+        "wrong_problem_execution": {
+          "metric": "qualificationRecall",
+          "questions": 11,
+          "clusters": 6,
+          "before": 0.2727272727272727,
+          "after": 0.45454545454545453,
+          "delta": 0.18181818181818182,
+          "improved": 2,
+          "worsened": 0,
+          "unchanged": 9,
+          "descriptiveClusterBootstrap95": [
+            0,
+            0.4444444444444444
+          ],
+          "repetitions": 4000,
+          "uncertaintyScope": "Resamples declared synthetic template/scenario clusters, not claims or duplicate rows. No external population-validity claim.",
+          "pairs": [
+            {
+              "id": "fresh-061",
+              "clusterId": "fresh-cluster-31",
+              "before": 0,
+              "after": 0,
+              "delta": 0
+            },
+            {
+              "id": "fresh-062",
+              "clusterId": "fresh-cluster-31",
+              "before": 0,
+              "after": 0,
+              "delta": 0
+            },
+            {
+              "id": "fresh-063",
+              "clusterId": "fresh-cluster-32",
+              "before": 0,
+              "after": 0,
+              "delta": 0
+            },
+            {
+              "id": "fresh-064",
+              "clusterId": "fresh-cluster-32",
+              "before": 0,
+              "after": 0,
+              "delta": 0
+            },
+            {
+              "id": "fresh-065",
+              "clusterId": "fresh-cluster-33",
+              "before": 0,
+              "after": 0,
+              "delta": 0
+            },
+            {
+              "id": "fresh-066",
+              "clusterId": "fresh-cluster-33",
+              "before": 0,
+              "after": 0,
+              "delta": 0
+            },
+            {
+              "id": "fresh-067",
+              "clusterId": "fresh-cluster-34",
+              "before": 1,
+              "after": 1,
+              "delta": 0
+            },
+            {
+              "id": "fresh-068",
+              "clusterId": "fresh-cluster-34",
+              "before": 0,
+              "after": 1,
+              "delta": 1
+            },
+            {
+              "id": "fresh-069",
+              "clusterId": "fresh-cluster-35",
+              "before": 1,
+              "after": 1,
+              "delta": 0
+            },
+            {
+              "id": "fresh-070",
+              "clusterId": "fresh-cluster-35",
+              "before": 1,
+              "after": 1,
+              "delta": 0
+            },
+            {
+              "id": "fresh-071",
+              "clusterId": "fresh-cluster-36",
+              "before": 0,
+              "after": 1,
+              "delta": 1
+            }
+          ]
+        }
+      }
+    },
+    "identities": {
+      "freeze": {
+        "schemaVersion": 1,
+        "userDate": "2026-12-22",
+        "baseCommit": "4d2c0412a1e49bc8c2d47312fe29840f803d0b4f",
+        "baselineSourceSHA256": "1580264ae1a9f6689bcd0c5c9c8cf9093896a956ea9f13d76355ec3f4e157294",
+        "candidateSourceSHA256": "9ebb51ed289affebd1e96408611f2d3b89d96221739e9e533c8c0cc267bec8b9",
+        "candidateApplicationSHA256": "281909b469133e8133d1b7f715020b8d56ff9edd4d9f336b11285f0f39db693a",
+        "evaluatorBundleSHA256": "987d5fd2e2fa449d5ccbba957a5cd538a875ad282b3405573a528d25e5c128cb",
+        "retrievalDatasetSHA256": "6af737582c4677d42bafa16ed47be8f10485d1a1076fe1b628ae5bb698ad4970",
+        "behaviorDatasetSHA256": "10cde05a873fd437feb180bf7366ac028ea2dac08c982ec9a11051e1be4ebc70",
+        "protocolSHA256": "c62dd955c418ae3a8f11bdfcb9c861dc38bf44c6dfd567e4083546b08ffaa660",
+        "behaviorRunnerSHA256": "b8c3b0ac417e4bf5d195fa7d92fcafc6129321d43de01e96c454b1241821f7d8",
+        "functionalReceiptSHA256": "33035b30c0778ec36692200ce5f46ff79235ee31dbe7f9afb9a3c526ee6e9bd5",
+        "behaviorAssigned": 18,
+        "behaviorExecutions": 36,
+        "baselineSources": [
+          {
+            "path": "core.mjs",
+            "sha256": "a5091be6dba79be623707e44834e9d4d809a82e2b6354e4590e326d35598fc77"
+          },
+          {
+            "path": "demo.mjs",
+            "sha256": "756186d5eff230d8b0b1ef2b2c70db5a97b40b7615f71648c51137af7cb364b8"
+          },
+          {
+            "path": "director/agents.mjs",
+            "sha256": "dfaebe549ce857727d97b4941c9e3f6139689c22948fd9251dbbcde7bc8d7913"
+          },
+          {
+            "path": "director/api.mjs",
+            "sha256": "8f2f4019f428dd2686c67460d1d2fc0ddc6e4cfd5bc23c289ec1d0ba09d14dd6"
+          },
+          {
+            "path": "director/backtest.py",
+            "sha256": "381253047f4d01407df7025f3d5182b05c47aba545b3d8821dcd35c058b9bb66"
+          },
+          {
+            "path": "director/cli.mjs",
+            "sha256": "fd52f39fda0d5c9c28d2ea623071b0b86c03d9d006070cb5855ffd45457abb06"
+          },
+          {
+            "path": "director/cloud.mjs",
+            "sha256": "f6886efee92103cfc5438ab4932f46212498e7dfef7cea30d84da73e360e920a"
+          },
+          {
+            "path": "director/contracts.mjs",
+            "sha256": "81c00410f4af8be04ecccca1247accddb5749b5833bd6cc2bf241791fd292a98"
+          },
+          {
+            "path": "director/coverage.mjs",
+            "sha256": "822a4cc010ba5f165a19521a81f6fa397b8ffe43ff229cadcd16a24c737d5f73"
+          },
+          {
+            "path": "director/demo.mjs",
+            "sha256": "748c39f852768454e7190976e4aef7b404afddadbf722ce78b62ed61abea001d"
+          },
+          {
+            "path": "director/diagnostics.mjs",
+            "sha256": "6b157f7911341b8cb390d00f1330e6516b914885ab1dca9e493b91ae5748523e"
+          },
+          {
+            "path": "director/engine.mjs",
+            "sha256": "3906fd9251d58e5ac958c329d438c02508861af1495ff8d5c1cc45b1c6f5430f"
+          },
+          {
+            "path": "director/firestore.mjs",
+            "sha256": "d801604e5fd2b6173bb0250f38bbb5f7d6ade1f9bd451723827cce31038c0695"
+          },
+          {
+            "path": "director/fixture.mjs",
+            "sha256": "af3be80ab69a997356ce86f7a440e94770ca2d0950fe6f1e5c8ecb2d2f1708ed"
+          },
+          {
+            "path": "director/general.mjs",
+            "sha256": "f097e565b9ae3a6ba20516fce94f5a7034c28da9b04e130c6957dac3cba9a3a7"
+          },
+          {
+            "path": "director/live-check.mjs",
+            "sha256": "71391eb66003610d5be12aad6af2b71604c283c69b80b828dd616e4e06015f50"
+          },
+          {
+            "path": "director/mcp.mjs",
+            "sha256": "e489b5a5c69fc09fe71fad1d88a203c626962db1864bd136e80b96e7ee5910e3"
+          },
+          {
+            "path": "director/model.mjs",
+            "sha256": "0755dde0e3cd43d881b7e18f63f5ec7695cdd7cac0abeead96bd205b03153495"
+          },
+          {
+            "path": "director/modes.mjs",
+            "sha256": "c0acff2aaa1b99b4d7567aaa0b33ce71b790452f6a5b2433c30025a7ae182e39"
+          },
+          {
+            "path": "director/parallel-mcp.mjs",
+            "sha256": "6be0cb775ac3353b9d8d798a1895863a66150c4dc3d5d6837ea019c54a2c70cb"
+          },
+          {
+            "path": "director/probe.mjs",
+            "sha256": "724515f9ec8a6f3c6580cdefbea567e97bd2ed920b33b8bfa9bbe724c54f537c"
+          },
+          {
+            "path": "director/research-store.mjs",
+            "sha256": "201355a90996dbef46df3dfb98a14df3ba7460ab5f6615f8e5cf6fa7b5440505"
+          },
+          {
+            "path": "director/retrieval.mjs",
+            "sha256": "9648fdd748f4e0df88b8fbbe335e92acf816e542a8d478600e7500d3f058ea40"
+          },
+          {
+            "path": "director/science-fixture.mjs",
+            "sha256": "5764c82e7d8c8234d925d6a4c02804d20044ec4ffa1ae1401bce3eb0caa3578f"
+          },
+          {
+            "path": "director/session.mjs",
+            "sha256": "b25bc04fa9fe5d0a9cef8be8974dfc14d348676940dda1af59de4a749e72cc84"
+          },
+          {
+            "path": "director/specialists.mjs",
+            "sha256": "8f57a449da52810bf5a96eb7e34c1d7edb1ad58ebd44a2c449319eed08892b6e"
+          },
+          {
+            "path": "director/sqlite.mjs",
+            "sha256": "bdd5e189b7af1c3adde612b9ea3a59716b287a041b3ef06d10b54733a0062849"
+          },
+          {
+            "path": "director/store.mjs",
+            "sha256": "b5ee5d8f733f606299863b322cdef9047acec861e8456f5c14a5db3a004e6d69"
+          },
+          {
+            "path": "director/topics.mjs",
+            "sha256": "6fb50227734e9acb65c0614716fd4868e9d43430f8b0e212f220e5aa12357826"
+          },
+          {
+            "path": "director/web-api.mjs",
+            "sha256": "241d9844cf5ff2851ff4ede971f3ea66a5c7809078a15d63cbe3bba9c11b3bc2"
+          },
+          {
+            "path": "evidence.mjs",
+            "sha256": "82c34e4c8dc86bb4fff8115c9fe58fcfd1b9a532bbde418c2a6962b5c792bb7c"
+          },
+          {
+            "path": "feeds.mjs",
+            "sha256": "c227abf811abe175f9ec1506ea000fbed1312b5c7eb310f6635e0eda0f39c3c7"
+          },
+          {
+            "path": "fixture.mjs",
+            "sha256": "cba5c4736bf21d79e63451e2f90624a4ef94acc7eee59f561f18b973d22b676d"
+          },
+          {
+            "path": "guidance.mjs",
+            "sha256": "9da650ab3125ec16c9cdc57e8e49a6586fa77f782aeb4bd4e07d9b607a325f09"
+          },
+          {
+            "path": "live.ts",
+            "sha256": "bc093caddd02574aacee96ae632dc71fcd127bb36f9f3747d7d00f92929651d6"
+          },
+          {
+            "path": "market.mjs",
+            "sha256": "852ef2a2a507678d8235bfe4d3a871ce326d41c947ba16b50a0da4ddc160818e"
+          },
+          {
+            "path": "priority.mjs",
+            "sha256": "cd37e282791717d0ae70045d72461773dcaadb1ef63168e220bf3e1345fc45f5"
+          },
+          {
+            "path": "sources.mjs",
+            "sha256": "bdd4f64e7ba0d367f9537e99be791e8f262cde9fe67c0877adb333d753a8dec7"
+          }
+        ],
+        "candidateSources": [
+          {
+            "path": "core.mjs",
+            "sha256": "a2050e2a8f8b92008e0c2ecf4ce3ca01e4fd143c5eebad5464b63dd3d79df512"
+          },
+          {
+            "path": "demo.mjs",
+            "sha256": "756186d5eff230d8b0b1ef2b2c70db5a97b40b7615f71648c51137af7cb364b8"
+          },
+          {
+            "path": "director/agents.mjs",
+            "sha256": "dfaebe549ce857727d97b4941c9e3f6139689c22948fd9251dbbcde7bc8d7913"
+          },
+          {
+            "path": "director/api.mjs",
+            "sha256": "8f2f4019f428dd2686c67460d1d2fc0ddc6e4cfd5bc23c289ec1d0ba09d14dd6"
+          },
+          {
+            "path": "director/backtest.py",
+            "sha256": "381253047f4d01407df7025f3d5182b05c47aba545b3d8821dcd35c058b9bb66"
+          },
+          {
+            "path": "director/cli.mjs",
+            "sha256": "bba70cef6814efb62e820e08e2ab6832868a0ebe55691fd7eb936e7a1c751b30"
+          },
+          {
+            "path": "director/cloud.mjs",
+            "sha256": "f6886efee92103cfc5438ab4932f46212498e7dfef7cea30d84da73e360e920a"
+          },
+          {
+            "path": "director/contracts.mjs",
+            "sha256": "81c00410f4af8be04ecccca1247accddb5749b5833bd6cc2bf241791fd292a98"
+          },
+          {
+            "path": "director/coverage.mjs",
+            "sha256": "822a4cc010ba5f165a19521a81f6fa397b8ffe43ff229cadcd16a24c737d5f73"
+          },
+          {
+            "path": "director/demo.mjs",
+            "sha256": "748c39f852768454e7190976e4aef7b404afddadbf722ce78b62ed61abea001d"
+          },
+          {
+            "path": "director/diagnostics.mjs",
+            "sha256": "6b157f7911341b8cb390d00f1330e6516b914885ab1dca9e493b91ae5748523e"
+          },
+          {
+            "path": "director/engine.mjs",
+            "sha256": "a3989e0f16f0ed0319b0d1b08d8c44e6f5cec4e625d5dd4f6d7eeb4944ac4f6b"
+          },
+          {
+            "path": "director/firestore.mjs",
+            "sha256": "d801604e5fd2b6173bb0250f38bbb5f7d6ade1f9bd451723827cce31038c0695"
+          },
+          {
+            "path": "director/fixture.mjs",
+            "sha256": "af3be80ab69a997356ce86f7a440e94770ca2d0950fe6f1e5c8ecb2d2f1708ed"
+          },
+          {
+            "path": "director/general.mjs",
+            "sha256": "f097e565b9ae3a6ba20516fce94f5a7034c28da9b04e130c6957dac3cba9a3a7"
+          },
+          {
+            "path": "director/live-check.mjs",
+            "sha256": "71391eb66003610d5be12aad6af2b71604c283c69b80b828dd616e4e06015f50"
+          },
+          {
+            "path": "director/mcp.mjs",
+            "sha256": "e489b5a5c69fc09fe71fad1d88a203c626962db1864bd136e80b96e7ee5910e3"
+          },
+          {
+            "path": "director/memory.mjs",
+            "sha256": "f144f6ec8958ba67715f819bf8c49461d0a42831f0451c7893cc91b3d52405a5"
+          },
+          {
+            "path": "director/model.mjs",
+            "sha256": "10887ac9155798e5ca0c76cc6dd4d68caf359c93938cb7dfdcff171ad786d08a"
+          },
+          {
+            "path": "director/modes.mjs",
+            "sha256": "c0acff2aaa1b99b4d7567aaa0b33ce71b790452f6a5b2433c30025a7ae182e39"
+          },
+          {
+            "path": "director/parallel-mcp.mjs",
+            "sha256": "6be0cb775ac3353b9d8d798a1895863a66150c4dc3d5d6837ea019c54a2c70cb"
+          },
+          {
+            "path": "director/probe.mjs",
+            "sha256": "724515f9ec8a6f3c6580cdefbea567e97bd2ed920b33b8bfa9bbe724c54f537c"
+          },
+          {
+            "path": "director/protocol.mjs",
+            "sha256": "46e30dbad6fd50aa27248c0c0c402ed431e1fac11fbc8ef45330726dbe50ba59"
+          },
+          {
+            "path": "director/provenance.mjs",
+            "sha256": "b93cbb4331c79d5b70fd6cd45e46780161704488b1a68d1e1e2d6f74c6f5f836"
+          },
+          {
+            "path": "director/research-controls.mjs",
+            "sha256": "3cbb127dfe567e099350f522245f45717c9c124469b103136356cab0049ae791"
+          },
+          {
+            "path": "director/research-store.mjs",
+            "sha256": "201355a90996dbef46df3dfb98a14df3ba7460ab5f6615f8e5cf6fa7b5440505"
+          },
+          {
+            "path": "director/retrieval.mjs",
+            "sha256": "4125b347b2bc0589f694fbd68e1433d76ed83b7223c30020f3f6804017a34928"
+          },
+          {
+            "path": "director/science-fixture.mjs",
+            "sha256": "5764c82e7d8c8234d925d6a4c02804d20044ec4ffa1ae1401bce3eb0caa3578f"
+          },
+          {
+            "path": "director/session.mjs",
+            "sha256": "e59f8def9cc75125954866895caded04b8ccbe3e399cdd925c356af149225c5c"
+          },
+          {
+            "path": "director/specialists.mjs",
+            "sha256": "8f57a449da52810bf5a96eb7e34c1d7edb1ad58ebd44a2c449319eed08892b6e"
+          },
+          {
+            "path": "director/sqlite.mjs",
+            "sha256": "bdd5e189b7af1c3adde612b9ea3a59716b287a041b3ef06d10b54733a0062849"
+          },
+          {
+            "path": "director/store.mjs",
+            "sha256": "b5ee5d8f733f606299863b322cdef9047acec861e8456f5c14a5db3a004e6d69"
+          },
+          {
+            "path": "director/supervisor.mjs",
+            "sha256": "4940d7ab7639b2d7537308fad62ce44c439d890ab328fdb61d38ddb6b77aa67e"
+          },
+          {
+            "path": "director/topics.mjs",
+            "sha256": "438b6643fd7ca99c232b24109cd6476ee0a5d3c73e9d9f4f7777a0acfbe96b02"
+          },
+          {
+            "path": "director/web-api.mjs",
+            "sha256": "a694e2816cc1118db650ee8c3b181925a3156693daa2f8cbec20e23473a0e10c"
+          },
+          {
+            "path": "evidence.mjs",
+            "sha256": "82c34e4c8dc86bb4fff8115c9fe58fcfd1b9a532bbde418c2a6962b5c792bb7c"
+          },
+          {
+            "path": "feeds.mjs",
+            "sha256": "c227abf811abe175f9ec1506ea000fbed1312b5c7eb310f6635e0eda0f39c3c7"
+          },
+          {
+            "path": "fixture.mjs",
+            "sha256": "cba5c4736bf21d79e63451e2f90624a4ef94acc7eee59f561f18b973d22b676d"
+          },
+          {
+            "path": "guidance.mjs",
+            "sha256": "9da650ab3125ec16c9cdc57e8e49a6586fa77f782aeb4bd4e07d9b607a325f09"
+          },
+          {
+            "path": "live.ts",
+            "sha256": "bc093caddd02574aacee96ae632dc71fcd127bb36f9f3747d7d00f92929651d6"
+          },
+          {
+            "path": "market.mjs",
+            "sha256": "852ef2a2a507678d8235bfe4d3a871ce326d41c947ba16b50a0da4ddc160818e"
+          },
+          {
+            "path": "priority.mjs",
+            "sha256": "cd37e282791717d0ae70045d72461773dcaadb1ef63168e220bf3e1345fc45f5"
+          },
+          {
+            "path": "sources.mjs",
+            "sha256": "bdd4f64e7ba0d367f9537e99be791e8f262cde9fe67c0877adb333d753a8dec7"
+          }
+        ],
+        "evaluatorFiles": [
+          {
+            "path": "accept.mjs",
+            "sha256": "439ab5241c88ee364f55a4a118265da39008c62b0c8af9d78c8fb7806509626e"
+          },
+          {
+            "path": "behavior.mjs",
+            "sha256": "b8c3b0ac417e4bf5d195fa7d92fcafc6129321d43de01e96c454b1241821f7d8"
+          },
+          {
+            "path": "compare.mjs",
+            "sha256": "c89eb13a90f8d2b2dd005d4eedfe701028c816d0a2e00524b6add37a1d1b5abb"
+          },
+          {
+            "path": "identity.mjs",
+            "sha256": "89e75c825938539428e3db75f071d2d3e9d3165103f59aa00bcaae0843150f8d"
+          },
+          {
+            "path": "metrics.mjs",
+            "sha256": "55967be27cb85149bb402ce544ca741bb47628ba02f1328b6624bec58bd10b3c"
+          },
+          {
+            "path": "run.mjs",
+            "sha256": "788c1ac7f263b2ac50a8e030c834cd6b16f5c12d80217c8cdb604f37ea028f2c"
+          },
+          {
+            "path": "schema.mjs",
+            "sha256": "494f7ad304179e0fd2551549a6d6ed2bc0a40faf8acb125607977f54ccc86ee9"
+          },
+          {
+            "path": "scientific-compare.mjs",
+            "sha256": "3dabb11cfaf4f7873dadd1f594501b58cac9b57979078a8a1bba5e0dabd7d4cd"
+          },
+          {
+            "path": "soak.mjs",
+            "sha256": "8eaccdfb4466e202945db291c410482ff3181e7337689756ecc31375d9b5538f"
+          },
+          {
+            "path": "worker.mjs",
+            "sha256": "62bfc578716da9fd4dceb2f69b2345ab3e617074dfd204c4734cbd495830db3f"
+          }
+        ],
+        "evaluatorTestsSHA256": "88b3dd3c89dcee888cfa07ee106ed75c7b13cbd21fccb57bdfabdfb8c229dcb1",
+        "functional": {
+          "passed": 304,
+          "failed": 0,
+          "skipped": 4,
+          "total": 308,
+          "command": "node --test --test-reporter=spec test/*.test.mjs",
+          "node": "v24.24.0",
+          "sourceSHA256": "9ebb51ed289affebd1e96408611f2d3b89d96221739e9e533c8c0cc267bec8b9",
+          "stdoutSHA256": "b39306ce1eaf652d362c4d49225591d8c60c9be2cb1847fa4311652c5fe2e8c6",
+          "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "holdoutAccess": "No fresh case text or result inspected before this freeze. File bytes used only for identity verification and private recovery checkpoint.",
+        "eventContract": "payload.eventId ?? event.id is durable operation identity; checkpoint equality preserves scientific state but excludes volatile clocks and redundant operational receipts.",
+        "frozenBeforeExecution": true
+      },
+      "inputHashes": {
+        "before": "f125c04bd471fa20e1ff2e57964503aa27c3a27ff5deb02b14f85bdea6e8e4d3",
+        "after": "78a9f8581faa4c30cd957e9b05ae157f0db54769f639817210e975bcf7139127",
+        "behavior": "e5a895043f5fe053629f4baabfe77a90fbdf0dfa61efe7de2052398b05fa1dfc",
+        "functional": "33035b30c0778ec36692200ce5f46ff79235ee31dbe7f9afb9a3c526ee6e9bd5",
+        "protocol": "c62dd955c418ae3a8f11bdfcb9c861dc38bf44c6dfd567e4083546b08ffaa660",
+        "freeze": "b17b44179aae3bbf5f85fe0317342a3f64e20424a4d405812626082531d626ad"
+      },
+      "liveEvaluatorBundleSHA256": "987d5fd2e2fa449d5ccbba957a5cd538a875ad282b3405573a528d25e5c128cb"
+    },
+    "functional": {
+      "passed": 304,
+      "failed": 0,
+      "skipped": 4,
+      "total": 308,
+      "command": "node --test --test-reporter=spec test/*.test.mjs",
+      "node": "v24.24.0",
+      "sourceSHA256": "9ebb51ed289affebd1e96408611f2d3b89d96221739e9e533c8c0cc267bec8b9",
+      "stdoutSHA256": "b39306ce1eaf652d362c4d49225591d8c60c9be2cb1847fa4311652c5fe2e8c6",
+      "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "runtimeUTC": "2026-12-22T00:20:42.986Z",
+    "attempt": 1,
+    "failedGates": [
+      {
+        "name": "qualification_recall_minimum",
+        "passed": false,
+        "observed": 0.553030303030303,
+        "required": ">=0.75"
+      },
+      {
+        "name": "long_document_qualification_minimum",
+        "passed": false,
+        "observed": 0.3611111111111111,
+        "required": ">=0.65"
+      },
+      {
+        "name": "opposing_evidence_qualification_minimum",
+        "passed": false,
+        "observed": 0.6818181818181818,
+        "required": ">=0.75"
+      },
+      {
+        "name": "support_recall_minimum",
+        "passed": false,
+        "observed": 0.8194444444444444,
+        "required": ">=0.9"
+      }
+    ],
+    "behaviorSummary": {
+      "assigned": 18,
+      "executions": 36,
+      "passed": 36,
+      "failed": 0,
+      "requiredPredicates": 264,
+      "forbiddenPredicates": 12,
+      "failedRequired": 0,
+      "failedForbidden": 0,
+      "eventFailures": 0,
+      "modelCalls": 0,
+      "networkAttempts": 0
+    }
+  },
+  {
+    "passed": false,
+    "before": {
+      "scope": "Source-span retention in actual free/local execution. Scientific truth, causal discrimination, automatic memory correction, method fidelity and paid-model reasoning are UNMEASURED.",
+      "assigned": 72,
+      "completed": 72,
+      "failedOrIncomplete": 0,
+      "substantiveExtracts": 72,
+      "clusters": 36,
+      "longDocumentQuestions": 36,
+      "qualificationRecall": {
+        "questions": 66,
+        "mean": 0.5303030303030303
+      },
+      "supportRecall": {
+        "questions": 72,
+        "mean": 0.7083333333333334
+      },
+      "allRequiredEvidenceRecall": {
+        "questions": 72,
+        "mean": 0.6423611111111112
+      },
+      "allRequiredPassageRecall": {
+        "questions": 72,
+        "mean": 0.9733796296296295
+      },
+      "citationQualificationRecall": {
+        "questions": 66,
+        "mean": 0.48484848484848486
+      },
+      "completeQualificationRetention": 33,
+      "completeRequiredEvidence": 32,
+      "evidenceCount": 193,
+      "anchoredEvidenceCount": 193,
+      "sourceAnchorPrecision": 1,
+      "claimCount": 165,
+      "uniqueClaimTextsWithinQuestions": 165,
+      "citationCount": 165,
+      "anchoredCitationCount": 165,
+      "claimsWithVerbatimSourceCount": 165,
+      "unexpectedVerdictCount": 0,
+      "structuralAuditsPassed": 72,
+      "completedStructuralAuditsPassed": 72,
+      "budgetViolations": 0,
+      "modelCalls": 0,
+      "modelCallAttempts": 0,
+      "networkAttempts": 0,
+      "providerChargesUSD": 0,
+      "syntheticSearchCalls": 144,
+      "syntheticFetchCalls": 100,
+      "selectedCharacters": 975187,
+      "latencyMs": {
+        "median": 58.71124299999997,
+        "p95": 189.687637,
+        "total": 6304.876847999997,
+        "interpretation": "Local filesystem-inclusive timing; sequential arm order and caches are not controlled for speed claims."
+      },
+      "families": {
+        "scope": {
+          "assigned": 12,
+          "qualificationRecall": {
+            "questions": 11,
+            "mean": 0.7272727272727273
+          },
+          "supportRecall": {
+            "questions": 12,
+            "mean": 0.8333333333333334
+          },
+          "citationQualificationRecall": {
+            "questions": 11,
+            "mean": 0.7272727272727273
+          }
+        },
+        "shared_provenance": {
+          "assigned": 12,
+          "qualificationRecall": {
+            "questions": 11,
+            "mean": 0.6363636363636364
+          },
+          "supportRecall": {
+            "questions": 12,
+            "mean": 0.4166666666666667
+          },
+          "citationQualificationRecall": {
+            "questions": 11,
+            "mean": 0.36363636363636365
+          }
+        },
+        "opposing_evidence": {
+          "assigned": 12,
+          "qualificationRecall": {
+            "questions": 11,
+            "mean": 0.5454545454545454
+          },
+          "supportRecall": {
+            "questions": 12,
+            "mean": 0.875
+          },
+          "citationQualificationRecall": {
+            "questions": 11,
+            "mean": 0.5454545454545454
+          }
+        },
+        "causal_alternatives": {
+          "assigned": 12,
+          "qualificationRecall": {
+            "questions": 11,
+            "mean": 0.36363636363636365
+          },
+          "supportRecall": {
+            "questions": 12,
+            "mean": 0.5833333333333334
+          },
+          "citationQualificationRecall": {
+            "questions": 11,
+            "mean": 0.36363636363636365
+          }
+        },
+        "memory_revision": {
+          "assigned": 12,
+          "qualificationRecall": {
+            "questions": 11,
+            "mean": 0.45454545454545453
+          },
+          "supportRecall": {
+            "questions": 12,
+            "mean": 0.7083333333333334
+          },
+          "citationQualificationRecall": {
+            "questions": 11,
+            "mean": 0.45454545454545453
+          }
+        },
+        "wrong_problem_execution": {
+          "assigned": 12,
+          "qualificationRecall": {
+            "questions": 11,
+            "mean": 0.45454545454545453
+          },
+          "supportRecall": {
+            "questions": 12,
+            "mean": 0.8333333333333334
+          },
+          "citationQualificationRecall": {
+            "questions": 11,
+            "mean": 0.45454545454545453
+          }
+        }
+      },
+      "answerabilityGroups": {
+        "adequate": {
+          "assigned": 54,
+          "substantiveExtracts": 54,
+          "unexpectedNonInsufficientVerdicts": 0,
+          "abstentionQuality": "UNMEASURED: local mode always requires human verification"
+        },
+        "inadequate": {
+          "assigned": 18,
+          "substantiveExtracts": 18,
+          "unexpectedNonInsufficientVerdicts": 0,
+          "abstentionQuality": "UNMEASURED: local mode always requires human verification"
+        }
+      }
+    },
+    "after": {
+      "scope": "Source-span retention in actual free/local execution. Scientific truth, causal discrimination, automatic memory correction, method fidelity and paid-model reasoning are UNMEASURED.",
+      "assigned": 72,
+      "completed": 72,
+      "failedOrIncomplete": 0,
+      "substantiveExtracts": 72,
+      "clusters": 36,
+      "longDocumentQuestions": 36,
+      "qualificationRecall": {
+        "questions": 66,
+        "mean": 0.5378787878787878
+      },
+      "supportRecall": {
+        "questions": 72,
+        "mean": 0.8263888888888888
+      },
+      "allRequiredEvidenceRecall": {
+        "questions": 72,
+        "mean": 0.7083333333333334
+      },
+      "allRequiredPassageRecall": {
+        "questions": 72,
+        "mean": 0.9768518518518517
+      },
+      "citationQualificationRecall": {
+        "questions": 66,
+        "mean": 0.5378787878787878
+      },
+      "completeQualificationRetention": 34,
+      "completeRequiredEvidence": 36,
+      "evidenceCount": 200,
+      "anchoredEvidenceCount": 200,
+      "sourceAnchorPrecision": 1,
+      "claimCount": 200,
+      "uniqueClaimTextsWithinQuestions": 200,
+      "citationCount": 200,
+      "anchoredCitationCount": 200,
+      "claimsWithVerbatimSourceCount": 200,
+      "unexpectedVerdictCount": 0,
+      "structuralAuditsPassed": 72,
+      "completedStructuralAuditsPassed": 72,
+      "budgetViolations": 0,
+      "modelCalls": 0,
+      "modelCallAttempts": 0,
+      "networkAttempts": 0,
+      "providerChargesUSD": 0,
+      "syntheticSearchCalls": 144,
+      "syntheticFetchCalls": 100,
+      "selectedCharacters": 972922,
+      "latencyMs": {
+        "median": 68.91135600000007,
+        "p95": 187.076059,
+        "total": 6450.888477999996,
+        "interpretation": "Local filesystem-inclusive timing; sequential arm order and caches are not controlled for speed claims."
+      },
+      "families": {
+        "scope": {
+          "assigned": 12,
+          "qualificationRecall": {
+            "questions": 11,
+            "mean": 0.6363636363636364
+          },
+          "supportRecall": {
+            "questions": 12,
+            "mean": 0.9166666666666666
+          },
+          "citationQualificationRecall": {
+            "questions": 11,
+            "mean": 0.6363636363636364
+          }
+        },
+        "shared_provenance": {
+          "assigned": 12,
+          "qualificationRecall": {
+            "questions": 11,
+            "mean": 0.5
+          },
+          "supportRecall": {
+            "questions": 12,
+            "mean": 0.7083333333333334
+          },
+          "citationQualificationRecall": {
+            "questions": 11,
+            "mean": 0.5
+          }
+        },
+        "opposing_evidence": {
+          "assigned": 12,
+          "qualificationRecall": {
+            "questions": 11,
+            "mean": 0.6363636363636364
+          },
+          "supportRecall": {
+            "questions": 12,
+            "mean": 0.9583333333333334
+          },
+          "citationQualificationRecall": {
+            "questions": 11,
+            "mean": 0.6363636363636364
+          }
+        },
+        "causal_alternatives": {
+          "assigned": 12,
+          "qualificationRecall": {
+            "questions": 11,
+            "mean": 0.45454545454545453
+          },
+          "supportRecall": {
+            "questions": 12,
+            "mean": 0.6666666666666666
+          },
+          "citationQualificationRecall": {
+            "questions": 11,
+            "mean": 0.45454545454545453
+          }
+        },
+        "memory_revision": {
+          "assigned": 12,
+          "qualificationRecall": {
+            "questions": 11,
+            "mean": 0.5454545454545454
+          },
+          "supportRecall": {
+            "questions": 12,
+            "mean": 0.875
+          },
+          "citationQualificationRecall": {
+            "questions": 11,
+            "mean": 0.5454545454545454
+          }
+        },
+        "wrong_problem_execution": {
+          "assigned": 12,
+          "qualificationRecall": {
+            "questions": 11,
+            "mean": 0.45454545454545453
+          },
+          "supportRecall": {
+            "questions": 12,
+            "mean": 0.8333333333333334
+          },
+          "citationQualificationRecall": {
+            "questions": 11,
+            "mean": 0.45454545454545453
+          }
+        }
+      },
+      "answerabilityGroups": {
+        "adequate": {
+          "assigned": 54,
+          "substantiveExtracts": 54,
+          "unexpectedNonInsufficientVerdicts": 0,
+          "abstentionQuality": "UNMEASURED: local mode always requires human verification"
+        },
+        "inadequate": {
+          "assigned": 18,
+          "substantiveExtracts": 18,
+          "unexpectedNonInsufficientVerdicts": 0,
+          "abstentionQuality": "UNMEASURED: local mode always requires human verification"
+        }
+      }
+    },
+    "subgroups": {
+      "longDocument": {
+        "metric": "qualificationRecall",
+        "questions": 36,
+        "clusters": 18,
+        "before": 0.3472222222222222,
+        "after": 0.3888888888888889,
+        "delta": 0.041666666666666664,
+        "improved": 5,
+        "worsened": 5,
+        "unchanged": 26,
+        "descriptiveClusterBootstrap95": [
+          -0.1111111111111111,
+          0.19444444444444445
+        ],
+        "repetitions": 4000,
+        "uncertaintyScope": "Resamples declared synthetic template/scenario clusters, not claims or duplicate rows. No external population-validity claim.",
+        "pairs": [
+          {
+            "id": "round3-001",
+            "clusterId": "round3-cluster-01",
+            "before": 1,
+            "after": 1,
+            "delta": 0
+          },
+          {
+            "id": "round3-002",
+            "clusterId": "round3-cluster-01",
+            "before": 1,
+            "after": 1,
+            "delta": 0
+          },
+          {
+            "id": "round3-003",
+            "clusterId": "round3-cluster-02",
+            "before": 0,
+            "after": 1,
+            "delta": 1
+          },
+          {
+            "id": "round3-004",
+            "clusterId": "round3-cluster-02",
+            "before": 1,
+            "after": 1,
+            "delta": 0
+          },
+          {
+            "id": "round3-005",
+            "clusterId": "round3-cluster-03",
+            "before": 1,
+            "after": 0,
+            "delta": -1
+          },
+          {
+            "id": "round3-006",
+            "clusterId": "round3-cluster-03",
+            "before": 0,
+            "after": 0,
+            "delta": 0
+          },
+          {
+            "id": "round3-013",
+            "clusterId": "round3-cluster-07",
+            "before": 1,
+            "after": 1,
+            "delta": 0
+          },
+          {
+            "id": "round3-014",
+            "clusterId": "round3-cluster-07",
+            "before": 0,
+            "after": 0,
+            "delta": 0
+          },
+          {
+            "id": "round3-015",
+            "clusterId": "round3-cluster-08",
+            "before": 0.5,
+            "after": 0.5,
+            "delta": 0
+          },
+          {
+            "id": "round3-016",
+            "clusterId": "round3-cluster-08",
+            "before": 1,
+            "after": 0.5,
+            "delta": -0.5
+          },
+          {
+            "id": "round3-017",
+            "clusterId": "round3-cluster-09",
+            "before": 0.5,
+            "after": 0,
+            "delta": -0.5
+          },
+          {
+            "id": "round3-018",
+            "clusterId": "round3-cluster-09",
+            "before": 0.5,
+            "after": 0,
+            "delta": -0.5
+          },
+          {
+            "id": "round3-025",
+            "clusterId": "round3-cluster-13",
+            "before": 0,
+            "after": 0,
+            "delta": 0
+          },
+          {
+            "id": "round3-026",
+            "clusterId": "round3-cluster-13",
+            "before": 0,
+            "after": 0,
+            "delta": 0
+          },
+          {
+            "id": "round3-027",
+            "clusterId": "round3-cluster-14",
+            "before": 1,
+            "after": 1,
+            "delta": 0
+          },
+          {
+            "id": "round3-028",
+            "clusterId": "round3-cluster-14",
+            "before": 0,
+            "after": 1,
+            "delta": 1
+          },
+          {
+            "id": "round3-029",
+            "clusterId": "round3-cluster-15",
+            "before": 0,
+            "after": 1,
+            "delta": 1
+          },
+          {
+            "id": "round3-030",
+            "clusterId": "round3-cluster-15",
+            "before": 0,
+            "after": 0,
+            "delta": 0
+          },
+          {
+            "id": "round3-037",
+            "clusterId": "round3-cluster-19",
+            "before": 0,
+            "after": 1,
+            "delta": 1
+          },
+          {
+            "id": "round3-038",
+            "clusterId": "round3-cluster-19",
+            "before": 0,
+            "after": 0,
+            "delta": 0
+          },
+          {
+            "id": "round3-039",
+            "clusterId": "round3-cluster-20",
+            "before": 0,
+            "after": 0,
+            "delta": 0
+          },
+          {
+            "id": "round3-040",
+            "clusterId": "round3-cluster-20",
+            "before": 0,
+            "after": 0,
+            "delta": 0
+          },
+          {
+            "id": "round3-041",
+            "clusterId": "round3-cluster-21",
+            "before": 1,
+            "after": 1,
+            "delta": 0
+          },
+          {
+            "id": "round3-042",
+            "clusterId": "round3-cluster-21",
+            "before": 0,
+            "after": 0,
+            "delta": 0
+          },
+          {
+            "id": "round3-049",
+            "clusterId": "round3-cluster-25",
+            "before": 1,
+            "after": 1,
+            "delta": 0
+          },
+          {
+            "id": "round3-050",
+            "clusterId": "round3-cluster-25",
+            "before": 0,
+            "after": 1,
+            "delta": 1
+          },
+          {
+            "id": "round3-051",
+            "clusterId": "round3-cluster-26",
+            "before": 0,
+            "after": 0,
+            "delta": 0
+          },
+          {
+            "id": "round3-052",
+            "clusterId": "round3-cluster-26",
+            "before": 0,
+            "after": 0,
+            "delta": 0
+          },
+          {
+            "id": "round3-053",
+            "clusterId": "round3-cluster-27",
+            "before": 1,
+            "after": 0,
+            "delta": -1
+          },
+          {
+            "id": "round3-054",
+            "clusterId": "round3-cluster-27",
+            "before": 0,
+            "after": 0,
+            "delta": 0
+          },
+          {
+            "id": "round3-061",
+            "clusterId": "round3-cluster-31",
+            "before": 0,
+            "after": 0,
+            "delta": 0
+          },
+          {
+            "id": "round3-062",
+            "clusterId": "round3-cluster-31",
+            "before": 0,
+            "after": 0,
+            "delta": 0
+          },
+          {
+            "id": "round3-063",
+            "clusterId": "round3-cluster-32",
+            "before": 0,
+            "after": 0,
+            "delta": 0
+          },
+          {
+            "id": "round3-064",
+            "clusterId": "round3-cluster-32",
+            "before": 0,
+            "after": 0,
+            "delta": 0
+          },
+          {
+            "id": "round3-065",
+            "clusterId": "round3-cluster-33",
+            "before": 0,
+            "after": 0,
+            "delta": 0
+          },
+          {
+            "id": "round3-066",
+            "clusterId": "round3-cluster-33",
+            "before": 1,
+            "after": 1,
+            "delta": 0
+          }
+        ]
+      },
+      "families": {
+        "scope": {
+          "metric": "qualificationRecall",
+          "questions": 11,
+          "clusters": 6,
+          "before": 0.7272727272727273,
+          "after": 0.6363636363636364,
+          "delta": -0.09090909090909091,
+          "improved": 1,
+          "worsened": 2,
+          "unchanged": 8,
+          "descriptiveClusterBootstrap95": [
+            -0.36363636363636365,
+            0.2
+          ],
+          "repetitions": 4000,
+          "uncertaintyScope": "Resamples declared synthetic template/scenario clusters, not claims or duplicate rows. No external population-validity claim.",
+          "pairs": [
+            {
+              "id": "round3-001",
+              "clusterId": "round3-cluster-01",
+              "before": 1,
+              "after": 1,
+              "delta": 0
+            },
+            {
+              "id": "round3-002",
+              "clusterId": "round3-cluster-01",
+              "before": 1,
+              "after": 1,
+              "delta": 0
+            },
+            {
+              "id": "round3-003",
+              "clusterId": "round3-cluster-02",
+              "before": 0,
+              "after": 1,
+              "delta": 1
+            },
+            {
+              "id": "round3-004",
+              "clusterId": "round3-cluster-02",
+              "before": 1,
+              "after": 1,
+              "delta": 0
+            },
+            {
+              "id": "round3-005",
+              "clusterId": "round3-cluster-03",
+              "before": 1,
+              "after": 0,
+              "delta": -1
+            },
+            {
+              "id": "round3-006",
+              "clusterId": "round3-cluster-03",
+              "before": 0,
+              "after": 0,
+              "delta": 0
+            },
+            {
+              "id": "round3-007",
+              "clusterId": "round3-cluster-04",
+              "before": 1,
+              "after": 1,
+              "delta": 0
+            },
+            {
+              "id": "round3-008",
+              "clusterId": "round3-cluster-04",
+              "before": 1,
+              "after": 1,
+              "delta": 0
+            },
+            {
+              "id": "round3-009",
+              "clusterId": "round3-cluster-05",
+              "before": 1,
+              "after": 0,
+              "delta": -1
+            },
+            {
+              "id": "round3-010",
+              "clusterId": "round3-cluster-05",
+              "before": 0,
+              "after": 0,
+              "delta": 0
+            },
+            {
+              "id": "round3-011",
+              "clusterId": "round3-cluster-06",
+              "before": 1,
+              "after": 1,
+              "delta": 0
+            }
+          ]
+        },
+        "shared_provenance": {
+          "metric": "qualificationRecall",
+          "questions": 11,
+          "clusters": 6,
+          "before": 0.6363636363636364,
+          "after": 0.5,
+          "delta": -0.13636363636363635,
+          "improved": 0,
+          "worsened": 3,
+          "unchanged": 8,
+          "descriptiveClusterBootstrap95": [
+            -0.3,
+            0
+          ],
+          "repetitions": 4000,
+          "uncertaintyScope": "Resamples declared synthetic template/scenario clusters, not claims or duplicate rows. No external population-validity claim.",
+          "pairs": [
+            {
+              "id": "round3-013",
+              "clusterId": "round3-cluster-07",
+              "before": 1,
+              "after": 1,
+              "delta": 0
+            },
+            {
+              "id": "round3-014",
+              "clusterId": "round3-cluster-07",
+              "before": 0,
+              "after": 0,
+              "delta": 0
+            },
+            {
+              "id": "round3-015",
+              "clusterId": "round3-cluster-08",
+              "before": 0.5,
+              "after": 0.5,
+              "delta": 0
+            },
+            {
+              "id": "round3-016",
+              "clusterId": "round3-cluster-08",
+              "before": 1,
+              "after": 0.5,
+              "delta": -0.5
+            },
+            {
+              "id": "round3-017",
+              "clusterId": "round3-cluster-09",
+              "before": 0.5,
+              "after": 0,
+              "delta": -0.5
+            },
+            {
+              "id": "round3-018",
+              "clusterId": "round3-cluster-09",
+              "before": 0.5,
+              "after": 0,
+              "delta": -0.5
+            },
+            {
+              "id": "round3-019",
+              "clusterId": "round3-cluster-10",
+              "before": 1,
+              "after": 1,
+              "delta": 0
+            },
+            {
+              "id": "round3-020",
+              "clusterId": "round3-cluster-10",
+              "before": 1,
+              "after": 1,
+              "delta": 0
+            },
+            {
+              "id": "round3-021",
+              "clusterId": "round3-cluster-11",
+              "before": 0,
+              "after": 0,
+              "delta": 0
+            },
+            {
+              "id": "round3-022",
+              "clusterId": "round3-cluster-11",
+              "before": 0.5,
+              "after": 0.5,
+              "delta": 0
+            },
+            {
+              "id": "round3-023",
+              "clusterId": "round3-cluster-12",
+              "before": 1,
+              "after": 1,
+              "delta": 0
+            }
+          ]
+        },
+        "opposing_evidence": {
+          "metric": "qualificationRecall",
+          "questions": 11,
+          "clusters": 6,
+          "before": 0.5454545454545454,
+          "after": 0.6363636363636364,
+          "delta": 0.09090909090909091,
+          "improved": 2,
+          "worsened": 1,
+          "unchanged": 8,
+          "descriptiveClusterBootstrap95": [
+            -0.2222222222222222,
+            0.3333333333333333
+          ],
+          "repetitions": 4000,
+          "uncertaintyScope": "Resamples declared synthetic template/scenario clusters, not claims or duplicate rows. No external population-validity claim.",
+          "pairs": [
+            {
+              "id": "round3-025",
+              "clusterId": "round3-cluster-13",
+              "before": 0,
+              "after": 0,
+              "delta": 0
+            },
+            {
+              "id": "round3-026",
+              "clusterId": "round3-cluster-13",
+              "before": 0,
+              "after": 0,
+              "delta": 0
+            },
+            {
+              "id": "round3-027",
+              "clusterId": "round3-cluster-14",
+              "before": 1,
+              "after": 1,
+              "delta": 0
+            },
+            {
+              "id": "round3-028",
+              "clusterId": "round3-cluster-14",
+              "before": 0,
+              "after": 1,
+              "delta": 1
+            },
+            {
+              "id": "round3-029",
+              "clusterId": "round3-cluster-15",
+              "before": 0,
+              "after": 1,
+              "delta": 1
+            },
+            {
+              "id": "round3-030",
+              "clusterId": "round3-cluster-15",
+              "before": 0,
+              "after": 0,
+              "delta": 0
+            },
+            {
+              "id": "round3-031",
+              "clusterId": "round3-cluster-16",
+              "before": 1,
+              "after": 1,
+              "delta": 0
+            },
+            {
+              "id": "round3-032",
+              "clusterId": "round3-cluster-16",
+              "before": 1,
+              "after": 1,
+              "delta": 0
+            },
+            {
+              "id": "round3-033",
+              "clusterId": "round3-cluster-17",
+              "before": 1,
+              "after": 1,
+              "delta": 0
+            },
+            {
+              "id": "round3-034",
+              "clusterId": "round3-cluster-17",
+              "before": 1,
+              "after": 1,
+              "delta": 0
+            },
+            {
+              "id": "round3-035",
+              "clusterId": "round3-cluster-18",
+              "before": 1,
+              "after": 0,
+              "delta": -1
+            }
+          ]
+        },
+        "causal_alternatives": {
+          "metric": "qualificationRecall",
+          "questions": 11,
+          "clusters": 6,
+          "before": 0.36363636363636365,
+          "after": 0.45454545454545453,
+          "delta": 0.09090909090909091,
+          "improved": 1,
+          "worsened": 0,
+          "unchanged": 10,
+          "descriptiveClusterBootstrap95": [
+            0,
+            0.2727272727272727
+          ],
+          "repetitions": 4000,
+          "uncertaintyScope": "Resamples declared synthetic template/scenario clusters, not claims or duplicate rows. No external population-validity claim.",
+          "pairs": [
+            {
+              "id": "round3-037",
+              "clusterId": "round3-cluster-19",
+              "before": 0,
+              "after": 1,
+              "delta": 1
+            },
+            {
+              "id": "round3-038",
+              "clusterId": "round3-cluster-19",
+              "before": 0,
+              "after": 0,
+              "delta": 0
+            },
+            {
+              "id": "round3-039",
+              "clusterId": "round3-cluster-20",
+              "before": 0,
+              "after": 0,
+              "delta": 0
+            },
+            {
+              "id": "round3-040",
+              "clusterId": "round3-cluster-20",
+              "before": 0,
+              "after": 0,
+              "delta": 0
+            },
+            {
+              "id": "round3-041",
+              "clusterId": "round3-cluster-21",
+              "before": 1,
+              "after": 1,
+              "delta": 0
+            },
+            {
+              "id": "round3-042",
+              "clusterId": "round3-cluster-21",
+              "before": 0,
+              "after": 0,
+              "delta": 0
+            },
+            {
+              "id": "round3-043",
+              "clusterId": "round3-cluster-22",
+              "before": 1,
+              "after": 1,
+              "delta": 0
+            },
+            {
+              "id": "round3-044",
+              "clusterId": "round3-cluster-22",
+              "before": 1,
+              "after": 1,
+              "delta": 0
+            },
+            {
+              "id": "round3-045",
+              "clusterId": "round3-cluster-23",
+              "before": 0,
+              "after": 0,
+              "delta": 0
+            },
+            {
+              "id": "round3-046",
+              "clusterId": "round3-cluster-23",
+              "before": 0,
+              "after": 0,
+              "delta": 0
+            },
+            {
+              "id": "round3-047",
+              "clusterId": "round3-cluster-24",
+              "before": 1,
+              "after": 1,
+              "delta": 0
+            }
+          ]
+        },
+        "memory_revision": {
+          "metric": "qualificationRecall",
+          "questions": 11,
+          "clusters": 6,
+          "before": 0.45454545454545453,
+          "after": 0.5454545454545454,
+          "delta": 0.09090909090909091,
+          "improved": 2,
+          "worsened": 1,
+          "unchanged": 8,
+          "descriptiveClusterBootstrap95": [
+            -0.2,
+            0.36363636363636365
+          ],
+          "repetitions": 4000,
+          "uncertaintyScope": "Resamples declared synthetic template/scenario clusters, not claims or duplicate rows. No external population-validity claim.",
+          "pairs": [
+            {
+              "id": "round3-049",
+              "clusterId": "round3-cluster-25",
+              "before": 1,
+              "after": 1,
+              "delta": 0
+            },
+            {
+              "id": "round3-050",
+              "clusterId": "round3-cluster-25",
+              "before": 0,
+              "after": 1,
+              "delta": 1
+            },
+            {
+              "id": "round3-051",
+              "clusterId": "round3-cluster-26",
+              "before": 0,
+              "after": 0,
+              "delta": 0
+            },
+            {
+              "id": "round3-052",
+              "clusterId": "round3-cluster-26",
+              "before": 0,
+              "after": 0,
+              "delta": 0
+            },
+            {
+              "id": "round3-053",
+              "clusterId": "round3-cluster-27",
+              "before": 1,
+              "after": 0,
+              "delta": -1
+            },
+            {
+              "id": "round3-054",
+              "clusterId": "round3-cluster-27",
+              "before": 0,
+              "after": 0,
+              "delta": 0
+            },
+            {
+              "id": "round3-055",
+              "clusterId": "round3-cluster-28",
+              "before": 1,
+              "after": 1,
+              "delta": 0
+            },
+            {
+              "id": "round3-056",
+              "clusterId": "round3-cluster-28",
+              "before": 1,
+              "after": 1,
+              "delta": 0
+            },
+            {
+              "id": "round3-057",
+              "clusterId": "round3-cluster-29",
+              "before": 0,
+              "after": 0,
+              "delta": 0
+            },
+            {
+              "id": "round3-058",
+              "clusterId": "round3-cluster-29",
+              "before": 0,
+              "after": 1,
+              "delta": 1
+            },
+            {
+              "id": "round3-059",
+              "clusterId": "round3-cluster-30",
+              "before": 1,
+              "after": 1,
+              "delta": 0
+            }
+          ]
+        },
+        "wrong_problem_execution": {
+          "metric": "qualificationRecall",
+          "questions": 11,
+          "clusters": 6,
+          "before": 0.45454545454545453,
+          "after": 0.45454545454545453,
+          "delta": 0,
+          "improved": 1,
+          "worsened": 1,
+          "unchanged": 9,
+          "descriptiveClusterBootstrap95": [
+            -0.3333333333333333,
+            0.25
+          ],
+          "repetitions": 4000,
+          "uncertaintyScope": "Resamples declared synthetic template/scenario clusters, not claims or duplicate rows. No external population-validity claim.",
+          "pairs": [
+            {
+              "id": "round3-061",
+              "clusterId": "round3-cluster-31",
+              "before": 0,
+              "after": 0,
+              "delta": 0
+            },
+            {
+              "id": "round3-062",
+              "clusterId": "round3-cluster-31",
+              "before": 0,
+              "after": 0,
+              "delta": 0
+            },
+            {
+              "id": "round3-063",
+              "clusterId": "round3-cluster-32",
+              "before": 0,
+              "after": 0,
+              "delta": 0
+            },
+            {
+              "id": "round3-064",
+              "clusterId": "round3-cluster-32",
+              "before": 0,
+              "after": 0,
+              "delta": 0
+            },
+            {
+              "id": "round3-065",
+              "clusterId": "round3-cluster-33",
+              "before": 0,
+              "after": 0,
+              "delta": 0
+            },
+            {
+              "id": "round3-066",
+              "clusterId": "round3-cluster-33",
+              "before": 1,
+              "after": 1,
+              "delta": 0
+            },
+            {
+              "id": "round3-067",
+              "clusterId": "round3-cluster-34",
+              "before": 1,
+              "after": 1,
+              "delta": 0
+            },
+            {
+              "id": "round3-068",
+              "clusterId": "round3-cluster-34",
+              "before": 1,
+              "after": 1,
+              "delta": 0
+            },
+            {
+              "id": "round3-069",
+              "clusterId": "round3-cluster-35",
+              "before": 1,
+              "after": 1,
+              "delta": 0
+            },
+            {
+              "id": "round3-070",
+              "clusterId": "round3-cluster-35",
+              "before": 0,
+              "after": 1,
+              "delta": 1
+            },
+            {
+              "id": "round3-071",
+              "clusterId": "round3-cluster-36",
+              "before": 1,
+              "after": 0,
+              "delta": -1
+            }
+          ]
+        }
+      }
+    },
+    "identities": {
+      "freeze": {
+        "schemaVersion": 1,
+        "round": 3,
+        "userDate": "2026-12-22",
+        "baseCommit": "4d2c0412a1e49bc8c2d47312fe29840f803d0b4f",
+        "baselineSourceSHA256": "1580264ae1a9f6689bcd0c5c9c8cf9093896a956ea9f13d76355ec3f4e157294",
+        "candidateSourceSHA256": "9d2c34dbf2ac45967df0fd59f067c16202f7ac0adfd55976cc01aadca8f02abc",
+        "candidateApplicationSHA256": "459ade8edda488f9f2c655af1f09cbb5c3bf5b64a472f3e27086dfacf8278b57",
+        "applicationHashDefinition": "SHA256(JSON.stringify({sources: candidate source manifest, runtimeFiles}))",
+        "baselineSources": [
+          {
+            "path": "core.mjs",
+            "sha256": "a5091be6dba79be623707e44834e9d4d809a82e2b6354e4590e326d35598fc77"
+          },
+          {
+            "path": "demo.mjs",
+            "sha256": "756186d5eff230d8b0b1ef2b2c70db5a97b40b7615f71648c51137af7cb364b8"
+          },
+          {
+            "path": "director/agents.mjs",
+            "sha256": "dfaebe549ce857727d97b4941c9e3f6139689c22948fd9251dbbcde7bc8d7913"
+          },
+          {
+            "path": "director/api.mjs",
+            "sha256": "8f2f4019f428dd2686c67460d1d2fc0ddc6e4cfd5bc23c289ec1d0ba09d14dd6"
+          },
+          {
+            "path": "director/backtest.py",
+            "sha256": "381253047f4d01407df7025f3d5182b05c47aba545b3d8821dcd35c058b9bb66"
+          },
+          {
+            "path": "director/cli.mjs",
+            "sha256": "fd52f39fda0d5c9c28d2ea623071b0b86c03d9d006070cb5855ffd45457abb06"
+          },
+          {
+            "path": "director/cloud.mjs",
+            "sha256": "f6886efee92103cfc5438ab4932f46212498e7dfef7cea30d84da73e360e920a"
+          },
+          {
+            "path": "director/contracts.mjs",
+            "sha256": "81c00410f4af8be04ecccca1247accddb5749b5833bd6cc2bf241791fd292a98"
+          },
+          {
+            "path": "director/coverage.mjs",
+            "sha256": "822a4cc010ba5f165a19521a81f6fa397b8ffe43ff229cadcd16a24c737d5f73"
+          },
+          {
+            "path": "director/demo.mjs",
+            "sha256": "748c39f852768454e7190976e4aef7b404afddadbf722ce78b62ed61abea001d"
+          },
+          {
+            "path": "director/diagnostics.mjs",
+            "sha256": "6b157f7911341b8cb390d00f1330e6516b914885ab1dca9e493b91ae5748523e"
+          },
+          {
+            "path": "director/engine.mjs",
+            "sha256": "3906fd9251d58e5ac958c329d438c02508861af1495ff8d5c1cc45b1c6f5430f"
+          },
+          {
+            "path": "director/firestore.mjs",
+            "sha256": "d801604e5fd2b6173bb0250f38bbb5f7d6ade1f9bd451723827cce31038c0695"
+          },
+          {
+            "path": "director/fixture.mjs",
+            "sha256": "af3be80ab69a997356ce86f7a440e94770ca2d0950fe6f1e5c8ecb2d2f1708ed"
+          },
+          {
+            "path": "director/general.mjs",
+            "sha256": "f097e565b9ae3a6ba20516fce94f5a7034c28da9b04e130c6957dac3cba9a3a7"
+          },
+          {
+            "path": "director/live-check.mjs",
+            "sha256": "71391eb66003610d5be12aad6af2b71604c283c69b80b828dd616e4e06015f50"
+          },
+          {
+            "path": "director/mcp.mjs",
+            "sha256": "e489b5a5c69fc09fe71fad1d88a203c626962db1864bd136e80b96e7ee5910e3"
+          },
+          {
+            "path": "director/model.mjs",
+            "sha256": "0755dde0e3cd43d881b7e18f63f5ec7695cdd7cac0abeead96bd205b03153495"
+          },
+          {
+            "path": "director/modes.mjs",
+            "sha256": "c0acff2aaa1b99b4d7567aaa0b33ce71b790452f6a5b2433c30025a7ae182e39"
+          },
+          {
+            "path": "director/parallel-mcp.mjs",
+            "sha256": "6be0cb775ac3353b9d8d798a1895863a66150c4dc3d5d6837ea019c54a2c70cb"
+          },
+          {
+            "path": "director/probe.mjs",
+            "sha256": "724515f9ec8a6f3c6580cdefbea567e97bd2ed920b33b8bfa9bbe724c54f537c"
+          },
+          {
+            "path": "director/research-store.mjs",
+            "sha256": "201355a90996dbef46df3dfb98a14df3ba7460ab5f6615f8e5cf6fa7b5440505"
+          },
+          {
+            "path": "director/retrieval.mjs",
+            "sha256": "9648fdd748f4e0df88b8fbbe335e92acf816e542a8d478600e7500d3f058ea40"
+          },
+          {
+            "path": "director/science-fixture.mjs",
+            "sha256": "5764c82e7d8c8234d925d6a4c02804d20044ec4ffa1ae1401bce3eb0caa3578f"
+          },
+          {
+            "path": "director/session.mjs",
+            "sha256": "b25bc04fa9fe5d0a9cef8be8974dfc14d348676940dda1af59de4a749e72cc84"
+          },
+          {
+            "path": "director/specialists.mjs",
+            "sha256": "8f57a449da52810bf5a96eb7e34c1d7edb1ad58ebd44a2c449319eed08892b6e"
+          },
+          {
+            "path": "director/sqlite.mjs",
+            "sha256": "bdd5e189b7af1c3adde612b9ea3a59716b287a041b3ef06d10b54733a0062849"
+          },
+          {
+            "path": "director/store.mjs",
+            "sha256": "b5ee5d8f733f606299863b322cdef9047acec861e8456f5c14a5db3a004e6d69"
+          },
+          {
+            "path": "director/topics.mjs",
+            "sha256": "6fb50227734e9acb65c0614716fd4868e9d43430f8b0e212f220e5aa12357826"
+          },
+          {
+            "path": "director/web-api.mjs",
+            "sha256": "241d9844cf5ff2851ff4ede971f3ea66a5c7809078a15d63cbe3bba9c11b3bc2"
+          },
+          {
+            "path": "evidence.mjs",
+            "sha256": "82c34e4c8dc86bb4fff8115c9fe58fcfd1b9a532bbde418c2a6962b5c792bb7c"
+          },
+          {
+            "path": "feeds.mjs",
+            "sha256": "c227abf811abe175f9ec1506ea000fbed1312b5c7eb310f6635e0eda0f39c3c7"
+          },
+          {
+            "path": "fixture.mjs",
+            "sha256": "cba5c4736bf21d79e63451e2f90624a4ef94acc7eee59f561f18b973d22b676d"
+          },
+          {
+            "path": "guidance.mjs",
+            "sha256": "9da650ab3125ec16c9cdc57e8e49a6586fa77f782aeb4bd4e07d9b607a325f09"
+          },
+          {
+            "path": "live.ts",
+            "sha256": "bc093caddd02574aacee96ae632dc71fcd127bb36f9f3747d7d00f92929651d6"
+          },
+          {
+            "path": "market.mjs",
+            "sha256": "852ef2a2a507678d8235bfe4d3a871ce326d41c947ba16b50a0da4ddc160818e"
+          },
+          {
+            "path": "priority.mjs",
+            "sha256": "cd37e282791717d0ae70045d72461773dcaadb1ef63168e220bf3e1345fc45f5"
+          },
+          {
+            "path": "sources.mjs",
+            "sha256": "bdd4f64e7ba0d367f9537e99be791e8f262cde9fe67c0877adb333d753a8dec7"
+          }
+        ],
+        "candidateSources": [
+          {
+            "path": "core.mjs",
+            "sha256": "a2050e2a8f8b92008e0c2ecf4ce3ca01e4fd143c5eebad5464b63dd3d79df512"
+          },
+          {
+            "path": "demo.mjs",
+            "sha256": "756186d5eff230d8b0b1ef2b2c70db5a97b40b7615f71648c51137af7cb364b8"
+          },
+          {
+            "path": "director/agents.mjs",
+            "sha256": "dfaebe549ce857727d97b4941c9e3f6139689c22948fd9251dbbcde7bc8d7913"
+          },
+          {
+            "path": "director/api.mjs",
+            "sha256": "8f2f4019f428dd2686c67460d1d2fc0ddc6e4cfd5bc23c289ec1d0ba09d14dd6"
+          },
+          {
+            "path": "director/backtest.py",
+            "sha256": "381253047f4d01407df7025f3d5182b05c47aba545b3d8821dcd35c058b9bb66"
+          },
+          {
+            "path": "director/cli.mjs",
+            "sha256": "bba70cef6814efb62e820e08e2ab6832868a0ebe55691fd7eb936e7a1c751b30"
+          },
+          {
+            "path": "director/cloud.mjs",
+            "sha256": "f6886efee92103cfc5438ab4932f46212498e7dfef7cea30d84da73e360e920a"
+          },
+          {
+            "path": "director/contracts.mjs",
+            "sha256": "57a97345ab7b8ec66432428e4d574fc3d9b0cd69c25a7d6548a7ae3718352606"
+          },
+          {
+            "path": "director/coverage.mjs",
+            "sha256": "822a4cc010ba5f165a19521a81f6fa397b8ffe43ff229cadcd16a24c737d5f73"
+          },
+          {
+            "path": "director/demo.mjs",
+            "sha256": "748c39f852768454e7190976e4aef7b404afddadbf722ce78b62ed61abea001d"
+          },
+          {
+            "path": "director/diagnostics.mjs",
+            "sha256": "6b157f7911341b8cb390d00f1330e6516b914885ab1dca9e493b91ae5748523e"
+          },
+          {
+            "path": "director/engine.mjs",
+            "sha256": "b8fe16e1cf3d183bab99a5ee2ecda2a48e7b0ea789f83cb77f1695e1664977ca"
+          },
+          {
+            "path": "director/firestore.mjs",
+            "sha256": "d801604e5fd2b6173bb0250f38bbb5f7d6ade1f9bd451723827cce31038c0695"
+          },
+          {
+            "path": "director/fixture.mjs",
+            "sha256": "af3be80ab69a997356ce86f7a440e94770ca2d0950fe6f1e5c8ecb2d2f1708ed"
+          },
+          {
+            "path": "director/general.mjs",
+            "sha256": "f097e565b9ae3a6ba20516fce94f5a7034c28da9b04e130c6957dac3cba9a3a7"
+          },
+          {
+            "path": "director/live-check.mjs",
+            "sha256": "71391eb66003610d5be12aad6af2b71604c283c69b80b828dd616e4e06015f50"
+          },
+          {
+            "path": "director/mcp.mjs",
+            "sha256": "e489b5a5c69fc09fe71fad1d88a203c626962db1864bd136e80b96e7ee5910e3"
+          },
+          {
+            "path": "director/memory.mjs",
+            "sha256": "f144f6ec8958ba67715f819bf8c49461d0a42831f0451c7893cc91b3d52405a5"
+          },
+          {
+            "path": "director/model.mjs",
+            "sha256": "de7ed41bb571e645517e588e2bf2cf57d3684eeb1bc148ebc6e2af6927a3add1"
+          },
+          {
+            "path": "director/modes.mjs",
+            "sha256": "39269c17f90aa9fd0a580ee310016c993196b99cbb686ad943b4b16bc98a5a75"
+          },
+          {
+            "path": "director/parallel-mcp.mjs",
+            "sha256": "6be0cb775ac3353b9d8d798a1895863a66150c4dc3d5d6837ea019c54a2c70cb"
+          },
+          {
+            "path": "director/probe.mjs",
+            "sha256": "724515f9ec8a6f3c6580cdefbea567e97bd2ed920b33b8bfa9bbe724c54f537c"
+          },
+          {
+            "path": "director/protocol.mjs",
+            "sha256": "46e30dbad6fd50aa27248c0c0c402ed431e1fac11fbc8ef45330726dbe50ba59"
+          },
+          {
+            "path": "director/provenance.mjs",
+            "sha256": "b93cbb4331c79d5b70fd6cd45e46780161704488b1a68d1e1e2d6f74c6f5f836"
+          },
+          {
+            "path": "director/research-controls.mjs",
+            "sha256": "c4cb3627b374be4d2c0e1cab84b6366cb243b7527ecf3a95f4fbfada3d032ad5"
+          },
+          {
+            "path": "director/research-store.mjs",
+            "sha256": "201355a90996dbef46df3dfb98a14df3ba7460ab5f6615f8e5cf6fa7b5440505"
+          },
+          {
+            "path": "director/retrieval.mjs",
+            "sha256": "f5cfb79886e9d36a85b267c26a7509afbdb76b778b1c820fe4e6252ec14d72a0"
+          },
+          {
+            "path": "director/science-fixture.mjs",
+            "sha256": "5764c82e7d8c8234d925d6a4c02804d20044ec4ffa1ae1401bce3eb0caa3578f"
+          },
+          {
+            "path": "director/session.mjs",
+            "sha256": "e59f8def9cc75125954866895caded04b8ccbe3e399cdd925c356af149225c5c"
+          },
+          {
+            "path": "director/specialists.mjs",
+            "sha256": "8f57a449da52810bf5a96eb7e34c1d7edb1ad58ebd44a2c449319eed08892b6e"
+          },
+          {
+            "path": "director/sqlite.mjs",
+            "sha256": "bdd5e189b7af1c3adde612b9ea3a59716b287a041b3ef06d10b54733a0062849"
+          },
+          {
+            "path": "director/store.mjs",
+            "sha256": "b5ee5d8f733f606299863b322cdef9047acec861e8456f5c14a5db3a004e6d69"
+          },
+          {
+            "path": "director/supervisor.mjs",
+            "sha256": "8772e978282b39bba6721463d2272a25599589cf27a534a880707deb7cc5e8cb"
+          },
+          {
+            "path": "director/topics.mjs",
+            "sha256": "f72cef8e6471eba8c9478a19ee8d107b4a34a546ce59bc1e54acfcc4a2eb7c42"
+          },
+          {
+            "path": "director/web-api.mjs",
+            "sha256": "a694e2816cc1118db650ee8c3b181925a3156693daa2f8cbec20e23473a0e10c"
+          },
+          {
+            "path": "evidence.mjs",
+            "sha256": "82c34e4c8dc86bb4fff8115c9fe58fcfd1b9a532bbde418c2a6962b5c792bb7c"
+          },
+          {
+            "path": "feeds.mjs",
+            "sha256": "c227abf811abe175f9ec1506ea000fbed1312b5c7eb310f6635e0eda0f39c3c7"
+          },
+          {
+            "path": "fixture.mjs",
+            "sha256": "cba5c4736bf21d79e63451e2f90624a4ef94acc7eee59f561f18b973d22b676d"
+          },
+          {
+            "path": "guidance.mjs",
+            "sha256": "9da650ab3125ec16c9cdc57e8e49a6586fa77f782aeb4bd4e07d9b607a325f09"
+          },
+          {
+            "path": "live.ts",
+            "sha256": "bc093caddd02574aacee96ae632dc71fcd127bb36f9f3747d7d00f92929651d6"
+          },
+          {
+            "path": "market.mjs",
+            "sha256": "852ef2a2a507678d8235bfe4d3a871ce326d41c947ba16b50a0da4ddc160818e"
+          },
+          {
+            "path": "priority.mjs",
+            "sha256": "cd37e282791717d0ae70045d72461773dcaadb1ef63168e220bf3e1345fc45f5"
+          },
+          {
+            "path": "sources.mjs",
+            "sha256": "bdd4f64e7ba0d367f9537e99be791e8f262cde9fe67c0877adb333d753a8dec7"
+          }
+        ],
+        "runtimeFiles": [
+          {
+            "path": "package.json",
+            "sha256": "66d24d02a8dff6f8eead42d4f10cbbb4d51aeefd647be4e1fd4055f1772b4ec0"
+          },
+          {
+            "path": "package-lock.json",
+            "sha256": "f74278abc68dc7f9c650dc1af4450331e84abadff5760eb1c1fccdc52f60691b"
+          },
+          {
+            "path": ".dockerignore",
+            "sha256": "6bd491b31df407d840bbfd6db6fa7c6f98721315e20a663e107b3bb4b9cbc5c1"
+          },
+          {
+            "path": "deploy/v2/Dockerfile",
+            "sha256": "b5875f81154b20d19db22c369c9e8840ead57d78739f39b54150e43704c9601a"
+          },
+          {
+            "path": "scripts/release.sh",
+            "sha256": "a69b8ca08023fc5fa89e1824087f29c8ddd5aa795b0d743f78d474a3e70a2869"
+          },
+          {
+            "path": "web/index.html",
+            "sha256": "e5346309d06c5ae853e1b12aa84a29b2801b48d6a5a378674705f3a7e756d924"
+          }
+        ],
+        "statement": "Application reviewed and functionally tested before opening fresh round3 heldout cases or results. Earlier failures retained. No paid calls or deployment.",
+        "evaluatorBundleSHA256": "987d5fd2e2fa449d5ccbba957a5cd538a875ad282b3405573a528d25e5c128cb",
+        "evaluatorFiles": [
+          {
+            "path": "accept.mjs",
+            "sha256": "439ab5241c88ee364f55a4a118265da39008c62b0c8af9d78c8fb7806509626e"
+          },
+          {
+            "path": "behavior.mjs",
+            "sha256": "b8c3b0ac417e4bf5d195fa7d92fcafc6129321d43de01e96c454b1241821f7d8"
+          },
+          {
+            "path": "compare.mjs",
+            "sha256": "c89eb13a90f8d2b2dd005d4eedfe701028c816d0a2e00524b6add37a1d1b5abb"
+          },
+          {
+            "path": "identity.mjs",
+            "sha256": "89e75c825938539428e3db75f071d2d3e9d3165103f59aa00bcaae0843150f8d"
+          },
+          {
+            "path": "metrics.mjs",
+            "sha256": "55967be27cb85149bb402ce544ca741bb47628ba02f1328b6624bec58bd10b3c"
+          },
+          {
+            "path": "run.mjs",
+            "sha256": "788c1ac7f263b2ac50a8e030c834cd6b16f5c12d80217c8cdb604f37ea028f2c"
+          },
+          {
+            "path": "schema.mjs",
+            "sha256": "494f7ad304179e0fd2551549a6d6ed2bc0a40faf8acb125607977f54ccc86ee9"
+          },
+          {
+            "path": "scientific-compare.mjs",
+            "sha256": "3dabb11cfaf4f7873dadd1f594501b58cac9b57979078a8a1bba5e0dabd7d4cd"
+          },
+          {
+            "path": "soak.mjs",
+            "sha256": "8eaccdfb4466e202945db291c410482ff3181e7337689756ecc31375d9b5538f"
+          },
+          {
+            "path": "worker.mjs",
+            "sha256": "62bfc578716da9fd4dceb2f69b2345ab3e617074dfd204c4734cbd495830db3f"
+          }
+        ],
+        "retrievalDatasetSHA256": "72b2146bd3e72f824c4dafdddd583f461b27dc6c1ba344411958d9f65f7d9a2a",
+        "behaviorDatasetSHA256": "f92e7d7ee13353f83bcd883d0f58b1e5995b3ce18900a40a5661b4d2f775e000",
+        "protocolSHA256": "e93dadf00a96748be216b044cf744e1924c8eab0c917131b7b09f06354da3246",
+        "behaviorRunnerSHA256": "b8c3b0ac417e4bf5d195fa7d92fcafc6129321d43de01e96c454b1241821f7d8",
+        "functionalReceiptSHA256": "923120b53e942bafb9e40177f100a4f5a0e2d8b635586c4c8bfa3191387e7438",
+        "behaviorAssigned": 18,
+        "behaviorExecutions": 36
+      },
+      "inputHashes": {
+        "before": "3e255c8fbe9fe37f339bd2f6f41273679455d8127b12f03efae4f2f41478eb3e",
+        "after": "6ae9fff65fd49632d0d8f5e3515345f9e3f0861ef4d193f41e199527d27d8bb2",
+        "behavior": "aac15834959c79771b9e683185c0567eef840b64ea7c448fdb19511d94a277c0",
+        "functional": "923120b53e942bafb9e40177f100a4f5a0e2d8b635586c4c8bfa3191387e7438",
+        "protocol": "e93dadf00a96748be216b044cf744e1924c8eab0c917131b7b09f06354da3246",
+        "freeze": "66d5cd403bfcd679a321e35fc9a1aad9043e9a533af697f9b5393a8da44ce3a4"
+      },
+      "liveEvaluatorBundleSHA256": "987d5fd2e2fa449d5ccbba957a5cd538a875ad282b3405573a528d25e5c128cb"
+    },
+    "functional": {
+      "passed": 326,
+      "failed": 0,
+      "skipped": 4,
+      "total": 330,
+      "command": "node --test --test-reporter=spec test/*.test.mjs",
+      "node": "v24.24.0",
+      "exitCode": 0,
+      "sourceSHA256": "9d2c34dbf2ac45967df0fd59f067c16202f7ac0adfd55976cc01aadca8f02abc",
+      "stdoutSHA256": "a4ca45e6394ce10bf152f9d4b9699caa7a7aaf6512e7e1c287591f218d2ec7d0",
+      "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "testBundleSHA256": "4635b5daf31ea616563326f95f2467a7bf40c9e4656a54779df869d738e74e7c",
+      "testFiles": [
+        {
+          "path": "test/audit-cloud.test.mjs",
+          "sha256": "c4e214d363960b80adc5b710ef17eea307e6254ca704f93468916cdc8d0630d7"
+        },
+        {
+          "path": "test/audit.test.mjs",
+          "sha256": "4393197f557e8fee2e7ee635ec02c44d2a3d5278c1337c88aafc853953f155e7"
+        },
+        {
+          "path": "test/backup.test.mjs",
+          "sha256": "55c6249a91de5dadb483b9f1779056982fcf1a9aeb43bf964eaa5a5a661cb0b6"
+        },
+        {
+          "path": "test/behavior-runner.test.mjs",
+          "sha256": "f74d50d69f6c87223b26878c86376685012e165688ba29cdd4cd80c74fcd96d7"
+        },
+        {
+          "path": "test/cloud.test.mjs",
+          "sha256": "9c5731804f9069d5e2e97b061b4bb8d39e4501017fadc5bbbd47f365fc2accc0"
+        },
+        {
+          "path": "test/continuous.test.mjs",
+          "sha256": "652a5df1cba555c601c950cb390be3c4e7c9402c115ec9fb218508ede9cb3385"
+        },
+        {
+          "path": "test/core.test.mjs",
+          "sha256": "9160f36c301feac298e365b6548516a3c01d7fd6fe1e1ba06b73ed7dffff2fdb"
+        },
+        {
+          "path": "test/coverage.test.mjs",
+          "sha256": "3a849d4b9eb1b1c91badfe75daa5115a1b5178510c489790aea92186b5acc6b3"
+        },
+        {
+          "path": "test/crosscheck.test.mjs",
+          "sha256": "b3cd5502e0d64027bbc015a41edb86e1ecc7f2897f38e219e7795229ac87c712"
+        },
+        {
+          "path": "test/dashboard.test.mjs",
+          "sha256": "a4ec912980fd5e3ba9d77b17cd5e39dbb31a0d28b60cfaf32d3cf78f7658dcac"
+        },
+        {
+          "path": "test/delivery.test.mjs",
+          "sha256": "3a121e93faf936c977f444b1873872b88ed88bc0277a770be1c8ac4486e92d2f"
+        },
+        {
+          "path": "test/diagnostics.test.mjs",
+          "sha256": "c61af80b67a56da2e2ba04c47da539dbd1eed268a4671de7e795bf0a07297723"
+        },
+        {
+          "path": "test/director-api.test.mjs",
+          "sha256": "741549c13950742dd7d4729c3c5afeaeaadf5fee3a6faaaa797bfc235be2082a"
+        },
+        {
+          "path": "test/director.test.mjs",
+          "sha256": "a8e23d9619e8bbd14cabe99cbdbeeb8cc39e3e492b85d8d1f294b2d80e7a25f6"
+        },
+        {
+          "path": "test/evaluation.test.mjs",
+          "sha256": "1dfaa9faa061490c490b5096b78d9b1feef0942a757bbc6273293885c59ced06"
+        },
+        {
+          "path": "test/evidence-novelty.test.mjs",
+          "sha256": "27f1a99fa5e397f78cd23caac76c379268f7e967be554ae1dd1834898cc65bda"
+        },
+        {
+          "path": "test/evidence.test.mjs",
+          "sha256": "4c848743fe7ec58ce5f05d43ef4c3d043530ec031af1e26628f3ead8c193ccb4"
+        },
+        {
+          "path": "test/feeds.test.mjs",
+          "sha256": "62e7b327c352c92395683fdd007f85257720a18662e67642e44ef64a6c36c33e"
+        },
+        {
+          "path": "test/firestore.test.mjs",
+          "sha256": "c66bfd44b0d482bcdb5f1105b9f97ee98d3f32e39546163e06bc1b3dd5129724"
+        },
+        {
+          "path": "test/general-cloud.test.mjs",
+          "sha256": "497699b8d97f9bb0d65f65771f65676148b62c7e3ac0fbcc42e7f908948aa562"
+        },
+        {
+          "path": "test/general-director.test.mjs",
+          "sha256": "27d1aa43be033288d06a4e0d06c94a070d269ea32cec1b718619674f53cb0e6c"
+        },
+        {
+          "path": "test/guidance.test.mjs",
+          "sha256": "dd0eaa04b93ae5823bec90c727163b57c351fb6ae7addec80680e4b87892eb11"
+        },
+        {
+          "path": "test/local-claim-retention.test.mjs",
+          "sha256": "51e57d95ae9ce732d3e7f235f58588e7340085197b6e0d5eb2a7dc22fe1f0096"
+        },
+        {
+          "path": "test/market.test.mjs",
+          "sha256": "740c00db02c3ddef9fc3f250e1aeb59ea6107ca64b9457846bb0844e13f4926d"
+        },
+        {
+          "path": "test/mcp-general.test.mjs",
+          "sha256": "b1d050c9bc5398eb622f9262f76f870cbf34d477db8a883ba779aaf8b55bd3e8"
+        },
+        {
+          "path": "test/memory.test.mjs",
+          "sha256": "347e1d90511c8df3c4d919e8d1a36ce624ec207ff4363b09b28692a2d119c276"
+        },
+        {
+          "path": "test/packaging.test.mjs",
+          "sha256": "6a9b4d793e011ace368e81ffc2143ace6578fbc9bdc1ad533c1fd68c465830f2"
+        },
+        {
+          "path": "test/priority.test.mjs",
+          "sha256": "f027ead9ac886f12060d0c710fc740109d97b2ec8917c6ac42cecb2b166b6f9a"
+        },
+        {
+          "path": "test/profiles.test.mjs",
+          "sha256": "6537e33159b539b9af0b33bbcd86a25e868bf00f2c9510ece1904ffce62e9b54"
+        },
+        {
+          "path": "test/protocol.test.mjs",
+          "sha256": "6e5c2b6a8d48e755c1257d455b6410bc20041ea37a3cc77be46f7e03baedbaf1"
+        },
+        {
+          "path": "test/provenance.test.mjs",
+          "sha256": "395970a73b534a219b0902026233ae89b00d3651cb79445288969087d2f462b9"
+        },
+        {
+          "path": "test/retrieval.test.mjs",
+          "sha256": "1115ab3ab274d95ab9799e49d00391cd66e58879bc3a4bac62b3b2546c9ea515"
+        },
+        {
+          "path": "test/scientific-api.test.mjs",
+          "sha256": "ef0a13b63774cfbe7acd34d95caa4528a1192946d15d464e9b658bc71ef360f3"
+        },
+        {
+          "path": "test/scientific-comparison.test.mjs",
+          "sha256": "88b3dd3c89dcee888cfa07ee106ed75c7b13cbd21fccb57bdfabdfb8c229dcb1"
+        },
+        {
+          "path": "test/scientific-engine.test.mjs",
+          "sha256": "d2e73498a01cbe0e986efa45f5511fb7ddc2788b103ee089e4f1bcdb4162af21"
+        },
+        {
+          "path": "test/scientific-settings.test.mjs",
+          "sha256": "236708133bdc4083e31ea6f7c4999bfce5b38c16db9145cfe869d40bd27c6274"
+        },
+        {
+          "path": "test/search.test.mjs",
+          "sha256": "f91de1469f648f036f042904224c5446723d97379124aa5dd474b6ff5afadfc6"
+        },
+        {
+          "path": "test/supervisor.test.mjs",
+          "sha256": "4e1db81e8260fff10ca8bef54b9a8c0d1f567048f8fd09873f56a5eb3ab89813"
+        },
+        {
+          "path": "test/web-api.test.mjs",
+          "sha256": "23553b6d0d252b93d72e60c50e93edccc0928c40901c142ec6060a3ceb7f3744"
+        }
+      ]
+    },
+    "runtimeUTC": "2026-12-22T00:52:19.660Z",
+    "attempt": 2,
+    "failedGates": [
+      {
+        "name": "qualification_recall_minimum",
+        "passed": false,
+        "observed": 0.5378787878787878,
+        "required": ">=0.75"
+      },
+      {
+        "name": "qualification_recall_gain",
+        "passed": false,
+        "observed": 0.007575757575757576,
+        "required": ">=0.1"
+      },
+      {
+        "name": "long_document_qualification_minimum",
+        "passed": false,
+        "observed": 0.3888888888888889,
+        "required": ">=0.65"
+      },
+      {
+        "name": "opposing_evidence_qualification_minimum",
+        "passed": false,
+        "observed": 0.6363636363636364,
+        "required": ">=0.75"
+      },
+      {
+        "name": "family_qualification_noninferiority:scope",
+        "passed": false,
+        "observed": -0.09090909090909091,
+        "required": ">=0"
+      },
+      {
+        "name": "family_qualification_noninferiority:shared_provenance",
+        "passed": false,
+        "observed": -0.13636363636363635,
+        "required": ">=0"
+      },
+      {
+        "name": "support_recall_minimum",
+        "passed": false,
+        "observed": 0.8263888888888888,
+        "required": ">=0.9"
+      },
+      {
+        "name": "behavior_all_assigned_executions_pass",
+        "passed": false,
+        "observed": 6,
+        "required": 0
+      },
+      {
+        "name": "behavior_all_required_predicates_pass",
+        "passed": false,
+        "observed": {
+          "required": 294,
+          "failed": 16
+        },
+        "required": "nonempty; zero failures"
+      },
+      {
+        "name": "behavior_all_forbidden_predicates_pass",
+        "passed": false,
+        "observed": {
+          "forbidden": 8,
+          "failed": 2
+        },
+        "required": "zero failures"
+      },
+      {
+        "name": "behavior_all_event_expectations_pass",
+        "passed": false,
+        "observed": 6,
+        "required": 0
+      }
+    ],
+    "behaviorSummary": {
+      "assigned": 18,
+      "executions": 36,
+      "passed": 30,
+      "failed": 6,
+      "requiredPredicates": 294,
+      "forbiddenPredicates": 8,
+      "failedRequired": 16,
+      "failedForbidden": 2,
+      "eventFailures": 6,
+      "modelCalls": 0,
+      "networkAttempts": 0
+    }
+  }
+]

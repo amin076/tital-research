@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "round": 6,
+  "userDate": "2026-12-24",
+  "runtimeUTC": "2026-12-24T00:11:58.160Z",
+  "baseCommit": "4d2c0412a1e49bc8c2d47312fe29840f803d0b4f",
+  "candidateCommit": "b8e8649502c1843f140771bfd0fca385d71ad177",
+  "preregistrationCommit": "38ab8582d04daddcb8d1de0679ee50db5aa34348",
+  "baselineSourceSHA256": "1580264ae1a9f6689bcd0c5c9c8cf9093896a956ea9f13d76355ec3f4e157294",
+  "candidateSourceSHA256": "9c9d4ede462cba722091885084193bfb299c45753a33746bf3b071e53800564a",
+  "evaluatorBundleSHA256": "84ed87cea20418d0ec345ebb9962faba3c1350b402beb7d738f99bafb2ae9c88",
+  "behaviorRunnerSHA256": "fabcdced932383a2b8b6883148e2758963adc3d332bbace98d476619c2d89846",
+  "behaviorAssigned": 18,
+  "behaviorExecutions": 36,
+  "protocolSHA256": "34349ec8f548cf7053fc9a3689a80164962f7cb1c733bf4547cd95514fc8d75c",
+  "functionalReceiptSHA256": "a0f16783838230a9bd30313204f8e82c55fc37f791500d408bb76f7a2c7a3063",
+  "authorCommitmentSHA256": "13cf21a3dbf0e1f511c1014f14c5f040daa478f109d53b83fbac5e11b55e897c",
+  "retrievalDatasetSHA256": "39cbc2c23b51782a859c5057ac065aaab515c92b3493a77919fa4dfbea35f483",
+  "behaviorDatasetSHA256": "22dafd7368d57a3b07b918f58bedbdb1e4095af94920eca96a1414bd578950c0",
+  "responseDatasetSHA256": "eb20924e7adcfb4340aa7b1756ed6ea6561efee0b2d16422cd5f176fa1c1292e",
+  "additionalScriptHashes": {
+    "round6-preflight.mjs": "8d5d2857be021598c4518c84e2a129ff188e3b5f6d27e1bba04750314a69d1d1",
+    "round6-evaluate.mjs": "cb4f3df6ca4fb51de04bdcc3bb353418580f8ed2c15413204d9ac3a660f8e7d8",
+    "round6-forecast.mjs": "9859bc7b5a82bedbbc4d2be24c086b2b72f43b761b59b11f3cc8ae9c971b5336",
+    "round6-worker.mjs": "bf8b424ff6230e50ba910521a7ce89a9abdb8c141705b15599a08451ba83481e",
+    "round6-audit.py": "36525af7fef55470330156664127c38369a19dbc3b7253090897e8bc62385d6d",
+    "round5-score.py": "3273fa11c2fd29fe07ccdde95214eece02f62166110df4d03474b438d36bf415",
+    "prediction_bounds.py": "a94fb6bac6004d5bac1f251fc499dd6af37359e612930e0a0ff0c6c9a93adae5"
+  },
+  "mode": "Single authorized offline pair, original vs document-v1. Separate fresh-context author. Prediction inputs limited to the three registered observations and common anchor. No retries or refits."
+}

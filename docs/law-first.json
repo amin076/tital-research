@@ -1,0 +1,503 @@
+{
+  "scope": "Synthetic authored development only. Three fit readings, two frozen challenges, four omitted settings. Fixed reference. No independent acceptance.",
+  "kind": "COMPOSED_RESPONSE_V2",
+  "profiles": 72,
+  "families": 18,
+  "target": 0.9,
+  "tolerancePerReference": 1e-05,
+  "scriptSHA256": "a4a87104736362d2ad3174ca35c2d98135cd6ec5811771dfbefe1611d2cf2c11",
+  "workerSHA256": "15f945580ff1a0d421d06152b6455a88b3f39642135bd3353b747a979b630a31",
+  "sourceSHA256": "1151610e10890ecb13888e519ff33d7c4446dfd942dcfbcd2e69563d97216491",
+  "inputsSHA256": "bee5ad42d8e8e5d7f7f32ddd35077028b01248e3794b878ecb5003113979fd01",
+  "predictionsSHA256": "a8dd98d18f8d1cb40b8d677919a599c72b23f56be1031667406d81219c6ee59f",
+  "answersSHA256": "bea34ca5f0f5fa5f9d9edb67b1a4e5f0524ee3196671b5d85994cab241c8d1b5",
+  "goals": {
+    "all": false,
+    "interpolation": true,
+    "extrapolation": false
+  },
+  "groups": {
+    "all": {
+      "total": 288,
+      "correct": 252,
+      "wrong": 0,
+      "abstained": 36,
+      "accuracy": 0.875
+    },
+    "interpolation": {
+      "total": 144,
+      "correct": 134,
+      "wrong": 0,
+      "abstained": 10,
+      "accuracy": 0.9305555555555556
+    },
+    "scale_power": {
+      "total": 16,
+      "correct": 16,
+      "wrong": 0,
+      "abstained": 0,
+      "accuracy": 1.0
+    },
+    "extrapolation": {
+      "total": 144,
+      "correct": 118,
+      "wrong": 0,
+      "abstained": 26,
+      "accuracy": 0.8194444444444444
+    },
+    "mixed_log": {
+      "total": 16,
+      "correct": 12,
+      "wrong": 0,
+      "abstained": 4,
+      "accuracy": 0.75
+    },
+    "reciprocal": {
+      "total": 16,
+      "correct": 12,
+      "wrong": 0,
+      "abstained": 4,
+      "accuracy": 0.75
+    },
+    "quadratic": {
+      "total": 16,
+      "correct": 12,
+      "wrong": 0,
+      "abstained": 4,
+      "accuracy": 0.75
+    },
+    "shifted_power": {
+      "total": 16,
+      "correct": 16,
+      "wrong": 0,
+      "abstained": 0,
+      "accuracy": 1.0
+    },
+    "relaxation": {
+      "total": 16,
+      "correct": 16,
+      "wrong": 0,
+      "abstained": 0,
+      "accuracy": 1.0
+    },
+    "growth": {
+      "total": 16,
+      "correct": 16,
+      "wrong": 0,
+      "abstained": 0,
+      "accuracy": 1.0
+    },
+    "curved_log": {
+      "total": 16,
+      "correct": 16,
+      "wrong": 0,
+      "abstained": 0,
+      "accuracy": 1.0
+    },
+    "log_power": {
+      "total": 16,
+      "correct": 16,
+      "wrong": 0,
+      "abstained": 0,
+      "accuracy": 1.0
+    },
+    "saturation": {
+      "total": 16,
+      "correct": 16,
+      "wrong": 0,
+      "abstained": 0,
+      "accuracy": 1.0
+    },
+    "rational_quadratic": {
+      "total": 16,
+      "correct": 16,
+      "wrong": 0,
+      "abstained": 0,
+      "accuracy": 1.0
+    },
+    "offset_pole": {
+      "total": 16,
+      "correct": 13,
+      "wrong": 0,
+      "abstained": 3,
+      "accuracy": 0.8125
+    },
+    "root_shift": {
+      "total": 16,
+      "correct": 13,
+      "wrong": 0,
+      "abstained": 3,
+      "accuracy": 0.8125
+    },
+    "root_curvature": {
+      "total": 16,
+      "correct": 16,
+      "wrong": 0,
+      "abstained": 0,
+      "accuracy": 1.0
+    },
+    "inverse_root": {
+      "total": 16,
+      "correct": 14,
+      "wrong": 0,
+      "abstained": 2,
+      "accuracy": 0.875
+    },
+    "logistic": {
+      "total": 16,
+      "correct": 16,
+      "wrong": 0,
+      "abstained": 0,
+      "accuracy": 1.0
+    },
+    "oscillation": {
+      "total": 16,
+      "correct": 16,
+      "wrong": 0,
+      "abstained": 0,
+      "accuracy": 1.0
+    },
+    "threshold": {
+      "total": 16,
+      "correct": 0,
+      "wrong": 0,
+      "abstained": 16,
+      "accuracy": 0.0
+    }
+  },
+  "failureFields": [
+    "family",
+    "profile",
+    "target",
+    "status",
+    "survivors",
+    "forecast",
+    "truth"
+  ],
+  "failures": [
+    [
+      "mixed_log",
+      0,
+      2,
+      "AMBIGUOUS",
+      2,
+      null,
+      0.9727371938315048
+    ],
+    [
+      "reciprocal",
+      0,
+      2,
+      "AMBIGUOUS",
+      8,
+      null,
+      1.27
+    ],
+    [
+      "quadratic",
+      0,
+      2,
+      "AMBIGUOUS",
+      2,
+      null,
+      0.95426875
+    ],
+    [
+      "root_shift",
+      0,
+      1,
+      "AMBIGUOUS",
+      4,
+      null,
+      1.0318914671611545
+    ],
+    [
+      "root_shift",
+      0,
+      2,
+      "AMBIGUOUS",
+      4,
+      null,
+      0.9656603957913983
+    ],
+    [
+      "root_shift",
+      0,
+      3,
+      "AMBIGUOUS",
+      4,
+      null,
+      1.0883473710171767
+    ],
+    [
+      "inverse_root",
+      0,
+      2,
+      "AMBIGUOUS",
+      4,
+      null,
+      1.0355607461569956
+    ],
+    [
+      "inverse_root",
+      0,
+      3,
+      "AMBIGUOUS",
+      4,
+      null,
+      0.918824289588161
+    ],
+    [
+      "threshold",
+      0,
+      0,
+      "CONFLICT",
+      0,
+      null,
+      1.0
+    ],
+    [
+      "threshold",
+      0,
+      1,
+      "CONFLICT",
+      0,
+      null,
+      1.028125
+    ],
+    [
+      "threshold",
+      0,
+      2,
+      "CONFLICT",
+      0,
+      null,
+      1.0
+    ],
+    [
+      "threshold",
+      0,
+      3,
+      "CONFLICT",
+      0,
+      null,
+      1.147825
+    ],
+    [
+      "mixed_log",
+      1,
+      2,
+      "AMBIGUOUS",
+      2,
+      null,
+      7.034728831410332
+    ],
+    [
+      "reciprocal",
+      1,
+      2,
+      "AMBIGUOUS",
+      8,
+      null,
+      10.586153846153847
+    ],
+    [
+      "quadratic",
+      1,
+      2,
+      "AMBIGUOUS",
+      2,
+      null,
+      6.59888152
+    ],
+    [
+      "threshold",
+      1,
+      0,
+      "CONFLICT",
+      0,
+      null,
+      7.0
+    ],
+    [
+      "threshold",
+      1,
+      1,
+      "CONFLICT",
+      0,
+      null,
+      7.27405
+    ],
+    [
+      "threshold",
+      1,
+      2,
+      "CONFLICT",
+      0,
+      null,
+      7.0
+    ],
+    [
+      "threshold",
+      1,
+      3,
+      "CONFLICT",
+      0,
+      null,
+      9.00025
+    ],
+    [
+      "mixed_log",
+      2,
+      2,
+      "AMBIGUOUS",
+      2,
+      null,
+      0.0868341079593271
+    ],
+    [
+      "reciprocal",
+      2,
+      2,
+      "AMBIGUOUS",
+      8,
+      null,
+      0.1275851851851852
+    ],
+    [
+      "quadratic",
+      2,
+      2,
+      "AMBIGUOUS",
+      2,
+      null,
+      0.0781254768
+    ],
+    [
+      "threshold",
+      2,
+      0,
+      "CONFLICT",
+      0,
+      null,
+      0.08
+    ],
+    [
+      "threshold",
+      2,
+      1,
+      "CONFLICT",
+      0,
+      null,
+      0.08189199999999999
+    ],
+    [
+      "threshold",
+      2,
+      2,
+      "CONFLICT",
+      0,
+      null,
+      0.08
+    ],
+    [
+      "threshold",
+      2,
+      3,
+      "CONFLICT",
+      0,
+      null,
+      0.106708
+    ],
+    [
+      "mixed_log",
+      3,
+      2,
+      "AMBIGUOUS",
+      2,
+      null,
+      117.43221457932577
+    ],
+    [
+      "reciprocal",
+      3,
+      2,
+      "AMBIGUOUS",
+      8,
+      null,
+      169.42857142857144
+    ],
+    [
+      "quadratic",
+      3,
+      2,
+      "AMBIGUOUS",
+      2,
+      null,
+      101.415232
+    ],
+    [
+      "offset_pole",
+      3,
+      0,
+      "AMBIGUOUS",
+      3,
+      null,
+      89.11644236395553
+    ],
+    [
+      "offset_pole",
+      3,
+      2,
+      "AMBIGUOUS",
+      3,
+      null,
+      58.06729939603106
+    ],
+    [
+      "offset_pole",
+      3,
+      3,
+      "AMBIGUOUS",
+      3,
+      null,
+      122.27190378907605
+    ],
+    [
+      "threshold",
+      3,
+      0,
+      "CONFLICT",
+      0,
+      null,
+      100.0
+    ],
+    [
+      "threshold",
+      3,
+      1,
+      "CONFLICT",
+      0,
+      null,
+      100.47249999999998
+    ],
+    [
+      "threshold",
+      3,
+      2,
+      "CONFLICT",
+      0,
+      null,
+      100.0
+    ],
+    [
+      "threshold",
+      3,
+      3,
+      "CONFLICT",
+      0,
+      null,
+      139.62249999999997
+    ]
+  ]
+}

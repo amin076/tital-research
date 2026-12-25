@@ -1,0 +1,17 @@
+{
+  "passed": 537,
+  "failed": 0,
+  "skipped": 0,
+  "total": 537,
+  "pythonPassed": 19,
+  "command": "bash scripts/test-director.sh (GitHub Actions test job, locked dependencies, Firestore emulator). Counts above report Node separately from Python.",
+  "exitCode": 0,
+  "commit": "2246a5d9457cf5e58e8795120e93a719053c8580",
+  "workflow": 51367060125,
+  "job": 158701909552,
+  "combinedJobLogSHA256": "c9ebef722923d2cf1fe0b1d56a25ab12d188a9d63c1fc9916de37b75b19b435b",
+  "sourceSHA256": "c5c74eaf296eb500bf3d7eb1c16edd8e08f46037e49103ecb7bd8391b5cb1bf4",
+  "stdoutSHA256": "9f9cb0bce160382135e682ed43e1ebe4971300e63e56eb27ac548040a5a94c9d",
+  "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "streamScope": "GitHub combines streams. Separate stdout and stderr digests cover supplemental targeted local run, 189 passed, two Firestore emulator skips. Mandatory CI result covers all tests, no skips."
+}

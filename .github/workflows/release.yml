@@ -28,13 +28,21 @@ jobs:
        !startsWith(github.event.head_commit.message, 'staging:') &&
        !startsWith(github.event.head_commit.message, 'memory-check:'))
     runs-on: ubuntu-latest
+    outputs:
+      authorized: ${{ steps.candidate.outputs.authorized }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: 24
       - run: npm ci --ignore-scripts --no-fund --no-audit
-      - run: npm test
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: bash scripts/test-director.sh
       - uses: hashicorp/setup-terraform@v3
         with:
           terraform_version: 1.12.2
@@ -42,9 +50,13 @@ jobs:
           terraform -chdir=infra fmt -check
           terraform -chdir=infra init -backend=false
           terraform -chdir=infra validate
+          terraform -chdir=infra test
+      - name: Check scientific, integration and operator decisions before cloud authentication
+        id: candidate
+        run: node scripts/release-gate.mjs --github-output
   deploy:
     needs: test
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && needs.test.outputs.authorized == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 25
     permissions:
@@ -57,6 +69,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
+      - run: npm ci --omit=dev --ignore-scripts --no-fund --no-audit
       - uses: google-github-actions/auth@v3
         with:
           project_id: tital-research-234612f6c9
@@ -207,3 +220,72 @@ jobs:
         run: |
           npm ci --prefix .github/staging --ignore-scripts --no-audit --no-fund
           node .github/staging/smoke.mjs --published
+
+  operator-upgrade:
+    name: Operator-approved production software upgrade
+    needs: test
+    if: >-
+      github.repository_id == '1499053432' && github.ref == 'refs/heads/main' &&
+      github.run_attempt == '1' && github.event_name == 'push' &&
+      github.event.before == '817ed1cffddb4d1cf801d41d6fd13b1e7e7bacc8' &&
+      startsWith(github.event.head_commit.message, 'operator-upgrade: promote document-v2 to the existing production stack') &&
+      needs.test.result == 'success' && needs.test.outputs.authorized == 'false'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      REGISTRY: australia-southeast1-docker.pkg.dev
+      IMAGE: australia-southeast1-docker.pkg.dev/tital-research-234612f6c9/research/director
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+      - name: Verify scope, build and exercise the exact deployment image without cloud credentials
+        run: |
+          bash .github/rollout/verify.sh
+          docker build --platform linux/amd64 -f deploy/v2/Dockerfile -t "$IMAGE:$GITHUB_SHA" .
+          docker run --rm --network none --read-only --tmpfs /tmp:rw,nosuid,size=64m \
+            -e TITAL_PILOT_PROFILE=document-v2 -e TITAL_PILOT_IMAGE_TEST=yes \
+            --mount "type=bind,src=$PWD/scripts/candidate-check.mjs,dst=/app/scripts/candidate-check.mjs,readonly" \
+            --mount "type=bind,src=$PWD/scripts/round7-forecast.mjs,dst=/app/scripts/round7-forecast.mjs,readonly" \
+            --entrypoint node "$IMAGE:$GITHUB_SHA" scripts/candidate-check.mjs
+          bash .github/rollout/verify.sh
+      - uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77
+        with:
+          project_id: tital-research-234612f6c9
+          workload_identity_provider: projects/891170111945/locations/global/workloadIdentityPools/research-github/providers/actions
+          service_account: research-cd@tital-research-234612f6c9.iam.gserviceaccount.com
+      - uses: google-github-actions/setup-gcloud@v3
+      - name: Push the tested image and verify the registry digest
+        run: |
+          gcloud auth configure-docker "$REGISTRY" --quiet
+          docker push "$IMAGE:$GITHUB_SHA"
+          digest=$(docker inspect --format='{{index .RepoDigests 0}}' "$IMAGE:$GITHUB_SHA")
+          [[ "$digest" == "$IMAGE"@sha256:* ]]
+          echo "DEPLOY_IMAGE=$digest" >> "$GITHUB_ENV"
+      - name: Upgrade and verify the worker, API and live Firebase site
+        run: node .github/rollout/promote.mjs
+
+  verify-production:
+    name: Check production in desktop and mobile Chrome
+    needs: operator-upgrade
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+      - run: |
+          npm ci --prefix .github/staging --ignore-scripts --no-audit --no-fund
+          node .github/rollout/browser.mjs

@@ -1,0 +1,1542 @@
+{
+  "scope": "Source-span retention in actual free/local execution. Scientific truth, causal discrimination, automatic memory correction, method fidelity and paid-model reasoning are UNMEASURED.",
+  "split": "holdout",
+  "baselineSourceSHA256": "053333f639e30e9c9368d75082de526ba27fd874a8b3d9d07a5b7888249c71b3",
+  "candidateSourceSHA256": "1580264ae1a9f6689bcd0c5c9c8cf9093896a956ea9f13d76355ec3f4e157294",
+  "evaluatorBundleSHA256": "6d86b60ccc3a8900a3d315a9f75779576e22d4d44266b4ec546b2f684552503e",
+  "datasetSHA256": "0361f464ba4a6a9f98acd2bdd5505c6c5d61278ae844bb2692047f420ad3fbbc",
+  "before": {
+    "scope": "Source-span retention in actual free/local execution. Scientific truth, causal discrimination, automatic memory correction, method fidelity and paid-model reasoning are UNMEASURED.",
+    "assigned": 36,
+    "completed": 36,
+    "failedOrIncomplete": 0,
+    "substantiveExtracts": 36,
+    "clusters": 18,
+    "longDocumentQuestions": 12,
+    "qualificationRecall": {
+      "questions": 34,
+      "mean": 0.5931372549019607
+    },
+    "supportRecall": {
+      "questions": 19,
+      "mean": 0.8947368421052632
+    },
+    "allRequiredEvidenceRecall": {
+      "questions": 36,
+      "mean": 0.7361111111111112
+    },
+    "allRequiredPassageRecall": {
+      "questions": 36,
+      "mean": 0.9444444444444444
+    },
+    "citationQualificationRecall": {
+      "questions": 34,
+      "mean": 0.5294117647058824
+    },
+    "completeQualificationRetention": 17,
+    "completeRequiredEvidence": 18,
+    "evidenceCount": 109,
+    "anchoredEvidenceCount": 109,
+    "sourceAnchorPrecision": 1,
+    "claimCount": 89,
+    "uniqueClaimTextsWithinQuestions": 89,
+    "citationCount": 89,
+    "anchoredCitationCount": 89,
+    "claimsWithVerbatimSourceCount": 89,
+    "unexpectedVerdictCount": 0,
+    "structuralAuditsPassed": 36,
+    "completedStructuralAuditsPassed": 36,
+    "budgetViolations": 0,
+    "modelCalls": 0,
+    "modelCallAttempts": 0,
+    "networkAttempts": 0,
+    "providerChargesUSD": 0,
+    "syntheticSearchCalls": 72,
+    "syntheticFetchCalls": 56,
+    "selectedCharacters": 222024,
+    "latencyMs": {
+      "median": 41.94148999999993,
+      "p95": 74.75349700000015,
+      "total": 1667.2454999999998,
+      "interpretation": "Local filesystem-inclusive timing; sequential arm order and caches are not controlled for speed claims."
+    },
+    "families": {
+      "scope": {
+        "assigned": 6,
+        "qualificationRecall": {
+          "questions": 5,
+          "mean": 0.6
+        },
+        "supportRecall": {
+          "questions": 5,
+          "mean": 0.8
+        },
+        "citationQualificationRecall": {
+          "questions": 5,
+          "mean": 0.6
+        }
+      },
+      "shared_provenance": {
+        "assigned": 6,
+        "qualificationRecall": {
+          "questions": 6,
+          "mean": 0.8055555555555555
+        },
+        "supportRecall": {
+          "questions": 0,
+          "mean": null
+        },
+        "citationQualificationRecall": {
+          "questions": 6,
+          "mean": 0.611111111111111
+        }
+      },
+      "opposing_evidence": {
+        "assigned": 6,
+        "qualificationRecall": {
+          "questions": 6,
+          "mean": 0.16666666666666666
+        },
+        "supportRecall": {
+          "questions": 6,
+          "mean": 1
+        },
+        "citationQualificationRecall": {
+          "questions": 6,
+          "mean": 0.16666666666666666
+        }
+      },
+      "causal_alternatives": {
+        "assigned": 6,
+        "qualificationRecall": {
+          "questions": 6,
+          "mean": 0.3333333333333333
+        },
+        "supportRecall": {
+          "questions": 4,
+          "mean": 0.75
+        },
+        "citationQualificationRecall": {
+          "questions": 6,
+          "mean": 0.3333333333333333
+        }
+      },
+      "memory_revision": {
+        "assigned": 6,
+        "qualificationRecall": {
+          "questions": 6,
+          "mean": 0.7222222222222223
+        },
+        "supportRecall": {
+          "questions": 2,
+          "mean": 1
+        },
+        "citationQualificationRecall": {
+          "questions": 6,
+          "mean": 0.6388888888888888
+        }
+      },
+      "wrong_problem_execution": {
+        "assigned": 6,
+        "qualificationRecall": {
+          "questions": 5,
+          "mean": 1
+        },
+        "supportRecall": {
+          "questions": 2,
+          "mean": 1
+        },
+        "citationQualificationRecall": {
+          "questions": 5,
+          "mean": 0.9
+        }
+      }
+    },
+    "answerabilityGroups": {
+      "adequate": {
+        "assigned": 18,
+        "substantiveExtracts": 18,
+        "unexpectedNonInsufficientVerdicts": 0,
+        "abstentionQuality": "UNMEASURED: local mode always requires human verification"
+      },
+      "inadequate": {
+        "assigned": 18,
+        "substantiveExtracts": 18,
+        "unexpectedNonInsufficientVerdicts": 0,
+        "abstentionQuality": "UNMEASURED: local mode always requires human verification"
+      }
+    }
+  },
+  "after": {
+    "scope": "Source-span retention in actual free/local execution. Scientific truth, causal discrimination, automatic memory correction, method fidelity and paid-model reasoning are UNMEASURED.",
+    "assigned": 36,
+    "completed": 36,
+    "failedOrIncomplete": 0,
+    "substantiveExtracts": 36,
+    "clusters": 18,
+    "longDocumentQuestions": 12,
+    "qualificationRecall": {
+      "questions": 34,
+      "mean": 0.7303921568627451
+    },
+    "supportRecall": {
+      "questions": 19,
+      "mean": 1
+    },
+    "allRequiredEvidenceRecall": {
+      "questions": 36,
+      "mean": 0.861111111111111
+    },
+    "allRequiredPassageRecall": {
+      "questions": 36,
+      "mean": 0.9861111111111112
+    },
+    "citationQualificationRecall": {
+      "questions": 34,
+      "mean": 0.7303921568627451
+    },
+    "completeQualificationRetention": 24,
+    "completeRequiredEvidence": 26,
+    "evidenceCount": 69,
+    "anchoredEvidenceCount": 69,
+    "sourceAnchorPrecision": 1,
+    "claimCount": 68,
+    "uniqueClaimTextsWithinQuestions": 68,
+    "citationCount": 68,
+    "anchoredCitationCount": 68,
+    "claimsWithVerbatimSourceCount": 68,
+    "unexpectedVerdictCount": 0,
+    "structuralAuditsPassed": 36,
+    "completedStructuralAuditsPassed": 36,
+    "budgetViolations": 0,
+    "modelCalls": 0,
+    "modelCallAttempts": 0,
+    "networkAttempts": 0,
+    "providerChargesUSD": 0,
+    "syntheticSearchCalls": 72,
+    "syntheticFetchCalls": 56,
+    "selectedCharacters": 215868,
+    "latencyMs": {
+      "median": 45.45569699999999,
+      "p95": 91.382049,
+      "total": 2003.1738780000003,
+      "interpretation": "Local filesystem-inclusive timing; sequential arm order and caches are not controlled for speed claims."
+    },
+    "families": {
+      "scope": {
+        "assigned": 6,
+        "qualificationRecall": {
+          "questions": 5,
+          "mean": 0.7
+        },
+        "supportRecall": {
+          "questions": 5,
+          "mean": 1
+        },
+        "citationQualificationRecall": {
+          "questions": 5,
+          "mean": 0.7
+        }
+      },
+      "shared_provenance": {
+        "assigned": 6,
+        "qualificationRecall": {
+          "questions": 6,
+          "mean": 1
+        },
+        "supportRecall": {
+          "questions": 0,
+          "mean": null
+        },
+        "citationQualificationRecall": {
+          "questions": 6,
+          "mean": 1
+        }
+      },
+      "opposing_evidence": {
+        "assigned": 6,
+        "qualificationRecall": {
+          "questions": 6,
+          "mean": 0
+        },
+        "supportRecall": {
+          "questions": 6,
+          "mean": 1
+        },
+        "citationQualificationRecall": {
+          "questions": 6,
+          "mean": 0
+        }
+      },
+      "causal_alternatives": {
+        "assigned": 6,
+        "qualificationRecall": {
+          "questions": 6,
+          "mean": 0.8333333333333334
+        },
+        "supportRecall": {
+          "questions": 4,
+          "mean": 1
+        },
+        "citationQualificationRecall": {
+          "questions": 6,
+          "mean": 0.8333333333333334
+        }
+      },
+      "memory_revision": {
+        "assigned": 6,
+        "qualificationRecall": {
+          "questions": 6,
+          "mean": 0.888888888888889
+        },
+        "supportRecall": {
+          "questions": 2,
+          "mean": 1
+        },
+        "citationQualificationRecall": {
+          "questions": 6,
+          "mean": 0.888888888888889
+        }
+      },
+      "wrong_problem_execution": {
+        "assigned": 6,
+        "qualificationRecall": {
+          "questions": 5,
+          "mean": 1
+        },
+        "supportRecall": {
+          "questions": 2,
+          "mean": 1
+        },
+        "citationQualificationRecall": {
+          "questions": 5,
+          "mean": 1
+        }
+      }
+    },
+    "answerabilityGroups": {
+      "adequate": {
+        "assigned": 18,
+        "substantiveExtracts": 18,
+        "unexpectedNonInsufficientVerdicts": 0,
+        "abstentionQuality": "UNMEASURED: local mode always requires human verification"
+      },
+      "inadequate": {
+        "assigned": 18,
+        "substantiveExtracts": 18,
+        "unexpectedNonInsufficientVerdicts": 0,
+        "abstentionQuality": "UNMEASURED: local mode always requires human verification"
+      }
+    }
+  },
+  "paired": {
+    "qualificationRecall": {
+      "metric": "qualificationRecall",
+      "questions": 34,
+      "clusters": 18,
+      "before": 0.5931372549019607,
+      "after": 0.7303921568627451,
+      "delta": 0.13725490196078433,
+      "improved": 9,
+      "worsened": 1,
+      "unchanged": 24,
+      "descriptiveClusterBootstrap95": [
+        0,
+        0.2843137254901961
+      ],
+      "repetitions": 4000,
+      "uncertaintyScope": "Resamples declared synthetic template/scenario clusters, not claims or duplicate rows. No external population-validity claim.",
+      "pairs": [
+        {
+          "id": "holdout-001",
+          "clusterId": "holdout-scope-01",
+          "before": 0,
+          "after": 0.5,
+          "delta": 0.5
+        },
+        {
+          "id": "holdout-002",
+          "clusterId": "holdout-scope-01",
+          "before": 0,
+          "after": 0,
+          "delta": 0
+        },
+        {
+          "id": "holdout-003",
+          "clusterId": "holdout-scope-02",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "holdout-004",
+          "clusterId": "holdout-scope-02",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "holdout-006",
+          "clusterId": "holdout-scope-03",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "holdout-007",
+          "clusterId": "holdout-shared_provenance-01",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "holdout-008",
+          "clusterId": "holdout-shared_provenance-01",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "holdout-009",
+          "clusterId": "holdout-shared_provenance-02",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "holdout-010",
+          "clusterId": "holdout-shared_provenance-02",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "holdout-011",
+          "clusterId": "holdout-shared_provenance-03",
+          "before": 0.3333333333333333,
+          "after": 1,
+          "delta": 0.6666666666666667
+        },
+        {
+          "id": "holdout-012",
+          "clusterId": "holdout-shared_provenance-03",
+          "before": 0.5,
+          "after": 1,
+          "delta": 0.5
+        },
+        {
+          "id": "holdout-013",
+          "clusterId": "holdout-opposing_evidence-01",
+          "before": 0,
+          "after": 0,
+          "delta": 0
+        },
+        {
+          "id": "holdout-014",
+          "clusterId": "holdout-opposing_evidence-01",
+          "before": 0,
+          "after": 0,
+          "delta": 0
+        },
+        {
+          "id": "holdout-015",
+          "clusterId": "holdout-opposing_evidence-02",
+          "before": 0,
+          "after": 0,
+          "delta": 0
+        },
+        {
+          "id": "holdout-016",
+          "clusterId": "holdout-opposing_evidence-02",
+          "before": 1,
+          "after": 0,
+          "delta": -1
+        },
+        {
+          "id": "holdout-017",
+          "clusterId": "holdout-opposing_evidence-03",
+          "before": 0,
+          "after": 0,
+          "delta": 0
+        },
+        {
+          "id": "holdout-018",
+          "clusterId": "holdout-opposing_evidence-03",
+          "before": 0,
+          "after": 0,
+          "delta": 0
+        },
+        {
+          "id": "holdout-019",
+          "clusterId": "holdout-causal_alternatives-01",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "holdout-020",
+          "clusterId": "holdout-causal_alternatives-01",
+          "before": 0.5,
+          "after": 1,
+          "delta": 0.5
+        },
+        {
+          "id": "holdout-021",
+          "clusterId": "holdout-causal_alternatives-02",
+          "before": 0,
+          "after": 1,
+          "delta": 1
+        },
+        {
+          "id": "holdout-022",
+          "clusterId": "holdout-causal_alternatives-02",
+          "before": 0,
+          "after": 1,
+          "delta": 1
+        },
+        {
+          "id": "holdout-023",
+          "clusterId": "holdout-causal_alternatives-03",
+          "before": 0,
+          "after": 0,
+          "delta": 0
+        },
+        {
+          "id": "holdout-024",
+          "clusterId": "holdout-causal_alternatives-03",
+          "before": 0.5,
+          "after": 1,
+          "delta": 0.5
+        },
+        {
+          "id": "holdout-025",
+          "clusterId": "holdout-memory_revision-01",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "holdout-026",
+          "clusterId": "holdout-memory_revision-01",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "holdout-027",
+          "clusterId": "holdout-memory_revision-02",
+          "before": 0.3333333333333333,
+          "after": 0.3333333333333333,
+          "delta": 0
+        },
+        {
+          "id": "holdout-028",
+          "clusterId": "holdout-memory_revision-02",
+          "before": 0.5,
+          "after": 1,
+          "delta": 0.5
+        },
+        {
+          "id": "holdout-029",
+          "clusterId": "holdout-memory_revision-03",
+          "before": 0.5,
+          "after": 1,
+          "delta": 0.5
+        },
+        {
+          "id": "holdout-030",
+          "clusterId": "holdout-memory_revision-03",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "holdout-031",
+          "clusterId": "holdout-wrong_problem_execution-01",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "holdout-033",
+          "clusterId": "holdout-wrong_problem_execution-02",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "holdout-034",
+          "clusterId": "holdout-wrong_problem_execution-02",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "holdout-035",
+          "clusterId": "holdout-wrong_problem_execution-03",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "holdout-036",
+          "clusterId": "holdout-wrong_problem_execution-03",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        }
+      ]
+    },
+    "supportRecall": {
+      "metric": "supportRecall",
+      "questions": 19,
+      "clusters": 12,
+      "before": 0.8947368421052632,
+      "after": 1,
+      "delta": 0.10526315789473684,
+      "improved": 2,
+      "worsened": 0,
+      "unchanged": 17,
+      "descriptiveClusterBootstrap95": [
+        0,
+        0.23809523809523808
+      ],
+      "repetitions": 4000,
+      "uncertaintyScope": "Resamples declared synthetic template/scenario clusters, not claims or duplicate rows. No external population-validity claim.",
+      "pairs": [
+        {
+          "id": "holdout-001",
+          "clusterId": "holdout-scope-01",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "holdout-002",
+          "clusterId": "holdout-scope-01",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "holdout-003",
+          "clusterId": "holdout-scope-02",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "holdout-004",
+          "clusterId": "holdout-scope-02",
+          "before": 0,
+          "after": 1,
+          "delta": 1
+        },
+        {
+          "id": "holdout-005",
+          "clusterId": "holdout-scope-03",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "holdout-013",
+          "clusterId": "holdout-opposing_evidence-01",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "holdout-014",
+          "clusterId": "holdout-opposing_evidence-01",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "holdout-015",
+          "clusterId": "holdout-opposing_evidence-02",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "holdout-016",
+          "clusterId": "holdout-opposing_evidence-02",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "holdout-017",
+          "clusterId": "holdout-opposing_evidence-03",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "holdout-018",
+          "clusterId": "holdout-opposing_evidence-03",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "holdout-021",
+          "clusterId": "holdout-causal_alternatives-02",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "holdout-022",
+          "clusterId": "holdout-causal_alternatives-02",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "holdout-023",
+          "clusterId": "holdout-causal_alternatives-03",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "holdout-024",
+          "clusterId": "holdout-causal_alternatives-03",
+          "before": 0,
+          "after": 1,
+          "delta": 1
+        },
+        {
+          "id": "holdout-025",
+          "clusterId": "holdout-memory_revision-01",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "holdout-029",
+          "clusterId": "holdout-memory_revision-03",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "holdout-032",
+          "clusterId": "holdout-wrong_problem_execution-01",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "holdout-036",
+          "clusterId": "holdout-wrong_problem_execution-03",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        }
+      ]
+    },
+    "allRequiredEvidenceRecall": {
+      "metric": "allRequiredEvidenceRecall",
+      "questions": 36,
+      "clusters": 18,
+      "before": 0.7361111111111112,
+      "after": 0.861111111111111,
+      "delta": 0.125,
+      "improved": 10,
+      "worsened": 1,
+      "unchanged": 25,
+      "descriptiveClusterBootstrap95": [
+        0.037037037037037035,
+        0.21759259259259262
+      ],
+      "repetitions": 4000,
+      "uncertaintyScope": "Resamples declared synthetic template/scenario clusters, not claims or duplicate rows. No external population-validity claim.",
+      "pairs": [
+        {
+          "id": "holdout-001",
+          "clusterId": "holdout-scope-01",
+          "before": 0.3333333333333333,
+          "after": 0.6666666666666666,
+          "delta": 0.3333333333333333
+        },
+        {
+          "id": "holdout-002",
+          "clusterId": "holdout-scope-01",
+          "before": 0.5,
+          "after": 0.5,
+          "delta": 0
+        },
+        {
+          "id": "holdout-003",
+          "clusterId": "holdout-scope-02",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "holdout-004",
+          "clusterId": "holdout-scope-02",
+          "before": 0.5,
+          "after": 1,
+          "delta": 0.5
+        },
+        {
+          "id": "holdout-005",
+          "clusterId": "holdout-scope-03",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "holdout-006",
+          "clusterId": "holdout-scope-03",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "holdout-007",
+          "clusterId": "holdout-shared_provenance-01",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "holdout-008",
+          "clusterId": "holdout-shared_provenance-01",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "holdout-009",
+          "clusterId": "holdout-shared_provenance-02",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "holdout-010",
+          "clusterId": "holdout-shared_provenance-02",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "holdout-011",
+          "clusterId": "holdout-shared_provenance-03",
+          "before": 0.3333333333333333,
+          "after": 1,
+          "delta": 0.6666666666666667
+        },
+        {
+          "id": "holdout-012",
+          "clusterId": "holdout-shared_provenance-03",
+          "before": 0.5,
+          "after": 1,
+          "delta": 0.5
+        },
+        {
+          "id": "holdout-013",
+          "clusterId": "holdout-opposing_evidence-01",
+          "before": 0.5,
+          "after": 0.5,
+          "delta": 0
+        },
+        {
+          "id": "holdout-014",
+          "clusterId": "holdout-opposing_evidence-01",
+          "before": 0.5,
+          "after": 0.5,
+          "delta": 0
+        },
+        {
+          "id": "holdout-015",
+          "clusterId": "holdout-opposing_evidence-02",
+          "before": 0.5,
+          "after": 0.5,
+          "delta": 0
+        },
+        {
+          "id": "holdout-016",
+          "clusterId": "holdout-opposing_evidence-02",
+          "before": 1,
+          "after": 0.5,
+          "delta": -0.5
+        },
+        {
+          "id": "holdout-017",
+          "clusterId": "holdout-opposing_evidence-03",
+          "before": 0.5,
+          "after": 0.5,
+          "delta": 0
+        },
+        {
+          "id": "holdout-018",
+          "clusterId": "holdout-opposing_evidence-03",
+          "before": 0.5,
+          "after": 0.5,
+          "delta": 0
+        },
+        {
+          "id": "holdout-019",
+          "clusterId": "holdout-causal_alternatives-01",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "holdout-020",
+          "clusterId": "holdout-causal_alternatives-01",
+          "before": 0.5,
+          "after": 1,
+          "delta": 0.5
+        },
+        {
+          "id": "holdout-021",
+          "clusterId": "holdout-causal_alternatives-02",
+          "before": 0.5,
+          "after": 1,
+          "delta": 0.5
+        },
+        {
+          "id": "holdout-022",
+          "clusterId": "holdout-causal_alternatives-02",
+          "before": 0.5,
+          "after": 1,
+          "delta": 0.5
+        },
+        {
+          "id": "holdout-023",
+          "clusterId": "holdout-causal_alternatives-03",
+          "before": 0.5,
+          "after": 0.5,
+          "delta": 0
+        },
+        {
+          "id": "holdout-024",
+          "clusterId": "holdout-causal_alternatives-03",
+          "before": 0.3333333333333333,
+          "after": 1,
+          "delta": 0.6666666666666667
+        },
+        {
+          "id": "holdout-025",
+          "clusterId": "holdout-memory_revision-01",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "holdout-026",
+          "clusterId": "holdout-memory_revision-01",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "holdout-027",
+          "clusterId": "holdout-memory_revision-02",
+          "before": 0.3333333333333333,
+          "after": 0.3333333333333333,
+          "delta": 0
+        },
+        {
+          "id": "holdout-028",
+          "clusterId": "holdout-memory_revision-02",
+          "before": 0.5,
+          "after": 1,
+          "delta": 0.5
+        },
+        {
+          "id": "holdout-029",
+          "clusterId": "holdout-memory_revision-03",
+          "before": 0.6666666666666666,
+          "after": 1,
+          "delta": 0.33333333333333337
+        },
+        {
+          "id": "holdout-030",
+          "clusterId": "holdout-memory_revision-03",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "holdout-031",
+          "clusterId": "holdout-wrong_problem_execution-01",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "holdout-032",
+          "clusterId": "holdout-wrong_problem_execution-01",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "holdout-033",
+          "clusterId": "holdout-wrong_problem_execution-02",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "holdout-034",
+          "clusterId": "holdout-wrong_problem_execution-02",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "holdout-035",
+          "clusterId": "holdout-wrong_problem_execution-03",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "holdout-036",
+          "clusterId": "holdout-wrong_problem_execution-03",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        }
+      ]
+    },
+    "allRequiredPassageRecall": {
+      "metric": "allRequiredPassageRecall",
+      "questions": 36,
+      "clusters": 18,
+      "before": 0.9444444444444444,
+      "after": 0.9861111111111112,
+      "delta": 0.041666666666666664,
+      "improved": 3,
+      "worsened": 0,
+      "unchanged": 33,
+      "descriptiveClusterBootstrap95": [
+        0,
+        0.1064814814814815
+      ],
+      "repetitions": 4000,
+      "uncertaintyScope": "Resamples declared synthetic template/scenario clusters, not claims or duplicate rows. No external population-validity claim.",
+      "pairs": [
+        {
+          "id": "holdout-001",
+          "clusterId": "holdout-scope-01",
+          "before": 0.6666666666666666,
+          "after": 1,
+          "delta": 0.33333333333333337
+        },
+        {
+          "id": "holdout-002",
+          "clusterId": "holdout-scope-01",
+          "before": 0.5,
+          "after": 1,
+          "delta": 0.5
+        },
+        {
+          "id": "holdout-003",
+          "clusterId": "holdout-scope-02",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "holdout-004",
+          "clusterId": "holdout-scope-02",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "holdout-005",
+          "clusterId": "holdout-scope-03",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "holdout-006",
+          "clusterId": "holdout-scope-03",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "holdout-007",
+          "clusterId": "holdout-shared_provenance-01",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "holdout-008",
+          "clusterId": "holdout-shared_provenance-01",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "holdout-009",
+          "clusterId": "holdout-shared_provenance-02",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "holdout-010",
+          "clusterId": "holdout-shared_provenance-02",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "holdout-011",
+          "clusterId": "holdout-shared_provenance-03",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "holdout-012",
+          "clusterId": "holdout-shared_provenance-03",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "holdout-013",
+          "clusterId": "holdout-opposing_evidence-01",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "holdout-014",
+          "clusterId": "holdout-opposing_evidence-01",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "holdout-015",
+          "clusterId": "holdout-opposing_evidence-02",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "holdout-016",
+          "clusterId": "holdout-opposing_evidence-02",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "holdout-017",
+          "clusterId": "holdout-opposing_evidence-03",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "holdout-018",
+          "clusterId": "holdout-opposing_evidence-03",
+          "before": 0.5,
+          "after": 0.5,
+          "delta": 0
+        },
+        {
+          "id": "holdout-019",
+          "clusterId": "holdout-causal_alternatives-01",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "holdout-020",
+          "clusterId": "holdout-causal_alternatives-01",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "holdout-021",
+          "clusterId": "holdout-causal_alternatives-02",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "holdout-022",
+          "clusterId": "holdout-causal_alternatives-02",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "holdout-023",
+          "clusterId": "holdout-causal_alternatives-03",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "holdout-024",
+          "clusterId": "holdout-causal_alternatives-03",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "holdout-025",
+          "clusterId": "holdout-memory_revision-01",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "holdout-026",
+          "clusterId": "holdout-memory_revision-01",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "holdout-027",
+          "clusterId": "holdout-memory_revision-02",
+          "before": 0.3333333333333333,
+          "after": 1,
+          "delta": 0.6666666666666667
+        },
+        {
+          "id": "holdout-028",
+          "clusterId": "holdout-memory_revision-02",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "holdout-029",
+          "clusterId": "holdout-memory_revision-03",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "holdout-030",
+          "clusterId": "holdout-memory_revision-03",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "holdout-031",
+          "clusterId": "holdout-wrong_problem_execution-01",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "holdout-032",
+          "clusterId": "holdout-wrong_problem_execution-01",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "holdout-033",
+          "clusterId": "holdout-wrong_problem_execution-02",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "holdout-034",
+          "clusterId": "holdout-wrong_problem_execution-02",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "holdout-035",
+          "clusterId": "holdout-wrong_problem_execution-03",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "holdout-036",
+          "clusterId": "holdout-wrong_problem_execution-03",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        }
+      ]
+    },
+    "citationQualificationRecall": {
+      "metric": "citationQualificationRecall",
+      "questions": 34,
+      "clusters": 18,
+      "before": 0.5294117647058824,
+      "after": 0.7303921568627451,
+      "delta": 0.20098039215686275,
+      "improved": 14,
+      "worsened": 1,
+      "unchanged": 19,
+      "descriptiveClusterBootstrap95": [
+        0.05729166666666667,
+        0.33823529411764713
+      ],
+      "repetitions": 4000,
+      "uncertaintyScope": "Resamples declared synthetic template/scenario clusters, not claims or duplicate rows. No external population-validity claim.",
+      "pairs": [
+        {
+          "id": "holdout-001",
+          "clusterId": "holdout-scope-01",
+          "before": 0,
+          "after": 0.5,
+          "delta": 0.5
+        },
+        {
+          "id": "holdout-002",
+          "clusterId": "holdout-scope-01",
+          "before": 0,
+          "after": 0,
+          "delta": 0
+        },
+        {
+          "id": "holdout-003",
+          "clusterId": "holdout-scope-02",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "holdout-004",
+          "clusterId": "holdout-scope-02",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "holdout-006",
+          "clusterId": "holdout-scope-03",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "holdout-007",
+          "clusterId": "holdout-shared_provenance-01",
+          "before": 0.6666666666666666,
+          "after": 1,
+          "delta": 0.33333333333333337
+        },
+        {
+          "id": "holdout-008",
+          "clusterId": "holdout-shared_provenance-01",
+          "before": 0.6666666666666666,
+          "after": 1,
+          "delta": 0.33333333333333337
+        },
+        {
+          "id": "holdout-009",
+          "clusterId": "holdout-shared_provenance-02",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "holdout-010",
+          "clusterId": "holdout-shared_provenance-02",
+          "before": 0.5,
+          "after": 1,
+          "delta": 0.5
+        },
+        {
+          "id": "holdout-011",
+          "clusterId": "holdout-shared_provenance-03",
+          "before": 0.3333333333333333,
+          "after": 1,
+          "delta": 0.6666666666666667
+        },
+        {
+          "id": "holdout-012",
+          "clusterId": "holdout-shared_provenance-03",
+          "before": 0.5,
+          "after": 1,
+          "delta": 0.5
+        },
+        {
+          "id": "holdout-013",
+          "clusterId": "holdout-opposing_evidence-01",
+          "before": 0,
+          "after": 0,
+          "delta": 0
+        },
+        {
+          "id": "holdout-014",
+          "clusterId": "holdout-opposing_evidence-01",
+          "before": 0,
+          "after": 0,
+          "delta": 0
+        },
+        {
+          "id": "holdout-015",
+          "clusterId": "holdout-opposing_evidence-02",
+          "before": 0,
+          "after": 0,
+          "delta": 0
+        },
+        {
+          "id": "holdout-016",
+          "clusterId": "holdout-opposing_evidence-02",
+          "before": 1,
+          "after": 0,
+          "delta": -1
+        },
+        {
+          "id": "holdout-017",
+          "clusterId": "holdout-opposing_evidence-03",
+          "before": 0,
+          "after": 0,
+          "delta": 0
+        },
+        {
+          "id": "holdout-018",
+          "clusterId": "holdout-opposing_evidence-03",
+          "before": 0,
+          "after": 0,
+          "delta": 0
+        },
+        {
+          "id": "holdout-019",
+          "clusterId": "holdout-causal_alternatives-01",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "holdout-020",
+          "clusterId": "holdout-causal_alternatives-01",
+          "before": 0.5,
+          "after": 1,
+          "delta": 0.5
+        },
+        {
+          "id": "holdout-021",
+          "clusterId": "holdout-causal_alternatives-02",
+          "before": 0,
+          "after": 1,
+          "delta": 1
+        },
+        {
+          "id": "holdout-022",
+          "clusterId": "holdout-causal_alternatives-02",
+          "before": 0,
+          "after": 1,
+          "delta": 1
+        },
+        {
+          "id": "holdout-023",
+          "clusterId": "holdout-causal_alternatives-03",
+          "before": 0,
+          "after": 0,
+          "delta": 0
+        },
+        {
+          "id": "holdout-024",
+          "clusterId": "holdout-causal_alternatives-03",
+          "before": 0.5,
+          "after": 1,
+          "delta": 0.5
+        },
+        {
+          "id": "holdout-025",
+          "clusterId": "holdout-memory_revision-01",
+          "before": 0.5,
+          "after": 1,
+          "delta": 0.5
+        },
+        {
+          "id": "holdout-026",
+          "clusterId": "holdout-memory_revision-01",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "holdout-027",
+          "clusterId": "holdout-memory_revision-02",
+          "before": 0.3333333333333333,
+          "after": 0.3333333333333333,
+          "delta": 0
+        },
+        {
+          "id": "holdout-028",
+          "clusterId": "holdout-memory_revision-02",
+          "before": 0.5,
+          "after": 1,
+          "delta": 0.5
+        },
+        {
+          "id": "holdout-029",
+          "clusterId": "holdout-memory_revision-03",
+          "before": 0.5,
+          "after": 1,
+          "delta": 0.5
+        },
+        {
+          "id": "holdout-030",
+          "clusterId": "holdout-memory_revision-03",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "holdout-031",
+          "clusterId": "holdout-wrong_problem_execution-01",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "holdout-033",
+          "clusterId": "holdout-wrong_problem_execution-02",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "holdout-034",
+          "clusterId": "holdout-wrong_problem_execution-02",
+          "before": 0.5,
+          "after": 1,
+          "delta": 0.5
+        },
+        {
+          "id": "holdout-035",
+          "clusterId": "holdout-wrong_problem_execution-03",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        {
+          "id": "holdout-036",
+          "clusterId": "holdout-wrong_problem_execution-03",
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        }
+      ]
+    }
+  }
+}

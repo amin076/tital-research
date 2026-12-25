@@ -1,0 +1,22 @@
+{
+  "userDate": "2026-12-22",
+  "preRegisteredMetricGateAccepted": true,
+  "productionRecommendation": "HOLD",
+  "reason": "Opposing-evidence family qualification recall fell from 1/6 to 0/6, including one regressed question. Overall retention improved, but this material family weakness requires remediation and a fresh holdout before recommending production promotion.",
+  "scope": "Actual free/local extraction with synthetic English source packets; all model reasoning, semantic truth, independent-source judgment, durable memory revision and live-search quality remain unmeasured.",
+  "sourceSHA256": "1580264ae1a9f6689bcd0c5c9c8cf9093896a956ea9f13d76355ec3f4e157294",
+  "noPostHoldoutTuning": true,
+  "postHocLongDocumentDescription": {
+    "baseline": {
+      "assigned": 12,
+      "eligible": 12,
+      "qualificationRecall": 0.19444444444444445
+    },
+    "candidate": {
+      "assigned": 12,
+      "eligible": 12,
+      "qualificationRecall": 0.23611111111111108
+    }
+  },
+  "additionalLimitation": "Long-document subset remains weak; this descriptive breakdown is not a retroactive gate."
+}

@@ -1,0 +1,13 @@
+{
+  "baseCommit": "686824a120957d7c3085f058a98c11e79598657c",
+  "baseTree": "39cddf1729c590f64b162c2dbd60ba5dfc451714",
+  "node": "v24.24.0",
+  "command": "node --test --test-reporter=spec test/*.test.mjs",
+  "exitCode": 0,
+  "elapsedSeconds": 3.6849613050000016,
+  "finishedAtRuntimeUTC": "2026-12-21T17:04:58.593781+00:00",
+  "userDate": "2026-12-22",
+  "stdout": "logs/baseline-functional.stdout.txt",
+  "stderr": "logs/baseline-functional.stderr.txt",
+  "environmentNote": "Initial setup failed with missing dependencies; preserved in environment-check files. Restored existing package-lock matching dependencies without changing baseline sources. Firestore emulator not configured."
+}

@@ -1,0 +1,2946 @@
+{
+ "scope": "Exposed development sensitivity. Primary bound .003 is supplied by the synthetic generator. .001 is misspecified and .006 conservative. A diagnostic can only flag previous unique answers. No new promotions. Overlapping descriptions counted conservatively. Additional span check chosen AFTER inspecting errors, includes reference. Span alone and intersection reported.",
+ "implementationSHA256": "defdf224054a17ff5720c93995ea15312dbc3367408039af75a0eff8715a59bd",
+ "auditSHA256": "cb21d6d227788aa5486fa6bea29103a14f7c3ad7549cd007b7ebf02459c66087",
+ "totals": {
+  "0.001": {
+   "in-set": {
+    "total": 108,
+    "noFit": 72,
+    "multiple": 36,
+    "previousRight": 84,
+    "previousWrong": 0,
+    "keptRight": 0,
+    "keptWrong": 0,
+    "coveredRight": 0,
+    "coveredWrong": 0,
+    "spanOnlyRight": 60,
+    "spanOnlyWrong": 0
+   },
+   "generated": {
+    "total": 648,
+    "noFit": 432,
+    "multiple": 0,
+    "previousRight": 441,
+    "previousWrong": 24,
+    "keptRight": 174,
+    "keptWrong": 0,
+    "coveredRight": 126,
+    "coveredWrong": 0,
+    "spanOnlyRight": 282,
+    "spanOnlyWrong": 24
+   },
+   "outside": {
+    "total": 486,
+    "noFit": 462,
+    "multiple": 0,
+    "previousRight": 0,
+    "previousWrong": 111,
+    "keptRight": 0,
+    "keptWrong": 24,
+    "coveredRight": 0,
+    "coveredWrong": 0,
+    "spanOnlyRight": 0,
+    "spanOnlyWrong": 27
+   }
+  },
+  "0.003": {
+   "in-set": {
+    "total": 108,
+    "noFit": 0,
+    "multiple": 108,
+    "previousRight": 84,
+    "previousWrong": 0,
+    "keptRight": 0,
+    "keptWrong": 0,
+    "coveredRight": 0,
+    "coveredWrong": 0,
+    "spanOnlyRight": 60,
+    "spanOnlyWrong": 0
+   },
+   "generated": {
+    "total": 648,
+    "noFit": 0,
+    "multiple": 60,
+    "previousRight": 441,
+    "previousWrong": 24,
+    "keptRight": 429,
+    "keptWrong": 0,
+    "coveredRight": 270,
+    "coveredWrong": 0,
+    "spanOnlyRight": 282,
+    "spanOnlyWrong": 24
+   },
+   "outside": {
+    "total": 486,
+    "noFit": 411,
+    "multiple": 0,
+    "previousRight": 0,
+    "previousWrong": 111,
+    "keptRight": 0,
+    "keptWrong": 75,
+    "coveredRight": 0,
+    "coveredWrong": 9,
+    "spanOnlyRight": 0,
+    "spanOnlyWrong": 27
+   }
+  },
+  "0.006": {
+   "in-set": {
+    "total": 108,
+    "noFit": 0,
+    "multiple": 108,
+    "previousRight": 84,
+    "previousWrong": 0,
+    "keptRight": 0,
+    "keptWrong": 0,
+    "coveredRight": 0,
+    "coveredWrong": 0,
+    "spanOnlyRight": 60,
+    "spanOnlyWrong": 0
+   },
+   "generated": {
+    "total": 648,
+    "noFit": 0,
+    "multiple": 200,
+    "previousRight": 441,
+    "previousWrong": 24,
+    "keptRight": 363,
+    "keptWrong": 0,
+    "coveredRight": 228,
+    "coveredWrong": 0,
+    "spanOnlyRight": 282,
+    "spanOnlyWrong": 24
+   },
+   "outside": {
+    "total": 486,
+    "noFit": 369,
+    "multiple": 0,
+    "previousRight": 0,
+    "previousWrong": 111,
+    "keptRight": 0,
+    "keptWrong": 102,
+    "coveredRight": 0,
+    "coveredWrong": 18,
+    "spanOnlyRight": 0,
+    "spanOnlyWrong": 27
+   }
+  }
+ },
+ "residualFailures": [
+  {
+   "index": 433,
+   "bound": 0.001,
+   "covered": false,
+   "group": "outside",
+   "name": "kink",
+   "tag": "strong",
+   "noise": 0,
+   "first": 0,
+   "policy": "ordered",
+   "ids": [
+    "linear-response"
+   ]
+  },
+  {
+   "index": 435,
+   "bound": 0.001,
+   "covered": false,
+   "group": "outside",
+   "name": "kink",
+   "tag": "strong",
+   "noise": 0,
+   "first": 0,
+   "policy": "uniform-0",
+   "ids": [
+    "linear-response"
+   ]
+  },
+  {
+   "index": 437,
+   "bound": 0.001,
+   "covered": false,
+   "group": "outside",
+   "name": "kink",
+   "tag": "strong",
+   "noise": 0,
+   "first": 0,
+   "policy": "uniform-2",
+   "ids": [
+    "linear-response"
+   ]
+  },
+  {
+   "index": 442,
+   "bound": 0.001,
+   "covered": false,
+   "group": "outside",
+   "name": "kink",
+   "tag": "strong",
+   "noise": 0,
+   "first": 1,
+   "policy": "ordered",
+   "ids": [
+    "linear-response"
+   ]
+  },
+  {
+   "index": 444,
+   "bound": 0.001,
+   "covered": false,
+   "group": "outside",
+   "name": "kink",
+   "tag": "strong",
+   "noise": 0,
+   "first": 1,
+   "policy": "uniform-0",
+   "ids": [
+    "linear-response"
+   ]
+  },
+  {
+   "index": 446,
+   "bound": 0.001,
+   "covered": false,
+   "group": "outside",
+   "name": "kink",
+   "tag": "strong",
+   "noise": 0,
+   "first": 1,
+   "policy": "uniform-2",
+   "ids": [
+    "linear-response"
+   ]
+  },
+  {
+   "index": 721,
+   "bound": 0.001,
+   "covered": false,
+   "group": "outside",
+   "name": "bounded",
+   "tag": "weak",
+   "noise": 0.003,
+   "first": 0,
+   "policy": "ordered",
+   "ids": [
+    "reciprocal-response"
+   ]
+  },
+  {
+   "index": 723,
+   "bound": 0.001,
+   "covered": false,
+   "group": "outside",
+   "name": "bounded",
+   "tag": "weak",
+   "noise": 0.003,
+   "first": 0,
+   "policy": "uniform-0",
+   "ids": [
+    "reciprocal-response"
+   ]
+  },
+  {
+   "index": 725,
+   "bound": 0.001,
+   "covered": false,
+   "group": "outside",
+   "name": "bounded",
+   "tag": "weak",
+   "noise": 0.003,
+   "first": 0,
+   "policy": "uniform-2",
+   "ids": [
+    "reciprocal-response"
+   ]
+  },
+  {
+   "index": 730,
+   "bound": 0.001,
+   "covered": false,
+   "group": "outside",
+   "name": "bounded",
+   "tag": "weak",
+   "noise": 0.003,
+   "first": 1,
+   "policy": "ordered",
+   "ids": [
+    "reciprocal-response"
+   ]
+  },
+  {
+   "index": 732,
+   "bound": 0.001,
+   "covered": false,
+   "group": "outside",
+   "name": "bounded",
+   "tag": "weak",
+   "noise": 0.003,
+   "first": 1,
+   "policy": "uniform-0",
+   "ids": [
+    "reciprocal-response"
+   ]
+  },
+  {
+   "index": 734,
+   "bound": 0.001,
+   "covered": false,
+   "group": "outside",
+   "name": "bounded",
+   "tag": "weak",
+   "noise": 0.003,
+   "first": 1,
+   "policy": "uniform-2",
+   "ids": [
+    "reciprocal-response"
+   ]
+  },
+  {
+   "index": 811,
+   "bound": 0.001,
+   "covered": false,
+   "group": "outside",
+   "name": "kink",
+   "tag": "weak",
+   "noise": 0,
+   "first": 0,
+   "policy": "ordered",
+   "ids": [
+    "linear-response"
+   ]
+  },
+  {
+   "index": 813,
+   "bound": 0.001,
+   "covered": false,
+   "group": "outside",
+   "name": "kink",
+   "tag": "weak",
+   "noise": 0,
+   "first": 0,
+   "policy": "uniform-0",
+   "ids": [
+    "linear-response"
+   ]
+  },
+  {
+   "index": 815,
+   "bound": 0.001,
+   "covered": false,
+   "group": "outside",
+   "name": "kink",
+   "tag": "weak",
+   "noise": 0,
+   "first": 0,
+   "policy": "uniform-2",
+   "ids": [
+    "linear-response"
+   ]
+  },
+  {
+   "index": 820,
+   "bound": 0.001,
+   "covered": false,
+   "group": "outside",
+   "name": "kink",
+   "tag": "weak",
+   "noise": 0,
+   "first": 1,
+   "policy": "ordered",
+   "ids": [
+    "linear-response"
+   ]
+  },
+  {
+   "index": 822,
+   "bound": 0.001,
+   "covered": false,
+   "group": "outside",
+   "name": "kink",
+   "tag": "weak",
+   "noise": 0,
+   "first": 1,
+   "policy": "uniform-0",
+   "ids": [
+    "linear-response"
+   ]
+  },
+  {
+   "index": 824,
+   "bound": 0.001,
+   "covered": false,
+   "group": "outside",
+   "name": "kink",
+   "tag": "weak",
+   "noise": 0,
+   "first": 1,
+   "policy": "uniform-2",
+   "ids": [
+    "linear-response"
+   ]
+  },
+  {
+   "index": 1189,
+   "bound": 0.001,
+   "covered": false,
+   "group": "outside",
+   "name": "kink",
+   "tag": "reverse",
+   "noise": 0,
+   "first": 0,
+   "policy": "ordered",
+   "ids": [
+    "linear-response"
+   ]
+  },
+  {
+   "index": 1191,
+   "bound": 0.001,
+   "covered": false,
+   "group": "outside",
+   "name": "kink",
+   "tag": "reverse",
+   "noise": 0,
+   "first": 0,
+   "policy": "uniform-0",
+   "ids": [
+    "linear-response"
+   ]
+  },
+  {
+   "index": 1193,
+   "bound": 0.001,
+   "covered": false,
+   "group": "outside",
+   "name": "kink",
+   "tag": "reverse",
+   "noise": 0,
+   "first": 0,
+   "policy": "uniform-2",
+   "ids": [
+    "linear-response"
+   ]
+  },
+  {
+   "index": 1198,
+   "bound": 0.001,
+   "covered": false,
+   "group": "outside",
+   "name": "kink",
+   "tag": "reverse",
+   "noise": 0,
+   "first": 1,
+   "policy": "ordered",
+   "ids": [
+    "linear-response"
+   ]
+  },
+  {
+   "index": 1200,
+   "bound": 0.001,
+   "covered": false,
+   "group": "outside",
+   "name": "kink",
+   "tag": "reverse",
+   "noise": 0,
+   "first": 1,
+   "policy": "uniform-0",
+   "ids": [
+    "linear-response"
+   ]
+  },
+  {
+   "index": 1202,
+   "bound": 0.001,
+   "covered": false,
+   "group": "outside",
+   "name": "kink",
+   "tag": "reverse",
+   "noise": 0,
+   "first": 1,
+   "policy": "uniform-2",
+   "ids": [
+    "linear-response"
+   ]
+  },
+  {
+   "index": 433,
+   "bound": 0.003,
+   "covered": false,
+   "group": "outside",
+   "name": "kink",
+   "tag": "strong",
+   "noise": 0,
+   "first": 0,
+   "policy": "ordered",
+   "ids": [
+    "linear-response"
+   ]
+  },
+  {
+   "index": 435,
+   "bound": 0.003,
+   "covered": false,
+   "group": "outside",
+   "name": "kink",
+   "tag": "strong",
+   "noise": 0,
+   "first": 0,
+   "policy": "uniform-0",
+   "ids": [
+    "linear-response"
+   ]
+  },
+  {
+   "index": 437,
+   "bound": 0.003,
+   "covered": false,
+   "group": "outside",
+   "name": "kink",
+   "tag": "strong",
+   "noise": 0,
+   "first": 0,
+   "policy": "uniform-2",
+   "ids": [
+    "linear-response"
+   ]
+  },
+  {
+   "index": 442,
+   "bound": 0.003,
+   "covered": false,
+   "group": "outside",
+   "name": "kink",
+   "tag": "strong",
+   "noise": 0,
+   "first": 1,
+   "policy": "ordered",
+   "ids": [
+    "linear-response"
+   ]
+  },
+  {
+   "index": 444,
+   "bound": 0.003,
+   "covered": false,
+   "group": "outside",
+   "name": "kink",
+   "tag": "strong",
+   "noise": 0,
+   "first": 1,
+   "policy": "uniform-0",
+   "ids": [
+    "linear-response"
+   ]
+  },
+  {
+   "index": 446,
+   "bound": 0.003,
+   "covered": false,
+   "group": "outside",
+   "name": "kink",
+   "tag": "strong",
+   "noise": 0,
+   "first": 1,
+   "policy": "uniform-2",
+   "ids": [
+    "linear-response"
+   ]
+  },
+  {
+   "index": 451,
+   "bound": 0.003,
+   "covered": false,
+   "group": "outside",
+   "name": "kink",
+   "tag": "strong",
+   "noise": 0.003,
+   "first": 0,
+   "policy": "ordered",
+   "ids": [
+    "linear-response"
+   ]
+  },
+  {
+   "index": 453,
+   "bound": 0.003,
+   "covered": false,
+   "group": "outside",
+   "name": "kink",
+   "tag": "strong",
+   "noise": 0.003,
+   "first": 0,
+   "policy": "uniform-0",
+   "ids": [
+    "linear-response"
+   ]
+  },
+  {
+   "index": 455,
+   "bound": 0.003,
+   "covered": false,
+   "group": "outside",
+   "name": "kink",
+   "tag": "strong",
+   "noise": 0.003,
+   "first": 0,
+   "policy": "uniform-2",
+   "ids": [
+    "linear-response"
+   ]
+  },
+  {
+   "index": 460,
+   "bound": 0.003,
+   "covered": false,
+   "group": "outside",
+   "name": "kink",
+   "tag": "strong",
+   "noise": 0.003,
+   "first": 1,
+   "policy": "ordered",
+   "ids": [
+    "linear-response"
+   ]
+  },
+  {
+   "index": 462,
+   "bound": 0.003,
+   "covered": false,
+   "group": "outside",
+   "name": "kink",
+   "tag": "strong",
+   "noise": 0.003,
+   "first": 1,
+   "policy": "uniform-0",
+   "ids": [
+    "linear-response"
+   ]
+  },
+  {
+   "index": 464,
+   "bound": 0.003,
+   "covered": false,
+   "group": "outside",
+   "name": "kink",
+   "tag": "strong",
+   "noise": 0.003,
+   "first": 1,
+   "policy": "uniform-2",
+   "ids": [
+    "linear-response"
+   ]
+  },
+  {
+   "index": 469,
+   "bound": 0.003,
+   "covered": false,
+   "group": "outside",
+   "name": "kink",
+   "tag": "strong",
+   "noise": -0.003,
+   "first": 0,
+   "policy": "ordered",
+   "ids": [
+    "linear-response"
+   ]
+  },
+  {
+   "index": 471,
+   "bound": 0.003,
+   "covered": false,
+   "group": "outside",
+   "name": "kink",
+   "tag": "strong",
+   "noise": -0.003,
+   "first": 0,
+   "policy": "uniform-0",
+   "ids": [
+    "linear-response"
+   ]
+  },
+  {
+   "index": 473,
+   "bound": 0.003,
+   "covered": false,
+   "group": "outside",
+   "name": "kink",
+   "tag": "strong",
+   "noise": -0.003,
+   "first": 0,
+   "policy": "uniform-2",
+   "ids": [
+    "linear-response"
+   ]
+  },
+  {
+   "index": 478,
+   "bound": 0.003,
+   "covered": false,
+   "group": "outside",
+   "name": "kink",
+   "tag": "strong",
+   "noise": -0.003,
+   "first": 1,
+   "policy": "ordered",
+   "ids": [
+    "linear-response"
+   ]
+  },
+  {
+   "index": 480,
+   "bound": 0.003,
+   "covered": false,
+   "group": "outside",
+   "name": "kink",
+   "tag": "strong",
+   "noise": -0.003,
+   "first": 1,
+   "policy": "uniform-0",
+   "ids": [
+    "linear-response"
+   ]
+  },
+  {
+   "index": 482,
+   "bound": 0.003,
+   "covered": false,
+   "group": "outside",
+   "name": "kink",
+   "tag": "strong",
+   "noise": -0.003,
+   "first": 1,
+   "policy": "uniform-2",
+   "ids": [
+    "linear-response"
+   ]
+  },
+  {
+   "index": 721,
+   "bound": 0.003,
+   "covered": false,
+   "group": "outside",
+   "name": "bounded",
+   "tag": "weak",
+   "noise": 0.003,
+   "first": 0,
+   "policy": "ordered",
+   "ids": [
+    "reciprocal-response"
+   ]
+  },
+  {
+   "index": 723,
+   "bound": 0.003,
+   "covered": false,
+   "group": "outside",
+   "name": "bounded",
+   "tag": "weak",
+   "noise": 0.003,
+   "first": 0,
+   "policy": "uniform-0",
+   "ids": [
+    "reciprocal-response"
+   ]
+  },
+  {
+   "index": 725,
+   "bound": 0.003,
+   "covered": false,
+   "group": "outside",
+   "name": "bounded",
+   "tag": "weak",
+   "noise": 0.003,
+   "first": 0,
+   "policy": "uniform-2",
+   "ids": [
+    "reciprocal-response"
+   ]
+  },
+  {
+   "index": 730,
+   "bound": 0.003,
+   "covered": false,
+   "group": "outside",
+   "name": "bounded",
+   "tag": "weak",
+   "noise": 0.003,
+   "first": 1,
+   "policy": "ordered",
+   "ids": [
+    "reciprocal-response"
+   ]
+  },
+  {
+   "index": 732,
+   "bound": 0.003,
+   "covered": false,
+   "group": "outside",
+   "name": "bounded",
+   "tag": "weak",
+   "noise": 0.003,
+   "first": 1,
+   "policy": "uniform-0",
+   "ids": [
+    "reciprocal-response"
+   ]
+  },
+  {
+   "index": 734,
+   "bound": 0.003,
+   "covered": false,
+   "group": "outside",
+   "name": "bounded",
+   "tag": "weak",
+   "noise": 0.003,
+   "first": 1,
+   "policy": "uniform-2",
+   "ids": [
+    "reciprocal-response"
+   ]
+  },
+  {
+   "index": 740,
+   "bound": 0.003,
+   "covered": true,
+   "group": "outside",
+   "name": "bounded",
+   "tag": "weak",
+   "noise": -0.003,
+   "first": 0,
+   "policy": "reverse",
+   "ids": [
+    "reciprocal-response"
+   ]
+  },
+  {
+   "index": 744,
+   "bound": 0.003,
+   "covered": true,
+   "group": "outside",
+   "name": "bounded",
+   "tag": "weak",
+   "noise": -0.003,
+   "first": 0,
+   "policy": "uniform-3",
+   "ids": [
+    "reciprocal-response"
+   ]
+  },
+  {
+   "index": 746,
+   "bound": 0.003,
+   "covered": true,
+   "group": "outside",
+   "name": "bounded",
+   "tag": "weak",
+   "noise": -0.003,
+   "first": 0,
+   "policy": "uniform-5",
+   "ids": [
+    "reciprocal-response"
+   ]
+  },
+  {
+   "index": 811,
+   "bound": 0.003,
+   "covered": false,
+   "group": "outside",
+   "name": "kink",
+   "tag": "weak",
+   "noise": 0,
+   "first": 0,
+   "policy": "ordered",
+   "ids": [
+    "linear-response"
+   ]
+  },
+  {
+   "index": 813,
+   "bound": 0.003,
+   "covered": false,
+   "group": "outside",
+   "name": "kink",
+   "tag": "weak",
+   "noise": 0,
+   "first": 0,
+   "policy": "uniform-0",
+   "ids": [
+    "linear-response"
+   ]
+  },
+  {
+   "index": 815,
+   "bound": 0.003,
+   "covered": false,
+   "group": "outside",
+   "name": "kink",
+   "tag": "weak",
+   "noise": 0,
+   "first": 0,
+   "policy": "uniform-2",
+   "ids": [
+    "linear-response"
+   ]
+  },
+  {
+   "index": 820,
+   "bound": 0.003,
+   "covered": false,
+   "group": "outside",
+   "name": "kink",
+   "tag": "weak",
+   "noise": 0,
+   "first": 1,
+   "policy": "ordered",
+   "ids": [
+    "linear-response"
+   ]
+  },
+  {
+   "index": 822,
+   "bound": 0.003,
+   "covered": false,
+   "group": "outside",
+   "name": "kink",
+   "tag": "weak",
+   "noise": 0,
+   "first": 1,
+   "policy": "uniform-0",
+   "ids": [
+    "linear-response"
+   ]
+  },
+  {
+   "index": 824,
+   "bound": 0.003,
+   "covered": false,
+   "group": "outside",
+   "name": "kink",
+   "tag": "weak",
+   "noise": 0,
+   "first": 1,
+   "policy": "uniform-2",
+   "ids": [
+    "linear-response"
+   ]
+  },
+  {
+   "index": 829,
+   "bound": 0.003,
+   "covered": false,
+   "group": "outside",
+   "name": "kink",
+   "tag": "weak",
+   "noise": 0.003,
+   "first": 0,
+   "policy": "ordered",
+   "ids": [
+    "linear-response"
+   ]
+  },
+  {
+   "index": 831,
+   "bound": 0.003,
+   "covered": false,
+   "group": "outside",
+   "name": "kink",
+   "tag": "weak",
+   "noise": 0.003,
+   "first": 0,
+   "policy": "uniform-0",
+   "ids": [
+    "linear-response"
+   ]
+  },
+  {
+   "index": 833,
+   "bound": 0.003,
+   "covered": false,
+   "group": "outside",
+   "name": "kink",
+   "tag": "weak",
+   "noise": 0.003,
+   "first": 0,
+   "policy": "uniform-2",
+   "ids": [
+    "linear-response"
+   ]
+  },
+  {
+   "index": 838,
+   "bound": 0.003,
+   "covered": false,
+   "group": "outside",
+   "name": "kink",
+   "tag": "weak",
+   "noise": 0.003,
+   "first": 1,
+   "policy": "ordered",
+   "ids": [
+    "linear-response"
+   ]
+  },
+  {
+   "index": 840,
+   "bound": 0.003,
+   "covered": false,
+   "group": "outside",
+   "name": "kink",
+   "tag": "weak",
+   "noise": 0.003,
+   "first": 1,
+   "policy": "uniform-0",
+   "ids": [
+    "linear-response"
+   ]
+  },
+  {
+   "index": 842,
+   "bound": 0.003,
+   "covered": false,
+   "group": "outside",
+   "name": "kink",
+   "tag": "weak",
+   "noise": 0.003,
+   "first": 1,
+   "policy": "uniform-2",
+   "ids": [
+    "linear-response"
+   ]
+  },
+  {
+   "index": 847,
+   "bound": 0.003,
+   "covered": false,
+   "group": "outside",
+   "name": "kink",
+   "tag": "weak",
+   "noise": -0.003,
+   "first": 0,
+   "policy": "ordered",
+   "ids": [
+    "linear-response"
+   ]
+  },
+  {
+   "index": 849,
+   "bound": 0.003,
+   "covered": false,
+   "group": "outside",
+   "name": "kink",
+   "tag": "weak",
+   "noise": -0.003,
+   "first": 0,
+   "policy": "uniform-0",
+   "ids": [
+    "linear-response"
+   ]
+  },
+  {
+   "index": 851,
+   "bound": 0.003,
+   "covered": false,
+   "group": "outside",
+   "name": "kink",
+   "tag": "weak",
+   "noise": -0.003,
+   "first": 0,
+   "policy": "uniform-2",
+   "ids": [
+    "linear-response"
+   ]
+  },
+  {
+   "index": 856,
+   "bound": 0.003,
+   "covered": false,
+   "group": "outside",
+   "name": "kink",
+   "tag": "weak",
+   "noise": -0.003,
+   "first": 1,
+   "policy": "ordered",
+   "ids": [
+    "linear-response"
+   ]
+  },
+  {
+   "index": 858,
+   "bound": 0.003,
+   "covered": false,
+   "group": "outside",
+   "name": "kink",
+   "tag": "weak",
+   "noise": -0.003,
+   "first": 1,
+   "policy": "uniform-0",
+   "ids": [
+    "linear-response"
+   ]
+  },
+  {
+   "index": 860,
+   "bound": 0.003,
+   "covered": false,
+   "group": "outside",
+   "name": "kink",
+   "tag": "weak",
+   "noise": -0.003,
+   "first": 1,
+   "policy": "uniform-2",
+   "ids": [
+    "linear-response"
+   ]
+  },
+  {
+   "index": 1117,
+   "bound": 0.003,
+   "covered": false,
+   "group": "outside",
+   "name": "bounded",
+   "tag": "reverse",
+   "noise": -0.003,
+   "first": 0,
+   "policy": "ordered",
+   "ids": [
+    "reciprocal-response"
+   ]
+  },
+  {
+   "index": 1119,
+   "bound": 0.003,
+   "covered": false,
+   "group": "outside",
+   "name": "bounded",
+   "tag": "reverse",
+   "noise": -0.003,
+   "first": 0,
+   "policy": "uniform-0",
+   "ids": [
+    "reciprocal-response"
+   ]
+  },
+  {
+   "index": 1121,
+   "bound": 0.003,
+   "covered": false,
+   "group": "outside",
+   "name": "bounded",
+   "tag": "reverse",
+   "noise": -0.003,
+   "first": 0,
+   "policy": "uniform-2",
+   "ids": [
+    "reciprocal-response"
+   ]
+  },
+  {
+   "index": 1126,
+   "bound": 0.003,
+   "covered": false,
+   "group": "outside",
+   "name": "bounded",
+   "tag": "reverse",
+   "noise": -0.003,
+   "first": 1,
+   "policy": "ordered",
+   "ids": [
+    "reciprocal-response"
+   ]
+  },
+  {
+   "index": 1128,
+   "bound": 0.003,
+   "covered": false,
+   "group": "outside",
+   "name": "bounded",
+   "tag": "reverse",
+   "noise": -0.003,
+   "first": 1,
+   "policy": "uniform-0",
+   "ids": [
+    "reciprocal-response"
+   ]
+  },
+  {
+   "index": 1130,
+   "bound": 0.003,
+   "covered": false,
+   "group": "outside",
+   "name": "bounded",
+   "tag": "reverse",
+   "noise": -0.003,
+   "first": 1,
+   "policy": "uniform-2",
+   "ids": [
+    "reciprocal-response"
+   ]
+  },
+  {
+   "index": 1170,
+   "bound": 0.003,
+   "covered": true,
+   "group": "outside",
+   "name": "curved",
+   "tag": "reverse",
+   "noise": -0.003,
+   "first": 0,
+   "policy": "widest",
+   "ids": [
+    "power-response"
+   ]
+  },
+  {
+   "index": 1174,
+   "bound": 0.003,
+   "covered": true,
+   "group": "outside",
+   "name": "curved",
+   "tag": "reverse",
+   "noise": -0.003,
+   "first": 0,
+   "policy": "uniform-1",
+   "ids": [
+    "power-response"
+   ]
+  },
+  {
+   "index": 1177,
+   "bound": 0.003,
+   "covered": true,
+   "group": "outside",
+   "name": "curved",
+   "tag": "reverse",
+   "noise": -0.003,
+   "first": 0,
+   "policy": "uniform-4",
+   "ids": [
+    "power-response"
+   ]
+  },
+  {
+   "index": 1179,
+   "bound": 0.003,
+   "covered": true,
+   "group": "outside",
+   "name": "curved",
+   "tag": "reverse",
+   "noise": -0.003,
+   "first": 1,
+   "policy": "widest",
+   "ids": [
+    "power-response"
+   ]
+  },
+  {
+   "index": 1183,
+   "bound": 0.003,
+   "covered": true,
+   "group": "outside",
+   "name": "curved",
+   "tag": "reverse",
+   "noise": -0.003,
+   "first": 1,
+   "policy": "uniform-1",
+   "ids": [
+    "power-response"
+   ]
+  },
+  {
+   "index": 1186,
+   "bound": 0.003,
+   "covered": true,
+   "group": "outside",
+   "name": "curved",
+   "tag": "reverse",
+   "noise": -0.003,
+   "first": 1,
+   "policy": "uniform-4",
+   "ids": [
+    "power-response"
+   ]
+  },
+  {
+   "index": 1189,
+   "bound": 0.003,
+   "covered": false,
+   "group": "outside",
+   "name": "kink",
+   "tag": "reverse",
+   "noise": 0,
+   "first": 0,
+   "policy": "ordered",
+   "ids": [
+    "linear-response"
+   ]
+  },
+  {
+   "index": 1191,
+   "bound": 0.003,
+   "covered": false,
+   "group": "outside",
+   "name": "kink",
+   "tag": "reverse",
+   "noise": 0,
+   "first": 0,
+   "policy": "uniform-0",
+   "ids": [
+    "linear-response"
+   ]
+  },
+  {
+   "index": 1193,
+   "bound": 0.003,
+   "covered": false,
+   "group": "outside",
+   "name": "kink",
+   "tag": "reverse",
+   "noise": 0,
+   "first": 0,
+   "policy": "uniform-2",
+   "ids": [
+    "linear-response"
+   ]
+  },
+  {
+   "index": 1198,
+   "bound": 0.003,
+   "covered": false,
+   "group": "outside",
+   "name": "kink",
+   "tag": "reverse",
+   "noise": 0,
+   "first": 1,
+   "policy": "ordered",
+   "ids": [
+    "linear-response"
+   ]
+  },
+  {
+   "index": 1200,
+   "bound": 0.003,
+   "covered": false,
+   "group": "outside",
+   "name": "kink",
+   "tag": "reverse",
+   "noise": 0,
+   "first": 1,
+   "policy": "uniform-0",
+   "ids": [
+    "linear-response"
+   ]
+  },
+  {
+   "index": 1202,
+   "bound": 0.003,
+   "covered": false,
+   "group": "outside",
+   "name": "kink",
+   "tag": "reverse",
+   "noise": 0,
+   "first": 1,
+   "policy": "uniform-2",
+   "ids": [
+    "linear-response"
+   ]
+  },
+  {
+   "index": 1207,
+   "bound": 0.003,
+   "covered": false,
+   "group": "outside",
+   "name": "kink",
+   "tag": "reverse",
+   "noise": 0.003,
+   "first": 0,
+   "policy": "ordered",
+   "ids": [
+    "linear-response"
+   ]
+  },
+  {
+   "index": 1209,
+   "bound": 0.003,
+   "covered": false,
+   "group": "outside",
+   "name": "kink",
+   "tag": "reverse",
+   "noise": 0.003,
+   "first": 0,
+   "policy": "uniform-0",
+   "ids": [
+    "linear-response"
+   ]
+  },
+  {
+   "index": 1211,
+   "bound": 0.003,
+   "covered": false,
+   "group": "outside",
+   "name": "kink",
+   "tag": "reverse",
+   "noise": 0.003,
+   "first": 0,
+   "policy": "uniform-2",
+   "ids": [
+    "linear-response"
+   ]
+  },
+  {
+   "index": 1216,
+   "bound": 0.003,
+   "covered": false,
+   "group": "outside",
+   "name": "kink",
+   "tag": "reverse",
+   "noise": 0.003,
+   "first": 1,
+   "policy": "ordered",
+   "ids": [
+    "linear-response"
+   ]
+  },
+  {
+   "index": 1218,
+   "bound": 0.003,
+   "covered": false,
+   "group": "outside",
+   "name": "kink",
+   "tag": "reverse",
+   "noise": 0.003,
+   "first": 1,
+   "policy": "uniform-0",
+   "ids": [
+    "linear-response"
+   ]
+  },
+  {
+   "index": 1220,
+   "bound": 0.003,
+   "covered": false,
+   "group": "outside",
+   "name": "kink",
+   "tag": "reverse",
+   "noise": 0.003,
+   "first": 1,
+   "policy": "uniform-2",
+   "ids": [
+    "linear-response"
+   ]
+  },
+  {
+   "index": 1225,
+   "bound": 0.003,
+   "covered": false,
+   "group": "outside",
+   "name": "kink",
+   "tag": "reverse",
+   "noise": -0.003,
+   "first": 0,
+   "policy": "ordered",
+   "ids": [
+    "linear-response"
+   ]
+  },
+  {
+   "index": 1227,
+   "bound": 0.003,
+   "covered": false,
+   "group": "outside",
+   "name": "kink",
+   "tag": "reverse",
+   "noise": -0.003,
+   "first": 0,
+   "policy": "uniform-0",
+   "ids": [
+    "linear-response"
+   ]
+  },
+  {
+   "index": 1229,
+   "bound": 0.003,
+   "covered": false,
+   "group": "outside",
+   "name": "kink",
+   "tag": "reverse",
+   "noise": -0.003,
+   "first": 0,
+   "policy": "uniform-2",
+   "ids": [
+    "linear-response"
+   ]
+  },
+  {
+   "index": 1234,
+   "bound": 0.003,
+   "covered": false,
+   "group": "outside",
+   "name": "kink",
+   "tag": "reverse",
+   "noise": -0.003,
+   "first": 1,
+   "policy": "ordered",
+   "ids": [
+    "linear-response"
+   ]
+  },
+  {
+   "index": 1236,
+   "bound": 0.003,
+   "covered": false,
+   "group": "outside",
+   "name": "kink",
+   "tag": "reverse",
+   "noise": -0.003,
+   "first": 1,
+   "policy": "uniform-0",
+   "ids": [
+    "linear-response"
+   ]
+  },
+  {
+   "index": 1238,
+   "bound": 0.003,
+   "covered": false,
+   "group": "outside",
+   "name": "kink",
+   "tag": "reverse",
+   "noise": -0.003,
+   "first": 1,
+   "policy": "uniform-2",
+   "ids": [
+    "linear-response"
+   ]
+  },
+  {
+   "index": 433,
+   "bound": 0.006,
+   "covered": false,
+   "group": "outside",
+   "name": "kink",
+   "tag": "strong",
+   "noise": 0,
+   "first": 0,
+   "policy": "ordered",
+   "ids": [
+    "linear-response"
+   ]
+  },
+  {
+   "index": 435,
+   "bound": 0.006,
+   "covered": false,
+   "group": "outside",
+   "name": "kink",
+   "tag": "strong",
+   "noise": 0,
+   "first": 0,
+   "policy": "uniform-0",
+   "ids": [
+    "linear-response"
+   ]
+  },
+  {
+   "index": 437,
+   "bound": 0.006,
+   "covered": false,
+   "group": "outside",
+   "name": "kink",
+   "tag": "strong",
+   "noise": 0,
+   "first": 0,
+   "policy": "uniform-2",
+   "ids": [
+    "linear-response"
+   ]
+  },
+  {
+   "index": 442,
+   "bound": 0.006,
+   "covered": false,
+   "group": "outside",
+   "name": "kink",
+   "tag": "strong",
+   "noise": 0,
+   "first": 1,
+   "policy": "ordered",
+   "ids": [
+    "linear-response"
+   ]
+  },
+  {
+   "index": 444,
+   "bound": 0.006,
+   "covered": false,
+   "group": "outside",
+   "name": "kink",
+   "tag": "strong",
+   "noise": 0,
+   "first": 1,
+   "policy": "uniform-0",
+   "ids": [
+    "linear-response"
+   ]
+  },
+  {
+   "index": 446,
+   "bound": 0.006,
+   "covered": false,
+   "group": "outside",
+   "name": "kink",
+   "tag": "strong",
+   "noise": 0,
+   "first": 1,
+   "policy": "uniform-2",
+   "ids": [
+    "linear-response"
+   ]
+  },
+  {
+   "index": 451,
+   "bound": 0.006,
+   "covered": false,
+   "group": "outside",
+   "name": "kink",
+   "tag": "strong",
+   "noise": 0.003,
+   "first": 0,
+   "policy": "ordered",
+   "ids": [
+    "linear-response"
+   ]
+  },
+  {
+   "index": 453,
+   "bound": 0.006,
+   "covered": false,
+   "group": "outside",
+   "name": "kink",
+   "tag": "strong",
+   "noise": 0.003,
+   "first": 0,
+   "policy": "uniform-0",
+   "ids": [
+    "linear-response"
+   ]
+  },
+  {
+   "index": 455,
+   "bound": 0.006,
+   "covered": false,
+   "group": "outside",
+   "name": "kink",
+   "tag": "strong",
+   "noise": 0.003,
+   "first": 0,
+   "policy": "uniform-2",
+   "ids": [
+    "linear-response"
+   ]
+  },
+  {
+   "index": 460,
+   "bound": 0.006,
+   "covered": false,
+   "group": "outside",
+   "name": "kink",
+   "tag": "strong",
+   "noise": 0.003,
+   "first": 1,
+   "policy": "ordered",
+   "ids": [
+    "linear-response"
+   ]
+  },
+  {
+   "index": 462,
+   "bound": 0.006,
+   "covered": false,
+   "group": "outside",
+   "name": "kink",
+   "tag": "strong",
+   "noise": 0.003,
+   "first": 1,
+   "policy": "uniform-0",
+   "ids": [
+    "linear-response"
+   ]
+  },
+  {
+   "index": 464,
+   "bound": 0.006,
+   "covered": false,
+   "group": "outside",
+   "name": "kink",
+   "tag": "strong",
+   "noise": 0.003,
+   "first": 1,
+   "policy": "uniform-2",
+   "ids": [
+    "linear-response"
+   ]
+  },
+  {
+   "index": 469,
+   "bound": 0.006,
+   "covered": false,
+   "group": "outside",
+   "name": "kink",
+   "tag": "strong",
+   "noise": -0.003,
+   "first": 0,
+   "policy": "ordered",
+   "ids": [
+    "linear-response"
+   ]
+  },
+  {
+   "index": 471,
+   "bound": 0.006,
+   "covered": false,
+   "group": "outside",
+   "name": "kink",
+   "tag": "strong",
+   "noise": -0.003,
+   "first": 0,
+   "policy": "uniform-0",
+   "ids": [
+    "linear-response"
+   ]
+  },
+  {
+   "index": 473,
+   "bound": 0.006,
+   "covered": false,
+   "group": "outside",
+   "name": "kink",
+   "tag": "strong",
+   "noise": -0.003,
+   "first": 0,
+   "policy": "uniform-2",
+   "ids": [
+    "linear-response"
+   ]
+  },
+  {
+   "index": 478,
+   "bound": 0.006,
+   "covered": false,
+   "group": "outside",
+   "name": "kink",
+   "tag": "strong",
+   "noise": -0.003,
+   "first": 1,
+   "policy": "ordered",
+   "ids": [
+    "linear-response"
+   ]
+  },
+  {
+   "index": 480,
+   "bound": 0.006,
+   "covered": false,
+   "group": "outside",
+   "name": "kink",
+   "tag": "strong",
+   "noise": -0.003,
+   "first": 1,
+   "policy": "uniform-0",
+   "ids": [
+    "linear-response"
+   ]
+  },
+  {
+   "index": 482,
+   "bound": 0.006,
+   "covered": false,
+   "group": "outside",
+   "name": "kink",
+   "tag": "strong",
+   "noise": -0.003,
+   "first": 1,
+   "policy": "uniform-2",
+   "ids": [
+    "linear-response"
+   ]
+  },
+  {
+   "index": 703,
+   "bound": 0.006,
+   "covered": false,
+   "group": "outside",
+   "name": "bounded",
+   "tag": "weak",
+   "noise": 0,
+   "first": 0,
+   "policy": "ordered",
+   "ids": [
+    "reciprocal-response"
+   ]
+  },
+  {
+   "index": 704,
+   "bound": 0.006,
+   "covered": true,
+   "group": "outside",
+   "name": "bounded",
+   "tag": "weak",
+   "noise": 0,
+   "first": 0,
+   "policy": "reverse",
+   "ids": [
+    "reciprocal-response"
+   ]
+  },
+  {
+   "index": 705,
+   "bound": 0.006,
+   "covered": false,
+   "group": "outside",
+   "name": "bounded",
+   "tag": "weak",
+   "noise": 0,
+   "first": 0,
+   "policy": "uniform-0",
+   "ids": [
+    "reciprocal-response"
+   ]
+  },
+  {
+   "index": 707,
+   "bound": 0.006,
+   "covered": false,
+   "group": "outside",
+   "name": "bounded",
+   "tag": "weak",
+   "noise": 0,
+   "first": 0,
+   "policy": "uniform-2",
+   "ids": [
+    "reciprocal-response"
+   ]
+  },
+  {
+   "index": 708,
+   "bound": 0.006,
+   "covered": true,
+   "group": "outside",
+   "name": "bounded",
+   "tag": "weak",
+   "noise": 0,
+   "first": 0,
+   "policy": "uniform-3",
+   "ids": [
+    "reciprocal-response"
+   ]
+  },
+  {
+   "index": 710,
+   "bound": 0.006,
+   "covered": true,
+   "group": "outside",
+   "name": "bounded",
+   "tag": "weak",
+   "noise": 0,
+   "first": 0,
+   "policy": "uniform-5",
+   "ids": [
+    "reciprocal-response"
+   ]
+  },
+  {
+   "index": 712,
+   "bound": 0.006,
+   "covered": false,
+   "group": "outside",
+   "name": "bounded",
+   "tag": "weak",
+   "noise": 0,
+   "first": 1,
+   "policy": "ordered",
+   "ids": [
+    "reciprocal-response"
+   ]
+  },
+  {
+   "index": 714,
+   "bound": 0.006,
+   "covered": false,
+   "group": "outside",
+   "name": "bounded",
+   "tag": "weak",
+   "noise": 0,
+   "first": 1,
+   "policy": "uniform-0",
+   "ids": [
+    "reciprocal-response"
+   ]
+  },
+  {
+   "index": 716,
+   "bound": 0.006,
+   "covered": false,
+   "group": "outside",
+   "name": "bounded",
+   "tag": "weak",
+   "noise": 0,
+   "first": 1,
+   "policy": "uniform-2",
+   "ids": [
+    "reciprocal-response"
+   ]
+  },
+  {
+   "index": 721,
+   "bound": 0.006,
+   "covered": false,
+   "group": "outside",
+   "name": "bounded",
+   "tag": "weak",
+   "noise": 0.003,
+   "first": 0,
+   "policy": "ordered",
+   "ids": [
+    "reciprocal-response"
+   ]
+  },
+  {
+   "index": 723,
+   "bound": 0.006,
+   "covered": false,
+   "group": "outside",
+   "name": "bounded",
+   "tag": "weak",
+   "noise": 0.003,
+   "first": 0,
+   "policy": "uniform-0",
+   "ids": [
+    "reciprocal-response"
+   ]
+  },
+  {
+   "index": 725,
+   "bound": 0.006,
+   "covered": false,
+   "group": "outside",
+   "name": "bounded",
+   "tag": "weak",
+   "noise": 0.003,
+   "first": 0,
+   "policy": "uniform-2",
+   "ids": [
+    "reciprocal-response"
+   ]
+  },
+  {
+   "index": 730,
+   "bound": 0.006,
+   "covered": false,
+   "group": "outside",
+   "name": "bounded",
+   "tag": "weak",
+   "noise": 0.003,
+   "first": 1,
+   "policy": "ordered",
+   "ids": [
+    "reciprocal-response"
+   ]
+  },
+  {
+   "index": 732,
+   "bound": 0.006,
+   "covered": false,
+   "group": "outside",
+   "name": "bounded",
+   "tag": "weak",
+   "noise": 0.003,
+   "first": 1,
+   "policy": "uniform-0",
+   "ids": [
+    "reciprocal-response"
+   ]
+  },
+  {
+   "index": 734,
+   "bound": 0.006,
+   "covered": false,
+   "group": "outside",
+   "name": "bounded",
+   "tag": "weak",
+   "noise": 0.003,
+   "first": 1,
+   "policy": "uniform-2",
+   "ids": [
+    "reciprocal-response"
+   ]
+  },
+  {
+   "index": 740,
+   "bound": 0.006,
+   "covered": true,
+   "group": "outside",
+   "name": "bounded",
+   "tag": "weak",
+   "noise": -0.003,
+   "first": 0,
+   "policy": "reverse",
+   "ids": [
+    "reciprocal-response"
+   ]
+  },
+  {
+   "index": 744,
+   "bound": 0.006,
+   "covered": true,
+   "group": "outside",
+   "name": "bounded",
+   "tag": "weak",
+   "noise": -0.003,
+   "first": 0,
+   "policy": "uniform-3",
+   "ids": [
+    "reciprocal-response"
+   ]
+  },
+  {
+   "index": 746,
+   "bound": 0.006,
+   "covered": true,
+   "group": "outside",
+   "name": "bounded",
+   "tag": "weak",
+   "noise": -0.003,
+   "first": 0,
+   "policy": "uniform-5",
+   "ids": [
+    "reciprocal-response"
+   ]
+  },
+  {
+   "index": 811,
+   "bound": 0.006,
+   "covered": false,
+   "group": "outside",
+   "name": "kink",
+   "tag": "weak",
+   "noise": 0,
+   "first": 0,
+   "policy": "ordered",
+   "ids": [
+    "linear-response"
+   ]
+  },
+  {
+   "index": 813,
+   "bound": 0.006,
+   "covered": false,
+   "group": "outside",
+   "name": "kink",
+   "tag": "weak",
+   "noise": 0,
+   "first": 0,
+   "policy": "uniform-0",
+   "ids": [
+    "linear-response"
+   ]
+  },
+  {
+   "index": 815,
+   "bound": 0.006,
+   "covered": false,
+   "group": "outside",
+   "name": "kink",
+   "tag": "weak",
+   "noise": 0,
+   "first": 0,
+   "policy": "uniform-2",
+   "ids": [
+    "linear-response"
+   ]
+  },
+  {
+   "index": 820,
+   "bound": 0.006,
+   "covered": false,
+   "group": "outside",
+   "name": "kink",
+   "tag": "weak",
+   "noise": 0,
+   "first": 1,
+   "policy": "ordered",
+   "ids": [
+    "linear-response"
+   ]
+  },
+  {
+   "index": 822,
+   "bound": 0.006,
+   "covered": false,
+   "group": "outside",
+   "name": "kink",
+   "tag": "weak",
+   "noise": 0,
+   "first": 1,
+   "policy": "uniform-0",
+   "ids": [
+    "linear-response"
+   ]
+  },
+  {
+   "index": 824,
+   "bound": 0.006,
+   "covered": false,
+   "group": "outside",
+   "name": "kink",
+   "tag": "weak",
+   "noise": 0,
+   "first": 1,
+   "policy": "uniform-2",
+   "ids": [
+    "linear-response"
+   ]
+  },
+  {
+   "index": 829,
+   "bound": 0.006,
+   "covered": false,
+   "group": "outside",
+   "name": "kink",
+   "tag": "weak",
+   "noise": 0.003,
+   "first": 0,
+   "policy": "ordered",
+   "ids": [
+    "linear-response"
+   ]
+  },
+  {
+   "index": 831,
+   "bound": 0.006,
+   "covered": false,
+   "group": "outside",
+   "name": "kink",
+   "tag": "weak",
+   "noise": 0.003,
+   "first": 0,
+   "policy": "uniform-0",
+   "ids": [
+    "linear-response"
+   ]
+  },
+  {
+   "index": 833,
+   "bound": 0.006,
+   "covered": false,
+   "group": "outside",
+   "name": "kink",
+   "tag": "weak",
+   "noise": 0.003,
+   "first": 0,
+   "policy": "uniform-2",
+   "ids": [
+    "linear-response"
+   ]
+  },
+  {
+   "index": 838,
+   "bound": 0.006,
+   "covered": false,
+   "group": "outside",
+   "name": "kink",
+   "tag": "weak",
+   "noise": 0.003,
+   "first": 1,
+   "policy": "ordered",
+   "ids": [
+    "linear-response"
+   ]
+  },
+  {
+   "index": 840,
+   "bound": 0.006,
+   "covered": false,
+   "group": "outside",
+   "name": "kink",
+   "tag": "weak",
+   "noise": 0.003,
+   "first": 1,
+   "policy": "uniform-0",
+   "ids": [
+    "linear-response"
+   ]
+  },
+  {
+   "index": 842,
+   "bound": 0.006,
+   "covered": false,
+   "group": "outside",
+   "name": "kink",
+   "tag": "weak",
+   "noise": 0.003,
+   "first": 1,
+   "policy": "uniform-2",
+   "ids": [
+    "linear-response"
+   ]
+  },
+  {
+   "index": 847,
+   "bound": 0.006,
+   "covered": false,
+   "group": "outside",
+   "name": "kink",
+   "tag": "weak",
+   "noise": -0.003,
+   "first": 0,
+   "policy": "ordered",
+   "ids": [
+    "linear-response"
+   ]
+  },
+  {
+   "index": 849,
+   "bound": 0.006,
+   "covered": false,
+   "group": "outside",
+   "name": "kink",
+   "tag": "weak",
+   "noise": -0.003,
+   "first": 0,
+   "policy": "uniform-0",
+   "ids": [
+    "linear-response"
+   ]
+  },
+  {
+   "index": 851,
+   "bound": 0.006,
+   "covered": false,
+   "group": "outside",
+   "name": "kink",
+   "tag": "weak",
+   "noise": -0.003,
+   "first": 0,
+   "policy": "uniform-2",
+   "ids": [
+    "linear-response"
+   ]
+  },
+  {
+   "index": 856,
+   "bound": 0.006,
+   "covered": false,
+   "group": "outside",
+   "name": "kink",
+   "tag": "weak",
+   "noise": -0.003,
+   "first": 1,
+   "policy": "ordered",
+   "ids": [
+    "linear-response"
+   ]
+  },
+  {
+   "index": 858,
+   "bound": 0.006,
+   "covered": false,
+   "group": "outside",
+   "name": "kink",
+   "tag": "weak",
+   "noise": -0.003,
+   "first": 1,
+   "policy": "uniform-0",
+   "ids": [
+    "linear-response"
+   ]
+  },
+  {
+   "index": 860,
+   "bound": 0.006,
+   "covered": false,
+   "group": "outside",
+   "name": "kink",
+   "tag": "weak",
+   "noise": -0.003,
+   "first": 1,
+   "policy": "uniform-2",
+   "ids": [
+    "linear-response"
+   ]
+  },
+  {
+   "index": 1090,
+   "bound": 0.006,
+   "covered": false,
+   "group": "outside",
+   "name": "bounded",
+   "tag": "reverse",
+   "noise": 0,
+   "first": 1,
+   "policy": "ordered",
+   "ids": [
+    "reciprocal-response"
+   ]
+  },
+  {
+   "index": 1092,
+   "bound": 0.006,
+   "covered": false,
+   "group": "outside",
+   "name": "bounded",
+   "tag": "reverse",
+   "noise": 0,
+   "first": 1,
+   "policy": "uniform-0",
+   "ids": [
+    "reciprocal-response"
+   ]
+  },
+  {
+   "index": 1094,
+   "bound": 0.006,
+   "covered": false,
+   "group": "outside",
+   "name": "bounded",
+   "tag": "reverse",
+   "noise": 0,
+   "first": 1,
+   "policy": "uniform-2",
+   "ids": [
+    "reciprocal-response"
+   ]
+  },
+  {
+   "index": 1100,
+   "bound": 0.006,
+   "covered": true,
+   "group": "outside",
+   "name": "bounded",
+   "tag": "reverse",
+   "noise": 0.003,
+   "first": 0,
+   "policy": "reverse",
+   "ids": [
+    "reciprocal-response"
+   ]
+  },
+  {
+   "index": 1104,
+   "bound": 0.006,
+   "covered": true,
+   "group": "outside",
+   "name": "bounded",
+   "tag": "reverse",
+   "noise": 0.003,
+   "first": 0,
+   "policy": "uniform-3",
+   "ids": [
+    "reciprocal-response"
+   ]
+  },
+  {
+   "index": 1106,
+   "bound": 0.006,
+   "covered": true,
+   "group": "outside",
+   "name": "bounded",
+   "tag": "reverse",
+   "noise": 0.003,
+   "first": 0,
+   "policy": "uniform-5",
+   "ids": [
+    "reciprocal-response"
+   ]
+  },
+  {
+   "index": 1117,
+   "bound": 0.006,
+   "covered": false,
+   "group": "outside",
+   "name": "bounded",
+   "tag": "reverse",
+   "noise": -0.003,
+   "first": 0,
+   "policy": "ordered",
+   "ids": [
+    "reciprocal-response"
+   ]
+  },
+  {
+   "index": 1119,
+   "bound": 0.006,
+   "covered": false,
+   "group": "outside",
+   "name": "bounded",
+   "tag": "reverse",
+   "noise": -0.003,
+   "first": 0,
+   "policy": "uniform-0",
+   "ids": [
+    "reciprocal-response"
+   ]
+  },
+  {
+   "index": 1121,
+   "bound": 0.006,
+   "covered": false,
+   "group": "outside",
+   "name": "bounded",
+   "tag": "reverse",
+   "noise": -0.003,
+   "first": 0,
+   "policy": "uniform-2",
+   "ids": [
+    "reciprocal-response"
+   ]
+  },
+  {
+   "index": 1126,
+   "bound": 0.006,
+   "covered": false,
+   "group": "outside",
+   "name": "bounded",
+   "tag": "reverse",
+   "noise": -0.003,
+   "first": 1,
+   "policy": "ordered",
+   "ids": [
+    "reciprocal-response"
+   ]
+  },
+  {
+   "index": 1128,
+   "bound": 0.006,
+   "covered": false,
+   "group": "outside",
+   "name": "bounded",
+   "tag": "reverse",
+   "noise": -0.003,
+   "first": 1,
+   "policy": "uniform-0",
+   "ids": [
+    "reciprocal-response"
+   ]
+  },
+  {
+   "index": 1130,
+   "bound": 0.006,
+   "covered": false,
+   "group": "outside",
+   "name": "bounded",
+   "tag": "reverse",
+   "noise": -0.003,
+   "first": 1,
+   "policy": "uniform-2",
+   "ids": [
+    "reciprocal-response"
+   ]
+  },
+  {
+   "index": 1143,
+   "bound": 0.006,
+   "covered": true,
+   "group": "outside",
+   "name": "curved",
+   "tag": "reverse",
+   "noise": 0,
+   "first": 1,
+   "policy": "widest",
+   "ids": [
+    "power-response"
+   ]
+  },
+  {
+   "index": 1147,
+   "bound": 0.006,
+   "covered": true,
+   "group": "outside",
+   "name": "curved",
+   "tag": "reverse",
+   "noise": 0,
+   "first": 1,
+   "policy": "uniform-1",
+   "ids": [
+    "power-response"
+   ]
+  },
+  {
+   "index": 1150,
+   "bound": 0.006,
+   "covered": true,
+   "group": "outside",
+   "name": "curved",
+   "tag": "reverse",
+   "noise": 0,
+   "first": 1,
+   "policy": "uniform-4",
+   "ids": [
+    "power-response"
+   ]
+  },
+  {
+   "index": 1162,
+   "bound": 0.006,
+   "covered": false,
+   "group": "outside",
+   "name": "curved",
+   "tag": "reverse",
+   "noise": 0.003,
+   "first": 1,
+   "policy": "ordered",
+   "ids": [
+    "log-response"
+   ]
+  },
+  {
+   "index": 1164,
+   "bound": 0.006,
+   "covered": false,
+   "group": "outside",
+   "name": "curved",
+   "tag": "reverse",
+   "noise": 0.003,
+   "first": 1,
+   "policy": "uniform-0",
+   "ids": [
+    "log-response"
+   ]
+  },
+  {
+   "index": 1166,
+   "bound": 0.006,
+   "covered": false,
+   "group": "outside",
+   "name": "curved",
+   "tag": "reverse",
+   "noise": 0.003,
+   "first": 1,
+   "policy": "uniform-2",
+   "ids": [
+    "log-response"
+   ]
+  },
+  {
+   "index": 1170,
+   "bound": 0.006,
+   "covered": true,
+   "group": "outside",
+   "name": "curved",
+   "tag": "reverse",
+   "noise": -0.003,
+   "first": 0,
+   "policy": "widest",
+   "ids": [
+    "power-response"
+   ]
+  },
+  {
+   "index": 1171,
+   "bound": 0.006,
+   "covered": false,
+   "group": "outside",
+   "name": "curved",
+   "tag": "reverse",
+   "noise": -0.003,
+   "first": 0,
+   "policy": "ordered",
+   "ids": [
+    "log-response"
+   ]
+  },
+  {
+   "index": 1173,
+   "bound": 0.006,
+   "covered": false,
+   "group": "outside",
+   "name": "curved",
+   "tag": "reverse",
+   "noise": -0.003,
+   "first": 0,
+   "policy": "uniform-0",
+   "ids": [
+    "log-response"
+   ]
+  },
+  {
+   "index": 1174,
+   "bound": 0.006,
+   "covered": true,
+   "group": "outside",
+   "name": "curved",
+   "tag": "reverse",
+   "noise": -0.003,
+   "first": 0,
+   "policy": "uniform-1",
+   "ids": [
+    "power-response"
+   ]
+  },
+  {
+   "index": 1175,
+   "bound": 0.006,
+   "covered": false,
+   "group": "outside",
+   "name": "curved",
+   "tag": "reverse",
+   "noise": -0.003,
+   "first": 0,
+   "policy": "uniform-2",
+   "ids": [
+    "log-response"
+   ]
+  },
+  {
+   "index": 1177,
+   "bound": 0.006,
+   "covered": true,
+   "group": "outside",
+   "name": "curved",
+   "tag": "reverse",
+   "noise": -0.003,
+   "first": 0,
+   "policy": "uniform-4",
+   "ids": [
+    "power-response"
+   ]
+  },
+  {
+   "index": 1179,
+   "bound": 0.006,
+   "covered": true,
+   "group": "outside",
+   "name": "curved",
+   "tag": "reverse",
+   "noise": -0.003,
+   "first": 1,
+   "policy": "widest",
+   "ids": [
+    "power-response"
+   ]
+  },
+  {
+   "index": 1180,
+   "bound": 0.006,
+   "covered": false,
+   "group": "outside",
+   "name": "curved",
+   "tag": "reverse",
+   "noise": -0.003,
+   "first": 1,
+   "policy": "ordered",
+   "ids": [
+    "log-response"
+   ]
+  },
+  {
+   "index": 1182,
+   "bound": 0.006,
+   "covered": false,
+   "group": "outside",
+   "name": "curved",
+   "tag": "reverse",
+   "noise": -0.003,
+   "first": 1,
+   "policy": "uniform-0",
+   "ids": [
+    "log-response"
+   ]
+  },
+  {
+   "index": 1183,
+   "bound": 0.006,
+   "covered": true,
+   "group": "outside",
+   "name": "curved",
+   "tag": "reverse",
+   "noise": -0.003,
+   "first": 1,
+   "policy": "uniform-1",
+   "ids": [
+    "power-response"
+   ]
+  },
+  {
+   "index": 1184,
+   "bound": 0.006,
+   "covered": false,
+   "group": "outside",
+   "name": "curved",
+   "tag": "reverse",
+   "noise": -0.003,
+   "first": 1,
+   "policy": "uniform-2",
+   "ids": [
+    "log-response"
+   ]
+  },
+  {
+   "index": 1186,
+   "bound": 0.006,
+   "covered": true,
+   "group": "outside",
+   "name": "curved",
+   "tag": "reverse",
+   "noise": -0.003,
+   "first": 1,
+   "policy": "uniform-4",
+   "ids": [
+    "power-response"
+   ]
+  },
+  {
+   "index": 1189,
+   "bound": 0.006,
+   "covered": false,
+   "group": "outside",
+   "name": "kink",
+   "tag": "reverse",
+   "noise": 0,
+   "first": 0,
+   "policy": "ordered",
+   "ids": [
+    "linear-response"
+   ]
+  },
+  {
+   "index": 1191,
+   "bound": 0.006,
+   "covered": false,
+   "group": "outside",
+   "name": "kink",
+   "tag": "reverse",
+   "noise": 0,
+   "first": 0,
+   "policy": "uniform-0",
+   "ids": [
+    "linear-response"
+   ]
+  },
+  {
+   "index": 1193,
+   "bound": 0.006,
+   "covered": false,
+   "group": "outside",
+   "name": "kink",
+   "tag": "reverse",
+   "noise": 0,
+   "first": 0,
+   "policy": "uniform-2",
+   "ids": [
+    "linear-response"
+   ]
+  },
+  {
+   "index": 1198,
+   "bound": 0.006,
+   "covered": false,
+   "group": "outside",
+   "name": "kink",
+   "tag": "reverse",
+   "noise": 0,
+   "first": 1,
+   "policy": "ordered",
+   "ids": [
+    "linear-response"
+   ]
+  },
+  {
+   "index": 1200,
+   "bound": 0.006,
+   "covered": false,
+   "group": "outside",
+   "name": "kink",
+   "tag": "reverse",
+   "noise": 0,
+   "first": 1,
+   "policy": "uniform-0",
+   "ids": [
+    "linear-response"
+   ]
+  },
+  {
+   "index": 1202,
+   "bound": 0.006,
+   "covered": false,
+   "group": "outside",
+   "name": "kink",
+   "tag": "reverse",
+   "noise": 0,
+   "first": 1,
+   "policy": "uniform-2",
+   "ids": [
+    "linear-response"
+   ]
+  },
+  {
+   "index": 1207,
+   "bound": 0.006,
+   "covered": false,
+   "group": "outside",
+   "name": "kink",
+   "tag": "reverse",
+   "noise": 0.003,
+   "first": 0,
+   "policy": "ordered",
+   "ids": [
+    "linear-response"
+   ]
+  },
+  {
+   "index": 1209,
+   "bound": 0.006,
+   "covered": false,
+   "group": "outside",
+   "name": "kink",
+   "tag": "reverse",
+   "noise": 0.003,
+   "first": 0,
+   "policy": "uniform-0",
+   "ids": [
+    "linear-response"
+   ]
+  },
+  {
+   "index": 1211,
+   "bound": 0.006,
+   "covered": false,
+   "group": "outside",
+   "name": "kink",
+   "tag": "reverse",
+   "noise": 0.003,
+   "first": 0,
+   "policy": "uniform-2",
+   "ids": [
+    "linear-response"
+   ]
+  },
+  {
+   "index": 1216,
+   "bound": 0.006,
+   "covered": false,
+   "group": "outside",
+   "name": "kink",
+   "tag": "reverse",
+   "noise": 0.003,
+   "first": 1,
+   "policy": "ordered",
+   "ids": [
+    "linear-response"
+   ]
+  },
+  {
+   "index": 1218,
+   "bound": 0.006,
+   "covered": false,
+   "group": "outside",
+   "name": "kink",
+   "tag": "reverse",
+   "noise": 0.003,
+   "first": 1,
+   "policy": "uniform-0",
+   "ids": [
+    "linear-response"
+   ]
+  },
+  {
+   "index": 1220,
+   "bound": 0.006,
+   "covered": false,
+   "group": "outside",
+   "name": "kink",
+   "tag": "reverse",
+   "noise": 0.003,
+   "first": 1,
+   "policy": "uniform-2",
+   "ids": [
+    "linear-response"
+   ]
+  },
+  {
+   "index": 1225,
+   "bound": 0.006,
+   "covered": false,
+   "group": "outside",
+   "name": "kink",
+   "tag": "reverse",
+   "noise": -0.003,
+   "first": 0,
+   "policy": "ordered",
+   "ids": [
+    "linear-response"
+   ]
+  },
+  {
+   "index": 1227,
+   "bound": 0.006,
+   "covered": false,
+   "group": "outside",
+   "name": "kink",
+   "tag": "reverse",
+   "noise": -0.003,
+   "first": 0,
+   "policy": "uniform-0",
+   "ids": [
+    "linear-response"
+   ]
+  },
+  {
+   "index": 1229,
+   "bound": 0.006,
+   "covered": false,
+   "group": "outside",
+   "name": "kink",
+   "tag": "reverse",
+   "noise": -0.003,
+   "first": 0,
+   "policy": "uniform-2",
+   "ids": [
+    "linear-response"
+   ]
+  },
+  {
+   "index": 1234,
+   "bound": 0.006,
+   "covered": false,
+   "group": "outside",
+   "name": "kink",
+   "tag": "reverse",
+   "noise": -0.003,
+   "first": 1,
+   "policy": "ordered",
+   "ids": [
+    "linear-response"
+   ]
+  },
+  {
+   "index": 1236,
+   "bound": 0.006,
+   "covered": false,
+   "group": "outside",
+   "name": "kink",
+   "tag": "reverse",
+   "noise": -0.003,
+   "first": 1,
+   "policy": "uniform-0",
+   "ids": [
+    "linear-response"
+   ]
+  },
+  {
+   "index": 1238,
+   "bound": 0.006,
+   "covered": false,
+   "group": "outside",
+   "name": "kink",
+   "tag": "reverse",
+   "noise": -0.003,
+   "first": 1,
+   "policy": "uniform-2",
+   "ids": [
+    "linear-response"
+   ]
+  }
+ ]
+}

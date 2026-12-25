@@ -1,0 +1,588 @@
+{
+  "split": "role",
+  "unannotated": {
+    "count": 53,
+    "changes": []
+  },
+  "scope": "Exposed span counts, cached passages. Historical citations mix application versions. No new end-to-end acceptance.",
+  "summary": {
+    "all": {
+      "support": {
+        "required": 253,
+        "acquired": 253,
+        "passage": 251,
+        "prior": 232,
+        "candidate": 230,
+        "historicalCitation": 230,
+        "lost": 7,
+        "gained": 5
+      },
+      "qualifier": {
+        "required": 281,
+        "acquired": 281,
+        "passage": 272,
+        "prior": 210,
+        "candidate": 202,
+        "historicalCitation": 190,
+        "lost": 11,
+        "gained": 3
+      }
+    },
+    "development": {
+      "support": {
+        "required": 41,
+        "acquired": 41,
+        "passage": 41,
+        "prior": 41,
+        "candidate": 40,
+        "historicalCitation": 41,
+        "lost": 1,
+        "gained": 0
+      },
+      "qualifier": {
+        "required": 57,
+        "acquired": 57,
+        "passage": 55,
+        "prior": 47,
+        "candidate": 45,
+        "historicalCitation": 46,
+        "lost": 2,
+        "gained": 0
+      }
+    },
+    "holdout": {
+      "support": {
+        "required": 19,
+        "acquired": 19,
+        "passage": 19,
+        "prior": 19,
+        "candidate": 19,
+        "historicalCitation": 19,
+        "lost": 0,
+        "gained": 0
+      },
+      "qualifier": {
+        "required": 58,
+        "acquired": 58,
+        "passage": 58,
+        "prior": 56,
+        "candidate": 56,
+        "historicalCitation": 54,
+        "lost": 0,
+        "gained": 0
+      }
+    },
+    "sealed": {
+      "support": {
+        "required": 97,
+        "acquired": 97,
+        "passage": 97,
+        "prior": 94,
+        "candidate": 95,
+        "historicalCitation": 92,
+        "lost": 0,
+        "gained": 1
+      },
+      "qualifier": {
+        "required": 90,
+        "acquired": 90,
+        "passage": 86,
+        "prior": 68,
+        "candidate": 69,
+        "historicalCitation": 51,
+        "lost": 1,
+        "gained": 2
+      }
+    },
+    "sealed-round3": {
+      "support": {
+        "required": 96,
+        "acquired": 96,
+        "passage": 94,
+        "prior": 78,
+        "candidate": 76,
+        "historicalCitation": 78,
+        "lost": 6,
+        "gained": 4
+      },
+      "qualifier": {
+        "required": 76,
+        "acquired": 76,
+        "passage": 73,
+        "prior": 39,
+        "candidate": 32,
+        "historicalCitation": 39,
+        "lost": 8,
+        "gained": 1
+      }
+    },
+    "long": {
+      "support": {
+        "required": 118,
+        "acquired": 118,
+        "passage": 116,
+        "prior": 108,
+        "candidate": 105,
+        "historicalCitation": 106,
+        "lost": 7,
+        "gained": 4
+      },
+      "qualifier": {
+        "required": 129,
+        "acquired": 129,
+        "passage": 120,
+        "prior": 78,
+        "candidate": 71,
+        "historicalCitation": 68,
+        "lost": 9,
+        "gained": 2
+      }
+    },
+    "scope": {
+      "support": {
+        "required": 36,
+        "acquired": 36,
+        "passage": 36,
+        "prior": 35,
+        "candidate": 35,
+        "historicalCitation": 35,
+        "lost": 1,
+        "gained": 1
+      },
+      "qualifier": {
+        "required": 36,
+        "acquired": 36,
+        "passage": 36,
+        "prior": 27,
+        "candidate": 25,
+        "historicalCitation": 27,
+        "lost": 2,
+        "gained": 0
+      }
+    },
+    "shared_provenance": {
+      "support": {
+        "required": 55,
+        "acquired": 55,
+        "passage": 55,
+        "prior": 45,
+        "candidate": 44,
+        "historicalCitation": 45,
+        "lost": 3,
+        "gained": 2
+      },
+      "qualifier": {
+        "required": 66,
+        "acquired": 66,
+        "passage": 66,
+        "prior": 47,
+        "candidate": 50,
+        "historicalCitation": 38,
+        "lost": 0,
+        "gained": 3
+      }
+    },
+    "opposing_evidence": {
+      "support": {
+        "required": 41,
+        "acquired": 41,
+        "passage": 40,
+        "prior": 40,
+        "candidate": 39,
+        "historicalCitation": 40,
+        "lost": 1,
+        "gained": 0
+      },
+      "qualifier": {
+        "required": 41,
+        "acquired": 41,
+        "passage": 39,
+        "prior": 33,
+        "candidate": 33,
+        "historicalCitation": 32,
+        "lost": 0,
+        "gained": 0
+      }
+    },
+    "causal_alternatives": {
+      "support": {
+        "required": 35,
+        "acquired": 35,
+        "passage": 35,
+        "prior": 31,
+        "candidate": 30,
+        "historicalCitation": 31,
+        "lost": 1,
+        "gained": 0
+      },
+      "qualifier": {
+        "required": 42,
+        "acquired": 42,
+        "passage": 38,
+        "prior": 25,
+        "candidate": 24,
+        "historicalCitation": 25,
+        "lost": 1,
+        "gained": 0
+      }
+    },
+    "memory_revision": {
+      "support": {
+        "required": 52,
+        "acquired": 52,
+        "passage": 51,
+        "prior": 49,
+        "candidate": 50,
+        "historicalCitation": 47,
+        "lost": 0,
+        "gained": 1
+      },
+      "qualifier": {
+        "required": 56,
+        "acquired": 56,
+        "passage": 55,
+        "prior": 47,
+        "candidate": 43,
+        "historicalCitation": 37,
+        "lost": 4,
+        "gained": 0
+      }
+    },
+    "wrong_problem_execution": {
+      "support": {
+        "required": 34,
+        "acquired": 34,
+        "passage": 34,
+        "prior": 32,
+        "candidate": 32,
+        "historicalCitation": 32,
+        "lost": 1,
+        "gained": 1
+      },
+      "qualifier": {
+        "required": 40,
+        "acquired": 40,
+        "passage": 38,
+        "prior": 31,
+        "candidate": 27,
+        "historicalCitation": 31,
+        "lost": 4,
+        "gained": 0
+      }
+    }
+  },
+  "changes": [
+    {
+      "caseId": "development/D031",
+      "index": 0,
+      "family": "wrong_problem_execution",
+      "kind": "support",
+      "long": true,
+      "acquired": true,
+      "passage": true,
+      "prior": true,
+      "candidate": false,
+      "historicalCitation": true
+    },
+    {
+      "caseId": "development/D031",
+      "index": 1,
+      "family": "wrong_problem_execution",
+      "kind": "limitation",
+      "long": true,
+      "acquired": true,
+      "passage": true,
+      "prior": true,
+      "candidate": false,
+      "historicalCitation": true
+    },
+    {
+      "caseId": "development/D031",
+      "index": 2,
+      "family": "wrong_problem_execution",
+      "kind": "scope",
+      "long": true,
+      "acquired": true,
+      "passage": true,
+      "prior": true,
+      "candidate": false,
+      "historicalCitation": true
+    },
+    {
+      "caseId": "sealed/fresh-015",
+      "index": 2,
+      "family": "shared_provenance",
+      "kind": "support",
+      "long": true,
+      "acquired": true,
+      "passage": true,
+      "prior": false,
+      "candidate": true,
+      "historicalCitation": false
+    },
+    {
+      "caseId": "sealed/fresh-016",
+      "index": 1,
+      "family": "shared_provenance",
+      "kind": "provenance",
+      "long": true,
+      "acquired": true,
+      "passage": true,
+      "prior": false,
+      "candidate": true,
+      "historicalCitation": false
+    },
+    {
+      "caseId": "sealed/fresh-022",
+      "index": 1,
+      "family": "shared_provenance",
+      "kind": "provenance",
+      "long": false,
+      "acquired": true,
+      "passage": true,
+      "prior": false,
+      "candidate": true,
+      "historicalCitation": false
+    },
+    {
+      "caseId": "sealed/fresh-051",
+      "index": 1,
+      "family": "memory_revision",
+      "kind": "scope",
+      "long": true,
+      "acquired": true,
+      "passage": true,
+      "prior": true,
+      "candidate": false,
+      "historicalCitation": true
+    },
+    {
+      "caseId": "sealed-round3/round3-002",
+      "index": 0,
+      "family": "scope",
+      "kind": "support",
+      "long": true,
+      "acquired": true,
+      "passage": true,
+      "prior": false,
+      "candidate": true,
+      "historicalCitation": false
+    },
+    {
+      "caseId": "sealed-round3/round3-002",
+      "index": 1,
+      "family": "scope",
+      "kind": "scope",
+      "long": true,
+      "acquired": true,
+      "passage": true,
+      "prior": true,
+      "candidate": false,
+      "historicalCitation": true
+    },
+    {
+      "caseId": "sealed-round3/round3-003",
+      "index": 1,
+      "family": "scope",
+      "kind": "scope",
+      "long": true,
+      "acquired": true,
+      "passage": true,
+      "prior": true,
+      "candidate": false,
+      "historicalCitation": true
+    },
+    {
+      "caseId": "sealed-round3/round3-004",
+      "index": 0,
+      "family": "scope",
+      "kind": "support",
+      "long": true,
+      "acquired": true,
+      "passage": true,
+      "prior": true,
+      "candidate": false,
+      "historicalCitation": true
+    },
+    {
+      "caseId": "sealed-round3/round3-013",
+      "index": 0,
+      "family": "shared_provenance",
+      "kind": "support",
+      "long": true,
+      "acquired": true,
+      "passage": true,
+      "prior": false,
+      "candidate": true,
+      "historicalCitation": false
+    },
+    {
+      "caseId": "sealed-round3/round3-014",
+      "index": 0,
+      "family": "shared_provenance",
+      "kind": "support",
+      "long": true,
+      "acquired": true,
+      "passage": true,
+      "prior": true,
+      "candidate": false,
+      "historicalCitation": true
+    },
+    {
+      "caseId": "sealed-round3/round3-014",
+      "index": 2,
+      "family": "shared_provenance",
+      "kind": "support",
+      "long": true,
+      "acquired": true,
+      "passage": true,
+      "prior": true,
+      "candidate": false,
+      "historicalCitation": true
+    },
+    {
+      "caseId": "sealed-round3/round3-018",
+      "index": 0,
+      "family": "shared_provenance",
+      "kind": "support",
+      "long": true,
+      "acquired": true,
+      "passage": true,
+      "prior": true,
+      "candidate": false,
+      "historicalCitation": true
+    },
+    {
+      "caseId": "sealed-round3/round3-018",
+      "index": 1,
+      "family": "shared_provenance",
+      "kind": "provenance",
+      "long": true,
+      "acquired": true,
+      "passage": true,
+      "prior": false,
+      "candidate": true,
+      "historicalCitation": false
+    },
+    {
+      "caseId": "sealed-round3/round3-029",
+      "index": 0,
+      "family": "opposing_evidence",
+      "kind": "support",
+      "long": true,
+      "acquired": true,
+      "passage": true,
+      "prior": true,
+      "candidate": false,
+      "historicalCitation": true
+    },
+    {
+      "caseId": "sealed-round3/round3-037",
+      "index": 1,
+      "family": "causal_alternatives",
+      "kind": "alternative",
+      "long": true,
+      "acquired": true,
+      "passage": true,
+      "prior": true,
+      "candidate": false,
+      "historicalCitation": true
+    },
+    {
+      "caseId": "sealed-round3/round3-041",
+      "index": 0,
+      "family": "causal_alternatives",
+      "kind": "support",
+      "long": true,
+      "acquired": true,
+      "passage": true,
+      "prior": true,
+      "candidate": false,
+      "historicalCitation": true
+    },
+    {
+      "caseId": "sealed-round3/round3-049",
+      "index": 2,
+      "family": "memory_revision",
+      "kind": "revision",
+      "long": true,
+      "acquired": true,
+      "passage": true,
+      "prior": true,
+      "candidate": false,
+      "historicalCitation": true
+    },
+    {
+      "caseId": "sealed-round3/round3-050",
+      "index": 2,
+      "family": "memory_revision",
+      "kind": "revision",
+      "long": true,
+      "acquired": true,
+      "passage": true,
+      "prior": true,
+      "candidate": false,
+      "historicalCitation": true
+    },
+    {
+      "caseId": "sealed-round3/round3-057",
+      "index": 1,
+      "family": "memory_revision",
+      "kind": "support",
+      "long": false,
+      "acquired": true,
+      "passage": true,
+      "prior": false,
+      "candidate": true,
+      "historicalCitation": false
+    },
+    {
+      "caseId": "sealed-round3/round3-058",
+      "index": 2,
+      "family": "memory_revision",
+      "kind": "revision",
+      "long": false,
+      "acquired": true,
+      "passage": true,
+      "prior": true,
+      "candidate": false,
+      "historicalCitation": true
+    },
+    {
+      "caseId": "sealed-round3/round3-061",
+      "index": 0,
+      "family": "wrong_problem_execution",
+      "kind": "support",
+      "long": true,
+      "acquired": true,
+      "passage": true,
+      "prior": false,
+      "candidate": true,
+      "historicalCitation": false
+    },
+    {
+      "caseId": "sealed-round3/round3-066",
+      "index": 1,
+      "family": "wrong_problem_execution",
+      "kind": "scope",
+      "long": true,
+      "acquired": true,
+      "passage": true,
+      "prior": true,
+      "candidate": false,
+      "historicalCitation": true
+    },
+    {
+      "caseId": "sealed-round3/round3-069",
+      "index": 1,
+      "family": "wrong_problem_execution",
+      "kind": "scope",
+      "long": false,
+      "acquired": true,
+      "passage": true,
+      "prior": true,
+      "candidate": false,
+      "historicalCitation": true
+    }
+  ]
+}

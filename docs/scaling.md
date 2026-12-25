@@ -1,0 +1,12 @@
+# Conditional power-law proposals
+Use the authenticated read-only research_propose_scaling action with topicId and design. Supply the existing protocol fields except hypotheses. Include scaling.kind RATIO_SCALE_V1, inputMetric, inputUnit, a positive reference {memberId,x,y} tied to an available development member and levels of {observationId,x}. Match the topic conditions exactly. See test/scaling.test.mjs for executable examples.
+
+The four proposed responses use y0 (x/x0)^p with p equal to 0, 1, -1 or 2. All levels need the same response metric and unit. The planner counts disjoint prediction intervals per declared cost. Review the proposed protocol and explicitly register it before measurement. A receipt must name the calibration in fittedOnIds and report setting {metric,unit,value} for the chosen level. Calibration reuse by ID, cluster or exact content and setting mismatches require review. Corrected calibration requires a new protocol ID.
+
+No claim of exhaustive alternatives, physical truth, causal identification or error propagation. The application trusts supplied reference values and metadata. It does not read or authenticate the underlying instrument. Evaluation observations never narrow the planning set. The action does not execute an experiment or approve knowledge.
+
+## Fresh measurement challenge
+
+Use RATIO_SCALE_V2 for new designs. Version 1 remains readable with its original receipt semantics. V2 rejects a reused cluster or artifact as fresh evidence across conforming attempts. A single surviving law may receive a proposed challenge at the affordable unused setting with the largest minimum log distance to previous settings including calibration. Review remains mandatory. The protocol does not automatically collect data. Exhausted budget, no unused input or no unused settings suppress this proposal.
+
+Run node scripts/scaling-development.mjs --single and --challenge. The simulator tests 12 calibrations at three deterministic perturbations across four in-family functions and two outside the family. Both policies have the same cost cap per task. In the challenge experiment, the planner uses 396 units and the counterbalanced first-listed policy uses 414. The curved function was deliberately constructed to coincide at the first contrast. The extra setting disambiguates this example. Other functions can coincide at all tested settings. This is a development check, not a general identification guarantee.

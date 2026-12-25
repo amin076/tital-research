@@ -7,6 +7,10 @@ import {limits} from './general.mjs'
 import {tick} from './engine.mjs'
 import {withStore} from './store.mjs'
 import {provenance,causalReview,knowledge} from './specialists.mjs'
+import {memoryStatus,memoryEligibility} from './memory.mjs'
+import {sourceIndependence} from './provenance.mjs'
+import {supervisorStatus,planNext} from './supervisor.mjs'
+import {protocolStatus} from './protocol.mjs'
 export const request=z.strictObject({
  refreshRunId:z.string().regex(/^RUN-[a-f0-9-]{36}$/).optional(),
  deviceSession:z.string().uuid().optional(),
@@ -75,20 +79,29 @@ export function costs(company,run){
  }
  return {cycle:{...cycle,...price(cycle)},tree,treeId:company.id}
 }
+// Keep archived attempts attached to the question asked at the time.
+export function questionForAttempt(gap,index){
+ return gap.previousPlans?.find(p=>index<p.runCount)?.question??gap.question
+}
+const attemptsForPlan=g=>g.previousPlans?.length?g.runIds.length-g.previousPlans.at(-1).runCount:Math.max(g.attempts,g.runIds.length)
 export function summary(run,company){
  const hypotheses=new Map(company?.hypotheses?.map(h=>[h.id,h]))
  const tree=company?.gaps.map(g=>{
   const h=hypotheses.get(g.hypothesisId)
-  const latest=g.runIds.at(-1)
-  const retryRunId=latest&&!g.admission&&company.tokenLedger?.[latest]?.status==='BUDGET_DEFERRED'?latest:undefined
+  const latest=attemptsForPlan(g)>0?g.runIds.at(-1):undefined
+  const retryRunId=latest&&!g.memoryHold&&!g.admission&&company.tokenLedger?.[latest]?.status==='BUDGET_DEFERRED'?latest:undefined
   const m=company.tokenLedger?.[latest]
   return {value:g.runIds.length?undefined:valueScore(g,company),brief:m?.brief,verdict:m?.verdict,sourceCount:m?.sources,runStatus:m?.status,retryRunId,id:g.id,question:g.question,reason:g.reason,parentRunId:g.parentRunId,runIds:g.runIds,
-   status:retryRunId?'BUDGET_DEFERRED':g.admission||g.status,ready:!!retryRunId||(!g.attempts&&!g.admission&&!g.runIds.length),
+   status:g.memoryHold||(retryRunId?'BUDGET_DEFERRED':g.admission||g.status),ready:!g.memoryHold&&(!!retryRunId||(!attemptsForPlan(g)&&!g.admission)),
    hypothesis:h&&{statement:h.statement,prediction:h.prediction,falsifier:h.falsifier,status:h.status}}
  })
  const evidence=(run.research?.snapshots??[]).map(d=>({id:d.id,digest:d.sha256,origin:new URL(d.url).hostname.replace(/^www\./,'')}))
- const {id,status,comparison,findings,pattern,tokens,calls,coverage,reflection,model,errorCode}=run
- return {deviceCalls:run.deviceCalls??0,profile:run.profile,progress:run.learning,duplicates:run.duplicates??0,historyTest:run.historyTest,tree,costs:company?costs(company,run):undefined,diagnostics:diagnose(run),id,status,question:run.context?.question,comparison,findings,pattern,tokens,calls,coverage,reflection,model,errorCode,
+ const {id,status,comparison,pattern,tokens,calls,coverage,reflection,model,errorCode}=run
+ const findings=(run.findings??[]).map(f=>({...f,currentValidity:company&&f.memoryNodeId?
+  {...memoryEligibility(company,f.memoryNodeId,f.memoryVersion),observedVersion:f.memoryVersion,lineage:sourceIndependence(company,f.citations)}:
+  {eligible:false,status:'LEGACY_UNVERIFIED',reasons:['NO_VERSIONED_CURRENT_REVIEW']}}))
+ return {topicId:company?.id,deviceCalls:run.deviceCalls??0,profile:run.profile,progress:run.learning,duplicates:run.duplicates??0,historyTest:run.historyTest,tree,costs:company?costs(company,run):undefined,diagnostics:diagnose(run),id,status,question:run.context?.question,comparison,findings,pattern,tokens,calls,coverage,reflection,model,errorCode,
+ scientificMemory:company?memoryStatus(company):undefined,sourceLineage:run.sourceLineage??null,supervisor:company?supervisorStatus(company):undefined,protocols:company?protocolStatus(company):[],supervision:run.supervision??null,
  sources:(run.research?.snapshots??[]).map(({url,title,publishDate,sha256})=>({url,title,publishDate,sha256})),
  steps:run.meter?.map(({role,actual,invalid})=>({role,actual,invalid})),
  provenance:provenance(evidence),causality:pattern?causalReview(null,pattern):null,knowledge:knowledge([],evidence)}
@@ -100,6 +113,7 @@ export async function cycle(path,input,adapter,onUpdate=()=>{},agenda=[]){
  const started=Date.now()
  return withStore(path,async(s,save,readArchived)=>{
   s??={...createDirector({mode:adapter.mode,limits:{tasksPerTick:1,dailyCalls:120,maxSources:3}}),domain:'GENERAL',limits:limits(),reviewTasks:false}
+  s.scientificControls??={schemaVersion:1,requireReviewedLineage:true}
   if(s.paused||s.domain!=='GENERAL'||s.mode!==adapter.mode||s.reviewTasks||s.policy.tasksPerTick!==1)throw Error('Workspace unavailable')
   if(s.companies.some(c=>c.active)&&!s.webSession)throw Error('Active workspace')
   s.webSession=true
@@ -116,19 +130,19 @@ export async function cycle(path,input,adapter,onUpdate=()=>{},agenda=[]){
   const owner=gapId&&s.companies.find(c=>c.gaps.some(g=>g.id===gapId))
   let target=owner?.gaps.find(g=>g.id===gapId)
   let retry=false
-  if(retryRunId&&target?.runIds.at(-1)===retryRunId){
+  if(retryRunId&&target&&attemptsForPlan(target)>0&&target.runIds.at(-1)===retryRunId){
    const old=s.runs.find(r=>r.id===retryRunId)??await readArchived?.(retryRunId)
    retry=old?.status==='BUDGET_DEFERRED'&&old.companyId===owner.id&&old.gapId===gapId
   }
-  const refresh=input.refreshRunId&&target?.runIds.at(-1)===input.refreshRunId&&!retryRunId
+  const refresh=input.refreshRunId&&target&&attemptsForPlan(target)>0&&target.runIds.at(-1)===input.refreshRunId&&!retryRunId
   if(gapId&&adapter.profile&&!cleanQuestion(question)&&/\||<\/?[a-z]|#{2,}|\*\*|^what evidence contradicts /i.test(question))
    throw Object.assign(Error('Malformed legacy question'),{code:'QUESTION_QUALITY'})
-  if((input.refreshRunId&&!refresh)||(retryRunId&&!retry)||(gapId&&(!target||target.question!==question||(!retry&&!refresh&&(target.attempts||target.runIds.length))||target.admission||input.conditions||input.historyCsv||agenda.length)))throw Object.assign(Error('Branch unavailable'),{code:'BRANCH_UNAVAILABLE'})
+  if((input.refreshRunId&&!refresh)||(retryRunId&&!retry)||(gapId&&(!target||target.memoryHold||target.question!==question||(!retry&&!refresh&&attemptsForPlan(target))||target.admission||input.conditions||input.historyCsv||agenda.length)))throw Object.assign(Error('Branch unavailable'),{code:'BRANCH_UNAVAILABLE'})
   const prior=owner||s.companies.find(t=>t.conditions===conditions&&norm(t.gaps[0].question)===norm(question))
   const c=prior??addTopic(s,{name:'Q'+(s.companies.length+1)+' '+question.slice(0,125),question,conditions})
   if(prior){
    c.active=true
-   const pending=target??c.gaps.find(g=>!g.attempts&&!g.admission)
+   const pending=target??c.gaps.find(g=>!g.memoryHold&&!attemptsForPlan(g)&&!g.admission)
    if(pending)pending.dueAt=new Date().toISOString()
    else if(!c.gaps[0].failures)c.gaps[0].dueAt=new Date().toISOString()
   }
@@ -143,7 +157,7 @@ export async function cycle(path,input,adapter,onUpdate=()=>{},agenda=[]){
     const prev=reports.at(-1)
     // The selected node owns all of its descendants, including untested siblings.
     if(gapId)for(const child of c.gaps)if(subtree.has(child.parentRunId))for(const id of child.runIds)subtree.add(id)
-    const available=g=>!g.attempts&&!g.admission&&!g.runIds.length&&
+    const available=g=>g.origin!=='MEMORY_CORRECTION'&&!g.memoryHold&&!attemptsForPlan(g)&&!g.admission&&
       (!adapter.profile||cleanQuestion(g.question))&&(!gapId||subtree.has(g.parentRunId))
     const step=agenda[i-1]
     const gap=step?addGap(s,c,{question:step,origin:'OPERATOR',importance:5,
@@ -164,7 +178,7 @@ export async function cycle(path,input,adapter,onUpdate=()=>{},agenda=[]){
     if(r?.companyId===c.id)c.tokenLedger[r.id]=measured(r)
     await save(state)
     if(r)await onUpdate({startGapId:gapId,gapId:r.gapId,id:r.id,round:i+1,stage:r.meter?.at(-1)?.role??'start',calls:r.calls})
-   },{onlyGapId:target?.id})
+   },{onlyGapId:target?.id??c.gaps[0].id})
    reason=result.reason
    const run=s.runs.find(r=>r.companyId===c.id&&r.id===result.runs[0])
    if(!run)break
@@ -173,10 +187,38 @@ export async function cycle(path,input,adapter,onUpdate=()=>{},agenda=[]){
    if(adapter.profile&&(run.learning?.freshEvidence===0||run.status==='NO_EVIDENCE')){reason='NO_NEW_EVIDENCE';break}
    if(run.status!=='AWAITING_HUMAN_REVIEW'&&(!agenda.length||run.status==='BUDGET_DEFERRED'))break
   }
-  c.active=false
+  c.active=!!c.autonomy?.enabled&&!c.autonomy?.paused
   await save(s)
   const spent=s.usage[new Date().toISOString().slice(0,10)]?.webMicros??0
   const modelBudget={daily:s.webModelBudget.daily/1e6,cycle:s.webModelBudget.cycle/1e6,remaining:Math.max(0,s.webModelBudget.daily-spent)/1e6}
   return {topic:c.id,reason,modelBudget,reports:reports.map(r=>summary(r,c))}
+ })
+}
+
+export const continuation=z.strictObject({topicId:z.string().regex(/^CO-[a-f0-9-]{36}$/),cycles:z.int().min(1).max(20).default(1),profile:z.enum(['free','economy','deep']).default('free')})
+/** Resume the persisted manager's queue without replacing the original scope. */
+export async function continueTopic(path,input,adapter,onUpdate=()=>{}){
+ const {topicId,cycles,profile}=continuation.parse(input)
+ if(adapter.profile&&adapter.profile!==profile)throw Error('Profile mismatch')
+ return withStore(path,async(s,save,readArchived)=>{
+  const c=s?.companies.find(x=>x.id===topicId)
+  if(!c||s.domain!=='GENERAL'||s.mode!==adapter.mode)throw Error('Unknown research topic or mode')
+  s.scientificControls??={schemaVersion:1,requireReviewedLineage:true}
+  await hydrate(c,s.runs,readArchived)
+  const reports=[];let next=planNext(s,c)
+  for(let index=0;index<cycles&&['RESEARCH','RECHECK_MEMORY'].includes(next.action);index++){
+   c.active=true
+   const outcome=await tick(s,adapter,async state=>{
+    for(const run of state.runs)if(run.companyId===c.id)c.tokenLedger[run.id]=measured(run)
+    await save(state)
+    await onUpdate({topicId,round:index+1,action:next.action,gapId:next.gapId})
+   },{onlyGapId:next.gapId})
+   const run=s.runs.find(r=>r.id===outcome.runs[0]);if(!run)break
+   reports.push(run)
+   next=planNext(s,c)
+   if(['FAILED','INTERRUPTED','BUDGET_DEFERRED'].includes(run.status))break
+  }
+  await save(s)
+  return {topic:topicId,next,supervisor:supervisorStatus(c),reports:reports.map(r=>summary(r,c))}
  })
 }
