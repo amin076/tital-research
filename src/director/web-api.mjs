@@ -48,7 +48,35 @@ function permissions(){
  }
 }
 const share=z.strictObject({runId,email:z.string().trim().toLowerCase().max(254).email(),allow:z.boolean()})
-export function api({path,adapter,authenticate=firebaseIdentity,grants}){
+// Optional, bounded deployment check using this service's own runtime identity.
+// Only a fixed synthetic string reaches countTokens. Never send a user request,
+// generate content or contact a provider from the public health handler.
+export async function checkVertexAccess(env,auth,post=fetch){
+ const projectId=env.GOOGLE_CLOUD_PROJECT||env.PROJECT_ID
+ if(projectId!==project || (env.GOOGLE_CLOUD_LOCATION||'global')!=='global' ||
+   env.TITAL_PILOT_PROFILE!=='document-v2-vertex')throw Error('Invalid verification scope')
+ const token=await auth.getAccessToken()
+ if(!token)throw Error('Missing runtime identity')
+ const check=async(url,body,validate)=>{
+  try{
+   const reply=await post(url,{method:'POST',redirect:'error',signal:AbortSignal.timeout(12000),
+     headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(body)})
+   return reply.ok?(validate(await reply.json())?'ok':'denied'):'http-'+reply.status
+  }catch{return 'unavailable'}
+ }
+ const permission='aiplatform.endpoints.predict'
+ const entries=['economy','deep'].map(profile=>{
+  const model=webAdapter(profile,env).model
+  return check('https://aiplatform.googleapis.com/v1/projects/'+projectId+'/locations/global/publishers/google/models/'+model+':countTokens',
+    {contents:[{role:'user',parts:[{text:'Tital connectivity check'}]}]},x=>Number.isInteger(x.totalTokens)&&x.totalTokens>0)
+ })
+ const [predict,economy,deep]=await Promise.all([
+  check('https://cloudresourcemanager.googleapis.com/v1/projects/'+projectId+':testIamPermissions',
+    {permissions:[permission]},x=>x.permissions?.includes(permission)),...entries])
+ return {predict,economy,deep}
+}
+
+export function api({path,adapter,authenticate=firebaseIdentity,grants,vertexCheck}){
  if(!path||!adapter)throw Error('Missing private API configuration')
  const deviceField=z.string().trim().min(1).max(500)
  const reply=z.strictObject({index:z.int().min(0).max(5),observation:deviceField,limitation:deviceField,hypothesis:deviceField,
@@ -152,6 +180,11 @@ export function api({path,adapter,authenticate=firebaseIdentity,grants}){
  }
  if(req.method==='GET'&&req.url==='/health'){
   const free=webAdapter('free')
+  if(process.env.TITAL_PILOT_PROFILE==='document-v2-vertex'){
+   return send(200,{service:'tital',version:4,deviceEngine:null,profiles:['free','economy','deep'],
+     freeEngine:free.model,freeEvidencePolicy:free.evidencePolicy,revision:process.env.K_REVISION??null,
+     vertexModels:{economy:webAdapter('economy').model,deep:webAdapter('deep').model},vertexCheck})
+  }
   const pilot=process.env.TITAL_PILOT_PROFILE==='document-v2'
   return send(200,{service:'tital',version:4,deviceEngine:pilot?null:'gemini-nano',
     profiles:pilot?['free']:['free','economy','deep'],freeEngine:free.model,
@@ -228,5 +261,12 @@ export function api({path,adapter,authenticate=firebaseIdentity,grants}){
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
  process.env.TITAL_PRODUCTION='1'
  const adapter=webAdapter
- api({path:'firestore:web-research',adapter,grants:permissions()}).listen(Number(process.env.PORT??8080),'0.0.0.0')
+ let vertexCheck
+ const remaining=Number(process.env.TITAL_VERTEX_CHECK_UNTIL)-Date.now()
+ if(process.env.TITAL_PILOT_PROFILE==='document-v2-vertex'&&remaining>0&&remaining<=600000){
+   const {GoogleAuth}=await import('google-auth-library')
+   const auth=new GoogleAuth({scopes:['https://www.googleapis.com/auth/cloud-platform']})
+   vertexCheck=await checkVertexAccess(process.env,auth).catch(()=>({predict:'unavailable'}))
+ }
+ api({path:'firestore:web-research',adapter,grants:permissions(),vertexCheck}).listen(Number(process.env.PORT??8080),'0.0.0.0')
 }

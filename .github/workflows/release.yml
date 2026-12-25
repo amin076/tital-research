@@ -220,3 +220,86 @@ jobs:
         run: |
           npm ci --prefix .github/staging --ignore-scripts --no-audit --no-fund
           node .github/staging/smoke.mjs --published
+
+  web-vertex:
+    name: Activate the two opt-in Vertex models on tital-api only
+    needs: test
+    if: >-
+      github.repository_id == '1499053432' && github.ref == 'refs/heads/main' &&
+      github.run_attempt == '1' && github.event_name == 'push' &&
+      github.event.before == 'cab4b191bea78f05a52b3a166240bdb3eef40e18' &&
+      github.event.head_commit.message == 'web-vertex: enable confirmed Gemini modes alongside document-v2' &&
+      needs.test.result == 'success' && needs.test.outputs.authorized == 'false'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      REGISTRY: australia-southeast1-docker.pkg.dev
+      IMAGE: australia-southeast1-docker.pkg.dev/tital-research-234612f6c9/research/director
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+      - name: Verify the exact requested scope and build an immutable web image
+        run: |
+          test "$(git show -s --format=%P HEAD)" = cab4b191bea78f05a52b3a166240bdb3eef40e18
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git diff --quiet HEAD^ HEAD -- . ':(exclude)src/director/web-api.mjs' ':(exclude)src/director/modes.mjs' \
+            ':(exclude).github/rollout' ':(exclude).github/workflows/release.yml' \
+            ':(exclude)test/vertex-web.test.mjs' ':(exclude)scripts/test_cloud_memory_operator.py'
+          sha256sum -c <<'SUMS'
+          beb941abf3097ce9b4e60fb435a2faef1059b412b56b4ac98a457b23179f254b  src/director/modes.mjs
+          eca5e8a3449aa5c7a306f8b85d074c91d8c60a229790bff64b21c5d6b5038db1  src/director/web-api.mjs
+          SUMS
+          docker build --platform linux/amd64 --provenance=false --sbom=false -f deploy/v2/Dockerfile -t "$IMAGE:$GITHUB_SHA" .
+          docker run --rm --network none --read-only --tmpfs /tmp:rw,nosuid,size=64m \
+            -e TITAL_PILOT_PROFILE=document-v2 -e TITAL_PILOT_IMAGE_TEST=yes \
+            --mount "type=bind,src=$PWD/scripts/candidate-check.mjs,dst=/app/scripts/candidate-check.mjs,readonly" \
+            --mount "type=bind,src=$PWD/scripts/round7-forecast.mjs,dst=/app/scripts/round7-forecast.mjs,readonly" \
+            --entrypoint node "$IMAGE:$GITHUB_SHA" scripts/candidate-check.mjs
+          docker run --rm --network none --read-only --tmpfs /tmp:rw,nosuid,size=64m \
+            --mount "type=bind,src=$PWD/test/vertex-web.test.mjs,dst=/app/test/vertex-web.test.mjs,readonly" \
+            --entrypoint node "$IMAGE:$GITHUB_SHA" --test test/vertex-web.test.mjs
+          test "$(git ls-remote https://github.com/amin076/tital-research.git refs/heads/main | cut -f1)" = "$GITHUB_SHA"
+      - uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77
+        with:
+          project_id: tital-research-234612f6c9
+          workload_identity_provider: projects/891170111945/locations/global/workloadIdentityPools/research-github/providers/actions
+          service_account: research-cd@tital-research-234612f6c9.iam.gserviceaccount.com
+      - uses: google-github-actions/setup-gcloud@v3
+      - name: Resolve the tested Linux manifest and update the existing API
+        run: |
+          gcloud auth configure-docker "$REGISTRY" --quiet
+          docker push "$IMAGE:$GITHUB_SHA"
+          ref=$(docker inspect --format='{{index .RepoDigests 0}}' "$IMAGE:$GITHUB_SHA")
+          [[ "$ref" == "$IMAGE"@sha256:* ]]
+          digest=$(docker buildx imagetools inspect --raw "$ref" | jq -er --arg d "${ref##*@}" '
+            if has("manifests") then [.manifests[] | select(.platform.os=="linux" and .platform.architecture=="amd64") | .digest]
+              | if length==1 then .[0] else error("Ambiguous platform") end
+            else $d end')
+          test "$(git ls-remote https://github.com/amin076/tital-research.git refs/heads/main | cut -f1)" = "$GITHUB_SHA"
+          DEPLOY_IMAGE="$IMAGE@$digest" node .github/rollout/vertex.mjs
+
+  verify-web-vertex:
+    name: Check Gemini selectors and free default on live mobile and desktop
+    needs: web-vertex
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+      - run: |
+          npm ci --prefix .github/staging --ignore-scripts --no-audit --no-fund
+          HOSTING_REVISION=07d7d03d9339ca81c3d9979283f91f286507d34e EXPECT_VERTEX=yes node .github/rollout/browser.mjs

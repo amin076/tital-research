@@ -4,7 +4,9 @@ import {chromium} from '../staging/node_modules/playwright-core/index.mjs'
 
 const site='https://tital-research-234612f6c9-ui.web.app'
 const api='https://tital-api-891170111945.australia-southeast1.run.app'
-const revision=process.env.GITHUB_SHA
+const revision=process.env.HOSTING_REVISION??process.env.GITHUB_SHA
+const vertex=process.env.EXPECT_VERTEX==='yes'
+const profiles=vertex?['free','economy','deep']:['free']
 assert.match(revision,/^[0-9a-f]{40}$/)
 const browser=await chromium.launch({executablePath:process.env.CHROME_BIN||'/usr/bin/google-chrome',headless:true})
 try{
@@ -54,17 +56,33 @@ try{
         return auth.app.options.projectId==='tital-research-234612f6c9'&&!auth.currentUser&&!role
       }),true)
       step='API health and anonymous denial'
-      assert.equal(await page.evaluate(async expected=>{
+      const health=page.waitForResponse(api+'/health')
+      assert.equal(await page.evaluate(async ({expected,profiles})=>{
         if(endpoint!==expected)return false
         await refreshServiceModes()
         const res=await fetch(endpoint+'/api/status',{credentials:'omit',redirect:'error',method:'POST',
           headers:{'Content-Type':'application/json'},body:'{}',signal:AbortSignal.timeout(15000)})
-        return freeEngine==='local-extractive'&&deviceEngine===null&&offeredProfiles.join(',')==='free'&&
+        return freeEngine==='local-extractive'&&deviceEngine===null&&offeredProfiles.join(',')===profiles.join(',')&&
           res.status===401&&(await res.json()).error==='AUTH'
-      },api),true)
+      },{expected:api,profiles}),true)
+      step='available profiles and default'
+      const data=await (await health).json()
+      assert.deepEqual(data.profiles,profiles)
+      if(vertex){
+        assert.equal(data.freeEvidencePolicy,'document-v2')
+        assert.deepEqual(data.vertexModels,{economy:'gemini-3.1-flash-lite',deep:'gemini-3.5-flash'})
+      }
+      const options=await page.locator('#profile').evaluate(el=>({
+        selected:el.value,values:Array.from(el.options,o=>o.value),labels:Array.from(el.options,o=>o.textContent)
+      }))
+      assert.equal(options.selected,'free')
+      assert.deepEqual(options.values,profiles)
+      assert.deepEqual(options.labels,(mobile?
+        ['رایگان · بدون مدل پولی','اقتصادی · فلش لایت','عمیق · فلش']:
+        ['Free · no paid model','Economy · Flash-Lite','Deep · Flash']).slice(0,profiles.length))
       step='browser errors or unexpected requests'
       assert.equal(fault,false)
-      console.log('PASS',mobile?'Persian mobile':'English desktop','revision, research selector, signed-out Firebase, free API, HTTP 401')
+      console.log('PASS',mobile?'Persian mobile':'English desktop','revision, research selector, signed-out Firebase, HTTP 401, default free, profiles',profiles.join(','))
     }catch{
       // Never echo SDK responses, URLs, console output or request headers.
       throw Error('Browser verification failed at '+locale+' '+step)

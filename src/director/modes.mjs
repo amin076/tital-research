@@ -120,12 +120,13 @@ function localStep(role,args,context){
 }
 export function webAdapter(profile,env=process.env){
  if(!['free','economy','deep'].includes(profile))throw Error('Unknown research profile')
- // A pilot image may also contain the neural default and provider credentials.
- // Select the evaluated extractive route explicitly, without inheriting either.
+ // The original pilot remains free-only. In the opt-in web configuration only
+ // the two explicitly selected paid profiles retain access to Vertex.
  if(env.TITAL_PILOT_PROFILE){
-   if(env.TITAL_PILOT_PROFILE!=='document-v2'||profile!=='free')
+   const mixed=env.TITAL_PILOT_PROFILE==='document-v2-vertex'
+   if(!mixed&&(env.TITAL_PILOT_PROFILE!=='document-v2'||profile!=='free'))
      throw Error('Pilot requires the free document-v2 profile')
-   env={TITAL_LOCAL_EVIDENCE:'document-v2'}
+   if(profile==='free')env={TITAL_LOCAL_EVIDENCE:'document-v2'}
  }
  const free=profile==='free'
  // Never inherit the paid API key, cloud identity or search credentials in Free.

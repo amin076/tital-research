@@ -14,10 +14,15 @@ import cloud_memory_operator as op
 class LocalIdentityTests(unittest.TestCase):
     @unittest.skipUnless((op.ROOT / "node_modules/google-auth-library").is_dir() or os.getenv("CI"),
                          "Run npm ci to exercise the actual operator imports")
-    def test_reviewed_source_and_operator_imports_match(self):
+    def test_memory_pin_is_separate_from_reviewed_web_runtime(self):
         with tempfile.TemporaryDirectory() as home, \
              patch.dict(os.environ, {"HOME": home, "PATH": os.environ["PATH"]}, clear=True):
-            self.assertTrue(op.check_local())
+            # The previous live restore still belongs exclusively to its old source.
+            self.assertEqual(op.SOURCE, '1cbe8e407772af32a82109989e5f19a91d9bb5998138e24cdcc8a4a84b4854ab')
+            self.assertFalse(op.check_local())
+            # Verify the full set of imports and exact new identity in this test only.
+            with patch.object(op, 'SOURCE', '6d089d77ea2bde72255456f6ed8defbc57f8ed9b713f43ca9a2eb92a03484d66'):
+                self.assertTrue(op.check_local())
 
 
 class OperatorTests(unittest.TestCase):
