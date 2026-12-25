@@ -916,6 +916,29 @@ const genericRestriction = /\b(?:copyright|permission|reproduction|printer|page 
 const scopeReference=/^(?:these|those|the|this|that|such)\s+(?:observations?|measurements?|samples?|findings?|results?|readings?|estimates?|figures?|conclusions?|tests?|values?|records?)\s+(?:(?:apply|applies|refer|refers|relate|relates) to|came from|were from|come from|comes from|concern(?:s|ed)?|cover(?:s|ed)?|pertain(?:s|ed)? to|are based on|is based on|were based on|was based on|describe[sd]?)\b/iu;
 const conditionalResult=/\b(?:if|shall|should|must|may|hypothesis|assume[sd]?|predict(?:s|ed)?|simulate[sd]?|potential|design goal)\b/iu;
 
+// A restriction on sampling can qualify a result without repeating the
+// subject. "Only" on its own is insufficient to infer that relationship.
+const samplingScope=[
+  /^only\s+[^.!?]{1,100}\s+(?:was|were)\s+(?:examined|included|assessed|sampled|monitored|tested|eligible|analysed|analyzed|enrolled|surveyed|measured)\b/iu,
+  /^(?:this|the)\s+(?:analysis|survey|study|trial|sample|experiment|measurement)\s+(?:excluded|omitted|included only|was (?:limited|restricted|confined) to)\b/iu,
+  /^(?:فقط|تنها)\s+[^.!؟]{1,100}\s+(?:بررسی|آزمایش|اندازه[ ‌]گیری|انتخاب)\s+شد(?:ند)?(?=[\s.،]|$)/u
+];
+const commonOrigin=/^(?:every|all|each)\s+(?:the )?([a-z-]{3,32})\s+(?:came|had come|originated|(?:was|were) (?:drawn|taken|collected|sampled)) from (?:the same|a single|one)\s+\p{L}/iu;
+function compatibleScope(origin,detail){
+  if(siteConflict(sites(origin),detail,''))return false;
+  // Common origin is material only for a sample or a named antecedent.
+  const subject=commonOrigin.exec(detail)?.[1];
+  if(subject&&!/^(?:samples?|specimens?|observations?|replicates?|readings?|measurements?|trials?)$/iu.test(subject)&&
+      !tokens(origin).has(wordForm(subject.toLowerCase())))return false;
+  const ids=serials(origin);
+  return !serials(detail).some(x=>ids.some(y=>y.key===x.key)&&!ids.some(y=>x.id===y.id));
+}
+function adjacentScope(doc,first,second){
+  return first.paragraph===second.paragraph&&first.group===second.group&&first.section===second.section&&
+    first.end<=second.start&&!doc.content.slice(first.end,second.start).trim()&&
+    compatibleScope(first.text,second.text);
+}
+
 function linkedSelection(doc,query,accept){
   const wanted=sites(query),ids=serials(query);
   const exact=s=>ids.some(x=>serials(s).some(y=>x.id===y.id));
@@ -941,8 +964,14 @@ function linkedSelection(doc,query,accept){
       if(direct||body.length)linkedNoise=true;
       continue;
     }
-    if(scopeReference.test(s)&&!conditionalResult.test(s)&&!nonObservation(s,false,false))
+    const scope=scopeReference.test(s)||commonOrigin.test(s)||samplingScope.some(pattern=>pattern.test(s));
+    if(scope){
+      if(conditionalResult.test(s)||nonObservation(s,false,false)){
+        if(direct)linkedNoise=true;
+        continue;
+      }
       context.add(u);
+    }
     const amount=hasAmount(s),contrastive=comparison.test(s);
     const measured=amount&&(observation.test(s)||resultVerb.test(s)||contrastive||numericalInformation(s)===2);
     const correction=revision.test(s);
@@ -956,12 +985,15 @@ function linkedSelection(doc,query,accept){
     if(!measured&&!qualified&&!simultaneous&&!qualitative)continue;
     const score=Number(key)*7+Math.min(5,body.length)*2+Math.min(5,head.length)+
       Number(measured)*4+Number(contrastive)*2-Math.min(3,u.repetitions-1);
-    rows.push({u,h,direct,measured,qualitative,qualified,simultaneous,correction,score,body});
+    rows.push({u,h,direct,measured,qualitative,qualified,simultaneous,correction,score,body,scope});
   }
   const byScore=(a,b)=>b.score-a.score||a.u.start-b.u.start;
   const linked=rows.filter(r=>r.direct&&(r.measured||r.qualified)).sort(byScore);
-  const anchor=linked.find(r=>r.measured&&!r.correction)??
-    linked[0]??rows.filter(r=>r.qualitative&&!r.correction).sort(byScore)[0];
+  // If a qualifier wins by default, a categorical observation has no
+  // route back into the pair. Reserve support first, then seek its rival.
+  const anchor=linked.find(r=>r.measured&&!r.correction&&!r.scope)??
+    rows.filter(r=>r.qualitative&&!r.qualified&&!r.scope).sort(byScore)[0]??linked[0]??
+    rows.filter(r=>r.qualitative&&!r.correction).sort(byScore)[0];
   if(!anchor)return {selected:[],linkedNoise};
   const alternatives=[];
   for(const row of rows){
@@ -971,13 +1003,20 @@ function linkedSelection(doc,query,accept){
     const same=u.group===anchor.u.group&&u.section===anchor.u.section;
     const local=same&&(distance<260||distance<=2400&&row.h&&row.h===anchor.h);
     if(!row.direct&&!local)continue;
+    // A heading match alone cannot transfer a sampling restriction to a
+    // different observation. A directly named result can stand on its own.
+    if(row.scope){
+      if(!compatibleScope(anchor.u.text,u.text))continue;
+      if(row.body.length<2&&!exact(u.text)&&!adjacentScope(doc,anchor.u,u))continue;
+    }
     const possibleChange=anchor.measured&&row.simultaneous&&same&&distance<100;
     if(!possibleChange&&!row.qualified&&!(row.direct&&row.measured&&anchor.measured))continue;
     const score=row.score+Number(row.qualified)*7+Number(row.correction)*4+
       Number(opposing.test(u.text))*3+Number(local)*3+Number(same&&distance<100);
     alternatives.push({...row,score});
   }
-  const other=alternatives.sort(byScore)[0];
+  const ranked=alternatives.sort(byScore);
+  const other=ranked.find(r=>r.direct&&r.correction)??ranked[0];
   // A short following sentence may delimit the sample or report a failed
   // replication. Pack adjacent spans only across whitespace in one section.
   const pair=[anchor,other].filter(Boolean).sort((a,b)=>a.u.start-b.u.start);
@@ -1000,14 +1039,13 @@ function linkedSelection(doc,query,accept){
     const nextByEnd=new Map();
     for(let i=1;i<doc.units.length;i++){
       const prev=doc.units[i-1],next=doc.units[i];
-      if(prev.paragraph===next.paragraph&&prev.group===next.group&&prev.section===next.section&&
-         context.has(next))nextByEnd.set(prev.end,next);
+      if(context.has(next)&&adjacentScope(doc,prev,next))nextByEnd.set(prev.end,next);
     }
     for(const [i,span] of selected.entries()){
       const next=nextByEnd.get(span.end);
-      if(!next||next.end-span.start>EXCERPT_BUDGET||next.end>(selected[i+1]?.start??Infinity)||
-         doc.content.slice(span.end,next.start).trim())continue;
-      if(accept(doc.content.slice(span.start,next.end)))span.end=next.end;
+      if(!next||next.end-span.start>EXCERPT_BUDGET||next.end>(selected[i+1]?.start??Infinity))continue;
+      if(compatibleScope(doc.content.slice(span.start,span.end),next.text)&&
+         accept(doc.content.slice(span.start,next.end)))span.end=next.end;
     }
   }
   return {linkedNoise,selected:selected.map(span=>{

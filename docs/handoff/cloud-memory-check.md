@@ -24,3 +24,14 @@ Share only the TITAL-MEMORY line. No private identifiers from the owner's login,
 - No private question, Vertex request, real study, deployment, release decision, production schedule or merge follows. Independent scientific acceptance remains outstanding. A different accepted runtime needs its own storage result.
 
 This operator path works separately from the GitHub release workflow. GitHub continues to run emulator and synthetic checks only on the draft. No trusted unattended cloud runner was provisioned. Keep any future unattended execution restricted to reviewed code and short-lived identities. Do not expose project credentials on a pull request.
+
+## Receipt recovery and verification · 25 December
+
+The owner reports completion without visible errors after the inventory. At this checkpoint only the inventory line is available. The operator at cfe906d printed TITAL-MEMORY to the terminal and did not save a copy. Neither the absence of a visible error nor the inventory establishes a restore or cleanup. Use the existing final line if available. Do not repeat the data operation to recover lost output. Never paste a full terminal, token or policy. No live work was performed by this change.
+
+The [offline verifier](../../scripts/memory_receipt.py) reads exactly one operator record from standard input. Its default expected source is the runtime at cfe906d. For another reviewed revision supply the expected 64-character runtime digest from that checkout as the sole argument, independently of the received line. Never substitute the hash claimed in the receipt. The paired-evidence changes have a different source identity and cannot inherit the old result.
+
+- Run `python3 scripts/memory_receipt.py` with just the original line on standard input. A valid operator report is labeled OPERATOR_REPORTED_RESTORE. The output omits workspace, generation, object digest and identity details. The receipt hash is for deduplication and does not authenticate its origin.
+- A wrong runtime, incomplete attempt or unconfirmed removal stays on HOLD. Malformed, inconsistent and inventory-only input fails closed. Exit code 2 is not permission to retry. The offline check does not contact Google.
+- In future confirmed executions the operator writes a unique mode 0600 file named `~/.tital-memory-*.jsonl` in the operator's home directory. The last line is still printed if the local write fails. Partial attempts are retained. This does not create a cloud backup of the receipt. Keep the raw file private and outside the repository.
+- The application, IAM decisions, service identities, approval prompts, release gate and independent assessment are separate. A valid operator line alone never clears the release gate.

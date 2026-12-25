@@ -1,5 +1,9 @@
 # Delivery queue · 25 December 2026
 
+**25 December · follow-up to the [owner report](cloud-memory-check.md#receipt-recovery-and-verification--25-december).** Check any existing TITAL-MEMORY line for cfe906d offline, never repeat the data operation for a missing receipt. Until then record reported completion only. The new source has its own operator pin and requires separate verification if accepted. No fresh independent attempt or release is open.
+
+Preserve both [paired-evidence failures](../paired-evidence-development.json). Run `node scripts/paired-evidence.mjs` on development code only. In three-distant-roles support and retraction are retained but the restriction lies in a third distant span. In implicit-limit the asserted common origin has no explicit antecedent. Do not join noncontiguous text, assume the sample relationship or drop either case from the denominator. Keep the numerical failures, prior qualitative checks and closed round 7 unchanged. Check full branch CI separately from scientific acceptance.
+
 **[Operator storage step](cloud-memory-check.md).** The owner already returned the inventory. Check for TITAL-MEMORY before attempting another run. If dataAttempted is true on failure, inspect the original namespace first. Verify source, identity separation, exact archive restore and delegation cleanup. Independent scientific failures remain separate. No merge, deployment or live research from the draft.
 
 **After the [numerical comparison](../package14-candidate.md#numerical-development-after-round-7).** Preserve the 41 failures and the indistinguishable pairs. Verify the archive with python3 scripts/candidate-development.py --compose. No promotion. The existing scope remains package 14 evidence completeness and numerical reliability at fixed cost, then independent acceptance and the package 15 release checks. Cloud verification still requires an authenticated worker and separate trusted archive reader. No open independent attempt.

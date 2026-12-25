@@ -16,6 +16,7 @@ import uuid
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 from cloud_access import inspect, PROJECT, BUCKET, WORKER, DATABASE
+from memory_receipt import PREFIX as RECEIPT_PREFIX, assess, save_local
 
 NAME = "research-lab-restore"
 LABEL = "Tital synthetic restore verifier"
@@ -27,7 +28,7 @@ PREFIX = f"projects/_/buckets/{BUCKET}/objects/science-lab/science-lab-verify-"
 RULE = f"resource.type == 'storage.googleapis.com/Object' && resource.name.startsWith('{PREFIX}')"
 SCOPES = {WORKER: ("datastore", "devstorage.read_write"), READER: ("devstorage.read_only",)}
 CHECKS = ("project", "database", "workerCreate", "workerDatabase", "jobIdentity")
-SOURCE = "462ec443032b889305f82470993bbbfe35b344d9ee682adbdb2aee8c14a90786"
+SOURCE = "1cbe8e407772af32a82109989e5f19a91d9bb5998138e24cdcc8a4a84b4854ab"
 
 
 def gc(*args):
@@ -322,12 +323,41 @@ def confirm(create, bind):
     print("Reader:", READER, "\nBucket:", BUCKET, "\nRole:", ROLE, "\nCondition:", RULE)
     print("Reader and binding persist. Any temporary delegation is a separate prompt. No keys or release.")
     print("One synthetic Firestore workspace and four new test archives will remain. Cloud fees may apply.")
+    print("After confirmation a private copy of the final receipt will be saved under ~/.tital-memory-*.jsonl.")
     return input("Type VERIFY to proceed, or press Enter to stop: ").strip() == "VERIFY"
+
+
+def report_outcome(outcome, confirmed):
+    line = RECEIPT_PREFIX + json.dumps(outcome, separators=(",", ":"))
+    try:
+        report = assess(line, SOURCE)
+    except (TypeError, ValueError, KeyError):
+        print("Unexpected receipt withheld. Do not repeat the test.", file=sys.stderr)
+        return 2
+    if confirmed:
+        try:
+            path = save_local(line, SOURCE)
+            print("Private operator receipt saved to ~/" + path.name)
+        except (OSError, RuntimeError):
+            # An unavailable home directory must never trigger another data operation.
+            print("Private receipt unavailable. Retain the final line. Do not repeat the test.", file=sys.stderr)
+    print(line)
+    return 0 if report["status"] == "OPERATOR_REPORTED_RESTORE" else 2
+
+
+def main():
+    confirmed = False
+
+    def consent(create, bind):
+        nonlocal confirmed
+        confirmed = confirm(create, bind)
+        return confirmed
+
+    outcome = execute(consent, confirm_delegation)
+    return report_outcome(outcome, confirmed)
 
 
 if __name__ == "__main__":
     if len(sys.argv) != 1 or not sys.stdin.isatty():
         sys.exit("Interactive Cloud Shell required")
-    outcome = execute(confirm, confirm_delegation)
-    print("TITAL-MEMORY " + json.dumps(outcome, separators=(",", ":")))
-    sys.exit(0 if outcome["live"] else 2)
+    sys.exit(main())

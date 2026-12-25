@@ -1,0 +1,471 @@
+{
+  "scope": "synthetic developer diagnostics only",
+  "baselineCommit": "cfe906d1afc770fb9557dccce13196f842c44c57",
+  "casesSHA256": "dccfc9b89b1af1666001fa9d19b08ddc59039174cf41adc23b4cfa53b2a79422",
+  "command": "node scripts/paired-evidence.mjs",
+  "meaning": "spans are exact matches in required order as defined in the script. intrusions count forbidden matches. A case needs every required and zero forbidden matches.",
+  "limits": {
+    "passage": 18000,
+    "quotes": 2,
+    "perQuote": 480,
+    "strength": "LOW"
+  },
+  "before": {
+    "repositorySourceSHA256": "462ec443032b889305f82470993bbbfe35b344d9ee682adbdb2aee8c14a90786",
+    "passed": 6,
+    "total": 22,
+    "results": [
+      {
+        "id": "two-roles",
+        "passageComplete": true,
+        "spans": [
+          false,
+          true
+        ],
+        "intrusions": 0,
+        "pass": false
+      },
+      {
+        "id": "distant-limit",
+        "passageComplete": true,
+        "spans": [
+          false,
+          true
+        ],
+        "intrusions": 0,
+        "pass": false
+      },
+      {
+        "id": "reversed-order",
+        "passageComplete": true,
+        "spans": [
+          true,
+          false
+        ],
+        "intrusions": 0,
+        "pass": false
+      },
+      {
+        "id": "withdrawal",
+        "passageComplete": true,
+        "spans": [
+          false,
+          true
+        ],
+        "intrusions": 0,
+        "pass": false
+      },
+      {
+        "id": "long-opposition",
+        "passageComplete": true,
+        "spans": [
+          false,
+          true
+        ],
+        "intrusions": 0,
+        "pass": false
+      },
+      {
+        "id": "measured-scope-repeat",
+        "passageComplete": true,
+        "spans": [
+          true,
+          false,
+          true
+        ],
+        "intrusions": 0,
+        "pass": false
+      },
+      {
+        "id": "categorical-scope-repeat",
+        "passageComplete": true,
+        "spans": [
+          false,
+          false,
+          true
+        ],
+        "intrusions": 0,
+        "pass": false
+      },
+      {
+        "id": "long-exclusion",
+        "passageComplete": true,
+        "spans": [
+          false,
+          false,
+          true
+        ],
+        "intrusions": 0,
+        "pass": false
+      },
+      {
+        "id": "restricted-sampling",
+        "passageComplete": true,
+        "spans": [
+          false,
+          false,
+          true
+        ],
+        "intrusions": 0,
+        "pass": false
+      },
+      {
+        "id": "persian-scope",
+        "passageComplete": true,
+        "spans": [
+          true,
+          false,
+          true
+        ],
+        "intrusions": 0,
+        "pass": false
+      },
+      {
+        "id": "retain-existing-numeric",
+        "passageComplete": true,
+        "spans": [
+          true,
+          true
+        ],
+        "intrusions": 0,
+        "pass": true
+      },
+      {
+        "id": "ignore-proposal",
+        "passageComplete": true,
+        "spans": [
+          false,
+          true
+        ],
+        "intrusions": 0,
+        "pass": false
+      },
+      {
+        "id": "explicit-site",
+        "passageComplete": true,
+        "spans": [
+          true
+        ],
+        "intrusions": 0,
+        "pass": true
+      },
+      {
+        "id": "implicit-site",
+        "passageComplete": true,
+        "spans": [
+          true
+        ],
+        "intrusions": 1,
+        "pass": false
+      },
+      {
+        "id": "implicit-serial",
+        "passageComplete": true,
+        "spans": [
+          true
+        ],
+        "intrusions": 1,
+        "pass": false
+      },
+      {
+        "id": "paragraph",
+        "passageComplete": true,
+        "spans": [
+          true
+        ],
+        "intrusions": 1,
+        "pass": false
+      },
+      {
+        "id": "section",
+        "passageComplete": true,
+        "spans": [
+          true
+        ],
+        "intrusions": 0,
+        "pass": true
+      },
+      {
+        "id": "passage",
+        "passageComplete": true,
+        "spans": [
+          true
+        ],
+        "intrusions": 0,
+        "pass": true
+      },
+      {
+        "id": "conditional",
+        "passageComplete": true,
+        "spans": [
+          true
+        ],
+        "intrusions": 0,
+        "pass": true
+      },
+      {
+        "id": "administrative",
+        "passageComplete": true,
+        "spans": [
+          true
+        ],
+        "intrusions": 0,
+        "pass": true
+      },
+      {
+        "id": "three-distant-roles",
+        "passageComplete": true,
+        "spans": [
+          false,
+          true,
+          true
+        ],
+        "intrusions": 0,
+        "pass": false
+      },
+      {
+        "id": "implicit-limit",
+        "passageComplete": true,
+        "spans": [
+          true,
+          false,
+          true
+        ],
+        "intrusions": 0,
+        "pass": false
+      }
+    ],
+    "retained": 27,
+    "required": 43,
+    "includedForbidden": 3
+  },
+  "after": {
+    "repositorySourceSHA256": "1cbe8e407772af32a82109989e5f19a91d9bb5998138e24cdcc8a4a84b4854ab",
+    "passed": 20,
+    "total": 22,
+    "results": [
+      {
+        "id": "two-roles",
+        "passageComplete": true,
+        "spans": [
+          true,
+          true
+        ],
+        "intrusions": 0,
+        "pass": true
+      },
+      {
+        "id": "distant-limit",
+        "passageComplete": true,
+        "spans": [
+          true,
+          true
+        ],
+        "intrusions": 0,
+        "pass": true
+      },
+      {
+        "id": "reversed-order",
+        "passageComplete": true,
+        "spans": [
+          true,
+          true
+        ],
+        "intrusions": 0,
+        "pass": true
+      },
+      {
+        "id": "withdrawal",
+        "passageComplete": true,
+        "spans": [
+          true,
+          true
+        ],
+        "intrusions": 0,
+        "pass": true
+      },
+      {
+        "id": "long-opposition",
+        "passageComplete": true,
+        "spans": [
+          true,
+          true
+        ],
+        "intrusions": 0,
+        "pass": true
+      },
+      {
+        "id": "measured-scope-repeat",
+        "passageComplete": true,
+        "spans": [
+          true,
+          true,
+          true
+        ],
+        "intrusions": 0,
+        "pass": true
+      },
+      {
+        "id": "categorical-scope-repeat",
+        "passageComplete": true,
+        "spans": [
+          true,
+          true,
+          true
+        ],
+        "intrusions": 0,
+        "pass": true
+      },
+      {
+        "id": "long-exclusion",
+        "passageComplete": true,
+        "spans": [
+          true,
+          true,
+          true
+        ],
+        "intrusions": 0,
+        "pass": true
+      },
+      {
+        "id": "restricted-sampling",
+        "passageComplete": true,
+        "spans": [
+          true,
+          true,
+          true
+        ],
+        "intrusions": 0,
+        "pass": true
+      },
+      {
+        "id": "persian-scope",
+        "passageComplete": true,
+        "spans": [
+          true,
+          true,
+          true
+        ],
+        "intrusions": 0,
+        "pass": true
+      },
+      {
+        "id": "retain-existing-numeric",
+        "passageComplete": true,
+        "spans": [
+          true,
+          true
+        ],
+        "intrusions": 0,
+        "pass": true
+      },
+      {
+        "id": "ignore-proposal",
+        "passageComplete": true,
+        "spans": [
+          true,
+          true
+        ],
+        "intrusions": 0,
+        "pass": true
+      },
+      {
+        "id": "explicit-site",
+        "passageComplete": true,
+        "spans": [
+          true
+        ],
+        "intrusions": 0,
+        "pass": true
+      },
+      {
+        "id": "implicit-site",
+        "passageComplete": true,
+        "spans": [
+          true
+        ],
+        "intrusions": 0,
+        "pass": true
+      },
+      {
+        "id": "implicit-serial",
+        "passageComplete": true,
+        "spans": [
+          true
+        ],
+        "intrusions": 0,
+        "pass": true
+      },
+      {
+        "id": "paragraph",
+        "passageComplete": true,
+        "spans": [
+          true
+        ],
+        "intrusions": 0,
+        "pass": true
+      },
+      {
+        "id": "section",
+        "passageComplete": true,
+        "spans": [
+          true
+        ],
+        "intrusions": 0,
+        "pass": true
+      },
+      {
+        "id": "passage",
+        "passageComplete": true,
+        "spans": [
+          true
+        ],
+        "intrusions": 0,
+        "pass": true
+      },
+      {
+        "id": "conditional",
+        "passageComplete": true,
+        "spans": [
+          true
+        ],
+        "intrusions": 0,
+        "pass": true
+      },
+      {
+        "id": "administrative",
+        "passageComplete": true,
+        "spans": [
+          true
+        ],
+        "intrusions": 0,
+        "pass": true
+      },
+      {
+        "id": "three-distant-roles",
+        "passageComplete": true,
+        "spans": [
+          true,
+          false,
+          true
+        ],
+        "intrusions": 0,
+        "pass": false
+      },
+      {
+        "id": "implicit-limit",
+        "passageComplete": true,
+        "spans": [
+          true,
+          false,
+          true
+        ],
+        "intrusions": 0,
+        "pass": false
+      }
+    ],
+    "retained": 41,
+    "required": 43,
+    "includedForbidden": 0
+  }
+}
