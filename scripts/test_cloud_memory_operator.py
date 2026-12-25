@@ -21,7 +21,7 @@ class LocalIdentityTests(unittest.TestCase):
             self.assertEqual(op.SOURCE, '1cbe8e407772af32a82109989e5f19a91d9bb5998138e24cdcc8a4a84b4854ab')
             self.assertFalse(op.check_local())
             # Verify the full set of imports and exact new identity in this test only.
-            with patch.object(op, 'SOURCE', '6d089d77ea2bde72255456f6ed8defbc57f8ed9b713f43ca9a2eb92a03484d66'):
+            with patch.object(op, 'SOURCE', 'ea9ae68e48b284908224fdb25e0f293353d955f3b75ea7b42b6195865afd0696'):
                 self.assertTrue(op.check_local())
 
 

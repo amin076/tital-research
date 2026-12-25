@@ -65,7 +65,7 @@ const symbol=s=>{
   const raw=digits(s.trim());
   return units.has(raw)?raw:/^[\p{L}‌ ]+$/u.test(raw)?aliases.get(words(raw)):undefined;
 };
-function decimal(number,shift,offset){
+export function decimal(number,shift,offset){
   const [whole,rest='']=number.split('.');
   let n=BigInt(whole+rest),places=rest.length-shift;
   if(places<0){n*=10n**BigInt(-places);places=0;}
