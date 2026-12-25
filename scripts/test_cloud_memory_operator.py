@@ -4,6 +4,7 @@ import io
 import json
 import os
 from pathlib import Path
+import subprocess
 import tempfile
 import unittest
 from unittest.mock import patch, Mock
@@ -22,7 +23,15 @@ class LocalIdentityTests(unittest.TestCase):
             self.assertFalse(op.check_local())
             # Verify the full set of imports and exact new identity in this test only.
             with patch.object(op, 'SOURCE', '6d089d77ea2bde72255456f6ed8defbc57f8ed9b713f43ca9a2eb92a03484d66'):
-                self.assertTrue(op.check_local())
+                if not op.check_local():
+                    # Reveal only the source digest for review. Never adopt it automatically.
+                    probe = "import {sourceIdentity} from './evaluation/identity.mjs';" \
+                            "console.log((await sourceIdentity('.')).repositorySourceSHA256)"
+                    digest = subprocess.check_output(
+                        ["node", "--input-type=module", "-e", probe],
+                        cwd=op.ROOT, text=True, timeout=30).strip()
+                    self.assertRegex(digest, r"^[0-9a-f]{64}$")
+                    self.fail("Unexpected development source SHA256 " + digest)
 
 
 class OperatorTests(unittest.TestCase):
