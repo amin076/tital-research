@@ -43,7 +43,7 @@ export async function baseline(){
   return fingerprint;
 }
 export async function capabilities(){
-  const permissions=['run.services.create','iam.serviceAccounts.create','iam.serviceAccounts.actAs','firebasehosting.channels.create','firebasehosting.versions.create'];
+  const permissions=['run.services.create','iam.serviceAccounts.create','iam.serviceAccounts.actAs','firebasehosting.sites.create','firebasehosting.sites.update'];
   const r=await google('https://cloudresourcemanager.googleapis.com/v1/projects/'+project+':testIamPermissions','POST',{permissions});
   const grants=Object.fromEntries(permissions.map(p=>[p,r.permissions?.includes(p)??false]));
   console.log('STAGING_CAPABILITIES',JSON.stringify(grants));

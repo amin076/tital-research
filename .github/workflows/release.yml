@@ -24,7 +24,7 @@ jobs:
       (github.event_name == 'push' && github.event.before &&
        github.event.before != '686824a120957d7c3085f058a98c11e79598657c' &&
        github.event.head_commit.message &&
-       github.event.before != '044041a16629a143e64d04a52c34b08dc852d5d6' &&
+       github.event.before != 'c8aafe553afa99f606f80e3623f4e7f9073602f8' &&
        !startsWith(github.event.head_commit.message, 'staging:') &&
        !startsWith(github.event.head_commit.message, 'memory-check:'))
     runs-on: ubuntu-latest
@@ -120,7 +120,7 @@ jobs:
     if: >-
       github.repository_id == '1499053432' && github.ref == 'refs/heads/main' &&
       github.run_attempt == '1' && github.event_name == 'push' &&
-      github.event.before == '044041a16629a143e64d04a52c34b08dc852d5d6' &&
+      github.event.before == 'c8aafe553afa99f606f80e3623f4e7f9073602f8' &&
       startsWith(github.event.head_commit.message, 'staging:')
     runs-on: ubuntu-latest
     timeout-minutes: 8
