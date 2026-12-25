@@ -1,4 +1,6 @@
 """No gcloud, IAM credentials, cloud data or live API calls in these tests."""
+from contextlib import redirect_stdout
+import io
 import json
 import os
 import unittest
@@ -36,6 +38,14 @@ class OperatorTests(unittest.TestCase):
         self.addCleanup(pause.stop)
 
     def gc(self, *args):
+        if args[:3] == ('iam','roles','describe'):
+            self.assertEqual(args[3],op.MINT_ID)
+            return json.dumps(dict(name=op.MINT_ROLE,stage='GA',includedPermissions=[op.MINT_PERMISSION]))
+        if args[:2] == ('iam','service-accounts') and args[2] in ('add-iam-policy-binding','remove-iam-policy-binding'):
+            self.assertIn('--role='+op.MINT_ROLE,args)
+            self.assertIn(args[3],(op.WORKER,op.READER))
+            self.changes.append(args[2].split('-')[0] + ('-worker' if args[3]==op.WORKER else '-reader'))
+            return ''
         if args[:3] == ('iam', 'service-accounts', 'list'):
             return json.dumps([dict(email=op.READER, displayName=op.LABEL)] if self.account else [])
         if args[:3] == ('iam', 'service-accounts', 'keys'):
@@ -65,6 +75,85 @@ class OperatorTests(unittest.TestCase):
         self.assertFalse(result['releaseAuthorized'])
         self.assertNotIn('fake-', json.dumps(result))
         return result
+
+    def interactive_resume(self, answers):
+        op.issue.side_effect = [PermissionError(), 'fake-worker', PermissionError(), 'fake-reader']
+        op.run_probe.return_value = dict(runs=1, readings=1, corrections=2, paused=True, restored=True,
+                                         scientificStatus='UNVERIFIED', sourceSHA256=op.SOURCE,
+                                         generation='301', archiveSHA256='a'*64)
+        with patch.object(op, 'owner_member', return_value='user:test@example.org'), \
+             patch('builtins.input',side_effect=answers) as prompts, \
+             patch.object(op, 'save_local') as save, redirect_stdout(io.StringIO()) as out:
+            status = op.main(resume_reader=True)
+        raw=out.getvalue().splitlines()[-1]
+        self.assertTrue(raw.startswith(op.RECEIPT_PREFIX))
+        self.assertNotIn('fake-',raw)
+        self.assertNotIn('@',raw)
+        self.assertEqual(save.call_count, int(answers[0]=='VERIFY' and prompts.call_count>0))
+        self.assertEqual(op.assess(raw,op.SOURCE)['status']=='OPERATOR_REPORTED_RESTORE',status==0)
+        return json.loads(raw[len(op.RECEIPT_PREFIX):]),[call.args[0] for call in prompts.call_args_list]
+
+    def test_resume_asks_separately_reuses_setup_and_stops_on_second_invocation(self):
+        self.account = True
+        outcome, prompts = self.interactive_resume(['VERIFY','DELEGATE','DELEGATE'])
+        self.assertEqual(len(prompts),3)
+        self.assertIn('WRITER',prompts[1])
+        self.assertIn('READER',prompts[2])
+        self.assertEqual(self.changes,['add-worker','remove-worker','add-reader','remove-reader','bind'])
+        self.assertEqual([r['target'] for r in outcome['temporaryDelegation']],['writer','reader'])
+        self.assertTrue(all(r['removed'] for r in outcome['temporaryDelegation']))
+        self.assertFalse(outcome['createdReader'] or outcome.get('createdMintRole'))
+        self.assertTrue(outcome['live'] and outcome['addedBinding'])
+        self.assertFalse(outcome['releaseAuthorized'])
+        again, prompts = self.interactive_resume(['VERIFY'])
+        self.assertEqual((again['stopReason'],prompts),('reader-state-changed',[]))
+        op.run_probe.assert_called_once()
+
+    def test_resume_reports_missing_second_response_without_adding_storage_access(self):
+        self.account = True
+        for answer, reason in [('', 'empty-response'), ('fake-unrecognized','unrecognized-response'),
+                               (EOFError(),'input-ended'), (KeyboardInterrupt(),'interrupted')]:
+            self.changes.clear()
+            outcome, prompts = self.interactive_resume(['VERIFY','DELEGATE',answer])
+            self.assertEqual(len(prompts),3)
+            self.assertEqual(outcome['stage'],'reader-authorization')
+            self.assertEqual(outcome['stopReason'],reason)
+            self.assertEqual(self.changes,['add-worker','remove-worker'])
+            self.assertFalse(outcome['dataAttempted'] or outcome['live'] or outcome['addedBinding'])
+            self.assertTrue(outcome['temporaryDelegation'][0]['removed'])
+        op.run_probe.assert_not_called()
+
+    def test_resume_missing_reader_or_incompatible_role_stops_before_approval(self):
+        outcome, prompts = self.interactive_resume(['VERIFY'])
+        self.assertEqual((outcome['stopReason'],prompts),('reader-state-changed',[]))
+        self.account=True
+        with patch.object(op,'verify_role',side_effect=ValueError()):
+            outcome, prompts = self.interactive_resume(['VERIFY'])
+        self.assertEqual((outcome['stage'],prompts),('reader-inventory',[]))
+        self.assertFalse(self.changes)
+        op.issue.assert_not_called()
+        op.run_probe.assert_not_called()
+
+    def test_resume_observes_new_bucket_grant_before_attempt(self):
+        self.account=True
+        with patch.object(op,'has_binding',side_effect=[False,True]):
+            outcome, _ = self.interactive_resume(['VERIFY','DELEGATE','DELEGATE'])
+        self.assertEqual(outcome['stopReason'],'reader-state-changed')
+        self.assertEqual(outcome['stage'],'reader-policy')
+        self.assertNotIn('bind',self.changes)
+        self.assertFalse(outcome['dataAttempted'])
+        op.run_probe.assert_not_called()
+
+    def test_resume_rechecks_existing_role_during_delegation(self):
+        self.account=True
+        with patch.object(op,'verify_role',side_effect=[None,None,ValueError()]), \
+             patch.object(op,'ensure_role') as provision:
+            outcome,_=self.interactive_resume(['VERIFY','DELEGATE','DELEGATE'])
+        provision.assert_not_called()
+        self.assertEqual(outcome['stage'],'reader-authorization')
+        self.assertEqual(self.changes,['add-worker','remove-worker'])
+        self.assertFalse(outcome['dataAttempted'])
+        op.run_probe.assert_not_called()
 
     def test_approved_once_and_idempotent_setup(self):
         first, second = self.run_operator(), self.run_operator()

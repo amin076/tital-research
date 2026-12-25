@@ -46,6 +46,19 @@ class MemoryReceipt(unittest.TestCase):
         with self.assertRaises(ValueError):
             check(temporaryDelegation=[entry,entry])
 
+    def test_pre_data_reader_stop_is_not_a_restore_or_proof_of_cancellation(self):
+        data=dict(stage='reader-authorization', live=False, dataAttempted=False, addedBinding=False,
+                  createdReader=True, createdMintRole=True, releaseAuthorized=False,
+                  temporaryDelegation=[dict(target='writer',expiresUTC='2026-12-25T00:00:00Z',removed=True)])
+        report=assess(PREFIX+json.dumps(data),FIRST_RUNTIME)
+        self.assertEqual(report['status'],'HOLD')
+        self.assertNotIn('stopReason',report)
+        self.assertEqual(report['cleanup'],'REMOVAL_REPORTED')
+        for invalid in [dict(data,stopReason='private'),dict(data,stopReason='reader-state-changed'),
+                        sample(stopReason='empty-response')]:
+            with self.assertRaises(ValueError):
+                assess(PREFIX+json.dumps(invalid),FIRST_RUNTIME)
+
     def test_incomplete_runs_cannot_pass(self):
         data=dict(stage='confirmation', live=False, dataAttempted=False, addedBinding=False,
                   createdReader=False,releaseAuthorized=False)

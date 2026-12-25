@@ -4,7 +4,9 @@ set -euo pipefail
 umask 077
 cd "$(dirname "$0")/.."
 for cmd in git node npm gcloud python3; do command -v "$cmd" >/dev/null; done
-[[ $# == 1 && $1 =~ ^[a-f0-9]{40}$ && $(git rev-parse HEAD) == "$1" ]]
+[[ $# == 1 || ( $# == 2 && $2 == --resume-reader ) ]] || exit 2
+[[ $1 =~ ^[a-f0-9]{40}$ && $(git rev-parse HEAD) == "$1" ]]
+shift
 [[ -z $(git status --porcelain --untracked-files=all) ]]
 [[ -t 0 ]] || { echo 'Open an interactive Cloud Shell terminal.'; exit 2; }
 unset NODE_OPTIONS NODE_PATH
@@ -19,4 +21,4 @@ if ! node --input-type=module -e "import 'node:sqlite';" >/dev/null 2>&1; then
 fi
 npm ci --omit=dev --ignore-scripts --no-audit --no-fund --loglevel=error
 git diff --exit-code --quiet HEAD
-python3 -I -S -B scripts/cloud_memory_operator.py
+python3 -I -S -B scripts/cloud_memory_operator.py "$@"

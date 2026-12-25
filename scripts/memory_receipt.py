@@ -13,7 +13,8 @@ HASH = re.compile('[0-9a-f]{64}')
 SPACE = re.compile('science-lab-verify-[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}')
 FIRST_RUNTIME = '462ec443032b889305f82470993bbbfe35b344d9ee682adbdb2aee8c14a90786'
 FIELDS = {'stage', 'live', 'releaseAuthorized', 'dataAttempted', 'createdReader', 'addedBinding'}
-OPTIONAL = {'createdMintRole', 'temporaryDelegation'}
+OPTIONAL = {'createdMintRole', 'temporaryDelegation', 'stopReason'}
+PROMPT_STOPS = {'empty-response', 'unrecognized-response', 'input-ended', 'interrupted'}
 RESTORE = {'readings', 'runs', 'corrections', 'paused', 'restored', 'scientificStatus',
            'sourceSHA256', 'archiveSHA256', 'generation'}
 BEFORE = {'target', 'source-mismatch', 'reader-inventory', 'confirmation',
@@ -46,6 +47,12 @@ def assess(line, expected):
     require(stage in BEFORE | {'synthetic-restore', 'complete'})
     require(data['live'] == (stage == 'complete'))
     require(data['dataAttempted'] == (stage in ('synthetic-restore', 'complete')))
+    if 'stopReason' in data:
+        if data['stopReason'] == 'reader-state-changed':
+            require(stage in ('reader-inventory', 'reader-policy'))
+        else:
+            require(stage in ('confirmation', 'existing-writer-authorization', 'reader-authorization'))
+            require(data['stopReason'] in PROMPT_STOPS)
     allowed = FIELDS | OPTIONAL
     if data['dataAttempted']:
         allowed.add('workspace')
@@ -73,6 +80,8 @@ def assess(line, expected):
                   dataAttempted=data['dataAttempted'], createdReader=data['createdReader'],
                   addedBinding=data['addedBinding'], createdMintRole=data.get('createdMintRole',False),
                   independentlyVerified=False, releaseAuthorized=False, scientificStatus='UNVERIFIED')
+    if 'stopReason' in data:
+        report['stopReason'] = data['stopReason']
     if data['live']:
         for field, n in [('runs',1),('readings',1),('corrections',2)]:
             require(type(data[field]) is int and data[field] == n)

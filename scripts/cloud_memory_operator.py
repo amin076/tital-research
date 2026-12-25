@@ -192,19 +192,23 @@ def owner_member():
     return member
 
 
-def ensure_role(report):
-    roles = json.loads(gc("iam", "roles", "list", "--format=json(name)"))
-    if not any(row.get("name") == MINT_ROLE for row in roles):
-        gc("iam", "roles", "create", MINT_ID, "--title=Tital synthetic test token issuance",
-           "--permissions=" + MINT_PERMISSION, "--stage=GA")
-        report["createdMintRole"] = True
+def verify_role():
     role = json.loads(gc("iam", "roles", "describe", MINT_ID, "--format=json"))
     if (role.get("name") != MINT_ROLE or role.get("deleted") or role.get("stage") != "GA"
             or role.get("includedPermissions") != [MINT_PERMISSION]):
         raise ValueError()
 
 
-def temporary_issue(email, approve, report):
+def ensure_role(report):
+    roles = json.loads(gc("iam", "roles", "list", "--format=json(name)"))
+    if not any(row.get("name") == MINT_ROLE for row in roles):
+        gc("iam", "roles", "create", MINT_ID, "--title=Tital synthetic test token issuance",
+           "--permissions=" + MINT_PERMISSION, "--stage=GA")
+        report["createdMintRole"] = True
+    verify_role()
+
+
+def temporary_issue(email, approve, report, *, reuse_only=False):
     if email not in SCOPES:
         raise ValueError()
     member = owner_member()
@@ -212,7 +216,10 @@ def temporary_issue(email, approve, report):
         raise PermissionError()
     if owner_member() != member:
         raise ValueError()
-    ensure_role(report)
+    if reuse_only:
+        verify_role()
+    else:
+        ensure_role(report)
     expiry = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() + 600))
     condition = f"--condition=title=TitalTest{uuid.uuid4().hex},expression=request.time < timestamp('{expiry}')"
     params = (email, "--member=" + member, "--role=" + MINT_ROLE, condition)
@@ -229,7 +236,7 @@ def temporary_issue(email, approve, report):
         entry["removed"] = True
 
 
-def delegated(email, approve, report, new=False):
+def delegated(email, approve, report, new=False, *, reuse_only=False):
     try:
         # Retry only a missing, newly created resource. A declined prompt
         # must never be treated as a transient IAM propagation delay.
@@ -245,19 +252,36 @@ def delegated(email, approve, report, new=False):
         # The unattended path may never provision delegation.
         if approve is None:
             raise
-        return temporary_issue(email, approve, report)
+        return temporary_issue(email, approve, report, reuse_only=reuse_only)
 
 
-def confirm_delegation(email):
+class PromptStopped(Exception):
+    """Only a fixed reason goes into the receipt, never the response."""
+
+
+def ask(label, keyword):
+    try:
+        answer = input(f"{label} — type {keyword} to approve, or press Enter to stop: ").strip()
+    except (EOFError, KeyboardInterrupt) as exc:
+        print()
+        raise PromptStopped("input-ended" if isinstance(exc, EOFError) else "interrupted") from None
+    if answer != keyword:
+        raise PromptStopped("empty-response" if not answer else "unrecognized-response")
+    return True
+
+
+def confirm_delegation(email, *, reuse_only=False):
     print("Optional temporary delegation to the signed-in direct project owner for", email)
-    print("May create a persistent custom role containing only", MINT_PERMISSION)
+    print("Reuse existing role containing only" if reuse_only else
+          "May create a persistent custom role containing only", MINT_PERMISSION)
     print("The binding is on this one service account. It expires in 10 minutes and is removed after issuance.")
     print("While active, the owner can request credentials with this account's powers. Issued tokens survive removal.")
     print("This test requests a 10-minute token for", ", ".join(SCOPES[email]))
-    return input("Type DELEGATE to grant temporarily, or press Enter to stop: ").strip() == "DELEGATE"
+    label = "WRITER (reader approval may follow)" if email == WORKER else "READER (separate approval)"
+    return ask(label, "DELEGATE")
 
 
-def execute(approve, approve_delegation=None):
+def execute(approve, approve_delegation=None, *, resume_reader=False):
     report = dict(stage="target", live=False, releaseAuthorized=False, dataAttempted=False,
                   createdReader=False, addedBinding=False)
     try:
@@ -275,13 +299,21 @@ def execute(approve, approve_delegation=None):
         report["stage"] = "reader-inventory"
         present = reader_exists()
         bound = has_binding()
+        if resume_reader:
+            # The partial run created the reader and mint role, but did not
+            # attach a bucket binding or attempt data. Never recreate either.
+            if not present or bound:
+                report["stopReason"] = "reader-state-changed"
+                return report
+            check_reader_identity()
+            verify_role()
         if bound and not present:
             return report
         report["stage"] = "confirmation"
         if not approve(not present, not bound):
             return report
         report["stage"] = "existing-writer-authorization"
-        writer_token = delegated(WORKER, approve_delegation, report)
+        writer_token = delegated(WORKER, approve_delegation, report, reuse_only=resume_reader)
         issued_at = time.monotonic()
         if not present:
             report["stage"] = "create-reader"
@@ -291,11 +323,21 @@ def execute(approve, approve_delegation=None):
         report["stage"] = "reader-identity"
         retry_read(check_reader_identity)
         report["stage"] = "reader-authorization"
-        reader_token = delegated(READER, approve_delegation, report, new=not present)
+        reader_token = delegated(READER, approve_delegation, report, new=not present, reuse_only=resume_reader)
         if reader_token == writer_token:
             return report
         report["stage"] = "reader-policy"
-        if not bound and not has_binding():
+        if resume_reader:
+            # Recheck identity and direct grants after both prompts. A
+            # concurrent setup may have already started a data operation.
+            if not reader_exists() or not check_reader_identity():
+                report["stopReason"] = "reader-state-changed"
+                return report
+        currently_bound = bound or has_binding()
+        if resume_reader and currently_bound:
+            report["stopReason"] = "reader-state-changed"
+            return report
+        if not currently_bound:
             gc("storage", "buckets", "add-iam-policy-binding", "gs://" + BUCKET,
                "--member=" + MEMBER, "--role=" + ROLE, "--condition=title=" + TITLE + ",expression=" + RULE)
             report["addedBinding"] = True
@@ -312,6 +354,8 @@ def execute(approve, approve_delegation=None):
         report.update(stage="synthetic-restore", workspace=space, dataAttempted=True)
         report.update(run_probe(space, writer_token, reader_token))
         report.update(stage="complete", live=True)
+    except PromptStopped as exc:
+        report["stopReason"] = exc.args[0]
     except (Exception, KeyboardInterrupt):
         # Never echo IAM policies, identity details, credentials or child stderr.
         pass
@@ -324,7 +368,8 @@ def confirm(create, bind):
     print("Reader and binding persist. Any temporary delegation is a separate prompt. No keys or release.")
     print("One synthetic Firestore workspace and four new test archives will remain. Cloud fees may apply.")
     print("After confirmation a private copy of the final receipt will be saved under ~/.tital-memory-*.jsonl.")
-    return input("Type VERIFY to proceed, or press Enter to stop: ").strip() == "VERIFY"
+    print("If prompted, approve WRITER and READER separately. An empty response stops the check.")
+    return ask("SYNTHETIC RESTORE", "VERIFY")
 
 
 def report_outcome(outcome, confirmed):
@@ -345,7 +390,7 @@ def report_outcome(outcome, confirmed):
     return 0 if report["status"] == "OPERATOR_REPORTED_RESTORE" else 2
 
 
-def main():
+def main(resume_reader=False):
     confirmed = False
 
     def consent(create, bind):
@@ -353,11 +398,15 @@ def main():
         confirmed = confirm(create, bind)
         return confirmed
 
-    outcome = execute(consent, confirm_delegation)
+    if resume_reader:
+        print("Resume before the first data attempt. Existing unbound reader and exact mint role required.")
+        outcome = execute(consent, lambda email: confirm_delegation(email, reuse_only=True), resume_reader=True)
+    else:
+        outcome = execute(consent, confirm_delegation)
     return report_outcome(outcome, confirmed)
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 1 or not sys.stdin.isatty():
+    if sys.argv[1:] not in ([], ["--resume-reader"]) or not sys.stdin.isatty():
         sys.exit("Interactive Cloud Shell required")
-    sys.exit(main())
+    sys.exit(main(resume_reader=bool(sys.argv[1:])))
