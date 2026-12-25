@@ -24,6 +24,8 @@ jobs:
       (github.event_name == 'push' && github.event.before &&
        github.event.before != '686824a120957d7c3085f058a98c11e79598657c' &&
        github.event.head_commit.message &&
+       github.event.before != '044041a16629a143e64d04a52c34b08dc852d5d6' &&
+       !startsWith(github.event.head_commit.message, 'staging:') &&
        !startsWith(github.event.head_commit.message, 'memory-check:'))
     runs-on: ubuntu-latest
     steps:
@@ -112,3 +114,38 @@ jobs:
         env:
           CI_RELEASE_TOKEN: ${{ steps.identity.outputs.access_token }}
         run: python3 -I -S -B control/.github/memory/verify.py
+
+  staging:
+    name: Isolated staging preflight
+    if: >-
+      github.repository_id == '1499053432' && github.ref == 'refs/heads/main' &&
+      github.run_attempt == '1' && github.event_name == 'push' &&
+      github.event.before == '044041a16629a143e64d04a52c34b08dc852d5d6' &&
+      startsWith(github.event.head_commit.message, 'staging:')
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          sparse-checkout: .github/staging
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+      - id: preview-auth
+        uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77
+        with:
+          project_id: tital-research-234612f6c9
+          workload_identity_provider: projects/891170111945/locations/global/workloadIdentityPools/research-github/providers/actions
+          service_account: research-cd@tital-research-234612f6c9.iam.gserviceaccount.com
+          create_credentials_file: false
+          export_environment_variables: false
+          token_format: access_token
+          access_token_lifetime: 600s
+      - name: Check staging capability and fingerprint existing resources
+        env:
+          STAGE_GOOGLE: ${{ steps.preview-auth.outputs.access_token }}
+        run: node .github/staging/inspect.mjs
