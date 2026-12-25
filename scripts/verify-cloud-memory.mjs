@@ -53,15 +53,41 @@ async function probe(bucket,writer,reader,transport,space='science-lab-'+randomU
     const local=join(dir,'recovered.sqlite');
     const restored=await restoreScienceSnapshot(local,bytes,reopened.receipt);
     assert.equal(restored.restoredRuns,1);
-    const inspect=async state=>{
-      assert.ok(state.paused);
+    const inspect=async (state,_save,readRun)=>{
+      assert.equal(state.paused,true);
       const c=state.companies[0];
       assert.deepEqual(c.autonomy.queue.map(row=>row.targetId).sort(),targets);
       for(const id of targets)assert.equal(memoryEligibility(c,id).eligible,false);
-      return {ids:state.scienceLab.runIds,queue:c.autonomy.queue,usage:state.usage};
+      // Completed Firestore runs are stored separately. A matching list of
+      // IDs cannot establish that the referenced history still exists.
+      const ids=state.scienceLab.runIds;
+      assert.equal(ids.length,1);
+      const run=await readRun(ids[0]);
+      assert.equal(run?.id,ids[0],'Missing stored run');
+      const protocol=c.protocols.records[0];
+      assert.equal(protocol.attempts.length,1);
+      assert.equal(protocol.attempts[0].id,first.reading);
+      assert.equal(protocol.attempts[0].conformance,'MATCHES_REGISTERED_METADATA');
+      assert.ok(Object.values(state.usage).some(day=>day.calls>0));
+      return {run,protocol,queue:c.autonomy.queue,usage:state.usage};
     };
-    assert.deepEqual(await withStore(local,inspect),await withStore(path,inspect));
+    const recovered=await withStore(local,inspect);
+    assert.deepEqual(recovered,await withStore(path,inspect),'Recovered history, protocol, queue or usage changed');
     assert.equal((await scienceCycle(local,'tick')).work,'PAUSED');
+    // Exercise continuation only on disposable SQLite. The cloud record
+    // stays paused at exactly one reading and receives no extra uploads.
+    assert.equal((await scienceCycle(local,'resume')).paused,false);
+    const continued=await scienceCycle(local,'tick');
+    assert.equal(continued.attempts,2);
+    assert.ok(continued.reading&&continued.reading!==first.reading);
+    await scienceCycle(local,'pause');
+    const final=await scienceCycle(local,'status');
+    assert.equal(final.paused,true);
+    assert.equal(final.attempts,2);
+    await withStore(local,async(state,_save,readRun)=>{
+      assert.deepEqual(await readRun(recovered.run.id),recovered.run);
+      assert.deepEqual(state.companies[0].protocols.records[0].attempts[0],recovered.protocol.attempts[0]);
+    });
     return {runs:1,readings:1,corrections:targets.length,paused:true,restored:true,
       workspace:space,archiveSHA256:reopened.receipt.sha,generation:reopened.receipt.generation,
       scientificStatus:'UNVERIFIED',releaseAuthorized:false};

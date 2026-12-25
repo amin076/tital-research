@@ -123,6 +123,11 @@ publish(){
   echo "Hosting revision $rev not visible after publication" >&2
   return 1
 }
+# Keep manual releases and every commit-message shortcut behind the same
+# decision as the unprivileged Actions job. Never infer consent from a prefix.
+case "${1:-}" in
+ release|hosting) node scripts/release-gate.mjs ;;
+esac
 case "${1:-}" in
  check-image) check_image ;;
  cloud-build) cloud_build ;;

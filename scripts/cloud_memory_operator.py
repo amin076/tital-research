@@ -16,6 +16,7 @@ import uuid
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 from cloud_access import inspect, PROJECT, BUCKET, WORKER, DATABASE
+import memory_receipt
 from memory_receipt import PREFIX as RECEIPT_PREFIX, assess, save_local
 
 NAME = "research-lab-restore"
@@ -29,6 +30,9 @@ RULE = f"resource.type == 'storage.googleapis.com/Object' && resource.name.start
 SCOPES = {WORKER: ("datastore", "devstorage.read_write"), READER: ("devstorage.read_only",)}
 CHECKS = ("project", "database", "workerCreate", "workerDatabase", "jobIdentity")
 SOURCE = "1cbe8e407772af32a82109989e5f19a91d9bb5998138e24cdcc8a4a84b4854ab"
+# 600s token, 230s child timeout and 30s margin.
+MAX_WRITER_AGE = 340
+PENDING_NAME = ".tital-memory-pending.jsonl"
 
 
 def gc(*args):
@@ -140,18 +144,45 @@ def run_probe(space, writer, reader):
     result = subprocess.run(["node", "scripts/cloud-memory-session.mjs"], cwd=ROOT, env=env,
                             input=json.dumps(dict(space=space, writer=writer, reader=reader)),
                             text=True, timeout=230, capture_output=True, check=True)
-    got = json.loads(result.stdout)
+    got = json.loads(result.stdout, object_pairs_hook=memory_receipt.unique)
     expected = dict(workspace=space, readings=1, runs=1, corrections=2, paused=True, restored=True,
                     releaseAuthorized=False, scientificStatus="UNVERIFIED", sourceSHA256=SOURCE)
-    if any(got.get(k) != v for k, v in expected.items()):
+    if (type(got) is not dict or got.keys() != expected.keys() | {"archiveSHA256", "generation"}
+            or any(type(got[k]) is not type(v) or got[k] != v for k, v in expected.items())):
         raise ValueError()
     digest = got["archiveSHA256"]
     generation = got["generation"]
-    if (len(digest) != 64 or any(c not in "0123456789abcdef" for c in digest)
+    if (not isinstance(digest, str) or not memory_receipt.HASH.fullmatch(digest)
             or not isinstance(generation, str) or not generation.isascii()
             or not generation.isdigit() or not 1 <= len(generation) <= 25 or generation.startswith("0")):
         raise ValueError()
     return dict(**expected, archiveSHA256=digest, generation=generation)
+
+
+def reserve_attempt(attempt):
+    # Publish an already validated, fsynced 0600 record without replacing a
+    # concurrent or interrupted session. A crash after this point means HOLD.
+    path = memory_receipt.save_local(RECEIPT_PREFIX + json.dumps(attempt, separators=(",", ":")), SOURCE)
+    try:
+        os.link(path, path.parent / PENDING_NAME)
+    finally:
+        path.unlink()
+    directory = os.open(path.parent, os.O_RDONLY | os.O_DIRECTORY)
+    try:
+        os.fsync(directory)
+    finally:
+        os.close(directory)
+
+
+def retire_attempt(outcome):
+    # Never clear another session's record, even after a successful restore.
+    pending = Path.home() / PENDING_NAME
+    expected = {k: v for k, v in outcome.items() if k not in memory_receipt.RESTORE}
+    expected.update(stage="synthetic-restore", live=False)
+    line = RECEIPT_PREFIX + json.dumps(expected, separators=(",", ":")) + "\n"
+    if pending.is_symlink() or not pending.is_file() or pending.read_bytes() != line.encode("ascii"):
+        raise ValueError()
+    pending.unlink()
 
 
 def check_local():
@@ -208,6 +239,15 @@ def ensure_role(report):
     verify_role()
 
 
+def timed_issue(email):
+    # Include request and grant cleanup latency, but not prior denied attempts.
+    started = time.monotonic()
+    token = issue(email)
+    if not token:
+        raise ValueError()
+    return token, started
+
+
 def temporary_issue(email, approve, report, *, reuse_only=False):
     if email not in SCOPES:
         raise ValueError()
@@ -228,7 +268,7 @@ def temporary_issue(email, approve, report, *, reuse_only=False):
     grants.append(entry)
     try:
         gc("iam", "service-accounts", "add-iam-policy-binding", *params)
-        return retry_read(lambda: issue(email))
+        return retry_read(lambda: timed_issue(email))
     finally:
         # A unique title prevents removal of an operator's existing binding.
         # The time condition also covers cancellation and a lost response.
@@ -244,7 +284,7 @@ def delegated(email, approve, report, new=False, *, reuse_only=False):
             if delay:
                 time.sleep(delay)
             try:
-                return issue(email)
+                return timed_issue(email)
             except FileNotFoundError:
                 continue
         raise TimeoutError()
@@ -313,8 +353,7 @@ def execute(approve, approve_delegation=None, *, resume_reader=False):
         if not approve(not present, not bound):
             return report
         report["stage"] = "existing-writer-authorization"
-        writer_token = delegated(WORKER, approve_delegation, report, reuse_only=resume_reader)
-        issued_at = time.monotonic()
+        writer_token, issued_at = delegated(WORKER, approve_delegation, report, reuse_only=resume_reader)
         if not present:
             report["stage"] = "create-reader"
             gc("iam", "service-accounts", "create", NAME, "--display-name=" + LABEL)
@@ -323,7 +362,7 @@ def execute(approve, approve_delegation=None, *, resume_reader=False):
         report["stage"] = "reader-identity"
         retry_read(check_reader_identity)
         report["stage"] = "reader-authorization"
-        reader_token = delegated(READER, approve_delegation, report, new=not present, reuse_only=resume_reader)
+        reader_token, _ = delegated(READER, approve_delegation, report, new=not present, reuse_only=resume_reader)
         if reader_token == writer_token:
             return report
         report["stage"] = "reader-policy"
@@ -337,6 +376,9 @@ def execute(approve, approve_delegation=None, *, resume_reader=False):
         if resume_reader and currently_bound:
             report["stopReason"] = "reader-state-changed"
             return report
+        if time.monotonic() - issued_at > MAX_WRITER_AGE:
+            report["stage"] = "insufficient-session-lifetime"
+            return report
         if not currently_bound:
             gc("storage", "buckets", "add-iam-policy-binding", "gs://" + BUCKET,
                "--member=" + MEMBER, "--role=" + ROLE, "--condition=title=" + TITLE + ",expression=" + RULE)
@@ -348,10 +390,17 @@ def execute(approve, approve_delegation=None, *, resume_reader=False):
         if not check_local():
             report["stage"] = "source-mismatch"
             return report
-        if time.monotonic() - issued_at > 340:
+        if time.monotonic() - issued_at > MAX_WRITER_AGE:
             report["stage"] = "insufficient-session-lifetime"
             return report
-        report.update(stage="synthetic-restore", workspace=space, dataAttempted=True)
+        attempt = dict(report, stage="synthetic-restore", workspace=space, dataAttempted=True)
+        try:
+            reserve_attempt(attempt)
+        except (OSError, RuntimeError, ValueError):
+            print("Cannot reserve private attempt record. Check ~/" + PENDING_NAME +
+                  " before any further action. No probe started by this session.", file=sys.stderr)
+            return report
+        report = attempt
         report.update(run_probe(space, writer_token, reader_token))
         report.update(stage="complete", live=True)
     except PromptStopped as exc:
@@ -368,6 +417,7 @@ def confirm(create, bind):
     print("Reader and binding persist. Any temporary delegation is a separate prompt. No keys or release.")
     print("One synthetic Firestore workspace and four new test archives will remain. Cloud fees may apply.")
     print("After confirmation a private copy of the final receipt will be saved under ~/.tital-memory-*.jsonl.")
+    print("An interrupted data attempt leaves ~/" + PENDING_NAME + " for review. Do not repeat it.")
     print("If prompted, approve WRITER and READER separately. An empty response stops the check.")
     return ask("SYNTHETIC RESTORE", "VERIFY")
 
@@ -383,6 +433,11 @@ def report_outcome(outcome, confirmed):
         try:
             path = save_local(line, SOURCE)
             print("Private operator receipt saved to ~/" + path.name)
+            if report["status"] == "OPERATOR_REPORTED_RESTORE":
+                try:
+                    retire_attempt(outcome)
+                except (OSError, RuntimeError, ValueError):
+                    print("Review ~/" + PENDING_NAME + ". Do not repeat the test.", file=sys.stderr)
         except (OSError, RuntimeError):
             # An unavailable home directory must never trigger another data operation.
             print("Private receipt unavailable. Retain the final line. Do not repeat the test.", file=sys.stderr)
@@ -392,6 +447,10 @@ def report_outcome(outcome, confirmed):
 
 def main(resume_reader=False):
     confirmed = False
+    if os.path.lexists(Path.home() / PENDING_NAME):
+        print("Review the outstanding private attempt in ~/" + PENDING_NAME +
+              ". Do not repeat the test.", file=sys.stderr)
+        return 2
 
     def consent(create, bind):
         nonlocal confirmed

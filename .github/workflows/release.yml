@@ -11,13 +11,21 @@ concurrency:
 jobs:
   test:
     runs-on: ubuntu-latest
+    outputs:
+      authorized: ${{ steps.candidate.outputs.authorized }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: 24
       - run: npm ci --ignore-scripts --no-fund --no-audit
-      - run: npm test
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: bash scripts/test-director.sh
       - uses: hashicorp/setup-terraform@v3
         with:
           terraform_version: 1.12.2
@@ -25,9 +33,13 @@ jobs:
           terraform -chdir=infra fmt -check
           terraform -chdir=infra init -backend=false
           terraform -chdir=infra validate
+          terraform -chdir=infra test
+      - name: Check scientific, integration and operator decisions before cloud authentication
+        id: candidate
+        run: node scripts/release-gate.mjs --github-output
   deploy:
     needs: test
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && needs.test.outputs.authorized == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 25
     permissions:
@@ -40,6 +52,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
+      - run: npm ci --omit=dev --ignore-scripts --no-fund --no-audit
       - uses: google-github-actions/auth@v3
         with:
           project_id: tital-research-234612f6c9

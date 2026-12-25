@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {emulateMemoryCheck,requireTarget} from '../scripts/verify-cloud-memory.mjs';
+import {withStore} from '../src/director/store.mjs';
+import {scienceCycle} from '../src/director/science-cycle.mjs';
 const emulator=process.env.GOOGLE_CLOUD_PROJECT==='demo-tital'&&/^127\.0\.0\.1:\d+$/.test(process.env.FIRESTORE_EMULATOR_HOST??'');
 const auth=token=>({getAccessToken:async()=>token});
 test('operator storage check refuses ambiguous, emulator or production runtime configuration',()=>{
@@ -10,7 +12,7 @@ test('operator storage check refuses ambiguous, emulator or production runtime c
     {TITAL_PRODUCTION:'1'},{FIRESTORE_EMULATOR_HOST:'127.0.0.1:9000'},{STORAGE_EMULATOR_HOST:'localhost'}])
    assert.throws(()=>requireTarget({...target,...patch}),/target/);
 });
-test('storage check restores the pending correction once with a separate reader and paused state',{skip:!emulator},async()=>{
+function archiveFixture(onRead=async()=>{}){
  const saved=new Map();let reads=0;
  const transport=async(url,opts)=>{
   const u=new URL(url);
@@ -28,13 +30,37 @@ test('storage check restores the pending correction once with a separate reader 
   }
   assert.equal(opts.method,'GET');reads++;
   assert.equal(opts.headers.Authorization,'Bearer fixture-reader');
-  const row=saved.get(decodeURIComponent(u.pathname.split('/o/')[1]));
+  const name=decodeURIComponent(u.pathname.split('/o/')[1]);
+  const row=saved.get(name);
   for(const k of ['ifGenerationMatch','generation'])assert.equal(u.searchParams.get(k),row.generation);
+  await onRead('firestore:'+name.split('/')[1]);
   return new Response(row.bytes,{headers:{'x-goog-generation':row.generation}});
  };
- const report=await emulateMemoryCheck(auth('fixture-writer'),auth('fixture-reader'),transport);
+ return {run:()=>emulateMemoryCheck(auth('fixture-writer'),auth('fixture-reader'),transport),
+   counts:()=>({writes:saved.size,reads})};
+}
+test('only disposable SQLite continues after a generation-exact restore',{skip:!emulator},async()=>{
+ const fixture=archiveFixture();
+ const report=await fixture.run();
  assert.equal(report.live,false);assert.equal(report.releaseAuthorized,false);
  assert.equal(report.corrections,2);assert.ok(report.restored&&report.paused);
  assert.equal(report.runs,1);assert.equal(report.readings,1);
- assert.equal(saved.size,4);assert.equal(reads,1);
+ assert.deepEqual(fixture.counts(),{writes:4,reads:1});
+ const status=await scienceCycle('firestore:'+report.workspace,'status');
+ assert.equal(status.paused,true);
+ assert.equal(status.runs,1);
+ assert.equal(status.attempts,1);
+ assert.equal(status.receipt.generation,report.generation);
+});
+
+test('matching run IDs cannot hide a change to the completed Firestore run',{skip:!emulator},async()=>{
+ const fixture=archiveFixture(async path=>{
+   await withStore(path,async(state,save,readRun)=>{
+     const run=await readRun(state.scienceLab.runIds[0]);
+     state.runs.push({...run,reviewNote:'changed after upload'});
+     await save(state);
+   });
+ });
+ await assert.rejects(fixture.run(),/Recovered history/);
+ assert.deepEqual(fixture.counts(),{writes:4,reads:1});
 });

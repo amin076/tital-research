@@ -1,20 +1,35 @@
 """No gcloud, IAM credentials, cloud data or live API calls in these tests."""
-from contextlib import redirect_stdout
+from contextlib import redirect_stderr, redirect_stdout
 import io
 import json
 import os
+from pathlib import Path
+import tempfile
 import unittest
 from unittest.mock import patch, Mock
 
 import cloud_memory_operator as op
 
 
+class LocalIdentityTests(unittest.TestCase):
+    @unittest.skipUnless((op.ROOT / "node_modules/google-auth-library").is_dir() or os.getenv("CI"),
+                         "Run npm ci to exercise the actual operator imports")
+    def test_reviewed_source_and_operator_imports_match(self):
+        with tempfile.TemporaryDirectory() as home, \
+             patch.dict(os.environ, {"HOME": home, "PATH": os.environ["PATH"]}, clear=True):
+            self.assertTrue(op.check_local())
+
+
 class OperatorTests(unittest.TestCase):
     def setUp(self):
+        home = tempfile.TemporaryDirectory()
+        self.addCleanup(home.cleanup)
+        self.home = Path(home.name)
+        self.pending = self.home / op.PENDING_NAME
         self.account = False
         self.bound = False
         self.changes = []
-        self.patch_env = patch.dict(os.environ, {}, clear=False)
+        self.patch_env = patch.dict(os.environ, {"HOME": home.name}, clear=False)
         self.patch_env.start()
         self.addCleanup(self.patch_env.stop)
         for key in ('CLOUDSDK_AUTH_IMPERSONATE_SERVICE_ACCOUNT', 'FIRESTORE_EMULATOR_HOST',
@@ -105,6 +120,7 @@ class OperatorTests(unittest.TestCase):
         self.assertFalse(outcome['createdReader'] or outcome.get('createdMintRole'))
         self.assertTrue(outcome['live'] and outcome['addedBinding'])
         self.assertFalse(outcome['releaseAuthorized'])
+        self.assertFalse(self.pending.exists())
         again, prompts = self.interactive_resume(['VERIFY'])
         self.assertEqual((again['stopReason'],prompts),('reader-state-changed',[]))
         op.run_probe.assert_called_once()
@@ -155,8 +171,119 @@ class OperatorTests(unittest.TestCase):
         self.assertFalse(outcome['dataAttempted'])
         op.run_probe.assert_not_called()
 
+    def test_delayed_writer_cleanup_or_reader_prompt_stops_before_binding(self):
+        self.account = True
+        for delay_on in ('remove-worker', 'reader-prompt'):
+            self.changes.clear()
+            clock = Mock(return_value=0)
+
+            def command(*args):
+                result = self.gc(*args)
+                if delay_on == 'remove-worker' and self.changes == ['add-worker', 'remove-worker']:
+                    clock.return_value = op.MAX_WRITER_AGE + 1
+                return result
+
+            def approve(email):
+                if delay_on == 'reader-prompt' and email == op.READER:
+                    clock.return_value = op.MAX_WRITER_AGE + 1
+                return True
+
+            op.gc.side_effect = command
+            op.issue.side_effect = [PermissionError(), 'fake-worker', PermissionError(), 'fake-reader']
+            with patch.object(op.time, 'monotonic', clock), \
+                 patch.object(op, 'owner_member', return_value='user:test@example.org'):
+                outcome = op.execute(lambda *_: True, approve, resume_reader=True)
+            self.assertEqual(outcome['stage'], 'insufficient-session-lifetime')
+            self.assertFalse(outcome['dataAttempted'] or outcome['addedBinding'])
+            self.assertNotIn('bind', self.changes)
+            self.assertFalse(self.pending.exists())
+            op.run_probe.assert_not_called()
+
+    def test_preflight_consuming_remaining_budget_does_not_start_child(self):
+        self.account = True
+        with patch.object(op.time, 'monotonic', side_effect=[0, 1, 2, op.MAX_WRITER_AGE + 1]):
+            outcome = op.execute(lambda *_: True, resume_reader=True)
+        self.assertEqual(outcome['stage'], 'insufficient-session-lifetime')
+        self.assertTrue(outcome['addedBinding'])
+        self.assertFalse(outcome['dataAttempted'] or self.pending.exists())
+        op.run_probe.assert_not_called()
+
+    def test_interrupted_probe_preserves_private_marker_and_blocks_both_cli_modes(self):
+        self.account = True
+
+        def interrupted(space, writer, reader):
+            self.assertEqual(self.pending.stat().st_mode & 0o777, 0o600)
+            raw = self.pending.read_text()
+            self.assertNotIn('fake-', raw)
+            self.assertNotIn('@', raw)
+            self.assertEqual(json.loads(raw[len(op.RECEIPT_PREFIX):])['workspace'], space)
+            self.assertEqual(op.assess(raw, op.SOURCE)['status'], 'HOLD')
+            raise SystemExit(143)
+
+        op.run_probe.side_effect = interrupted
+        with self.assertRaises(SystemExit):
+            self.interactive_resume(['VERIFY', 'DELEGATE', 'DELEGATE'])
+        saved = self.pending.read_bytes()
+        self.assertTrue(op.assess(saved.decode('ascii'), op.SOURCE)['dataAttempted'])
+        for resume in (True, False):
+            with patch.object(op, 'execute') as execute, redirect_stderr(io.StringIO()) as err:
+                self.assertEqual(op.main(resume_reader=resume), 2)
+                execute.assert_not_called()
+                self.assertIn(op.PENDING_NAME, err.getvalue())
+                self.assertNotIn('fake-', err.getvalue())
+            self.assertEqual(self.pending.read_bytes(), saved)
+        op.run_probe.assert_called_once()
+
+    def test_pending_creation_failure_or_competing_session_never_starts_probe(self):
+        self.account = True
+        with patch.object(op.memory_receipt, 'save_local', side_effect=OSError('fake-private')), \
+             redirect_stderr(io.StringIO()) as err:
+            outcome = self.run_operator()
+        self.assertFalse(outcome['dataAttempted'])
+        self.assertNotIn('fake-private', err.getvalue())
+        self.pending.write_text('concurrent')
+        with redirect_stderr(io.StringIO()):
+            outcome = self.run_operator()
+        self.assertFalse(outcome['dataAttempted'])
+        self.assertEqual(self.pending.read_text(), 'concurrent')
+        self.assertEqual(list(self.home.iterdir()), [self.pending])
+        op.run_probe.assert_not_called()
+
+    def test_successful_private_final_receipt_replaces_marker_only_after_save(self):
+        self.account = True
+        op.run_probe.return_value = dict(runs=1, readings=1, corrections=2, paused=True, restored=True,
+                                         scientificStatus='UNVERIFIED', sourceSHA256=op.SOURCE,
+                                         generation='301', archiveSHA256='a'*64)
+        with patch.object(op, 'confirm', return_value=True), redirect_stdout(io.StringIO()):
+            self.assertEqual(op.main(resume_reader=True), 0)
+        self.assertFalse(self.pending.exists())
+        final, = self.home.glob('.tital-memory-*.jsonl')
+        self.assertEqual(op.assess(final.read_text(), op.SOURCE)['status'], 'OPERATOR_REPORTED_RESTORE')
+        self.assertEqual(final.stat().st_mode & 0o777, 0o600)
+
+    def test_failed_final_save_or_mismatched_session_preserves_marker(self):
+        self.account = True
+        outcome = self.run_operator()
+        outcome.update(runs=1, readings=1, corrections=2, paused=True, scientificStatus='UNVERIFIED',
+                       sourceSHA256=op.SOURCE, generation='301', archiveSHA256='a'*64)
+        saved = self.pending.read_bytes()
+        with patch.object(op, 'save_local', side_effect=OSError('fake-private')), \
+             redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
+            self.assertEqual(op.report_outcome(outcome, True), 0)
+        self.assertEqual(self.pending.read_bytes(), saved)
+        outcome['workspace'] = 'science-lab-verify-' + str(op.uuid.uuid4())
+        with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()) as err:
+            self.assertEqual(op.report_outcome(outcome, True), 0)
+        self.assertIn(op.PENDING_NAME, err.getvalue())
+        self.assertEqual(self.pending.read_bytes(), saved)
+
     def test_approved_once_and_idempotent_setup(self):
-        first, second = self.run_operator(), self.run_operator()
+        first = self.run_operator()
+        first.update(runs=1, readings=1, corrections=2, paused=True, scientificStatus='UNVERIFIED',
+                     sourceSHA256=op.SOURCE, generation='301', archiveSHA256='a'*64)
+        with redirect_stdout(io.StringIO()):
+            self.assertEqual(op.report_outcome(first, True), 0)
+        second = self.run_operator()
         self.assertEqual(self.changes, ['create', 'bind'])
         self.assertTrue(first['live'] and second['live'])
         self.assertNotEqual(first['workspace'], second['workspace'])
@@ -205,12 +332,16 @@ class OperatorTests(unittest.TestCase):
         result = self.run_operator()
         self.assertFalse(result['live'])
         self.assertTrue(result['dataAttempted'])
+        self.assertEqual(json.loads(self.pending.read_text()[len(op.RECEIPT_PREFIX):]), result)
         op.run_probe.assert_called_once()
 
     def test_session_uses_stdin_and_rejects_unbound_or_stale_receipt(self):
         original = RUN_PROBE
         for change in [{}, {'releaseAuthorized': True}, {'sourceSHA256': 'wrong'},
-                       {'generation': '0'}, {'restored': False}, {'workspace': 'other'}]:
+                       {'generation': '0'}, {'restored': False}, {'workspace': 'other'},
+                       {'runs': True}, {'runs': 1.0}, {'readings': True}, {'corrections': 2.0},
+                       {'paused': 1}, {'restored': 1}, {'releaseAuthorized': 0},
+                       {'archiveSHA256': ['a'] * 64}, {'extra': 'unexpected'}]:
             result = dict(workspace='fixture', readings=1, runs=1, corrections=2, paused=True,
                           releaseAuthorized=False, scientificStatus='UNVERIFIED', restored=True,
                           archiveSHA256='a'*64, generation='10', sourceSHA256=op.SOURCE)
@@ -224,6 +355,14 @@ class OperatorTests(unittest.TestCase):
                 self.assertNotIn('fake-', repr(run.call_args.args))
                 self.assertNotIn('fake-', repr(run.call_args.kwargs['env']))
                 self.assertIn('fake-reader', run.call_args.kwargs['input'])
+
+    def test_child_receipt_rejects_duplicate_keys(self):
+        result = dict(workspace='fixture', readings=1, runs=1, corrections=2, paused=True,
+                      releaseAuthorized=False, scientificStatus='UNVERIFIED', restored=True,
+                      archiveSHA256='a'*64, generation='10', sourceSHA256=op.SOURCE)
+        raw = '{"releaseAuthorized":true,' + json.dumps(result)[1:]
+        with patch.object(op.subprocess, 'run', return_value=Mock(stdout=raw)), self.assertRaises(ValueError):
+            RUN_PROBE('fixture', 'fake-writer', 'fake-reader')
 
 
     def test_owner_must_be_direct_and_approved(self):
@@ -246,7 +385,7 @@ class OperatorTests(unittest.TestCase):
             with patch.object(op, 'owner_member', return_value='user:test@example.org'), \
                  patch.object(op, 'ensure_role'), patch.object(op, 'gc') as calls:
                 if valid:
-                    self.assertEqual(op.delegated(op.WORKER, lambda _: True, report), 'fake-test')
+                    self.assertEqual(op.delegated(op.WORKER, lambda _: True, report)[0], 'fake-test')
                 else:
                     with self.assertRaises(ValueError):
                         op.delegated(op.WORKER, lambda _: True, report)
