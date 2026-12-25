@@ -24,7 +24,7 @@ jobs:
       (github.event_name == 'push' && github.event.before &&
        github.event.before != '686824a120957d7c3085f058a98c11e79598657c' &&
        github.event.head_commit.message &&
-       github.event.before != 'c8aafe553afa99f606f80e3623f4e7f9073602f8' &&
+       github.event.before != '3c4a17e7fcbf949f6642e37e68491603954c2e39' &&
        !startsWith(github.event.head_commit.message, 'staging:') &&
        !startsWith(github.event.head_commit.message, 'memory-check:'))
     runs-on: ubuntu-latest
@@ -116,12 +116,46 @@ jobs:
         run: python3 -I -S -B control/.github/memory/verify.py
 
   staging:
-    name: Isolated staging preflight
+    name: Build and test isolated staging application
     if: >-
       github.repository_id == '1499053432' && github.ref == 'refs/heads/main' &&
       github.run_attempt == '1' && github.event_name == 'push' &&
-      github.event.before == 'c8aafe553afa99f606f80e3623f4e7f9073602f8' &&
+      github.event.before == '3c4a17e7fcbf949f6642e37e68491603954c2e39' &&
       startsWith(github.event.head_commit.message, 'staging:')
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          path: control
+          sparse-checkout: .github/staging
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          path: candidate
+          ref: c0313c2ce609133d21330e163a9e5febee6d0ed7
+          persist-credentials: false
+      - name: Build the browser engine from the tested candidate and exercise both languages
+        run: |
+          npm ci --prefix candidate --include=dev --ignore-scripts --no-audit --no-fund
+          npm ci --prefix control/.github/staging --ignore-scripts --no-audit --no-fund
+          node control/.github/staging/build.mjs candidate browser-output
+          node control/.github/staging/smoke.mjs browser-output
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: staging-site
+          path: browser-output
+          if-no-files-found: error
+          retention-days: 1
+
+  publish-stage:
+    name: Publish a separate staging site
+    needs: staging
     runs-on: ubuntu-latest
     timeout-minutes: 8
     permissions:
@@ -135,6 +169,10 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: 24
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: staging-site
+          path: browser-output
       - id: preview-auth
         uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77
         with:
@@ -145,7 +183,27 @@ jobs:
           export_environment_variables: false
           token_format: access_token
           access_token_lifetime: 600s
-      - name: Check staging capability and fingerprint existing resources
+      - name: Publish only a new Firebase site and compare production fingerprints
         env:
           STAGE_GOOGLE: ${{ steps.preview-auth.outputs.access_token }}
-        run: node .github/staging/inspect.mjs
+        run: node .github/staging/publish.mjs browser-output
+
+  verify-stage:
+    name: Test published staging in Chrome
+    needs: publish-stage
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          sparse-checkout: .github/staging
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+      - name: Check the deployed application on mobile and desktop
+        run: |
+          npm ci --prefix .github/staging --ignore-scripts --no-audit --no-fund
+          node .github/staging/smoke.mjs --published

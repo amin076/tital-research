@@ -1,0 +1,9 @@
+{
+  "name": "tital-staging-build",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "hash.js": "1.1.7",
+    "playwright-core": "1.57.0"
+  }
+}
