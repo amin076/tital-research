@@ -1,3 +1,4 @@
+import {AsyncLocalStorage} from 'node:async_hooks';
 import {Firestore} from '@google-cloud/firestore';
 import {randomUUID,createHash} from 'node:crypto';
 import {gzipSync,gunzipSync} from 'node:zlib';
@@ -26,13 +27,28 @@ function writeChunks(tx,ref,packed,oldCount){
   for(let i=packed.count;i<oldCount;i++)tx.delete(ref.collection('chunks').doc(String(i)));
 }
 
+// The operator test must never inherit a Cloud Shell user's Firestore access.
+// Bind an in-memory client to a single synthetic workspace for this async call.
+const verification = new AsyncLocalStorage();
+export function withVerificationWriter(name,authClient,run){
+  if(!/^science-lab-verify-[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(name)||
+     !authClient||typeof authClient.getRequestHeaders!=='function'||verification.getStore())
+    throw Error('Invalid verification context');
+  return verification.run({name,authClient},run);
+}
+
 // Only the owner may persist reservations. No model or search call is inside
 // a replayable Firestore transaction. A lost lease fences off the old process.
 export async function withResearchStore(name,fn,runId,env=process.env){
   if(!/^[a-zA-Z0-9_-]{1,80}$/.test(name)||runId&&!/^RUN-[a-f0-9-]+$/.test(runId))throw Error('Invalid research address');
   const projectId=env.GOOGLE_CLOUD_PROJECT||env.PROJECT_ID;
   if(!projectId)throw Error('Set GOOGLE_CLOUD_PROJECT');
-  const db=new Firestore({projectId,databaseId:env.DATABASE||'research-memory'});
+  const scoped=verification.getStore();
+  if(scoped&&(scoped.name!==name||projectId!=='tital-research-234612f6c9'||
+     env.DATABASE!=='research-memory'||env.TITAL_PRODUCTION==='1'||process.env.FIRESTORE_EMULATOR_HOST))
+    throw Error('Verification scope mismatch');
+  const db=new Firestore({projectId,databaseId:env.DATABASE||'research-memory',
+    ...(scoped?{authClient:scoped.authClient}:{})});
   const ref=db.collection('generalDirectors').doc(name);
   const history=ref.collection('runs');
   const owner=randomUUID();

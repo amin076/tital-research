@@ -1,0 +1,333 @@
+"""One operator-approved synthetic restore. No deployment or service account keys.
+
+Use only on an immutable, reviewed checkout from a normal Cloud Shell.
+No Google session credential passes to the verification subprocess.
+"""
+import http.client
+import json
+from pathlib import Path
+import os
+import re
+import subprocess
+import sys
+import time
+import uuid
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+from cloud_access import inspect, PROJECT, BUCKET, WORKER, DATABASE
+
+NAME = "research-lab-restore"
+LABEL = "Tital synthetic restore verifier"
+READER = NAME + "@" + PROJECT + ".iam.gserviceaccount.com"
+MEMBER = "serviceAccount:" + READER
+ROLE = "roles/storage.objectViewer"
+TITLE = "TitalSyntheticRestoreOnly"
+PREFIX = f"projects/_/buckets/{BUCKET}/objects/science-lab/science-lab-verify-"
+RULE = f"resource.type == 'storage.googleapis.com/Object' && resource.name.startsWith('{PREFIX}')"
+SCOPES = {WORKER: ("datastore", "devstorage.read_write"), READER: ("devstorage.read_only",)}
+CHECKS = ("project", "database", "workerCreate", "workerDatabase", "jobIdentity")
+SOURCE = "462ec443032b889305f82470993bbbfe35b344d9ee682adbdb2aee8c14a90786"
+
+
+def gc(*args):
+    # No shell, no persistent gcloud config edits, no raw errors in the report.
+    return subprocess.run(["gcloud", *args, "--project=" + PROJECT, "--quiet"],
+                          capture_output=True, stdin=subprocess.DEVNULL,
+                          timeout=80, check=True, text=True).stdout.strip()
+
+
+def accounts():
+    return json.loads(gc("iam", "service-accounts", "list", "--filter=email=" + READER,
+                         "--format=json(email,displayName,disabled)"))
+
+
+def reader_exists():
+    rows = accounts()
+    if not isinstance(rows, list):
+        raise ValueError()
+    if not rows:
+        return False
+    if (len(rows) != 1 or rows[0].get("email") != READER or rows[0].get("disabled")
+            or rows[0].get("displayName") != LABEL):
+        raise ValueError()
+    return True
+
+
+def has_binding():
+    # Never add a second or broader binding to a conflicting identity.
+    matches = []
+    for target in (("storage", "buckets", "get-iam-policy", "gs://" + BUCKET),
+                   ("projects", "get-iam-policy", PROJECT)):
+        rows = json.loads(gc(*target, "--format=json"))["bindings"]
+        for row in rows:
+            if MEMBER in row["members"]:
+                matches.append((target[0], row["role"], row.get("condition", {}).get("expression")))
+    if matches and matches != [("storage", ROLE, RULE)]:
+        raise ValueError()
+    return bool(matches)
+
+
+def issue(email):
+    # IAM Credentials generates a 10-minute token with explicit OAuth scopes.
+    # No fallback to the operator for either Firestore or Storage.
+    scopes = ["https://www.googleapis.com/auth/" + scope for scope in SCOPES[email]]
+    access = gc("auth", "print-access-token")
+    if not access:
+        raise ValueError()
+    conn = http.client.HTTPSConnection("iamcredentials.googleapis.com", timeout=25)
+    try:
+        conn.request("POST", "/v1/projects/-/serviceAccounts/" + email + ":generateAccessToken",
+                     json.dumps({"scope": scopes, "lifetime": "600s"}),
+                     {"Authorization": "Bearer " + access, "Content-Type": "application/json",
+                      "x-goog-user-project": PROJECT})
+        result = conn.getresponse()
+        if result.status == 403:
+            details = json.loads(result.read(65536)).get("error", {})
+            if MINT_PERMISSION in details.get("message", "") or any(
+                    d.get("metadata", {}).get("permission") == MINT_PERMISSION for d in details.get("details", [])):
+                raise PermissionError()
+        if result.status == 404:
+            raise FileNotFoundError()
+        if result.status != 200:
+            raise ValueError()
+        token = json.loads(result.read(65536))["accessToken"]
+        if not isinstance(token, str) or not token or token == access:
+            raise ValueError()
+        return token
+    finally:
+        conn.close()
+
+
+def retry_read(operation):
+    # IAM and account creation can propagate asynchronously. Never repeat a write.
+    for delay in (0, 3, 7, 15, 30, 45, 60):
+        if delay:
+            time.sleep(delay)
+        try:
+            value = operation()
+            if value:
+                return value
+        except (PermissionError, FileNotFoundError, subprocess.CalledProcessError):
+            pass
+    raise TimeoutError()
+
+
+def reader_ready(space, token):
+    # Probe a nonexistent object in this new namespace. A forbidden read must
+    # stop before writing to Firestore. Only the later exact restore is proof.
+    name = f"science-lab%2F{space}%2Funwritten-preflight"
+    conn = http.client.HTTPSConnection("storage.googleapis.com", timeout=15)
+    try:
+        conn.request("GET", f"/storage/v1/b/{BUCKET}/o/{name}?fields=generation",
+                     headers={"Authorization": "Bearer " + token})
+        status = conn.getresponse().status
+        if status == 403:
+            return False
+        if status != 404:
+            raise ValueError()
+        return True
+    finally:
+        conn.close()
+
+
+def run_probe(space, writer, reader):
+    if not writer or not reader or reader == writer:
+        raise ValueError()
+    env = {"PATH": os.environ["PATH"], "GOOGLE_CLOUD_PROJECT": PROJECT, "DATABASE": DATABASE,
+           "HOME": "/nonexistent", "GOOGLE_APPLICATION_CREDENTIALS": "/nonexistent/no-fallback.json"}
+    result = subprocess.run(["node", "scripts/cloud-memory-session.mjs"], cwd=ROOT, env=env,
+                            input=json.dumps(dict(space=space, writer=writer, reader=reader)),
+                            text=True, timeout=230, capture_output=True, check=True)
+    got = json.loads(result.stdout)
+    expected = dict(workspace=space, readings=1, runs=1, corrections=2, paused=True, restored=True,
+                    releaseAuthorized=False, scientificStatus="UNVERIFIED", sourceSHA256=SOURCE)
+    if any(got.get(k) != v for k, v in expected.items()):
+        raise ValueError()
+    digest = got["archiveSHA256"]
+    generation = got["generation"]
+    if (len(digest) != 64 or any(c not in "0123456789abcdef" for c in digest)
+            or not isinstance(generation, str) or not generation.isascii()
+            or not generation.isdigit() or not 1 <= len(generation) <= 25 or generation.startswith("0")):
+        raise ValueError()
+    return dict(**expected, archiveSHA256=digest, generation=generation)
+
+
+def check_local():
+    cmd = ["node", "--input-type=module", "-e",
+           "import 'node:sqlite'; import './scripts/cloud-memory-session.mjs';"
+           "import {sourceIdentity} from './evaluation/identity.mjs';"
+           "console.log((await sourceIdentity('.')).repositorySourceSHA256)"]
+    result = subprocess.run(cmd, cwd=ROOT, capture_output=True, timeout=30, text=True, check=True)
+    return result.stdout.strip() == SOURCE
+
+
+def check_reader_identity():
+    # Do not attach this role to a previously shared or key-bearing account.
+    keys = json.loads(gc("iam", "service-accounts", "keys", "list", "--iam-account=" + READER,
+                         "--managed-by=user", "--format=json(name)"))
+    policy = json.loads(gc("iam", "service-accounts", "get-iam-policy", READER, "--format=json"))
+    if keys != [] or not isinstance(policy, dict) or policy.get("bindings"):
+        raise ValueError()
+    return True
+
+
+MINT_ID = "TitalSyntheticMint"
+MINT_ROLE = "projects/" + PROJECT + "/roles/" + MINT_ID
+MINT_PERMISSION = "iam.serviceAccounts.getAccessToken"
+
+
+def owner_member():
+    # Never authorize another account, service principal, group or indirect role.
+    if gc("config", "get-value", "auth/impersonate_service_account") not in ("", "(unset)"):
+        raise ValueError()
+    email = gc("auth", "list", "--filter=status:ACTIVE", "--format=value(account)")
+    if not re.fullmatch(r"[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+", email) or email.endswith("gserviceaccount.com"):
+        raise ValueError()
+    member = "user:" + email
+    rows = json.loads(gc("projects", "get-iam-policy", PROJECT, "--format=json"))["bindings"]
+    if not any(b["role"] == "roles/owner" and not b.get("condition") and member in b["members"] for b in rows):
+        raise PermissionError()
+    return member
+
+
+def ensure_role(report):
+    roles = json.loads(gc("iam", "roles", "list", "--format=json(name)"))
+    if not any(row.get("name") == MINT_ROLE for row in roles):
+        gc("iam", "roles", "create", MINT_ID, "--title=Tital synthetic test token issuance",
+           "--permissions=" + MINT_PERMISSION, "--stage=GA")
+        report["createdMintRole"] = True
+    role = json.loads(gc("iam", "roles", "describe", MINT_ID, "--format=json"))
+    if (role.get("name") != MINT_ROLE or role.get("deleted") or role.get("stage") != "GA"
+            or role.get("includedPermissions") != [MINT_PERMISSION]):
+        raise ValueError()
+
+
+def temporary_issue(email, approve, report):
+    if email not in SCOPES:
+        raise ValueError()
+    member = owner_member()
+    if not approve(email):
+        raise PermissionError()
+    if owner_member() != member:
+        raise ValueError()
+    ensure_role(report)
+    expiry = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() + 600))
+    condition = f"--condition=title=TitalTest{uuid.uuid4().hex},expression=request.time < timestamp('{expiry}')"
+    params = (email, "--member=" + member, "--role=" + MINT_ROLE, condition)
+    grants = report.setdefault("temporaryDelegation", [])
+    entry = dict(target="reader" if email == READER else "writer", expiresUTC=expiry, removed=False)
+    grants.append(entry)
+    try:
+        gc("iam", "service-accounts", "add-iam-policy-binding", *params)
+        return retry_read(lambda: issue(email))
+    finally:
+        # A unique title prevents removal of an operator's existing binding.
+        # The time condition also covers cancellation and a lost response.
+        gc("iam", "service-accounts", "remove-iam-policy-binding", *params)
+        entry["removed"] = True
+
+
+def delegated(email, approve, report, new=False):
+    try:
+        # Retry only a missing, newly created resource. A declined prompt
+        # must never be treated as a transient IAM propagation delay.
+        for delay in ((0, 3, 7, 15, 30) if new else (0,)):
+            if delay:
+                time.sleep(delay)
+            try:
+                return issue(email)
+            except FileNotFoundError:
+                continue
+        raise TimeoutError()
+    except PermissionError:
+        # The unattended path may never provision delegation.
+        if approve is None:
+            raise
+        return temporary_issue(email, approve, report)
+
+
+def confirm_delegation(email):
+    print("Optional temporary delegation to the signed-in direct project owner for", email)
+    print("May create a persistent custom role containing only", MINT_PERMISSION)
+    print("The binding is on this one service account. It expires in 10 minutes and is removed after issuance.")
+    print("While active, the owner can request credentials with this account's powers. Issued tokens survive removal.")
+    print("This test requests a 10-minute token for", ", ".join(SCOPES[email]))
+    return input("Type DELEGATE to grant temporarily, or press Enter to stop: ").strip() == "DELEGATE"
+
+
+def execute(approve, approve_delegation=None):
+    report = dict(stage="target", live=False, releaseAuthorized=False, dataAttempted=False,
+                  createdReader=False, addedBinding=False)
+    try:
+        if any(os.environ.get(k) for k in ("FIRESTORE_EMULATOR_HOST", "STORAGE_EMULATOR_HOST",
+                                           "CLOUDSDK_AUTH_CREDENTIAL_FILE_OVERRIDE", "CLOUDSDK_AUTH_ACCESS_TOKEN",
+                                           "CLOUDSDK_AUTH_ACCESS_TOKEN_FILE", "NODE_OPTIONS", "NODE_PATH",
+                                           "TITAL_PRODUCTION", "CLOUDSDK_AUTH_IMPERSONATE_SERVICE_ACCOUNT")):
+            return report
+        if not check_local():
+            report["stage"] = "source-mismatch"
+            return report
+        checks = inspect()
+        if not all(checks.get(k) == "match" for k in CHECKS):
+            return report
+        report["stage"] = "reader-inventory"
+        present = reader_exists()
+        bound = has_binding()
+        if bound and not present:
+            return report
+        report["stage"] = "confirmation"
+        if not approve(not present, not bound):
+            return report
+        report["stage"] = "existing-writer-authorization"
+        writer_token = delegated(WORKER, approve_delegation, report)
+        issued_at = time.monotonic()
+        if not present:
+            report["stage"] = "create-reader"
+            gc("iam", "service-accounts", "create", NAME, "--display-name=" + LABEL)
+            report["createdReader"] = True
+            retry_read(reader_exists)
+        report["stage"] = "reader-identity"
+        retry_read(check_reader_identity)
+        report["stage"] = "reader-authorization"
+        reader_token = delegated(READER, approve_delegation, report, new=not present)
+        if reader_token == writer_token:
+            return report
+        report["stage"] = "reader-policy"
+        if not bound and not has_binding():
+            gc("storage", "buckets", "add-iam-policy-binding", "gs://" + BUCKET,
+               "--member=" + MEMBER, "--role=" + ROLE, "--condition=title=" + TITLE + ",expression=" + RULE)
+            report["addedBinding"] = True
+        retry_read(has_binding)
+        report["stage"] = "reader-preflight"
+        space = "science-lab-verify-" + str(uuid.uuid4())
+        retry_read(lambda: reader_ready(space, reader_token))
+        if not check_local():
+            report["stage"] = "source-mismatch"
+            return report
+        if time.monotonic() - issued_at > 340:
+            report["stage"] = "insufficient-session-lifetime"
+            return report
+        report.update(stage="synthetic-restore", workspace=space, dataAttempted=True)
+        report.update(run_probe(space, writer_token, reader_token))
+        report.update(stage="complete", live=True)
+    except (Exception, KeyboardInterrupt):
+        # Never echo IAM policies, identity details, credentials or child stderr.
+        pass
+    return report
+
+
+def confirm(create, bind):
+    print(f"Project {PROJECT}. Create dedicated reader: {create}. Add restricted read binding: {bind}.")
+    print("Reader:", READER, "\nBucket:", BUCKET, "\nRole:", ROLE, "\nCondition:", RULE)
+    print("Reader and binding persist. Any temporary delegation is a separate prompt. No keys or release.")
+    print("One synthetic Firestore workspace and four new test archives will remain. Cloud fees may apply.")
+    return input("Type VERIFY to proceed, or press Enter to stop: ").strip() == "VERIFY"
+
+
+if __name__ == "__main__":
+    if len(sys.argv) != 1 or not sys.stdin.isatty():
+        sys.exit("Interactive Cloud Shell required")
+    outcome = execute(confirm, confirm_delegation)
+    print("TITAL-MEMORY " + json.dumps(outcome, separators=(",", ":")))
+    sys.exit(0 if outcome["live"] else 2)

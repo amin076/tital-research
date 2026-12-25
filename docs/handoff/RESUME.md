@@ -1,5 +1,7 @@
 # Start here — 25 December 2026
 
+**25 December · [Cloud Shell inventory received and keyless verification prepared](cloud-memory-check.md).** All seven expected fields matched. No separate direct viewer binding was seen. The owner report says liveTest not-run. Retain the main release trust. Do not ask for another inventory, keys or the full terminal. The next receipt is TITAL-MEMORY. No grant, live result, GitHub cloud trust change or deployment is implied by this commit. Package 15 stays on hold.
+
 **25 December · [Cloud configuration check](../package14-candidate.md#cloud-access-diagnosis).** Last main deployment authenticated successfully. The current worker/reader test uses a different execution context. A local credential failure or browser 403 does not show that the release grant was revoked. Check any existing TITAL-CHECK summary before asking the owner for more diagnostics. Six offline inventory checks passed. No live IAM change or live restore verification. Round 7 remains closed and package 15 is on hold.
 
 **25 December · [Numerical integration](../package14-candidate.md#numerical-development-after-round-7).** Developer-only recomposition of existing transforms after an empty fit went from 54 to 103 strict successes out of 144 and 16 to 32 extrapolations out of 48. Both requirements still fail. Eleven empty targets became wrong nonempty predictions. The option remains off by default. No repeats of the independent trial. The browser returned HTTP 403 for the cloud console. No authenticated storage receipt, live model run, merge or deployment.

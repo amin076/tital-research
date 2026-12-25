@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import {GoogleAuth} from 'google-auth-library';
 import {withStore} from '../src/director/store.mjs';
 import {scienceCycle,restoreScienceSnapshot} from '../src/director/science-cycle.mjs';
-import {scienceUpload,downloadScienceArchive} from '../src/director/research-store.mjs';
+import {scienceUpload,downloadScienceArchive,withVerificationWriter} from '../src/director/research-store.mjs';
 import {applySourceNotice,memoryEligibility} from '../src/director/memory.mjs';
 import {sourceIdentity} from '../evaluation/identity.mjs';
 
@@ -19,8 +19,7 @@ const writerEmail='research-worker@'+project+'.iam.gserviceaccount.com';
 const isTest=()=>process.env.GOOGLE_CLOUD_PROJECT==='demo-tital'&&
   /^127\.0\.0\.1:\d+$/.test(process.env.FIRESTORE_EMULATOR_HOST||'');
 
-async function probe(bucket,writer,reader,transport){
-  const space='science-lab-'+randomUUID();
+async function probe(bucket,writer,reader,transport,space='science-lab-'+randomUUID()){
   const path='firestore:'+space;
   const upload=scienceUpload(bucket,writer,transport);
   const run=op=>scienceCycle(path,op,{upload});
@@ -67,6 +66,14 @@ async function probe(bucket,writer,reader,transport){
       workspace:space,archiveSHA256:reopened.receipt.sha,generation:reopened.receipt.generation,
       scientificStatus:'UNVERIFIED',releaseAuthorized:false};
   }finally{await rm(dir,{recursive:true,force:true});}
+}
+
+// This entry point never attributes an identity or issues a live receipt by
+// itself. The operator runner must establish the two principals independently.
+export async function verifyWithScopedWriter(space,authClient,writer,reader){
+  requireTarget(process.env);
+  return withVerificationWriter(space,authClient,
+    ()=>probe(project+'-documents-v2',writer,reader,fetch,space));
 }
 
 // The injected path can never emit a live verification.

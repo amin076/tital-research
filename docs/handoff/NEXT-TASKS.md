@@ -1,5 +1,7 @@
 # Delivery queue · 25 December 2026
 
+**[Operator storage step](cloud-memory-check.md).** The owner already returned the inventory. Check for TITAL-MEMORY before attempting another run. If dataAttempted is true on failure, inspect the original namespace first. Verify source, identity separation, exact archive restore and delegation cleanup. Independent scientific failures remain separate. No merge, deployment or live research from the draft.
+
 **After the [numerical comparison](../package14-candidate.md#numerical-development-after-round-7).** Preserve the 41 failures and the indistinguishable pairs. Verify the archive with python3 scripts/candidate-development.py --compose. No promotion. The existing scope remains package 14 evidence completeness and numerical reliability at fixed cost, then independent acceptance and the package 15 release checks. Cloud verification still requires an authenticated worker and separate trusted archive reader. No open independent attempt.
 
 **After the qualitative extraction fix.** No replay or new round started. Preserve the [independent failures](../../evaluation/scientific-results/round7/README.md). Only development coverage has improved. The remaining scientific work is qualification and support retention across unseen documents, and numerical coverage under the unchanged observation limit. Validate isolated memory through an authorized writer and separate archive reader. Keep deployment and the public-data Vertex comparison behind scientific acceptance. No production switch from this branch.
