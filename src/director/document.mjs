@@ -3,7 +3,7 @@
 // sentence is admissible as a source quotation.
 import {createHash} from 'node:crypto';
 import {isDeepStrictEqual} from 'node:util';
-import {metrics,quantity,proseQuantity,words,includesPhrase,digits} from './quantity.mjs';
+import {decimal,metrics,quantity,proseQuantity,words,includesPhrase,digits} from './quantity.mjs';
 import {EXCERPT_BUDGET,PASSAGE_BOUNDARY} from './retrieval.mjs';
 
 const hash=s=>createHash('sha256').update(s).digest('hex');
@@ -18,8 +18,47 @@ function requestedCondition(query){
   const phrase=/\bunder (?:the )?([^?.,]{1,60}?) conditions?\b/iu.exec(query)??/در شرایط (.+?)(?: چقدر| چه | بود|[؟?]|$)/u.exec(query);
   return phrase?words(phrase[1]):null;
 }
-const refs=text=>[...new Set(digits(text).match(/(?<![\p{L}\p{N}])\p{L}{1,10}[-_]?\d{1,9}(?![\p{L}\p{N}])/gu)??[])];
 const span=(start,end)=>({start,end});
+// A fiscal year is a condition, not an instrument identifier. Avoid
+// mistaking a serial number, a quantity or a publication date for a year.
+const yearPattern=/(?<![\p{L}\p{N}_-])(?:(?:FY\s*|(?:fiscal|financial) year\s+|سال مالی\s+)(20\d\d)|(?:(?:in|during|for)\s+(?:the\s+)?(?:calendar\s+)?|(?:calendar )?year\s+|سال\s+|در\s+)(20\d\d))(?![\p{L}\p{N}_])/giu;
+const refs=text=>[...new Set(digits(text).replace(yearPattern,' ').match(/(?<![\p{L}\p{N}])\p{L}{1,10}[-_]?\d{1,9}(?![\p{L}\p{N}])/gu)??[])];
+function periods(text){
+  return [...new Set([...digits(text).matchAll(yearPattern)].map(m=>m[1]?'FY'+m[1]:m[2]))];
+}
+function ambiguousPeriod(text){
+  return /(?<![\p{L}\p{N}_-])(?:FY\s*)?20\d\d\s*(?:[-–—/]|(?:to|and|or|تا|و)\s+(?:FY\s*)?\d)|\b(?:before|after|since|until|between|through)\s+(?:FY\s*)?20\d\d/iu.test(digits(text));
+}
+function periodCell(label,value){
+  const raw=digits(value.trim());
+  if(/^20\d\d$/u.test(raw))return (['fiscal year','financial year','سال مالی'].includes(words(label))?'FY':'')+raw;
+  return /^(?:FY\s*|(?:fiscal|financial) year\s+|سال مالی\s+)20\d\d$/iu.test(raw)?'FY'+raw.slice(-4):null;
+}
+const annualLabels=new Set(['period','year','fiscal year','financial year','سال مالی','سال','دوره']);
+
+// Restrict monetary readings to a single named issuer, a fiscal year and
+// an exact column with an explicit USD scale. Never infer currency from "$".
+const accountSubject=t=>['name','issuer','ticker'].includes(words(t));
+const accounts=new Map([['revenue','revenue'],['net operating cash flows','operatingCashFlow'],
+  ['profit after taxation','profitAfterTax']]);
+function accountQuery(text){
+  const m=/^what (?:was|were) ([A-Z][A-Z0-9.]{1,11})(?:['’]s)? (revenue|net operating cash flows|profit after taxation) (?:in|for) FY\s*20\d\d\??$/iu.exec(digits(text.trim()));
+  return m?{issuer:m[1].toUpperCase(),metric:accounts.get(m[2].toLowerCase())}:null;
+}
+function accountColumn(text){
+  const m=/^([a-z ]+)\(([^()]+)\)$/iu.exec(text);
+  if(!m||!['USD','US$M','USD million'].includes(m[2]))return null;
+  const metric=accounts.get(m[1].trim().toLowerCase());
+  return metric?{metric,header:text,unit:m[2]}:null;
+}
+function accountValue(text,metric,unit){
+  const raw=text.trim();
+  if(!/^\(?-?(?:\d{1,18}|\d{1,3}(?:,\d{3}){1,5})(?:\.\d{1,6})?\)?$/u.test(raw))return null;
+  if(raw.startsWith('(')!==raw.endsWith(')')||raw.startsWith('(-'))return null;
+  const amount=raw.replaceAll(',','').replace('(','-').replace(')','');
+  const canonical=decimal(amount,unit==='USD'?0:6);
+  return {metric,raw,sourceUnit:unit,relation:'=',canonical,unit:'USD',uncertainty:null};
+}
 function linesOf(text){
   const rows=[];
   let fence=null;
@@ -96,16 +135,24 @@ function tables(doc,ctx){
     const style=dataFormat(title.raw);
     if(!style||title.blocked)continue;
     const headers=fields(title,style);
-    if(!headers||!headers.some(isSubject))continue;
+    const subjectColumn=ctx.account?accountSubject:isSubject;
+    if(!headers||!headers.some(subjectColumn))continue;
     structured=true;
-    const columns=headers.map(h=>columnInfo(h,metric));
+    const columns=headers.map(h=>{
+      if(!ctx.account)return columnInfo(h,metric);
+      const column=accountColumn(h);
+      return column?.metric===metric?column:null;
+    });
     const selected=columns.flatMap((v,j)=>v?[j]:[]);
     if(!selected.length)continue;
-    const ids=headers.flatMap((v,j)=>isSubject(v)?[j]:[]);
-    const conditions=headers.flatMap((v,j)=>dimensions.has(words(v))?[j]:[]);
+    const ids=headers.flatMap((v,j)=>subjectColumn(v)?[j]:[]);
+    const conditions=headers.flatMap((v,j)=>dimensions.has(words(v))||annualLabels.has(words(v))?[j]:[]);
+    const years=conditions.filter(j=>annualLabels.has(words(headers[j])));
     if(selected.length!==1||ids.length!==1||columns[selected[0]].invalid||
        new Set(headers.map(words)).size!==headers.length||!headers.every(safeField))
       return rejected('AMBIGUOUS_HEADER');
+    if(ctx.account&&(years.length!==1||headers.some((v,j)=>j!==ids[0]&&j!==years[0]&&!accountColumn(v))))
+      return rejected('UNRESOLVED_ACCOUNT_CONTEXT');
     const col=selected[0],key=ids[0],format=columns[col];
     let pos=i+1;
     if(style==='pipe'){
@@ -127,7 +174,9 @@ function tables(doc,ctx){
       const subject=values[key];
       if(!subject||!(subjects.length?subjects.includes(digits(subject)):includesPhrase(question,words(subject))))continue;
       const constraints=conditions.map(j=>({label:headers[j],value:values[j]}));
-      if(!constraints.every(x=>x.value&&includesPhrase(question,words(x.value)))||
+      const yearMatches=!ctx.period||years.length===1&&periodCell(headers[years[0]],values[years[0]])===ctx.period;
+      const other=constraints.filter(x=>!ctx.period||!annualLabels.has(words(x.label)));
+      if(!yearMatches||!other.every(x=>x.value&&includesPhrase(question,words(x.value)))||
           ctx.condition&&!constraints.some(x=>words(x.value)===ctx.condition)){
         otherConditions.push(span(row.start,row.end));
         continue;
@@ -137,7 +186,7 @@ function tables(doc,ctx){
         return rejected('UNTRUSTED_ROW');
       const m=/\s*(\[\^?[\p{L}\p{N}]{1,16}\])$/u.exec(values[col]);
       const raw=m?values[col].slice(0,m.index):values[col];
-      const result=quantity(raw,metric,format.unit);
+      const result=ctx.account?accountValue(raw,metric,format.unit):quantity(raw,metric,format.unit);
       if(!result)return rejected('MISSING_OR_INCOMPATIBLE_VALUE');
       const fact={kind:'TABLE',subject,conditions:constraints,...result,header:headers[col],
         row:pos-i-(style==='pipe'?1:0),column:col+1,format:style};
@@ -237,11 +286,13 @@ function prose(doc,ctx){
           !directional.test(text)&&!/\b(?:might|may|could|if|assuming|suggests|assumed|approximately|uncertainty|error)\b|احتمال|اگر|حدود/iu.test(text)?
           proseQuantity(text,ctx.metric):null;
         if((result||trend)&&(!ctx.condition||includesPhrase(words(text),ctx.condition))){
+          const years=ctx.period?periods(text):[];
+          if(ctx.period&&(years.length!==1||years[0]!==ctx.period||ambiguousPeriod(text))){active=null;avoid.push(range);continue;}
           const parts=[];
           if(!local.length||fromHead)parts.push(span(heading.start,heading.end));
           parts.push(range);
           const fact=result?{kind:'PROSE',...result}:{kind:'DIRECTION',metric:ctx.metric,direction:trend};
-          active={parts,avoid,fact:{...fact,subject,conditions:[],statement:text}};
+          active={parts,avoid,fact:{...fact,subject,conditions:ctx.period?[{label:'Period',value:ctx.period}]:[],statement:text}};
           found.push(active);
           continue;
         }
@@ -291,12 +342,16 @@ function describe(fact,persian){
 // to an unverified numeric guess.
 const contextQuery=/\b(?:why|whether|explain|applicability|validity|replication|correction|corrected|revision|revised|amended|retracted|superseded|limitations?|which conditions?|what conditions?|under what|under which|how was|how were|hold (?:at|for|under)|apply (?:at|to|under))\b|چرا|چگونه|آیا|چه شرایط|کدام شرایط|چه زمانی|اصلاح[ ‌]?(?:یه|شده|شد)|بازنگری|ابطال|محدودیت|تکرارپذیری/iu;
 export function readDocument(content,query){
-  const names=metrics(query),subjects=refs(query);
+  const account=accountQuery(query);
+  const names=account?[account.metric]:metrics(query);
+  const years=periods(query);
+  const subjects=account?[account.issuer]:refs(query);
   const fallback={status:'FALLBACK',reason:'UNSTRUCTURED'};
   if(!names.length)return fallback;
   if(contextQuery.test(query))return {status:'FALLBACK',reason:'CONTEXT_QUESTION'};
+  if(years.length>1||ambiguousPeriod(query))return rejected('AMBIGUOUS_PERIOD');
   if(names.length!==1||subjects.length>1)return rejected('AMBIGUOUS_QUESTION');
-  const ctx={metric:names[0],question:words(query),subjects,trend:directional.test(query),condition:requestedCondition(query)};
+  const ctx={account,period:years[0],metric:names[0],question:words(query),subjects,trend:directional.test(query),condition:requestedCondition(query)};
   if(forecast.test(query))return rejected('NOT_AN_OBSERVATION_QUERY');
   const doc={content,lines:linesOf(content)};
   const table=tables(doc,ctx);
@@ -304,6 +359,7 @@ export function readDocument(content,query){
   if(table.structured&&ctx.trend)return rejected('UNRESOLVED_COMPARISON');
   let candidates=table.found;
   if(!table.structured){
+    if(account)return fallback;
     if(subjects.length!==1)return fallback;
     candidates=prose(doc,ctx);
     if(candidates.status)return candidates;
