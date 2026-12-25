@@ -1,5 +1,9 @@
 # Delivery queue · 25 December 2026
 
+**25 December · [Storage check closed for this source](cloud-memory-check.md#verified-live-memory-restore).** The live receipt and all three cleanup confirmations match run 51731151992. No further shell step, IAM grant or memory dispatch is pending for this check. The older operator instructions below are historical. Continue package 14 development on evidence retrieval and numerical reliability at the existing thresholds. Retain the seventh decision. Any new independent evaluation needs its own approval. Package 15 remains on hold.
+
+### Earlier task notes
+
 **25 December · Owner IAM window.** Use the [pinned owner helper](cloud-memory-check.md#owner-window-for-github-actions) once for temporary permissions and a new memory-check dispatch. This supersedes --resume-reader. Await the redacted TITAL-WINDOW line and inspect the corresponding Actions job. Check the cleanup of all three grants separately. Do not repeat an uncertain dispatch or accept a green workflow without the live receipt. No production release.
 
 **25 December · [Live CI check blocked at identity](cloud-memory-check.md#github-actions-live-attempt).** Supersedes the shell continuation as the preferred path. Verify any newer receipts before acting. Both calls to generate short-lived credentials were denied. A controlled new memory-check dispatch needs appropriate temporary access first. Do not retry an attempted write, rerun the historical job, use the release option, change production services or substitute a shared reader. Preserve the independent failures and release hold.

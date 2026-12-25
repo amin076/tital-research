@@ -1,5 +1,25 @@
 # Cloud memory verification
 
+## Verified live memory restore
+
+On 25 December 2026 [GitHub Actions run 41](https://github.com/amin076/tital-research/actions/runs/51731151992) completed a single synthetic restore. This closes the cloud memory check for the tested source. Earlier identity failures remain in the history below. Do not repeat the owner command, dispatch the same check or resume the older shell procedure.
+
+- The [memory job](https://github.com/amin076/tital-research/actions/runs/51731151992/job/159920263789) ran from [main at 044041a](https://github.com/amin076/tital-research/blob/044041a16629a143e64d04a52c34b08dc852d5d6/.github/workflows/release.yml) on workflow_dispatch. It checked out [the pinned probe at 8edcf8e](https://github.com/amin076/tital-research/blob/8edcf8e95f86663d7bbd1dc863aa74c2ccf43763/scripts/verify-cloud-memory.mjs). Six offline checks passed. Both credentials were issued. The release prerequisite and deployment jobs were skipped.
+- The log contains one start at 05:21:44 UTC and one completed receipt at 05:22:28 UTC. The independent reader retrieved the exact Cloud Storage generation. The probe verified its size and SHA-256, then compared the restored SQLite history, protocol, correction queue and usage with the reopened Firestore state. A single synthetic correction made two records ineligible.
+- The cloud workspace remains paused with one run, one reading and four create-only archive uploads. Only the disposable SQLite copy resumed for a second, distinct reading. The original run and first reading survived that continuation. No paid model, production release or scheduler change was part of this test.
+- The owner supplied the matching final report from the [Cloud Shell helper](https://github.com/amin076/tital-research/blob/3a8fd5f78e05f5ddaa3c6097f75822209a7e352b/scripts/ci_memory_window.py). All three temporary bindings were reported absent after cleanup. The CI field iamChanged describes the GitHub job only. Credential expiry is separate from binding removal.
+
+Sanitized GitHub job receipt and owner-reported cleanup record
+
+```text
+TITAL-CI-MEMORY {"corrections":2,"dataAttempted":true,"iamChanged":false,"live":true,"paused":true,"reader":"authorized","readings":1,"receiptSHA256":"75d99d54ba83df4908d97f407c6219fefc6da312298f51c45b394970574d8d65","releaseAuthorized":false,"restored":true,"runs":1,"scientificStatus":"UNVERIFIED","sourceSHA256":"1cbe8e407772af32a82109989e5f19a91d9bb5998138e24cdcc8a4a84b4854ab","stage":"complete","writer":"authorized"}
+TITAL-WINDOW {"cleanup":{"archive":true,"reader":true,"writer":true},"expiresUTC":"2026-12-25T05:32:49Z","job":"success","run":51731151992,"stage":"finished"}
+```
+
+The receipt digest covers the private probe report. It is separate from the archive digest. The source digest matches the development tree at 3a8fd5f. Keep the scientific decision, release gate and integration of the final accepted build separate. The release check remains HOLD. Do not transfer this result to different source code or grant deployment authority from a receipt.
+
+## Prior checks and operator history
+
 The operator returned a redacted TITAL-CHECK on 25 December 2026. The project, release provider, release trust, runtime identity, database, scoped worker database binding and create-only bucket binding matched. No other direct service account Object Viewer was seen by the inventory. This does not rule out inherited or custom roles. No storage operation was performed by that check. Keep the existing release trust and worker permissions. Do not request keys or rerun inventory as a separate task.
 
 ## Interactive operator path
