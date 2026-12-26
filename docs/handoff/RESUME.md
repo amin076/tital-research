@@ -1,4 +1,6 @@
-# Start here — 25 December 2026
+# Start here — 26 December 2026
+
+**26 December · [Research engines, round 1](research-engines/README.md) (Persian).** The ten-system study has three documented reviews, Elicit, Consensus and Scite. Continue with Undermind at position 4. The [Tital design and local replay](research-engines/tital-plan.md) separates proposed changes from existing controls and shows how a smaller passage budget can drop a correction. No live integration, deployment or change to scientific acceptance.
 
 **25 December · [Vertex AI web modes active](https://tital-research-234612f6c9-ui.web.app/#memory-fa).** At the owner's request [run 51740252335](https://github.com/amin076/tital-research/actions/runs/51740252335) deployed the API from 96b6493aaeda361fa02a009c72153e691738d562. The [live service check](https://github.com/amin076/tital-research/actions/runs/51740252335/job/159949708697) verified revision `tital-api-00022-7cb` serving all traffic, digest `sha256:9f4f0ecf6e6adb9163cee01a513908d1c7499a12de440db059afcd2aa0dfd718`, existing worker identity, prediction permission, both model token counts and HTTP 401 on anonymous requests. The check used one fixed synthetic string and no generation. The short startup verification window expires automatically. [Chrome](https://github.com/amin076/tital-research/actions/runs/51740252335/job/159950684354) exercised signed-out Persian mobile and English desktop modes. The web app still uses Hosting revision 07d7d03. No change to the job, scheduler, IAM, accounts or saved research.
 
